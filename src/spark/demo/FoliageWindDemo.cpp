@@ -24,12 +24,16 @@ namespace Spark {
 
 namespace {
 
-/** Dense fill (2% skip, 32768 foliage cap). */
-constexpr float kMeadowNearHalfExtent = 16.0F;
-constexpr float kGrassNearSpacing = 0.185F;
-constexpr float kGrassFarHalfExtent = 23.0F;
-constexpr float kGrassFarSpacing = 0.88F;
-constexpr float kGrassScatterSkip = 0.02F;
+/** Very dense meadow + clumpy scatter (32768 global foliage cap). */
+constexpr float kMeadowNearHalfExtent = 17.5F;
+constexpr float kGrassNearSpacing = 0.158F;
+constexpr float kGrassMidHalfExtent = 21.5F;
+constexpr float kGrassMidSpacing = 0.5F;
+constexpr float kGrassFarHalfExtent = 28.5F;
+constexpr float kGrassFarSpacing = 0.74F;
+constexpr float kGrassScatterSkipNear = 0.001F;
+constexpr float kGrassScatterSkipMid = 0.014F;
+constexpr float kGrassScatterSkipFar = 0.032F;
 
 void SetupDemoCamera(FlyCamera& flyCamera) noexcept {
     flyCamera.moveSpeed = 5.0F;
@@ -70,10 +74,10 @@ void FoliageWindDemo::Load(GameWorld& world, IEngineContext& context) {
     WindSettings settings{};
     settings.SetEnabled(true);
     settings.SetDirectionWorld({0.85F, 0.0F, 0.35F});
-    settings.SetBaseSpeedMetersPerSecond(1.25F);
-    settings.SetGustAmplitude(0.45F);
-    settings.SetGustFrequencyHertz(0.22F);
-    settings.SetTurbulence(0.28F);
+    settings.SetBaseSpeedMetersPerSecond(1.35F);
+    settings.SetGustAmplitude(0.5F);
+    settings.SetGustFrequencyHertz(0.19F);
+    settings.SetTurbulence(0.32F);
     windEnv->GetSettings() = settings;
     roots.PushBack(windEnvironmentObject);
 
@@ -91,11 +95,24 @@ void FoliageWindDemo::Load(GameWorld& world, IEngineContext& context) {
     foliageNear->SetBladeMesh(bladeMesh);
     foliageNear->SetAlbedoTexture(grassTex);
     foliageNear->SetAlbedoTint({0.52F, 0.92F, 0.38F});
-    foliageNear->SetWindBendScale(0.28F);
+    foliageNear->SetWindBendScale(0.32F);
     foliageNear->SetAlphaCutoff(0.42F);
-    foliageNear->SetScatterSkipFraction(kGrassScatterSkip);
-    foliageNear->ConfigureGridWithinSquare(kMeadowNearHalfExtent, kGrassNearSpacing, 0.22F);
+    foliageNear->SetScatterSkipFraction(kGrassScatterSkipNear);
+    foliageNear->ConfigureGridWithinSquare(kMeadowNearHalfExtent, kGrassNearSpacing, 0.18F);
     roots.PushBack(field);
+
+    GameObject* grassMid = world.Entities().Create();
+    grassMid->GetName() = Utf8String("GrassFieldMidLod");
+    grassMid->AddComponent<TransformComponent>();
+    FoliageInstancedMeshComponent* foliageMid = grassMid->AddComponent<FoliageInstancedMeshComponent>();
+    foliageMid->SetBladeMesh(bladeMesh);
+    foliageMid->SetAlbedoTexture(grassTex);
+    foliageMid->SetAlbedoTint({0.48F, 0.86F, 0.35F});
+    foliageMid->SetWindBendScale(0.24F);
+    foliageMid->SetAlphaCutoff(0.45F);
+    foliageMid->SetScatterSkipFraction(kGrassScatterSkipMid);
+    foliageMid->ConfigureGridWithinSquare(kGrassMidHalfExtent, kGrassMidSpacing, 0.2F);
+    roots.PushBack(grassMid);
 
     GameObject* grassFar = world.Entities().Create();
     grassFar->GetName() = Utf8String("GrassFieldFarLod");
@@ -103,10 +120,10 @@ void FoliageWindDemo::Load(GameWorld& world, IEngineContext& context) {
     FoliageInstancedMeshComponent* foliageFar = grassFar->AddComponent<FoliageInstancedMeshComponent>();
     foliageFar->SetBladeMesh(bladeMesh);
     foliageFar->SetAlbedoTexture(grassTex);
-    foliageFar->SetAlbedoTint({0.45F, 0.82F, 0.32F});
-    foliageFar->SetWindBendScale(0.18F);
+    foliageFar->SetAlbedoTint({0.42F, 0.78F, 0.3F});
+    foliageFar->SetWindBendScale(0.17F);
     foliageFar->SetAlphaCutoff(0.48F);
-    foliageFar->SetScatterSkipFraction(kGrassScatterSkip);
+    foliageFar->SetScatterSkipFraction(kGrassScatterSkipFar);
     foliageFar->ConfigureGridWithinSquare(kGrassFarHalfExtent, kGrassFarSpacing, 0.22F);
     roots.PushBack(grassFar);
 
@@ -139,8 +156,8 @@ void FoliageWindDemo::Load(GameWorld& world, IEngineContext& context) {
     roots.PushBack(pebbles);
 
     helpHud.Mount(world, "Foliage wind meadow");
-    helpHud.SetControlHints("W toggle wind | +/- wind speed | F1 mouse | WASD fly");
-    helpHud.SetDetail("Dense GPU grass (near+far tiers) · opaque pebble instancing + mesh LOD");
+    helpHud.SetControlHints("O toggle wind | +/- wind speed | F1 mouse | WASD fly");
+    helpHud.SetDetail("Very dense clumpy meadow · near/mid/far · pebbles + mesh LOD");
     context.GetInput().SetCursorCaptured(true);
 }
 
@@ -173,7 +190,7 @@ void FoliageWindDemo::Simulate(const FrameTiming& timing, IEngineContext& contex
         WindEnvironmentComponent* wind = windEnvironmentObject->GetComponent<WindEnvironmentComponent>();
         if (wind != nullptr) {
             WindSettings& settings = wind->GetSettings();
-            if (input.IsKeyPressedThisFrame(GLFW_KEY_W)) {
+            if (input.IsKeyPressedThisFrame(GLFW_KEY_O)) {
                 settings.SetEnabled(!settings.IsEnabled());
             }
             if (input.IsKeyDown(GLFW_KEY_EQUAL) || input.IsKeyDown(GLFW_KEY_KP_ADD)) {

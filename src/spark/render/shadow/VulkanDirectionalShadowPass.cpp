@@ -24,6 +24,10 @@ void VulkanDirectionalShadowPass::DestroyGraphicsPipeline(const VkDevice device)
         vkDestroyPipeline(device, pipeline, nullptr);
         pipeline = VK_NULL_HANDLE;
     }
+    if (pipelineInstanced != VK_NULL_HANDLE) {
+        vkDestroyPipeline(device, pipelineInstanced, nullptr);
+        pipelineInstanced = VK_NULL_HANDLE;
+    }
     if (pipelineLayout != VK_NULL_HANDLE) {
         vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
         pipelineLayout = VK_NULL_HANDLE;
@@ -31,6 +35,10 @@ void VulkanDirectionalShadowPass::DestroyGraphicsPipeline(const VkDevice device)
     if (vertModule != VK_NULL_HANDLE) {
         vkDestroyShaderModule(device, vertModule, nullptr);
         vertModule = VK_NULL_HANDLE;
+    }
+    if (vertInstancedModule != VK_NULL_HANDLE) {
+        vkDestroyShaderModule(device, vertInstancedModule, nullptr);
+        vertInstancedModule = VK_NULL_HANDLE;
     }
 }
 
@@ -325,6 +333,18 @@ void VulkanDirectionalShadowPass::CreateGraphicsPipeline(
     if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineCreateInfo, nullptr, &pipeline) != VK_SUCCESS) {
         throw std::runtime_error("vkCreateGraphicsPipelines (shadow) failed");
     }
+
+    const Array<char> vertInstancedCode = shaders.ReadSpvFile("shadow_depth_instanced.vert.spv");
+    vertInstancedModule = shaders.CreateShaderModule(vertInstancedCode);
+
+    VkPipelineShaderStageCreateInfo vertInstancedStage = vertStage;
+    vertInstancedStage.module = vertInstancedModule;
+
+    pipelineCreateInfo.pStages = &vertInstancedStage;
+    if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineCreateInfo, nullptr, &pipelineInstanced) !=
+        VK_SUCCESS) {
+        throw std::runtime_error("vkCreateGraphicsPipelines (shadow instanced) failed");
+    }
 }
 
 void VulkanDirectionalShadowPass::EnsureDepthImageReadable(
@@ -476,6 +496,15 @@ void VulkanDirectionalShadowPass::Record(
                 ctx,
                 frameState.worldToShadowClip[cascade].m,
                 frameIndex);
+        if (pipelineInstanced != VK_NULL_HANDLE) {
+            RecordShadowCastInstancedMeshes(
+                    commandBuffer,
+                    pipelineInstanced,
+                    pipelineLayout,
+                    ctx,
+                    frameState.worldToShadowClip[cascade].m,
+                    frameIndex);
+        }
     }
 
     vkCmdEndRenderPass(commandBuffer);

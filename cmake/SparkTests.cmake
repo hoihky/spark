@@ -82,6 +82,8 @@ function(spark_add_physics_tests)
             tests/audio/ProceduralSoundTest.cpp
             tests/scene/TerrainHeightSampleTest.cpp
             tests/scene/GrassFieldScatterTest.cpp
+            tests/scene/GrassFieldInstanceDistanceSortTest.cpp
+            tests/scene/GrassChunkFrustumCullTest.cpp
             tests/scene/RenderTextureTest.cpp
             tests/scene/WaterScreenSpaceReflectionTest.cpp
             tests/scene/WaterWaveDirectionTest.cpp
@@ -97,6 +99,8 @@ function(spark_add_physics_tests)
             tests/scene/DrawableSortSceneDrawTest.cpp
             tests/scene/TransparentPassPartitionTest.cpp
             tests/scene/MeshInstancedSubmitTest.cpp
+            tests/scene/MeshInstancedShadowCastTest.cpp
+            tests/scene/MeshInstancedLodBucketTest.cpp
             tests/scene/MeshLodSelectorTest.cpp
             tests/scene/MeshLodSubmitTest.cpp
     )

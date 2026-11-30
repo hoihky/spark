@@ -38,12 +38,16 @@ vec3 sparkWindBendLocalPosition(vec3 localPos, float bladeHeight, float bendScal
     vec3 windDir = sparkWindDirectionXZ();
     vec3 side = normalize(vec3(-windDir.z, 0.0, windDir.x));
 
-    float leanMeters = bendScale * min(strength * 0.14, 0.55) * height01 * height01;
-    float swayMeters = sin(ubo.windGustParams.w * 3.1 + instancePhase) * bendScale * 0.11 * height01;
+    float phaseLag = height01 * 0.42;
+    float leanMeters = bendScale * min(strength * 0.16, 0.58) * height01 * height01;
+    float swayT = ubo.windGustParams.w * (2.85 + height01 * 1.1) + instancePhase + phaseLag;
+    float swayMeters =
+            sin(swayT) * bendScale * 0.12 * height01 +
+            sin(swayT * 2.17 + instancePhase * 0.73) * bendScale * 0.045 * height01 * height01;
 
     localPos.x += windDir.x * leanMeters + side.x * swayMeters;
     localPos.z += windDir.z * leanMeters + side.z * swayMeters;
-    localPos.y -= leanMeters * 0.08;
+    localPos.y -= leanMeters * 0.1 - abs(swayMeters) * 0.015;
     return localPos;
 }
 

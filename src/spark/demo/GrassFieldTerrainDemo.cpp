@@ -22,15 +22,15 @@ constexpr float kGrassPatchCenterX = 8.0F;
 constexpr float kGrassPatchCenterZ = 12.0F;
 
 /** Local meadow patch (not full terrain). */
-constexpr float kGrassPatchHalfExtentX = 28.0F;
-constexpr float kGrassPatchHalfExtentZ = 26.0F;
-constexpr float kGrassPlacementRadiusMeters = 24.0F;
+constexpr float kGrassPatchHalfExtentX = 30.0F;
+constexpr float kGrassPatchHalfExtentZ = 28.0F;
+constexpr float kGrassPlacementRadiusMeters = 28.0F;
 
-/** Dense streamed meadow (32768 global foliage cap). */
-constexpr float kGrassMaxViewMeters = 52.0F;
-constexpr std::uint32_t kGrassFrameInstanceBudget = 14000U;
-constexpr float kGrassDensityPerSqM = 24.0F;
-constexpr std::uint32_t kGrassMaxCachedPerChunk = 2600U;
+/** Very dense streamed meadow (32768 global foliage cap). */
+constexpr float kGrassMaxViewMeters = 60.0F;
+constexpr std::uint32_t kGrassFrameInstanceBudget = 26800U;
+constexpr float kGrassDensityPerSqM = 42.0F;
+constexpr std::uint32_t kGrassMaxCachedPerChunk = 3800U;
 constexpr float kGrassChunkSizeMeters = 14.0F;
 
 void SetupDemoCameraNearGrass(FlyCamera& flyCamera, const TerrainComponent& terrain, const GameObject& terrainObject) {
@@ -88,10 +88,10 @@ void GrassFieldTerrainDemo::Load(GameWorld& world, IEngineContext& context) {
     WindSettings wind{};
     wind.SetEnabled(true);
     wind.SetDirectionWorld({0.78F, 0.0F, 0.42F});
-    wind.SetBaseSpeedMetersPerSecond(1.45F);
-    wind.SetGustAmplitude(0.52F);
-    wind.SetGustFrequencyHertz(0.2F);
-    wind.SetTurbulence(0.24F);
+    wind.SetBaseSpeedMetersPerSecond(1.55F);
+    wind.SetGustAmplitude(0.54F);
+    wind.SetGustFrequencyHertz(0.18F);
+    wind.SetTurbulence(0.3F);
     windEnv->GetSettings() = wind;
     roots.PushBack(windEnvironmentObject);
 
@@ -117,9 +117,9 @@ void GrassFieldTerrainDemo::Load(GameWorld& world, IEngineContext& context) {
     grassField->SetViewTargetObject(viewTargetObject);
     grassField->SetBladeMesh(bladeMesh);
     grassField->SetAlbedoTexture(grassTex);
-    grassField->SetWindBendScale(0.44F);
+    grassField->SetWindBendScale(0.48F);
     grassField->SetAlphaCutoff(0.36F);
-    grassField->SetNeighborhoodRingRadius(1);
+    grassField->SetNeighborhoodRingRadius(2);
     grassField->GetBounds().SetHalfExtentsMeters(kGrassPatchHalfExtentX, kGrassPatchHalfExtentZ);
     GrassChunkScatterSettings& scatter = grassField->GetScatterSettings();
     scatter.SetChunkSizeMeters(kGrassChunkSizeMeters);
@@ -141,8 +141,8 @@ void GrassFieldTerrainDemo::Load(GameWorld& world, IEngineContext& context) {
     grassField->PrepareForRender(*grassRoot, camera.position, kGrassFrameInstanceBudget);
 
     helpHud.Mount(world, "Grass field terrain");
-    helpHud.SetControlHints("F1 mouse | WASD fly | +/- wind | local grass meadow");
-    helpHud.SetDetail("Dense streamed grass · 24/m² · ~52 m view · 14k frame budget");
+    helpHud.SetControlHints("F1 mouse | WASD fly | O wind | +/- wind speed | local grass meadow");
+    helpHud.SetDetail("Clumpy streamed grass · 42/m² target · ~60 m view · 26.8k frame budget");
     context.GetInput().SetCursorCaptured(true);
 }
 
@@ -184,7 +184,7 @@ void GrassFieldTerrainDemo::Simulate(const FrameTiming& timing, IEngineContext& 
         WindEnvironmentComponent* wind = windEnvironmentObject->GetComponent<WindEnvironmentComponent>();
         if (wind != nullptr) {
             WindSettings& settings = wind->GetSettings();
-            if (input.IsKeyPressedThisFrame(GLFW_KEY_W)) {
+            if (input.IsKeyPressedThisFrame(GLFW_KEY_O)) {
                 settings.SetEnabled(!settings.IsEnabled());
             }
             if (input.IsKeyDown(GLFW_KEY_EQUAL) || input.IsKeyDown(GLFW_KEY_KP_ADD)) {
@@ -219,14 +219,6 @@ void GrassFieldTerrainDemo::Render(Scene& /*scene*/, GameWorld& world, IEngineCo
 
     SceneRenderParams params{};
     params.maxGrassInstancesPerFrame = kGrassFrameInstanceBudget;
-
-    if (grassFieldComponent != nullptr) {
-        GameObject* grassOwner = grassFieldComponent->GetOwner();
-        if (grassOwner != nullptr) {
-            grassFieldComponent->PrepareForRender(*grassOwner, camera.position, params.maxGrassInstancesPerFrame);
-        }
-    }
-
     world.Rendering().FillLit(context, viewProj, camera.position, options, params);
     params.lightingProfile = SceneLightingProfile::Outdoor;
     params.worldClearColorEnabled = true;

@@ -51,6 +51,11 @@ void ApplyAlbedoTexture(
         const MaterialComponent* material,
         std::int32_t defaultShadowFlags) noexcept;
 
+/** Instanced rigid batches: material overrides only (no submerged UnitCube / ground-plane heuristics). */
+[[nodiscard]] std::int32_t ResolveRigidInstancedBatchShadowFlags(
+        const MaterialComponent* material,
+        std::int32_t defaultShadowFlags) noexcept;
+
 [[nodiscard]] std::int32_t ResolveWaterShadowFlags(
         const MaterialComponent* material,
         const SceneRenderParams& params) noexcept;

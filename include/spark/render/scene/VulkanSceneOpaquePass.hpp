@@ -98,8 +98,10 @@ public:
             const VulkanSceneOpaqueRecordContext& ctx,
             const Array<CustomMeshGpuSlice>& transparentPacked) const;
 
-private:
+    /** Fills SSBO binding 16 from <c>scene.meshInstances</c> (lit + shadow passes). */
     [[nodiscard]] bool UploadRigidInstances(std::uint32_t frameIndex, const SceneRenderParams& scene) const;
+
+private:
     void RecordRigidInstancedBatches(
             VkCommandBuffer commandBuffer,
             const VulkanSceneOpaqueRecordContext& ctx) const;

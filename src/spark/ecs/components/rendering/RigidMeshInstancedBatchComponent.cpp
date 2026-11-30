@@ -38,20 +38,14 @@ void RigidMeshInstancedBatchComponent::RebuildInstanceCache() {
 void RigidMeshInstancedBatchComponent::AppendInstanceRecords(
         Array<MeshInstanceRecord>& outInstances,
         const Matrix4& ownerWorld) {
-    if (!enabled) {
-        return;
-    }
-    if (gridDirty) {
-        RebuildInstanceCache();
-    }
-    for (std::size_t i = 0; i < cachedLocalModels.GetSize(); ++i) {
+    ForEachInstanceWorldMatrix(ownerWorld, [&](const Matrix4& world) {
         if (outInstances.GetSize() >= SceneRenderParams::MaxRigidMeshInstances) {
             return;
         }
         MeshInstanceRecord record{};
-        record.SetModelMatrix(ownerWorld * cachedLocalModels[i]);
+        record.SetModelMatrix(world);
         outInstances.PushBack(record);
-    }
+    });
 }
 
 }  // namespace Spark

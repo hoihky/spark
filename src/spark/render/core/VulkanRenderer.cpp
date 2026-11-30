@@ -853,6 +853,8 @@ void VulkanRenderer::RecordShadowMapPass(VkCommandBuffer commandBuffer, std::uin
     ctx.skinSsboMapped = &sceneDescriptors.SkinSsboMapped();
     ctx.descriptorSet = sceneDescriptors.DescriptorSet(frameIndex);
     ctx.maxSkinJoints = VulkanSceneDescriptors::kMaxSkinJoints;
+    ctx.customMeshPool = &customMeshPool;
+    ctx.opaquePass = &sceneOpaquePass;
     punctualShadow.Record(commandBuffer, frameIndex, ctx, punctualShadowFrameState);
     directionalShadow.Record(commandBuffer, frameIndex, ctx, shadowFrameState);
 }

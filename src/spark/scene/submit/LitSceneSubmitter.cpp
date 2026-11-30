@@ -30,6 +30,7 @@
 #include "spark/scene/core/ScenePartitionKind.hpp"
 #include "spark/scene/foliage/FoliageSceneCollector.hpp"
 #include "spark/scene/submit/MeshInstancedSceneCollector.hpp"
+#include "spark/ecs/components/foliage/GrassFieldComponent.hpp"
 #include "spark/scene/foliage/WindSubsystem.hpp"
 #include "spark/scene/submit/DrawableSortResolver.hpp"
 #include "spark/scene/submit/SceneDrawListSorter.hpp"
@@ -469,6 +470,20 @@ void LitSceneSubmitter::FinalizeScene(
     }
 
     world.GetWindSubsystem().WriteFrameToSceneRenderParams(params);
+    world.Entities().ForEachActive([&](GameObject* object) {
+        if (object == nullptr) {
+            return;
+        }
+        GrassFieldComponent* grassField = object->GetComponent<GrassFieldComponent>();
+        if (grassField == nullptr || !grassField->IsEnabled()) {
+            return;
+        }
+        grassField->PrepareForRender(
+                *object,
+                params.cameraPositionWorld,
+                params.maxGrassInstancesPerFrame > 0U ? params.maxGrassInstancesPerFrame : 0U,
+                &params.viewProjection);
+    });
     FoliageSceneCollector foliageCollector{};
     foliageCollector.CollectInto(world, params, findTexture);
     MeshInstancedSceneCollector meshInstancedCollector{};

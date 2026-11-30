@@ -15,6 +15,11 @@ public:
             float cameraDistanceMeters,
             std::uint32_t& activeIndexInOut,
             float hysteresisMeters) noexcept;
+
+    /** Per-instance instancing: distance-only LOD (no shared hysteresis state). */
+    [[nodiscard]] static std::uint32_t SelectIndexStateless(
+            const Array<MeshLodLevel>& levels,
+            float cameraDistanceMeters) noexcept;
 };
 
 }  // namespace Spark

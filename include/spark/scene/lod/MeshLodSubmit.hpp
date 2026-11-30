@@ -39,6 +39,12 @@ struct MeshLodResolvedDraw {
         const Vector3& cameraPositionWorld,
         const Matrix4& objectWorld) noexcept;
 
+/** Rigid mesh resolved for a known LOD level index (instanced batch bucketing). */
+[[nodiscard]] MeshLodResolvedDraw MeshLodResolvedRigidForLevelIndex(
+        const MeshComponent& mesh,
+        const MeshLodComponent& lod,
+        std::uint32_t levelIndex) noexcept;
+
 /** Skinned path: LOD mesh override + palette stride from {@link MeshLodComponent}. */
 [[nodiscard]] MeshLodResolvedDraw MeshLodResolveSkinnedDraw(
         const SkinnedMeshComponent& skinned,

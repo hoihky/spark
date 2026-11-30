@@ -10,6 +10,41 @@
 
 namespace Spark {
 
+namespace {
+
+float Hash01Local(const std::uint32_t seed) noexcept {
+    std::uint32_t x = seed;
+    x = (x ^ 61U) ^ (x >> 16U);
+    x *= 9U;
+    x = x ^ (x >> 4);
+    x *= 0x27d4eb2dU;
+    x = x ^ (x >> 15U);
+    return static_cast<float>(x & 0xFFFFU) / static_cast<float>(0xFFFFU);
+}
+
+float MeadowDensityAt(const float worldX, const float worldZ, const std::uint32_t chunkSeed) noexcept {
+    const float cellMeters = 7.5F;
+    const int gx = static_cast<int>(std::floor(worldX / cellMeters));
+    const int gz = static_cast<int>(std::floor(worldZ / cellMeters));
+    const float localX = worldX / cellMeters - static_cast<float>(gx);
+    const float localZ = worldZ / cellMeters - static_cast<float>(gz);
+
+    const float n00 = Hash01Local(chunkSeed ^ static_cast<std::uint32_t>(gx * 73856093) ^
+            static_cast<std::uint32_t>(gz * 19349663));
+    const float n10 = Hash01Local(chunkSeed ^ static_cast<std::uint32_t>((gx + 1) * 73856093) ^
+            static_cast<std::uint32_t>(gz * 19349663));
+    const float n01 = Hash01Local(chunkSeed ^ static_cast<std::uint32_t>(gx * 73856093) ^
+            static_cast<std::uint32_t>((gz + 1) * 19349663));
+    const float n11 = Hash01Local(chunkSeed ^ static_cast<std::uint32_t>((gx + 1) * 73856093) ^
+            static_cast<std::uint32_t>((gz + 1) * 19349663));
+
+    const float nx0 = n00 + (n10 - n00) * localX;
+    const float nx1 = n01 + (n11 - n01) * localX;
+    return nx0 + (nx1 - nx0) * localZ;
+}
+
+}  // namespace
+
 float GrassChunkScatterBuilder::Hash01(const std::uint32_t seed) noexcept {
     std::uint32_t x = seed;
     x = (x ^ 61U) ^ (x >> 16U);
@@ -135,6 +170,16 @@ void GrassChunkScatterBuilder::ScatterChunk(
             const float worldX = minX + (static_cast<float>(ix) + 0.5F) * step + jitterX;
             const float worldZ = minZ + (static_cast<float>(iz) + 0.5F) * step + jitterZ;
 
+            const float meadow = MeadowDensityAt(worldX, worldZ, chunkSeed);
+            if (meadow < 0.09F) {
+                continue;
+            }
+            const float meadowKeep = 0.58F + meadow * 0.55F;
+            const float meadowRoll = Hash01(chunkSeed + sampleIndex * 19U + 211U);
+            if (meadowRoll > meadowKeep) {
+                continue;
+            }
+
             TryPlaceBlade(
                     worldX,
                     worldZ,
@@ -151,7 +196,8 @@ void GrassChunkScatterBuilder::ScatterChunk(
                 const float subJitterZ = (Hash01(chunkSeed + sampleIndex * 9U) - 0.5F) * step * 0.45F;
                 const float subX = worldX + step * 0.5F + subJitterX;
                 const float subZ = worldZ + step * 0.5F + subJitterZ;
-                if (r0 > 0.08F) {
+                const float subKeep = meadow > 0.62F ? 0.08F : 0.24F;
+                if (r0 > subKeep) {
                     TryPlaceBlade(
                             subX,
                             subZ,

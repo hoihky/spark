@@ -11,6 +11,8 @@
 #include "spark/scene/foliage/GrassFieldChunkCache.hpp"
 #include "spark/scene/foliage/GrassFieldStreamingPolicy.hpp"
 #include "spark/scene/foliage/GrassTerrainSurfaceProbe.hpp"
+#include "spark/math/Frustum.hpp"
+#include "spark/math/Matrix4.hpp"
 #include "spark/scene/mesh/Mesh.hpp"
 #include "spark/scene/texture/Texture2D.hpp"
 #include "spark/math/Vector3.hpp"
@@ -52,7 +54,8 @@ public:
     void PrepareForRender(
             GameObject& owner,
             const Vector3& viewWorldPosition,
-            std::uint32_t sceneMaxGrassInstancesPerFrame = 0U);
+            std::uint32_t sceneMaxGrassInstancesPerFrame = 0U,
+            const Matrix4* viewProjection = nullptr);
 
     void PrepareForRenderInterop(
             GameObject* owner,
@@ -123,11 +126,19 @@ public:
 
     void AppendInstanceRecords(Array<FoliageInstanceRecord>& outInstances) const;
 
+    /** Distance ring + optional view frustum (F5-01) on merge; scatter is distance-only. */
+    [[nodiscard]] bool IsChunkVisibleForStreaming(
+            const GrassChunkCoordinate& coord,
+            const Vector3& viewPos,
+            float chunkSize,
+            float scatterCullDistSq,
+            const Vector3& fieldOriginWorld,
+            float bladeHeightMeters) const noexcept;
+
 private:
     enum class StreamingUpdatePass { ScatterOnly, ScatterAndMerge };
 
     [[nodiscard]] Vector3 ResolveStreamingViewWorld() const noexcept;
-    [[nodiscard]] bool NeedsMergeRebuild(const Vector3& viewPos, const GrassChunkCoordinate& centerChunk) const noexcept;
     /** Scatters any in-range active chunks not yet built; returns true if new data was generated. */
     [[nodiscard]] bool ScatterChunksInViewRange(GameObject& owner, const Vector3& viewPos);
     void RefreshActiveChunks(GameObject& owner, const Vector3& viewPos, StreamingUpdatePass pass);
@@ -150,11 +161,10 @@ private:
     Array<FoliageInstanceRecord> mergedInstances{};
     Array<GrassChunkCoordinate> activeChunkCoords{};
     GrassFieldStreamingPolicy streamingPolicy{};
-    GrassChunkCoordinate lastMergedCenterChunk{};
-    Vector3 lastMergedViewPos{};
-    bool hasMergedOnce = false;
     std::uint32_t sceneGrassInstanceBudget = 0U;
     Array<bool> mergePickScratch{};
+    bool hasViewFrustum = false;
+    Frustum viewFrustum{};
 };
 
 }  // namespace Spark

@@ -15,6 +15,24 @@ Vector3 TranslationFromWorldMatrix(const Matrix4& world) noexcept {
     return {world.m[12], world.m[13], world.m[14]};
 }
 
+void ApplyRigidLodLevel(
+        MeshLodResolvedDraw& out,
+        const MeshComponent& mesh,
+        const MeshLodLevel& level) noexcept {
+    out.culled = level.culled;
+    out.paletteUpdateStride = std::max(1U, level.paletteUpdateStride);
+    if (level.rigidMesh) {
+        out.meshSlot = SceneMeshSlot::Custom;
+        out.rigidMesh = level.rigidMesh;
+    } else if (level.meshSlot != SceneMeshSlot::Custom) {
+        out.meshSlot = level.meshSlot;
+        out.rigidMesh = SharedPtr<Mesh>{};
+    } else {
+        out.meshSlot = mesh.GetSlot();
+        out.rigidMesh = mesh.GetMesh();
+    }
+}
+
 }  // namespace
 
 float MeshLodCameraDistanceMeters(
@@ -49,18 +67,22 @@ MeshLodResolvedDraw MeshLodResolveRigidDraw(
     const std::uint32_t index = lod->SelectLodIndex(out.cameraDistanceMeters);
     out.lodIndex = index;
     const MeshLodLevel& level = lod->GetLevels()[index];
-    out.culled = level.culled;
-    out.paletteUpdateStride = std::max(1U, level.paletteUpdateStride);
-    if (level.rigidMesh) {
-        out.meshSlot = SceneMeshSlot::Custom;
-        out.rigidMesh = level.rigidMesh;
-    } else if (level.meshSlot != SceneMeshSlot::Custom) {
-        out.meshSlot = level.meshSlot;
-        out.rigidMesh = SharedPtr<Mesh>{};
-    } else {
+    ApplyRigidLodLevel(out, mesh, level);
+    return out;
+}
+
+MeshLodResolvedDraw MeshLodResolvedRigidForLevelIndex(
+        const MeshComponent& mesh,
+        const MeshLodComponent& lod,
+        const std::uint32_t levelIndex) noexcept {
+    MeshLodResolvedDraw out{};
+    out.lodIndex = levelIndex;
+    if (!lod.IsEnabled() || lod.GetLevels().IsEmpty() || levelIndex >= lod.GetLevels().GetSize()) {
         out.meshSlot = mesh.GetSlot();
         out.rigidMesh = mesh.GetMesh();
+        return out;
     }
+    ApplyRigidLodLevel(out, mesh, lod.GetLevels()[levelIndex]);
     return out;
 }
 

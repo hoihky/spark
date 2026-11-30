@@ -12,6 +12,9 @@
 
 namespace Spark {
 
+class VulkanCustomMeshPool;
+class VulkanSceneOpaquePass;
+
 /** Inputs required to record shadow-map geometry (owned elsewhere; non-owning refs). */
 struct VulkanShadowRecordContext {
     const SceneRenderParams* scene = nullptr;
@@ -29,6 +32,9 @@ struct VulkanShadowRecordContext {
     const Array<void*>* skinSsboMapped = nullptr;
     VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
     std::uint32_t maxSkinJoints = 64;
+    const VulkanCustomMeshPool* customMeshPool = nullptr;
+    /** Uploads binding-16 rigid instance SSBO for instanced shadow draws. */
+    const VulkanSceneOpaquePass* opaquePass = nullptr;
 };
 
 /**
@@ -75,8 +81,10 @@ private:
     Array<FlightTarget> flights;
     VkSampler compareSampler = VK_NULL_HANDLE;
     VkPipeline pipeline = VK_NULL_HANDLE;
+    VkPipeline pipelineInstanced = VK_NULL_HANDLE;
     VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
     VkShaderModule vertModule = VK_NULL_HANDLE;
+    VkShaderModule vertInstancedModule = VK_NULL_HANDLE;
 };
 
 }  // namespace Spark

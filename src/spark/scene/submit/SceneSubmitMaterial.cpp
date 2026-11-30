@@ -160,6 +160,38 @@ void ResolveIblEnvironmentLayer(SceneRenderParams& params) noexcept {
     params.iblEnvironmentLayer = -1;
 }
 
+namespace {
+
+void ApplyMaterialShadowOverrides(std::int32_t& flags, const MaterialComponent* material) noexcept {
+    if (material == nullptr) {
+        return;
+    }
+    if (const Optional<bool> castOverride = material->GetShadowCastOverride(); castOverride.HasValue()) {
+        if (*castOverride) {
+            flags |= kSceneShadowCast;
+        } else {
+            flags &= ~kSceneShadowCast;
+        }
+    }
+    if (const Optional<bool> receiveOverride = material->GetShadowReceiveOverride(); receiveOverride.HasValue()) {
+        if (*receiveOverride) {
+            flags |= kSceneShadowReceive;
+        } else {
+            flags &= ~kSceneShadowReceive;
+        }
+    }
+}
+
+}  // namespace
+
+std::int32_t ResolveRigidInstancedBatchShadowFlags(
+        const MaterialComponent* material,
+        const std::int32_t defaultShadowFlags) noexcept {
+    std::int32_t flags = defaultShadowFlags;
+    ApplyMaterialShadowOverrides(flags, material);
+    return flags;
+}
+
 std::int32_t ResolveDrawableShadowFlags(
         const GameObject* object,
         SceneMeshSlot meshSlot,
@@ -167,24 +199,7 @@ std::int32_t ResolveDrawableShadowFlags(
         const MaterialComponent* material,
         std::int32_t defaultShadowFlags) noexcept {
     std::int32_t flags = defaultShadowFlags;
-
-    if (material != nullptr) {
-        if (const Optional<bool> castOverride = material->GetShadowCastOverride(); castOverride.HasValue()) {
-            if (*castOverride) {
-                flags |= kSceneShadowCast;
-            } else {
-                flags &= ~kSceneShadowCast;
-            }
-        }
-        if (const Optional<bool> receiveOverride = material->GetShadowReceiveOverride();
-            receiveOverride.HasValue()) {
-            if (*receiveOverride) {
-                flags |= kSceneShadowReceive;
-            } else {
-                flags &= ~kSceneShadowReceive;
-            }
-        }
-    }
+    ApplyMaterialShadowOverrides(flags, material);
 
     if (material == nullptr || !material->GetShadowCastOverride().HasValue()) {
         if (object != nullptr && object->GetComponent<TerrainComponent>() != nullptr) {
@@ -269,6 +284,12 @@ std::int32_t ResolveDrawableShadowFlags(
         std::int32_t defaultShadowFlags) noexcept {
     return SceneSubmitDetail::ResolveDrawableShadowFlags(
             object, meshSlot, worldMatrix, material, defaultShadowFlags);
+}
+
+std::int32_t ResolveRigidInstancedBatchShadowFlags(
+        const MaterialComponent* material,
+        const std::int32_t defaultShadowFlags) noexcept {
+    return SceneSubmitDetail::ResolveRigidInstancedBatchShadowFlags(material, defaultShadowFlags);
 }
 
 std::int32_t ResolveWaterShadowFlags(

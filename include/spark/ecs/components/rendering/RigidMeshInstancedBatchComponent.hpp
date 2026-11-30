@@ -25,6 +25,19 @@ public:
 
     void AppendInstanceRecords(Array<MeshInstanceRecord>& outInstances, const Matrix4& ownerWorld);
 
+    template<typename Fn>
+    void ForEachInstanceWorldMatrix(const Matrix4& ownerWorld, Fn&& fn) {
+        if (!enabled) {
+            return;
+        }
+        if (gridDirty) {
+            RebuildInstanceCache();
+        }
+        for (std::size_t i = 0; i < cachedLocalModels.GetSize(); ++i) {
+            fn(ownerWorld * cachedLocalModels[i]);
+        }
+    }
+
 private:
     void RebuildInstanceCache();
 

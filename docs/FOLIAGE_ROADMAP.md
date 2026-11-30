@@ -201,7 +201,7 @@ Add WindSettings to SceneRenderParams and upload each frame for foliage shaders.
 
 | ID | Task | P | Status |
 |----|------|---|--------|
-| FOLIAGE-F5-01 | **Chunk frustum cull** — reject grass chunks outside view frustum before instance generation | P0 | [ ] |
+| FOLIAGE-F5-01 | **Chunk frustum cull** — reject grass chunks outside view frustum before instance generation | P0 | [x] |
 | FOLIAGE-F5-02 | **Tree instance frustum cull** — use spatial partition or batch AABB test | P0 | [ ] |
 | FOLIAGE-F5-03 | **`FoliageBudgetComponent`** — max instances / max tree draws per frame (mirror `SkinnedAnimationBudgetComponent`) | P1 | [ ] |
 | FOLIAGE-F5-04 | **Shadow LOD** — foliage stops casting beyond N m; grass never casts in v1 | P1 | [ ] |

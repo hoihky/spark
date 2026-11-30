@@ -4,6 +4,8 @@
 #include "spark/ecs/components/rendering/MeshComponent.hpp"
 #include "spark/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp"
 #include "spark/engine/SceneRenderParams.hpp"
+#include "spark/render/lighting/SceneLightingProfile.hpp"
+#include "spark/scene/submit/SceneMeshInstancedShadowCast.hpp"
 #include "spark/scene/core/GameWorld.hpp"
 #include "spark/scene/submit/MeshInstancedSceneCollector.hpp"
 
@@ -27,4 +29,6 @@ TEST(MeshInstancedSubmitTest, CollectorBuildsOpaqueInstancedBatch) {
     EXPECT_EQ(params.meshInstancedBatches[0].GetInstanceCount(), 16U);
     EXPECT_EQ(params.meshInstancedBatches[0].GetDrawTemplate().mesh, Spark::SceneMeshSlot::UnitCube);
     EXPECT_FLOAT_EQ(params.meshInstancedBatches[0].GetDrawTemplate().opacity, 1.0F);
+    EXPECT_TRUE(Spark::SceneMeshInstancedBatchCastsDirectionalShadow(params.meshInstancedBatches[0]));
+    EXPECT_NE(params.meshInstancedBatches[0].GetDrawTemplate().shadowFlags & Spark::kSceneShadowCast, 0);
 }

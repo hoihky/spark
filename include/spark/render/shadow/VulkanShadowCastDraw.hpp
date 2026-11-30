@@ -26,4 +26,13 @@ void RecordShadowCastMeshes(
         const float lightViewProj[16],
         std::uint32_t frameIndex);
 
+/** Instanced rigid meshes (<c>meshInstancedBatches</c>) into directional/punctual depth passes. */
+void RecordShadowCastInstancedMeshes(
+        VkCommandBuffer commandBuffer,
+        VkPipeline pipeline,
+        VkPipelineLayout pipelineLayout,
+        const VulkanShadowRecordContext& ctx,
+        const float lightViewProj[16],
+        std::uint32_t frameIndex);
+
 }  // namespace Spark

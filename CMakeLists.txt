@@ -410,6 +410,7 @@ set(SHADER_SOURCES
         ${SHADER_DIR}/scene_instanced.vert
         ${SHADER_DIR}/scene.frag
         ${SHADER_DIR}/shadow_depth.vert
+        ${SHADER_DIR}/shadow_depth_instanced.vert
         ${SHADER_DIR}/particle.vert
         ${SHADER_DIR}/particle.frag
         ${SHADER_DIR}/sprite.vert
@@ -764,6 +765,8 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/foliage/GrassFieldChunkDistanceSort.cpp
         src/spark/scene/foliage/GrassFieldStreamingPolicy.cpp
         src/spark/scene/foliage/GrassFieldInstanceDistanceSort.cpp
+        src/spark/scene/foliage/GrassChunkFrustumCull.cpp
+        src/spark/scene/foliage/GrassChunkFrustumCull.cpp
         src/spark/scene/foliage/GrassInstanceTintGenerator.cpp
         src/spark/ecs/components/foliage/WindEnvironmentComponent.cpp
         src/spark/ecs/components/foliage/FoliageInstancedMeshComponent.cpp
@@ -952,6 +955,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/submit/LitSceneSubmitter.cpp
         src/spark/scene/submit/SceneDrawListSorter.cpp
         src/spark/scene/submit/MeshInstancedSceneCollector.cpp
+        src/spark/scene/submit/SceneMeshInstancedShadowCast.cpp
         src/spark/scene/lod/MeshLodSelector.cpp
         src/spark/scene/lod/MeshLodSubmit.cpp
         src/spark/scene/submit/SceneMeshSubmitCollectors.cpp
