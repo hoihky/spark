@@ -6,8 +6,46 @@
 #include "spark/scene/material/GltfMaterial.hpp"
 #include "spark/scene/material/MaterialAssetLoader.hpp"
 #include "spark/scene/material/MaterialAsset.hpp"
+#include "spark/scene/mesh/Mesh.hpp"
+#include "spark/scene/mesh/SkinnedMesh.hpp"
+
+#include <algorithm>
 
 namespace Spark {
+
+namespace {
+
+std::size_t RequiredGltfMaterialSlotCount(
+        const Array<GltfMaterialDesc>& materials,
+        const Array<MeshSubmesh>* submeshes) noexcept {
+    std::size_t count = materials.GetSize();
+    if (submeshes != nullptr) {
+        for (std::size_t si = 0; si < submeshes->GetSize(); ++si) {
+            const std::uint32_t materialIndex = (*submeshes)[si].materialIndex;
+            count = std::max(count, static_cast<std::size_t>(materialIndex) + 1U);
+        }
+    }
+    return count;
+}
+
+void FillMaterialSlots(
+        Array<MultiMaterialComponent::Slot>& slots,
+        const Array<GltfMaterialDesc>& materials,
+        const std::size_t requiredCount,
+        const GltfMaterialDesc& primaryFallback) {
+    slots.Resize(requiredCount);
+    for (std::size_t i = 0; i < requiredCount; ++i) {
+        if (i < materials.GetSize()) {
+            materials[i].ApplyTo(slots[i]);
+        } else if (!materials.IsEmpty()) {
+            materials[0].ApplyTo(slots[i]);
+        } else if (primaryFallback.HasPresentationContent()) {
+            primaryFallback.ApplyTo(slots[i]);
+        }
+    }
+}
+
+}  // namespace
 
 void MultiMaterialComponent::OnDetach(GameObject& owner) {
     ClearAllMaterialAssets(owner.GetWorld());
@@ -101,33 +139,33 @@ void MultiMaterialComponent::TryApplyMaterialAssets(GameWorld& world) {
 void MultiMaterialComponent::PopulateFromGltfAsset(const GltfAsset& asset) {
     slots.Clear();
     slotBindings.Clear();
-    if (asset.materials.IsEmpty()) {
-        if (asset.PrimaryMaterial().HasAnyTexture()) {
-            slots.Resize(1);
-            asset.PrimaryMaterial().ApplyTo(slots[0]);
-        }
-        return;
-    }
-    slots.Resize(asset.materials.GetSize());
-    for (std::size_t i = 0; i < asset.materials.GetSize(); ++i) {
-        asset.materials[i].ApplyTo(slots[i]);
-    }
-}
-
-void MultiMaterialComponent::PopulateFromSkinnedGltfAsset(const SkinnedGltfAsset& asset) {
-    slots.Clear();
-    slotBindings.Clear();
-    if (asset.materials.IsEmpty()) {
+    const Array<MeshSubmesh>* submeshes =
+            asset.mesh ? &asset.mesh->GetSubmeshes() : nullptr;
+    const std::size_t required = RequiredGltfMaterialSlotCount(asset.materials, submeshes);
+    if (required == 0) {
         if (asset.PrimaryMaterial().HasPresentationContent()) {
             slots.Resize(1);
             asset.PrimaryMaterial().ApplyTo(slots[0]);
         }
         return;
     }
-    slots.Resize(asset.materials.GetSize());
-    for (std::size_t i = 0; i < asset.materials.GetSize(); ++i) {
-        asset.materials[i].ApplyTo(slots[i]);
+    FillMaterialSlots(slots, asset.materials, required, asset.PrimaryMaterial());
+}
+
+void MultiMaterialComponent::PopulateFromSkinnedGltfAsset(const SkinnedGltfAsset& asset) {
+    slots.Clear();
+    slotBindings.Clear();
+    const Array<MeshSubmesh>* submeshes =
+            asset.mesh ? &asset.mesh->GetSubmeshes() : nullptr;
+    const std::size_t required = RequiredGltfMaterialSlotCount(asset.materials, submeshes);
+    if (required == 0) {
+        if (asset.PrimaryMaterial().HasPresentationContent()) {
+            slots.Resize(1);
+            asset.PrimaryMaterial().ApplyTo(slots[0]);
+        }
+        return;
     }
+    FillMaterialSlots(slots, asset.materials, required, asset.PrimaryMaterial());
 }
 
 void MultiMaterialComponent::BindFromSkinnedGltfAsset(
@@ -135,7 +173,10 @@ void MultiMaterialComponent::BindFromSkinnedGltfAsset(
         const char* gltfPath,
         const SkinnedGltfAsset& asset) {
     Clear();
-    if (asset.materials.IsEmpty()) {
+    const Array<MeshSubmesh>* submeshes =
+            asset.mesh ? &asset.mesh->GetSubmeshes() : nullptr;
+    const std::size_t required = RequiredGltfMaterialSlotCount(asset.materials, submeshes);
+    if (required == 0) {
         if (asset.PrimaryMaterial().HasPresentationContent()) {
             slots.Resize(1);
             asset.PrimaryMaterial().ApplyTo(slots[0]);
@@ -143,7 +184,7 @@ void MultiMaterialComponent::BindFromSkinnedGltfAsset(
         return;
     }
 
-    PopulateFromSkinnedGltfAsset(asset);
+    FillMaterialSlots(slots, asset.materials, required, asset.PrimaryMaterial());
     SetVariantNames(asset.materialVariantNames);
 
     if (gltfPath == nullptr || gltfPath[0] == '\0') {
@@ -163,7 +204,10 @@ void MultiMaterialComponent::BindFromGltfAsset(
         const char* gltfPath,
         const GltfAsset& asset) {
     Clear();
-    if (asset.materials.IsEmpty()) {
+    const Array<MeshSubmesh>* submeshes =
+            asset.mesh ? &asset.mesh->GetSubmeshes() : nullptr;
+    const std::size_t required = RequiredGltfMaterialSlotCount(asset.materials, submeshes);
+    if (required == 0) {
         if (asset.PrimaryMaterial().HasPresentationContent()) {
             slots.Resize(1);
             asset.PrimaryMaterial().ApplyTo(slots[0]);
@@ -171,7 +215,7 @@ void MultiMaterialComponent::BindFromGltfAsset(
         return;
     }
 
-    PopulateFromGltfAsset(asset);
+    FillMaterialSlots(slots, asset.materials, required, asset.PrimaryMaterial());
     SetVariantNames(asset.materialVariantNames);
 
     if (gltfPath == nullptr || gltfPath[0] == '\0') {

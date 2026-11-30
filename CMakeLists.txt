@@ -565,6 +565,7 @@ set(SPARK_ENGINE_DEMO_SOURCES
         src/spark/demo/GameFlow2DProductPathDemo.cpp
         src/spark/demo/FoliageWindDemo.cpp
         src/spark/demo/GrassFieldTerrainDemo.cpp
+        src/spark/demo/SkinnedMultiMaterial3DDemo.cpp
         src/spark/demo/CharacterCameraDemo.cpp
         src/spark/demo/BroadPhase2DDemo.cpp
         src/spark/demo/Platformer2DDemo.cpp
@@ -954,6 +955,8 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/submit/LitScene.cpp
         src/spark/scene/submit/LitSceneSubmitter.cpp
         src/spark/scene/submit/SceneDrawListSorter.cpp
+        src/spark/scene/submit/SceneSkinnedDrawPalette.cpp
+        src/spark/scene/submit/SceneSkinnedDrawPalette.cpp
         src/spark/scene/submit/MeshInstancedSceneCollector.cpp
         src/spark/scene/submit/SceneMeshInstancedShadowCast.cpp
         src/spark/scene/lod/MeshLodSelector.cpp

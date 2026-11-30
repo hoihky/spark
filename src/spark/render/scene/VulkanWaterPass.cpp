@@ -279,7 +279,7 @@ void VulkanWaterPass::Record(
     meshBindings.customDrawPacked = &waterCustomPacked;
 
     const VkDeviceSize vbOffset = 0;
-    SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
+    SceneMeshBindState meshBindState{};
     WaterPushConstants push{};
     VkPipeline boundPipeline = VK_NULL_HANDLE;
 
@@ -302,19 +302,7 @@ void VulkanWaterPass::Record(
             boundPipeline = drawPipeline;
         }
 
-        if (range.binding == SceneMeshGeometryBinding::StaticScene) {
-            if (bound != SceneMeshGeometryBinding::StaticScene) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &meshBindings.staticVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, meshBindings.staticIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::StaticScene;
-            }
-        } else if (range.binding == SceneMeshGeometryBinding::CustomDynamic) {
-            if (bound != SceneMeshGeometryBinding::CustomDynamic) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &meshBindings.customVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, meshBindings.customIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::CustomDynamic;
-            }
-        }
+        BindSceneMeshBuffersForDraw(commandBuffer, range, meshBindings, meshBindState, vbOffset);
 
         VulkanSceneApplyRasterState(commandBuffer, d, SceneSkyMode::None);
 

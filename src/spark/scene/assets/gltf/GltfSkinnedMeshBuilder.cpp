@@ -36,7 +36,7 @@ GltfMeshBuildOutcome GltfSkinnedMeshBuilder::AppendSkinnedPrimitive(
     GltfMeshBuildOutcome outcome{};
     if (prim == nullptr || prim->type != cgltf_primitive_type_triangles) {
         outcome.ok = false;
-        outcome.errorMessage = Utf8String("Unsupported skinned glTF primitive");
+        outcome.skipped = true;
         return outcome;
     }
 
@@ -50,7 +50,7 @@ GltfMeshBuildOutcome GltfSkinnedMeshBuilder::AppendSkinnedPrimitive(
     }
     if (!decoded.primitive.HasSkinning()) {
         outcome.ok = false;
-        outcome.errorMessage = Utf8String("Skinned glTF primitive is missing JOINTS_0 / WEIGHTS_0");
+        outcome.skipped = true;
         return outcome;
     }
     if (decoded.primitive.positions.IsEmpty()) {
@@ -196,6 +196,9 @@ GltfMeshBuildOutcome GltfSkinnedMeshBuilder::BuildFromCgltfMesh(
                 outHadTangents,
                 outMesh);
         if (!primitiveOutcome.ok) {
+            if (primitiveOutcome.skipped) {
+                continue;
+            }
             return primitiveOutcome;
         }
     }

@@ -1,5 +1,11 @@
 #include <gtest/gtest.h>
 
+#include <cmath>
+
+#include "spark/core/Array.hpp"
+#include "spark/core/SharedPtr.hpp"
+#include "spark/core/Utf8String.hpp"
+#include "spark/scene/mesh/SkinnedMesh.hpp"
 #include "spark/engine/SceneRenderParams.hpp"
 #include "spark/math/Matrix4.hpp"
 #include "spark/math/Vector3.hpp"
@@ -130,4 +136,116 @@ TEST(SceneDrawListSorterTest, StableSortTilemapsByLayerAndWorldY) {
     ASSERT_EQ(draws.GetSize(), 2U);
     EXPECT_EQ(draws[0].sortingLayerOrder, 0);
     EXPECT_EQ(draws[1].sortingLayerOrder, 5);
+}
+
+namespace {
+
+void MarkTestPalette(Spark::Array<Spark::Matrix4>& palette, const float marker) {
+    palette.Resize(4);
+    for (std::size_t ji = 0; ji < palette.GetSize(); ++ji) {
+        palette[ji] = Spark::Matrix4::Identity;
+        palette[ji].m[0] = marker;
+    }
+}
+
+}  // namespace
+
+TEST(SceneDrawListSorterTest, StableSortPreservesSkinnedJointPalettes) {
+    Spark::Array<Spark::SceneDrawItem> draws;
+    for (std::uint32_t si = 0; si < 59U; ++si) {
+        Spark::SceneDrawItem item{};
+        item.mesh = Spark::SceneMeshSlot::Custom;
+        item.drawableSort.sortingLayerOrder = static_cast<std::int16_t>(si % 7);
+        item.drawableSort.sortingOrder = static_cast<std::int16_t>(59 - si);
+        item.submeshIndex = si;
+        MarkTestPalette(item.jointPalette, 10.0F + static_cast<float>(si) * 0.001F);
+        draws.PushBack(item);
+    }
+    Spark::SceneDrawItem fox{};
+    fox.mesh = Spark::SceneMeshSlot::Custom;
+    fox.drawableSort.sortingLayerOrder = 3;
+    fox.drawableSort.sortingOrder = 0;
+    fox.submeshIndex = 0;
+    MarkTestPalette(fox.jointPalette, 99.0F);
+    draws.PushBack(fox);
+
+    Spark::SceneDrawListSorter::StableSortOpaqueDraws(draws);
+
+    std::size_t brainStemDraws = 0;
+    std::size_t foxDraws = 0;
+    for (std::size_t di = 0; di < draws.GetSize(); ++di) {
+        const Spark::SceneDrawItem& draw = draws[di];
+        ASSERT_FALSE(draw.jointPalette.IsEmpty());
+        if (std::fabs(draw.jointPalette[0].m[0] - 99.0F) < 1.0e-3F) {
+            ++foxDraws;
+            continue;
+        }
+        ++brainStemDraws;
+        const float expected = 10.0F + static_cast<float>(draw.submeshIndex) * 0.001F;
+        EXPECT_NEAR(draw.jointPalette[0].m[0], expected, 1.0e-4F);
+    }
+    EXPECT_EQ(brainStemDraws, 59U);
+    EXPECT_EQ(foxDraws, 1U);
+}
+
+TEST(SceneDrawListSorterTest, ReplicateSkinnedJointPalettesPerInstance_RepairsClearedSubmeshPalettes) {
+    Spark::Array<Spark::SceneDrawItem> draws;
+    Spark::SharedPtr<Spark::SkinnedMesh> mesh = Spark::MakeShared<Spark::SkinnedMesh>(Spark::Utf8String("test_mesh"));
+    Spark::Matrix4 model = Spark::Matrix4::Identity;
+    model.m[12] = 1.0F;
+
+    for (std::uint32_t si = 0; si < 59U; ++si) {
+        Spark::SceneDrawItem item{};
+        item.mesh = Spark::SceneMeshSlot::Custom;
+        item.skinnedMesh = mesh;
+        item.model = model;
+        item.submeshIndex = si;
+        MarkTestPalette(item.jointPalette, 42.0F);
+        draws.PushBack(item);
+    }
+
+    Spark::SceneDrawItem fox{};
+    fox.mesh = Spark::SceneMeshSlot::Custom;
+    fox.skinnedMesh = Spark::MakeShared<Spark::SkinnedMesh>(Spark::Utf8String("fox"));
+    MarkTestPalette(fox.jointPalette, 99.0F);
+    draws.PushBack(fox);
+
+    Spark::SceneDrawListSorter::StableSortOpaqueDraws(draws);
+
+    for (std::size_t di = 0; di < draws.GetSize(); ++di) {
+        if (draws[di].skinnedMesh.Get() != mesh.Get()) {
+            continue;
+        }
+        if (di % 3U == 1U) {
+            draws[di].jointPalette.Clear();
+        }
+    }
+
+    Spark::SceneDrawListSorter::ReplicateSkinnedJointPalettesPerInstance(draws);
+
+    for (std::size_t di = 0; di < draws.GetSize(); ++di) {
+        const Spark::SceneDrawItem& draw = draws[di];
+        if (draw.skinnedMesh.Get() != mesh.Get()) {
+            continue;
+        }
+        ASSERT_FALSE(draw.jointPalette.IsEmpty());
+        EXPECT_NEAR(draw.jointPalette[0].m[0], 42.0F, 1.0e-4F);
+    }
+}
+
+TEST(SceneDrawListSorterTest, ArrayGrowthPreservesSkinnedJointPalettes) {
+    Spark::Array<Spark::SceneDrawItem> draws;
+    draws.Reserve(8);
+    for (std::uint32_t si = 0; si < 64U; ++si) {
+        Spark::SceneDrawItem item{};
+        item.submeshIndex = si;
+        MarkTestPalette(item.jointPalette, 20.0F + static_cast<float>(si));
+        draws.PushBack(item);
+    }
+
+    for (std::size_t di = 0; di < draws.GetSize(); ++di) {
+        ASSERT_FALSE(draws[di].jointPalette.IsEmpty());
+        const float expected = 20.0F + static_cast<float>(draws[di].submeshIndex);
+        EXPECT_NEAR(draws[di].jointPalette[0].m[0], expected, 1.0e-4F);
+    }
 }

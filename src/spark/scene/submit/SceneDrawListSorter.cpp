@@ -1,7 +1,11 @@
 #include "spark/scene/submit/SceneDrawListSorter.hpp"
 
+#include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
+
 #include "spark/ecs/GameObject.hpp"
 #include "spark/math/Matrix4.hpp"
+
+#include <cmath>
 #include "spark/scene/submit/SceneSubmit.hpp"
 #include "spark/scene/submit/detail/SceneSubmitDetail.hpp"
 #include "spark/ecs/components/rendering/BlendModeComponent.hpp"
@@ -12,6 +16,11 @@
 namespace Spark {
 
 namespace {
+
+/** SceneDrawItem move-assign steals <c>jointPalette</c>; sort must copy. */
+[[nodiscard]] SceneDrawItem CopySceneDrawItem(const SceneDrawItem& item) noexcept {
+    return SceneDrawItem(item);
+}
 
 int DrawSortLayer(SceneMeshSlot slot) {
     switch (slot) {
@@ -48,13 +57,13 @@ void SortTransparentBackToFront(
     };
     const std::size_t n = items.GetSize();
     for (std::size_t i = 1; i < n; ++i) {
-        SceneDrawItem key = items[i];
+        SceneDrawItem key = CopySceneDrawItem(items[i]);
         std::size_t j = i;
         while (j > 0 && fartherFirst(items[j - 1], key)) {
-            items[j] = items[j - 1];
+            items[j] = CopySceneDrawItem(items[j - 1]);
             --j;
         }
-        items[j] = key;
+        items[j] = CopySceneDrawItem(key);
     }
 }
 
@@ -81,13 +90,73 @@ int SceneDrawListSorter::OpaqueDrawSortKey(const SceneDrawItem& item) noexcept {
 void SceneDrawListSorter::StableSortOpaqueDraws(Array<SceneDrawItem>& items) noexcept {
     const std::size_t n = items.GetSize();
     for (std::size_t i = 1; i < n; ++i) {
-        SceneDrawItem key = items[i];
+        SceneDrawItem key = CopySceneDrawItem(items[i]);
         std::size_t j = i;
         while (j > 0 && OpaqueDrawSortKey(items[j - 1]) > OpaqueDrawSortKey(key)) {
-            items[j] = items[j - 1];
+            items[j] = CopySceneDrawItem(items[j - 1]);
             --j;
         }
-        items[j] = key;
+        items[j] = CopySceneDrawItem(key);
+    }
+}
+
+void SceneDrawListSorter::ReplicateSkinnedJointPalettesPerInstance(Array<SceneDrawItem>& items) noexcept {
+    const std::size_t n = items.GetSize();
+    for (std::size_t i = 0; i < n; ++i) {
+        SceneDrawItem& anchor = items[i];
+        if (!anchor.skinnedMesh) {
+            continue;
+        }
+
+        const Array<Matrix4>* bestPalette = nullptr;
+        std::size_t bestJointCount = 0;
+        for (std::size_t j = 0; j < n; ++j) {
+            if (!SceneSkinnedDrawPalette::SameSkinnedDrawInstance(anchor, items[j])) {
+                continue;
+            }
+            const Array<Matrix4>* candidate = nullptr;
+            if (items[j].jointPaletteShared && !items[j].jointPaletteShared->IsEmpty()) {
+                candidate = items[j].jointPaletteShared.Get();
+            } else if (!items[j].jointPalette.IsEmpty()) {
+                candidate = &items[j].jointPalette;
+            }
+            if (candidate == nullptr) {
+                continue;
+            }
+            const std::size_t jc = candidate->GetSize();
+            if (jc > bestJointCount) {
+                bestJointCount = jc;
+                bestPalette = candidate;
+            }
+        }
+        if (bestPalette == nullptr || bestPalette->IsEmpty()) {
+            continue;
+        }
+
+        const SceneDrawItem* bestItem = nullptr;
+        for (std::size_t j = 0; j < n; ++j) {
+            if (!SceneSkinnedDrawPalette::SameSkinnedDrawInstance(anchor, items[j])) {
+                continue;
+            }
+            if (items[j].jointPalette.GetSize() == bestJointCount && !items[j].jointPalette.IsEmpty()) {
+                bestItem = &items[j];
+                break;
+            }
+        }
+
+        for (std::size_t j = 0; j < n; ++j) {
+            if (!SceneSkinnedDrawPalette::SameSkinnedDrawInstance(anchor, items[j])) {
+                continue;
+            }
+            if (items[j].jointPalette.IsEmpty() || items[j].jointPalette.GetSize() < bestJointCount) {
+                items[j].jointPalette = *bestPalette;
+            }
+            if (bestItem != nullptr && bestItem->jointPaletteShared) {
+                items[j].jointPaletteShared = bestItem->jointPaletteShared;
+            } else if (!items[j].jointPalette.IsEmpty()) {
+                SceneSkinnedDrawPalette::AttachSharedStorage(items[j]);
+            }
+        }
     }
 }
 

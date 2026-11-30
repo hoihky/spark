@@ -1,5 +1,7 @@
 #include "spark/scene/submit/SceneMeshSubmitCollectors.hpp"
 
+#include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
+
 #include "spark/animation/Skeleton.hpp"
 #include "spark/ecs/GameObject.hpp"
 #include "spark/ecs/components/animation/AnimatorComponent.hpp"
@@ -159,7 +161,7 @@ void SkinnedDrawableSubmitCollector::OnSkinnedDrawable(
     baseItem.model = world;
     baseItem.mesh = SceneMeshSlot::Custom;
     baseItem.skinnedMesh = resolved.skinnedMesh;
-    baseItem.albedo = {0.9F, 0.88F, 0.82F};
+    baseItem.albedo = multiMat != nullptr ? Vector3::One : Vector3{0.9F, 0.88F, 0.82F};
     baseItem.textureLayer = -1;
     baseItem.metallic = 0.0F;
     baseItem.roughness = 0.5F;
@@ -168,6 +170,7 @@ void SkinnedDrawableSubmitCollector::OnSkinnedDrawable(
     if (baseItem.jointPalette.IsEmpty()) {
         return;
     }
+    SceneSkinnedDrawPalette::AttachSharedStorage(baseItem);
     baseItem.shadowFlags = defaultShadowFlags;
     if (object != nullptr) {
         DrawableSortResolver::ApplyToSceneDrawItem(*object, baseItem, 0);

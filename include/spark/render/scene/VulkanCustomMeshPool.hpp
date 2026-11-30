@@ -55,6 +55,12 @@ public:
 
     [[nodiscard]] CustomMeshGpuSlice TryGetRigidMeshSlice(const Mesh* mesh) const noexcept;
 
+    struct SkinnedMeshBindings {
+        VkBuffer vertexBuffer = VK_NULL_HANDLE;
+        VkBuffer indexBuffer = VK_NULL_HANDLE;
+    };
+    [[nodiscard]] SkinnedMeshBindings TryGetSkinnedMeshBindings(const SkinnedMesh* mesh) const noexcept;
+
 private:
     struct BufferSet {
         VkBuffer vertexBuffer = VK_NULL_HANDLE;
@@ -63,6 +69,14 @@ private:
         VkDeviceMemory indexMemory = VK_NULL_HANDLE;
         VkDeviceSize vertexCapacityBytes = 0;
         VkDeviceSize indexCapacityBytes = 0;
+    };
+
+    struct SkinnedMeshGpuPack {
+        BufferSet buffers{};
+        Array<float> cpuInterleaved;
+        Array<std::uint32_t> cpuIndices;
+        std::uint64_t fingerprint = 0;
+        bool uploadPending = false;
     };
 
     struct RetiredSet {
@@ -80,9 +94,12 @@ private:
             std::uint32_t maxFramesInFlight);
     [[nodiscard]] std::uint64_t ComputeFingerprint(const SceneRenderParams& scene) const;
     void RegisterMeshesFromDraws(const SceneRenderParams& scene);
-    [[nodiscard]] std::uint64_t ComputeKnownFingerprint() const;
-    void PackKnownGeometry(Array<float>& interleaved, Array<std::uint32_t>& indices);
-    void PackSceneGeometry(const SceneRenderParams& scene, Array<float>& interleaved, Array<std::uint32_t>& indices);
+    [[nodiscard]] std::uint64_t ComputeRigidFingerprint() const;
+    void PackRigidKnownGeometry(Array<float>& interleaved, Array<std::uint32_t>& indices);
+    void UpdateSkinnedMeshPacks(const std::uint64_t frameCounter, const std::uint32_t maxFramesInFlight);
+    void RemoveStaleSkinnedMeshPacks(const std::uint64_t frameCounter, const std::uint32_t maxFramesInFlight);
+    void DestroySkinnedMeshPacks(VkDevice device) noexcept;
+    void RecordSkinnedMeshUploads(const VkCommandBuffer commandBuffer);
     [[nodiscard]] CustomMeshGpuSlice ResolveRigidDrawSlice(const SceneDrawItem& draw) const;
     [[nodiscard]] CustomMeshGpuSlice ResolveSkinnedDrawSlice(const SceneDrawItem& draw) const;
 
@@ -105,12 +122,18 @@ private:
     VkDeviceSize pendingVertexBytes = 0;
     VkDeviceSize pendingIndexBytes = 0;
     bool uploadPending = false;
+    Array<float> rigidCpuInterleaved{};
+    Array<std::uint32_t> rigidCpuIndices{};
+    VkDeviceSize lastSkinnedStagingVertexBytes = 0;
+    VkDeviceSize lastSkinnedStagingIndexBytes = 0;
 
     std::uint64_t lastFingerprint = 0;
     Array<const Mesh*> knownRigidMeshes{};
     Array<const SkinnedMesh*> knownSkinnedMeshes{};
     HashMap<const Mesh*, CustomMeshGpuSlice> rigidSlices{};
-    HashMap<const SkinnedMesh*, CustomMeshGpuSlice> skinnedSlices{};
+    HashMap<const SkinnedMesh*, SkinnedMeshGpuPack> skinnedMeshPacks{};
+    /** Stable list of map keys (HashMap has no iterator). */
+    Array<const SkinnedMesh*> skinnedMeshPackKeys{};
 };
 
 }  // namespace Spark

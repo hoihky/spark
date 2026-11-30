@@ -12,6 +12,8 @@ namespace Spark {
 
 struct GltfMeshBuildOutcome {
     bool ok = true;
+    /** When true, <c>ok</c> is false but the primitive was intentionally not merged (e.g. non-triangle). */
+    bool skipped = false;
     Utf8String errorMessage;
 };
 

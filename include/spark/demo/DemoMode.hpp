@@ -41,6 +41,7 @@ enum class DemoMode : std::uint8_t {
     GrassFieldTerrain,
     PhysicsShowcase3D,
     SparkPixShowcase2D,
+    SkinnedMultiMaterial3D,
 #if SPARK_HAS_EDITOR
     SparkEditor,
 #endif

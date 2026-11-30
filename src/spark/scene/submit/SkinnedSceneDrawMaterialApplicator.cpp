@@ -1,5 +1,7 @@
 #include "spark/scene/submit/SkinnedSceneDrawMaterialApplicator.hpp"
 
+#include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
+
 #include "spark/ecs/components/rendering/MaterialComponent.hpp"
 #include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
 #include "spark/scene/mesh/MeshSubmesh.hpp"
@@ -81,6 +83,7 @@ void SkinnedSceneDrawMaterialApplicator::AppendSkinnedDraws(
         const MultiMaterialComponent* multiMaterial) {
     const Array<MeshSubmesh>& submeshes = mesh.GetSubmeshes();
     if (submeshes.IsEmpty() || multiMaterial == nullptr) {
+        SceneSkinnedDrawPalette::AssignSubmitHandle(renderParams, baseItem);
         SceneDrawItem item = baseItem;
         item.submeshIndex = kSceneDrawFullSubmesh;
         if (material != nullptr) {
@@ -92,8 +95,12 @@ void SkinnedSceneDrawMaterialApplicator::AppendSkinnedDraws(
         return;
     }
 
+    SceneSkinnedDrawPalette::AssignSubmitHandle(renderParams, baseItem);
     for (std::size_t submeshIndex = 0; submeshIndex < submeshes.GetSize(); ++submeshIndex) {
         SceneDrawItem item = baseItem;
+        item.jointPaletteShared = baseItem.jointPaletteShared;
+        item.skinnedPaletteHandle = baseItem.skinnedPaletteHandle;
+        SceneSkinnedDrawPalette::MirrorSharedIntoLocal(item);
         item.submeshIndex = static_cast<std::uint32_t>(submeshIndex);
         const MeshSubmesh& submesh = submeshes[submeshIndex];
         const std::uint32_t materialIndex = submesh.ResolveMaterialIndex(multiMaterial->GetActiveVariantIndex());
@@ -101,6 +108,8 @@ void SkinnedSceneDrawMaterialApplicator::AppendSkinnedDraws(
             ApplySlot(item, multiMaterial->GetSlot(materialIndex));
         } else if (material != nullptr) {
             ApplyMaterial(item, *material);
+        } else if (multiMaterial->GetSlotCount() > 0U) {
+            ApplySlot(item, multiMaterial->GetSlot(0U));
         }
         drawList.PushBack(item);
     }

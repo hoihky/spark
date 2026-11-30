@@ -42,6 +42,8 @@ function(spark_add_physics_tests)
             tests/scene/GltfMeshoptTest.cpp
             tests/scene/GltfSkinnedCompressionTest.cpp
             tests/scene/GltfSkinnedLoadValidationTest.cpp
+            tests/scene/GltfSkinnedMultiPrimitiveTest.cpp
+            tests/scene/BrainStemLitSubmitEndToEndTest.cpp
             tests/scene/SampleAssetCatalogTest.cpp
             tests/scene/GltfVisualParityTest.cpp
             tests/scene/GameplayComponentRoundTripTest.cpp

@@ -44,8 +44,9 @@ void main() {
     if (push.useSkinning != 0) {
         vec4 sp = vec4(0.0);
         mat3 acc = mat3(0.0);
+        float weightSum = 0.0;
         for (int k = 0; k < 4; k++) {
-            float w = inWeights[k];
+            float w = max(inWeights[k], 0.0);
             if (w <= 0.0) {
                 continue;
             }
@@ -56,6 +57,11 @@ void main() {
             mat4 BM = skin.bones[ji];
             sp += w * BM * vec4(inPosition, 1.0);
             acc += w * mat3(BM);
+            weightSum += w;
+        }
+        if (weightSum > 1.0e-6) {
+            sp /= weightSum;
+            acc /= weightSum;
         }
         vec3 nLin = acc * inNormal;
         worldNrm = length(nLin) > 1e-5 ? normalize(nLin) : normalize(inNormal);

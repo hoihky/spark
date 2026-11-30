@@ -14,6 +14,7 @@
 #include "spark/render/ui/VulkanScreenUiClip.hpp"
 #include "spark/scene/material/MaterialGltfExtensions.hpp"
 #include "spark/scene/material/MaterialUvMap.hpp"
+#include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -68,6 +69,41 @@ void FillMaterialExtensionPush(
     push.iridescenceThicknessMax = ext.iridescenceThicknessMax;
 }
 
+void UploadDrawSkinPalette(
+        const Spark::SceneDrawItem& draw,
+        const Spark::SceneRenderParams* sceneParams,
+        const Spark::Array<Spark::SceneDrawItem>& sceneDraws,
+        const std::size_t frameIndex,
+        Spark::Array<void*>* skinSsboMapped,
+        const std::uint32_t maxSkinJoints,
+        Spark::VulkanSceneOpaquePass::ModelPushConstants& push) noexcept {
+    push.useSkinning = 0;
+    push.jointCount = 0;
+    if (skinSsboMapped == nullptr || frameIndex >= skinSsboMapped->GetSize() ||
+        (*skinSsboMapped)[frameIndex] == nullptr || !draw.skinnedMesh) {
+        return;
+    }
+    const Spark::Array<Spark::Matrix4>* palette = nullptr;
+    if (!draw.jointPalette.IsEmpty()) {
+        palette = &draw.jointPalette;
+    } else {
+        palette = Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, sceneParams, sceneDraws);
+    }
+    if (palette == nullptr || palette->IsEmpty()) {
+        return;
+    }
+    const std::uint32_t jc = static_cast<std::uint32_t>(palette->GetSize());
+    if (jc == 0 || jc > maxSkinJoints) {
+        return;
+    }
+    push.useSkinning = 1;
+    push.jointCount = static_cast<std::int32_t>(jc);
+    std::memcpy(
+            (*skinSsboMapped)[frameIndex],
+            palette->GetData(),
+            static_cast<std::size_t>(jc) * sizeof(Spark::Matrix4));
+}
+
 }  // namespace
 
 namespace Spark {
@@ -115,7 +151,7 @@ void VulkanSceneOpaquePass::Record(
 
     bool skyPipelineBound = false;
     ModelPushConstants push{};
-    SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
+    SceneMeshBindState meshBindState{};
 
     for (std::size_t di = 0; di < ctx.scene->draws.GetSize(); ++di) {
         const SceneDrawItem& d = ctx.scene->draws[di];
@@ -139,19 +175,7 @@ void VulkanSceneOpaquePass::Record(
 
         VulkanSceneApplyRasterState(commandBuffer, d, d.skyMode);
 
-        if (range.binding == SceneMeshGeometryBinding::StaticScene) {
-            if (bound != SceneMeshGeometryBinding::StaticScene) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &ctx.meshBindings.staticVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, ctx.meshBindings.staticIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::StaticScene;
-            }
-        } else if (range.binding == SceneMeshGeometryBinding::CustomDynamic) {
-            if (bound != SceneMeshGeometryBinding::CustomDynamic) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &ctx.meshBindings.customVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, ctx.meshBindings.customIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::CustomDynamic;
-            }
-        }
+        BindSceneMeshBuffersForDraw(commandBuffer, range, ctx.meshBindings, meshBindState, vbOffset);
 
         std::memcpy(push.model, d.model.m, sizeof(push.model));
         push.albedo[0] = d.albedo.x;
@@ -178,8 +202,6 @@ void VulkanSceneOpaquePass::Record(
         FillMaterialExtensionPush(push, d.gltfExtensions);
         push.albedoHdrLinear = d.textureIsHdrLinear ? 1 : 0;
         push.normalScale = d.normalScale;
-        push.useSkinning = 0;
-        push.jointCount = 0;
         push.shadingModel = static_cast<std::int32_t>(d.shadingModel);
         push.toonDiffuseBands = std::clamp(d.toonDiffuseBands, 2, 8);
         push.toonRimIntensity = d.toonRimIntensity;
@@ -189,19 +211,14 @@ void VulkanSceneOpaquePass::Record(
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
 
-        if (!d.jointPalette.IsEmpty() && d.skinnedMesh && ctx.skinSsboMapped != nullptr &&
-            ctx.frameIndex < ctx.skinSsboMapped->GetSize() &&
-            (*ctx.skinSsboMapped)[ctx.frameIndex] != nullptr) {
-            const std::uint32_t jc = static_cast<std::uint32_t>(d.jointPalette.GetSize());
-            if (jc > 0 && jc <= ctx.maxSkinJoints) {
-                push.useSkinning = 1;
-                push.jointCount = static_cast<std::int32_t>(jc);
-                std::memcpy(
-                        (*ctx.skinSsboMapped)[ctx.frameIndex],
-                        d.jointPalette.GetData(),
-                        static_cast<std::size_t>(jc) * sizeof(Matrix4));
-            }
-        }
+        UploadDrawSkinPalette(
+                d,
+                ctx.scene,
+                ctx.scene->draws,
+                ctx.frameIndex,
+                ctx.skinSsboMapped,
+                ctx.maxSkinJoints,
+                push);
 
         push.instanceBase = 0;
         vkCmdPushConstants(
@@ -252,7 +269,7 @@ void VulkanSceneOpaquePass::RecordLitMeshDraws(
     meshBindings.customDrawPacked = &customPacked;
 
     ModelPushConstants push{};
-    SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
+    SceneMeshBindState meshBindState{};
 
     for (std::size_t di = 0; di < draws.GetSize(); ++di) {
         const SceneDrawItem& d = draws[di];
@@ -263,19 +280,7 @@ void VulkanSceneOpaquePass::RecordLitMeshDraws(
 
         VulkanSceneApplyRasterState(commandBuffer, d, SceneSkyMode::None);
 
-        if (range.binding == SceneMeshGeometryBinding::StaticScene) {
-            if (bound != SceneMeshGeometryBinding::StaticScene) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &meshBindings.staticVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, meshBindings.staticIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::StaticScene;
-            }
-        } else if (range.binding == SceneMeshGeometryBinding::CustomDynamic) {
-            if (bound != SceneMeshGeometryBinding::CustomDynamic) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &meshBindings.customVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, meshBindings.customIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::CustomDynamic;
-            }
-        }
+        BindSceneMeshBuffersForDraw(commandBuffer, range, meshBindings, meshBindState, vbOffset);
 
         std::memcpy(push.model, d.model.m, sizeof(push.model));
         push.albedo[0] = d.albedo.x;
@@ -302,8 +307,6 @@ void VulkanSceneOpaquePass::RecordLitMeshDraws(
         FillMaterialExtensionPush(push, d.gltfExtensions);
         push.albedoHdrLinear = d.textureIsHdrLinear ? 1 : 0;
         push.normalScale = d.normalScale;
-        push.useSkinning = 0;
-        push.jointCount = 0;
         push.shadingModel = static_cast<std::int32_t>(d.shadingModel);
         push.toonDiffuseBands = std::clamp(d.toonDiffuseBands, 2, 8);
         push.toonRimIntensity = d.toonRimIntensity;
@@ -313,19 +316,14 @@ void VulkanSceneOpaquePass::RecordLitMeshDraws(
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
 
-        if (!d.jointPalette.IsEmpty() && d.skinnedMesh && ctx.skinSsboMapped != nullptr &&
-            ctx.frameIndex < ctx.skinSsboMapped->GetSize() &&
-            (*ctx.skinSsboMapped)[ctx.frameIndex] != nullptr) {
-            const std::uint32_t jc = static_cast<std::uint32_t>(d.jointPalette.GetSize());
-            if (jc > 0 && jc <= ctx.maxSkinJoints) {
-                push.useSkinning = 1;
-                push.jointCount = static_cast<std::int32_t>(jc);
-                std::memcpy(
-                        (*ctx.skinSsboMapped)[ctx.frameIndex],
-                        d.jointPalette.GetData(),
-                        static_cast<std::size_t>(jc) * sizeof(Matrix4));
-            }
-        }
+        UploadDrawSkinPalette(
+                d,
+                ctx.scene,
+                draws,
+                ctx.frameIndex,
+                ctx.skinSsboMapped,
+                ctx.maxSkinJoints,
+                push);
 
         vkCmdPushConstants(
                 commandBuffer,
@@ -376,7 +374,7 @@ void VulkanSceneOpaquePass::RecordTransparent(
     transparentBindings.customDrawPacked = &transparentPacked;
 
     ModelPushConstants push{};
-    SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
+    SceneMeshBindState meshBindState{};
 
     for (std::size_t di = 0; di < ctx.scene->transparentDraws.GetSize(); ++di) {
         const SceneDrawItem& d = ctx.scene->transparentDraws[di];
@@ -391,19 +389,7 @@ void VulkanSceneOpaquePass::RecordTransparent(
 
         VulkanSceneApplyRasterState(commandBuffer, d, d.skyMode);
 
-        if (range.binding == SceneMeshGeometryBinding::StaticScene) {
-            if (bound != SceneMeshGeometryBinding::StaticScene) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &transparentBindings.staticVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, transparentBindings.staticIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::StaticScene;
-            }
-        } else if (range.binding == SceneMeshGeometryBinding::CustomDynamic) {
-            if (bound != SceneMeshGeometryBinding::CustomDynamic) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &transparentBindings.customVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, transparentBindings.customIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::CustomDynamic;
-            }
-        }
+        BindSceneMeshBuffersForDraw(commandBuffer, range, transparentBindings, meshBindState, vbOffset);
 
         std::memcpy(push.model, d.model.m, sizeof(push.model));
         push.albedo[0] = d.albedo.x;
@@ -441,19 +427,14 @@ void VulkanSceneOpaquePass::RecordTransparent(
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
 
-        if (!d.jointPalette.IsEmpty() && d.skinnedMesh && ctx.skinSsboMapped != nullptr &&
-            ctx.frameIndex < ctx.skinSsboMapped->GetSize() &&
-            (*ctx.skinSsboMapped)[ctx.frameIndex] != nullptr) {
-            const std::uint32_t jc = static_cast<std::uint32_t>(d.jointPalette.GetSize());
-            if (jc > 0 && jc <= ctx.maxSkinJoints) {
-                push.useSkinning = 1;
-                push.jointCount = static_cast<std::int32_t>(jc);
-                std::memcpy(
-                        (*ctx.skinSsboMapped)[ctx.frameIndex],
-                        d.jointPalette.GetData(),
-                        static_cast<std::size_t>(jc) * sizeof(Matrix4));
-            }
-        }
+        UploadDrawSkinPalette(
+                d,
+                ctx.scene,
+                ctx.scene->transparentDraws,
+                ctx.frameIndex,
+                ctx.skinSsboMapped,
+                ctx.maxSkinJoints,
+                push);
 
         vkCmdPushConstants(
                 commandBuffer,
@@ -570,7 +551,7 @@ void VulkanSceneOpaquePass::RecordRigidInstancedBatches(
             nullptr);
 
     const VkDeviceSize vbOffset = 0;
-    SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
+    SceneMeshBindState meshBindState{};
 
     for (std::size_t bi = 0; bi < ctx.scene->meshInstancedBatches.GetSize(); ++bi) {
         const SceneMeshInstancedBatch& batch = ctx.scene->meshInstancedBatches[bi];
@@ -601,19 +582,7 @@ void VulkanSceneOpaquePass::RecordRigidInstancedBatches(
             continue;
         }
 
-        if (range.binding == SceneMeshGeometryBinding::StaticScene) {
-            if (bound != SceneMeshGeometryBinding::StaticScene) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &ctx.meshBindings.staticVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, ctx.meshBindings.staticIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::StaticScene;
-            }
-        } else if (range.binding == SceneMeshGeometryBinding::CustomDynamic) {
-            if (bound != SceneMeshGeometryBinding::CustomDynamic) {
-                vkCmdBindVertexBuffers(commandBuffer, 0, 1, &ctx.meshBindings.customVertexBuffer, &vbOffset);
-                vkCmdBindIndexBuffer(commandBuffer, ctx.meshBindings.customIndexBuffer, 0, VK_INDEX_TYPE_UINT32);
-                bound = SceneMeshGeometryBinding::CustomDynamic;
-            }
-        }
+        BindSceneMeshBuffersForDraw(commandBuffer, range, ctx.meshBindings, meshBindState, vbOffset);
 
         VulkanSceneApplyRasterState(commandBuffer, d, d.skyMode);
 

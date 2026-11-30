@@ -35,6 +35,7 @@
 #include "spark/scene/submit/DrawableSortResolver.hpp"
 #include "spark/scene/submit/SceneDrawListSorter.hpp"
 #include "spark/scene/submit/SceneMeshSubmitCollectors.hpp"
+#include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 #include "spark/scene/submit/SceneSpriteTileCull.hpp"
 #include "spark/scene/submit/SceneSubmit.hpp"
 #include "spark/scene/submit/SceneTilemapSubmit.hpp"
@@ -68,6 +69,7 @@ void LitSceneSubmitter::ResetSceneParams(
     params.lightIntensity = lightIntensity;
     params.ambientColor = ambientColor;
 
+    params.skinnedSubmitPalettes.Clear();
     params.draws.Clear();
     params.transparentDraws.Clear();
     params.waterDraws.Clear();
@@ -95,7 +97,7 @@ void LitSceneSubmitter::ResetSceneParams(
     params.meshInstances.Clear();
     params.uiFont = world.GetUiFont();
     params.uiBoldFont = world.GetUiBoldFont();
-    params.draws.Reserve(32);
+    params.draws.Reserve(128);
 }
 
 void LitSceneSubmitter::AdvanceTimeOfDay(GameWorld& world, const float sceneTimeSeconds) {
@@ -210,7 +212,7 @@ void LitSceneSubmitter::CollectMeshDraws(
         const std::int32_t defaultShadowFlags,
         const Scene* sceneForCulling) const {
     Array<SceneDrawItem> drawList;
-    drawList.Reserve(48);
+    drawList.Reserve(128);
 
     const bool skiesSubmittedOutsideCull = (sceneForCulling != nullptr);
     if (sceneForCulling != nullptr) {
@@ -273,7 +275,10 @@ void LitSceneSubmitter::CollectMeshDraws(
     DispatchSkinnedDrawableFrustumCull(world, viewProjection, skinnedPartition, skinnedCollector);
 
     SceneDrawListSorter::StableSortOpaqueDraws(drawList);
+    SceneDrawListSorter::ReplicateSkinnedJointPalettesPerInstance(drawList);
     SceneDrawListSorter::PartitionIntoSceneParams(drawList, params, cameraPositionWorld);
+    SceneDrawListSorter::ReplicateSkinnedJointPalettesPerInstance(params.draws);
+    SceneSkinnedDrawPalette::FinalizeSkinnedPalettesForGpu(params);
 
     SceneWaterSubmit waterSubmit{};
     waterSubmit.SubmitFromWorld(

@@ -16,6 +16,7 @@
 #include "spark/demo/GameFlow2DProductPathDemo.hpp"
 #include "spark/demo/FoliageWindDemo.hpp"
 #include "spark/demo/GrassFieldTerrainDemo.hpp"
+#include "spark/demo/SkinnedMultiMaterial3DDemo.hpp"
 #include "spark/demo/TerrainDemo.hpp"
 #include "spark/demo/CharacterCameraDemo.hpp"
 #include "spark/demo/Tetris2DDemo.hpp"
@@ -307,6 +308,11 @@ public:
             if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
                 ReturnToMenu(context);
             }
+        } else if (mode == DemoMode::SkinnedMultiMaterial3D) {
+            skinnedMultiMaterial3DDemo.Simulate(timing, context);
+            if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
+                ReturnToMenu(context);
+            }
 #if SPARK_HAS_EDITOR
         } else if (mode == DemoMode::SparkEditor) {
             sparkEditorDemo.Simulate(timing, GetScene(), context);
@@ -381,6 +387,8 @@ public:
             foliageWindDemo.Render(GetScene(), GetWorld(), context);
         } else if (mode == DemoMode::GrassFieldTerrain) {
             grassFieldTerrainDemo.Render(GetScene(), GetWorld(), context);
+        } else if (mode == DemoMode::SkinnedMultiMaterial3D) {
+            skinnedMultiMaterial3DDemo.Render(GetScene(), GetWorld(), context);
 #if SPARK_HAS_EDITOR
         } else if (mode == DemoMode::SparkEditor) {
             sparkEditorDemo.Render(GetScene(), context);
@@ -617,6 +625,16 @@ public:
             grassFieldTerrainDemoLoaded = true;
         }
         mode = DemoMode::GrassFieldTerrain;
+        context.GetInput().SetCursorCaptured(true);
+    }
+
+    void EnterSkinnedMultiMaterial3DDemo(IEngineContext& context) {
+        UnloadAllActiveDemos(context);
+        if (!skinnedMultiMaterial3DDemoLoaded) {
+            skinnedMultiMaterial3DDemo.Load(GetWorld(), context);
+            skinnedMultiMaterial3DDemoLoaded = true;
+        }
+        mode = DemoMode::SkinnedMultiMaterial3D;
         context.GetInput().SetCursorCaptured(true);
     }
 
@@ -916,6 +934,10 @@ private:
             grassFieldTerrainDemo.Unload(GetWorld());
             grassFieldTerrainDemoLoaded = false;
         }
+        if (skinnedMultiMaterial3DDemoLoaded) {
+            skinnedMultiMaterial3DDemo.Unload(GetWorld());
+            skinnedMultiMaterial3DDemoLoaded = false;
+        }
 #if SPARK_HAS_EDITOR
         if (sparkEditorDemoLoaded) {
             sparkEditorDemo.Unload(GetScene());
@@ -975,6 +997,7 @@ private:
                 &ShellGame::EnterGrassFieldTerrainDemo,
                 &ShellGame::EnterPhysicsShowcase3DDemo,
                 &ShellGame::EnterSparkPixShowcase2DDemo,
+                &ShellGame::EnterSkinnedMultiMaterial3DDemo,
 #if SPARK_HAS_EDITOR
                 &ShellGame::EnterSparkEditorDemo,
 #endif
@@ -1187,6 +1210,8 @@ private:
     bool foliageWindDemoLoaded = false;
     GrassFieldTerrainDemo grassFieldTerrainDemo{};
     bool grassFieldTerrainDemoLoaded = false;
+    SkinnedMultiMaterial3DDemo skinnedMultiMaterial3DDemo{};
+    bool skinnedMultiMaterial3DDemoLoaded = false;
 #if SPARK_HAS_EDITOR
     SparkEditorDemo sparkEditorDemo{};
     bool sparkEditorDemoLoaded = false;

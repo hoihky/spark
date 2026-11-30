@@ -192,6 +192,7 @@ bool TryLoadSkinnedCharacterFromGltf(
         Quaternion* outBindUpAlignment,
         float* outBindFacingYawOffset,
         Array<GltfMaterialDesc>* outMaterials,
+        Array<Utf8String>* outMaterialVariantNames,
         Utf8String* outError) {
     auto setError = [&](const char* msg) {
         if (outError != nullptr) {
@@ -321,6 +322,10 @@ bool TryLoadSkinnedCharacterFromGltf(
         if (outBaseColor != nullptr) {
             *outBaseColor = material.baseColor;
         }
+    }
+
+    if (outMaterialVariantNames != nullptr) {
+        GltfMaterialLoader::LoadVariantNames(data, *outMaterialVariantNames);
     }
 
     if (outWalkClipIndex != nullptr && !outSkeleton.clipNames.IsEmpty()) {

@@ -223,6 +223,13 @@ struct SceneDrawItem {
     std::uint32_t submeshIndex = kSceneDrawFullSubmesh;
     /** Joint matrices for skinning: skinMatrix[j] = worldJoint[j] * invBind[j]; size == skeleton joint count. */
     Array<Matrix4> jointPalette{};
+    /**
+     * When set, all submesh draws for one skinned instance reference the same palette (stable across sort / array
+     * reallocate). GPU upload uses <c>SceneSkinnedDrawPalette::ResolveForDraw</c>.
+     */
+    SharedPtr<Array<Matrix4>> jointPaletteShared{};
+    /** Index into <c>SceneRenderParams::skinnedSubmitPalettes</c>; authoritative palette for GPU upload. */
+    std::uint32_t skinnedPaletteHandle = ~0u;
     /** Physically based material parameters (GGX + Fresnel in shader). */
     float metallic = 0.0F;
     float roughness = 0.45F;
@@ -267,6 +274,21 @@ struct SceneDrawItem {
     MaterialUvMap iridescenceThicknessUv{};
     float normalScale = 1.0F;
     MaterialGltfExtensions gltfExtensions{};
+
+    SceneDrawItem() = default;
+    SceneDrawItem(const SceneDrawItem&) = default;
+    SceneDrawItem& operator=(const SceneDrawItem&) = default;
+
+    /** Array reallocate / stable-sort use move; jointPalette must not be stolen (multi-submesh skinned). */
+    SceneDrawItem(SceneDrawItem&& other) noexcept
+        : SceneDrawItem(static_cast<const SceneDrawItem&>(other)) {}
+
+    SceneDrawItem& operator=(SceneDrawItem&& other) noexcept {
+        if (this != &other) {
+            *this = static_cast<const SceneDrawItem&>(other);
+        }
+        return *this;
+    }
 };
 
 #define SPARK_SCENE_DRAW_ITEM_COMPLETE 1
@@ -375,11 +397,14 @@ struct ScreenTextDraw {
  * (world +Y up; framebuffer Y still increases downward for screenRects / screenTexts).
  */
 struct SceneRenderParams {
+    static constexpr std::uint32_t kInvalidSkinnedPaletteHandle = UINT32_MAX;
     static constexpr std::uint32_t MaxSceneTextures = 64;
     /** Must match GPU clustered lights SSBO capacity. */
     static constexpr std::uint32_t MaxPointLights = 256;
 
     Matrix4 viewProjection{};
+    /** One entry per skinned character submit (shared by all submesh draws of that instance). */
+    Array<SharedPtr<Array<Matrix4>>> skinnedSubmitPalettes;
     Array<SceneDrawItem> draws;
     /** Alpha-blended lit meshes (after opaque <c>draws</c>, before sprites). */
     Array<SceneDrawItem> transparentDraws;

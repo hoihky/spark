@@ -341,6 +341,7 @@ void VulkanRenderer::RecordSceneCommandBuffer(
                                 .cubeVertexOffset = cubeVertexOffset,
                                 .planeVertexOffset = planeVertexOffset,
                                 .customDrawPacked = &customDrawPacked,
+                                .customMeshPool = &customMeshPool,
                         },
                 .skinSsboMapped = &sceneDescriptors.SkinSsboMapped(),
                 .maxSkinJoints = VulkanSceneDescriptors::kMaxSkinJoints,
@@ -406,6 +407,7 @@ void VulkanRenderer::RecordSceneCommandBuffer(
                                     .cubeVertexOffset = cubeVertexOffset,
                                     .planeVertexOffset = planeVertexOffset,
                                     .customDrawPacked = &customDrawPackedWater,
+                                    .customMeshPool = &customMeshPool,
                             },
             };
             waterPass.Record(commandBuffer, waterCtx, customDrawPackedWater);

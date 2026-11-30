@@ -3,6 +3,7 @@
 #include "spark/config.hpp"
 #include "spark/ecs/GameObject.hpp"
 #include "spark/ecs/components/rendering/MaterialComponent.hpp"
+#include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
 #include "spark/ecs/components/rendering/SkinnedMeshComponent.hpp"
 #include "spark/engine/SceneRenderParams.hpp"
 #include "spark/scene/assets/gltf/SkinnedGltfMaterialPresenter.hpp"
@@ -61,4 +62,29 @@ TEST(SkinnedGltfPbrTest, PresenterAndApplicatorBindSkinnedMaterials) {
     if (material->GetMetallicRoughnessTexture()) {
         EXPECT_GE(item.metallicRoughnessMapLayer, 0);
     }
+}
+
+TEST(SkinnedGltfPbrTest, MultiPrimitiveSkinnedMeshUsesMultiMaterialPresenter) {
+    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    path.AppendUtf8("/models/BrainStem.glb");
+    if (!IsRegularFile(path.CStr())) {
+        GTEST_SKIP() << "BrainStem.glb not available";
+    }
+
+    Spark::GameWorld world{};
+    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(path.CStr());
+    ASSERT_TRUE(static_cast<bool>(asset.mesh));
+    ASSERT_GT(asset.mesh->GetSubmeshes().GetSize(), 1U);
+
+    Spark::GameObject* owner = world.CreateGameObject();
+    ASSERT_NE(owner, nullptr);
+    owner->AddComponent<Spark::SkinnedMeshComponent>(asset.mesh);
+
+    Spark::SkinnedGltfMaterialPresenter presenter{};
+    presenter.PresentOn(*owner, asset, path.CStr());
+
+    const Spark::MultiMaterialComponent* multi = owner->GetComponent<Spark::MultiMaterialComponent>();
+    ASSERT_NE(multi, nullptr);
+    EXPECT_EQ(multi->GetSlotCount(), asset.materials.GetSize());
+    EXPECT_EQ(owner->GetComponent<Spark::MaterialComponent>(), nullptr);
 }

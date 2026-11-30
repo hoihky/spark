@@ -30,8 +30,9 @@ void main() {
 
     if (sp.useSkinning != 0) {
         vec4 spv = vec4(0.0);
+        float weightSum = 0.0;
         for (int k = 0; k < 4; k++) {
-            float w = inWeights[k];
+            float w = max(inWeights[k], 0.0);
             if (w <= 0.0) {
                 continue;
             }
@@ -41,6 +42,10 @@ void main() {
             }
             mat4 BM = skin.bones[ji];
             spv += w * BM * vec4(inPosition, 1.0);
+            weightSum += w;
+        }
+        if (weightSum > 1.0e-6) {
+            spv /= weightSum;
         }
         vec4 wp = sp.model * vec4(spv.xyz, 1.0);
         worldPos = wp.xyz;

@@ -98,7 +98,7 @@ void VulkanCustomMeshPool::DestroyResources(const VkDevice device) {
     uploadPending = false;
     lastFingerprint = 0;
     rigidSlices.Clear();
-    skinnedSlices.Clear();
+    DestroySkinnedMeshPacks(device);
     knownRigidMeshes.Clear();
     knownSkinnedMeshes.Clear();
     physicalDevice = VK_NULL_HANDLE;
@@ -199,7 +199,7 @@ bool VulkanCustomMeshPool::EnsureDeviceCapacity(
 }
 
 std::uint64_t VulkanCustomMeshPool::ComputeFingerprint(const SceneRenderParams& /*scene*/) const {
-    return ComputeKnownFingerprint();
+    return ComputeRigidFingerprint();
 }
 
 void VulkanCustomMeshPool::RegisterMeshesFromDraws(const SceneRenderParams& scene) {
@@ -320,7 +320,27 @@ CustomMeshGpuSlice VulkanCustomMeshPool::TryGetRigidMeshSlice(const Mesh* mesh) 
     return *base;
 }
 
-std::uint64_t VulkanCustomMeshPool::ComputeKnownFingerprint() const {
+namespace {
+
+template<typename T>
+void StableSortPointersByAddress(Array<const T*>& pointers) {
+    const std::size_t n = pointers.GetSize();
+    for (std::size_t i = 1; i < n; ++i) {
+        const T* key = pointers[i];
+        const std::uintptr_t keyAddr = reinterpret_cast<std::uintptr_t>(key);
+        std::size_t j = i;
+        while (j > 0 &&
+               reinterpret_cast<std::uintptr_t>(pointers[j - 1]) > keyAddr) {
+            pointers[j] = pointers[j - 1];
+            --j;
+        }
+        pointers[j] = key;
+    }
+}
+
+}  // namespace
+
+std::uint64_t VulkanCustomMeshPool::ComputeRigidFingerprint() const {
     std::uint64_t h = Fnv64Begin();
     auto mixMesh = [&](const Mesh* p) {
         Fnv64Mix(h, reinterpret_cast<std::uintptr_t>(p));
@@ -330,27 +350,52 @@ std::uint64_t VulkanCustomMeshPool::ComputeKnownFingerprint() const {
             Fnv64Mix(h, static_cast<std::uint64_t>(p->GetGeometryRevision()));
         }
     };
-    auto mixSkinned = [&](const SkinnedMesh* p) {
-        Fnv64Mix(h, reinterpret_cast<std::uintptr_t>(p));
-        if (p != nullptr) {
-            Fnv64Mix(h, static_cast<std::uint64_t>(p->GetVertices().GetSize()));
-            Fnv64Mix(h, static_cast<std::uint64_t>(p->GetIndices().GetSize()));
-        }
-    };
-    for (std::size_t i = 0; i < knownRigidMeshes.GetSize(); ++i) {
-        mixMesh(knownRigidMeshes[i]);
-    }
-    for (std::size_t i = 0; i < knownSkinnedMeshes.GetSize(); ++i) {
-        mixSkinned(knownSkinnedMeshes[i]);
+    Array<const Mesh*> rigidCopy = knownRigidMeshes;
+    StableSortPointersByAddress(rigidCopy);
+    for (std::size_t i = 0; i < rigidCopy.GetSize(); ++i) {
+        mixMesh(rigidCopy[i]);
     }
     return h;
 }
 
-void VulkanCustomMeshPool::PackKnownGeometry(Array<float>& interleaved, Array<std::uint32_t>& meshIndices) {
+namespace {
+
+[[nodiscard]] std::uint64_t SkinnedMeshFingerprint(const SkinnedMesh* mesh) noexcept {
+    std::uint64_t h = Fnv64Begin();
+    Fnv64Mix(h, reinterpret_cast<std::uintptr_t>(mesh));
+    if (mesh != nullptr) {
+        Fnv64Mix(h, static_cast<std::uint64_t>(mesh->GetVertices().GetSize()));
+        Fnv64Mix(h, static_cast<std::uint64_t>(mesh->GetIndices().GetSize()));
+    }
+    return h;
+}
+
+void PackSkinnedMeshCpu(const SkinnedMesh& mesh, Array<float>& interleaved, Array<std::uint32_t>& meshIndices) {
+    interleaved.Clear();
+    meshIndices.Clear();
+    const auto& verts = mesh.GetVertices();
+    const auto& inds = mesh.GetIndices();
+    if (verts.IsEmpty() || inds.IsEmpty()) {
+        return;
+    }
+    const std::uint32_t vBase =
+            static_cast<std::uint32_t>(interleaved.GetSize() / VulkanSceneVertexLayout::kFloatsPerVertex);
+    for (std::size_t vi = 0; vi < verts.GetSize(); ++vi) {
+        VulkanRendererGpu::AppendSkinnedVertexToInterleaved(verts[vi], interleaved);
+    }
+    for (std::size_t ii = 0; ii < inds.GetSize(); ++ii) {
+        meshIndices.PushBack(vBase + inds[ii]);
+    }
+}
+
+}  // namespace
+
+void VulkanCustomMeshPool::PackRigidKnownGeometry(Array<float>& interleaved, Array<std::uint32_t>& meshIndices) {
     interleaved.Clear();
     meshIndices.Clear();
     rigidSlices.Clear();
-    skinnedSlices.Clear();
+
+    StableSortPointersByAddress(knownRigidMeshes);
 
     for (std::size_t ui = 0; ui < knownRigidMeshes.GetSize(); ++ui) {
         const Mesh* mp = knownRigidMeshes[ui];
@@ -374,139 +419,221 @@ void VulkanCustomMeshPool::PackKnownGeometry(Array<float>& interleaved, Array<st
         slice.vertexOffset = 0;
         rigidSlices.Add(mp, slice);
     }
+}
 
-    for (std::size_t ui = 0; ui < knownSkinnedMeshes.GetSize(); ++ui) {
-        const SkinnedMesh* sp = knownSkinnedMeshes[ui];
-        if (sp == nullptr || sp->GetVertices().IsEmpty() || sp->GetIndices().IsEmpty()) {
+void VulkanCustomMeshPool::DestroySkinnedMeshPacks(const VkDevice device) noexcept {
+    if (device == VK_NULL_HANDLE) {
+        skinnedMeshPacks.Clear();
+        skinnedMeshPackKeys.Clear();
+        return;
+    }
+    for (std::size_t i = 0; i < skinnedMeshPackKeys.GetSize(); ++i) {
+        SkinnedMeshGpuPack* pack = skinnedMeshPacks.Find(skinnedMeshPackKeys[i]);
+        if (pack != nullptr) {
+            DestroyBufferSet(pack->buffers, device);
+        }
+    }
+    skinnedMeshPacks.Clear();
+    skinnedMeshPackKeys.Clear();
+}
+
+void VulkanCustomMeshPool::RemoveStaleSkinnedMeshPacks(
+        const std::uint64_t frameCounter,
+        const std::uint32_t maxFramesInFlight) {
+    for (std::size_t i = 0; i < skinnedMeshPackKeys.GetSize();) {
+        const SkinnedMesh* key = skinnedMeshPackKeys[i];
+        bool stillUsed = false;
+        for (std::size_t j = 0; j < knownSkinnedMeshes.GetSize(); ++j) {
+            if (knownSkinnedMeshes[j] == key) {
+                stillUsed = true;
+                break;
+            }
+        }
+        if (stillUsed) {
+            ++i;
             continue;
         }
-        const std::uint32_t vBase =
-                static_cast<std::uint32_t>(interleaved.GetSize() / VulkanSceneVertexLayout::kFloatsPerVertex);
-        const std::uint32_t firstIdx = static_cast<std::uint32_t>(meshIndices.GetSize());
-        const auto& verts = sp->GetVertices();
-        const auto& inds = sp->GetIndices();
-        for (std::size_t vi = 0; vi < verts.GetSize(); ++vi) {
-            VulkanRendererGpu::AppendSkinnedVertexToInterleaved(verts[vi], interleaved);
+        SkinnedMeshGpuPack* pack = skinnedMeshPacks.Find(key);
+        if (pack != nullptr) {
+            QueueRetire(MoveTemp(pack->buffers), frameCounter + static_cast<std::uint64_t>(maxFramesInFlight));
         }
-        for (std::size_t ii = 0; ii < inds.GetSize(); ++ii) {
-            meshIndices.PushBack(vBase + inds[ii]);
-        }
-        CustomMeshGpuSlice slice{};
-        slice.firstIndex = firstIdx;
-        slice.indexCount = static_cast<std::uint32_t>(inds.GetSize());
-        slice.vertexOffset = 0;
-        skinnedSlices.Add(sp, slice);
+        skinnedMeshPacks.Remove(key);
+        skinnedMeshPackKeys[i] = skinnedMeshPackKeys[skinnedMeshPackKeys.GetSize() - 1];
+        skinnedMeshPackKeys.PopBack();
     }
 }
 
-void VulkanCustomMeshPool::PackSceneGeometry(
-        const SceneRenderParams& scene,
-        Array<float>& interleaved,
-        Array<std::uint32_t>& meshIndices) {
-    Array<const Mesh*> uniqueRigid;
-    auto collectRigid = [&](const SceneDrawItem& d) {
-        if (d.mesh != SceneMeshSlot::Custom || d.skinnedMesh || !d.customMesh) {
-            return;
-        }
-        const Mesh* mp = d.customMesh.Get();
-        bool seen = false;
-        for (std::size_t u = 0; u < uniqueRigid.GetSize(); ++u) {
-            if (uniqueRigid[u] == mp) {
-                seen = true;
-                break;
-            }
-        }
-        if (!seen) {
-            uniqueRigid.PushBack(mp);
-        }
-    };
-    for (std::size_t i = 0; i < scene.draws.GetSize(); ++i) {
-        collectRigid(scene.draws[i]);
-    }
-    for (std::size_t i = 0; i < scene.transparentDraws.GetSize(); ++i) {
-        collectRigid(scene.transparentDraws[i]);
-    }
-    for (std::size_t i = 0; i < scene.waterDraws.GetSize(); ++i) {
-        collectRigid(scene.waterDraws[i].item);
-    }
-
-    Array<const SkinnedMesh*> uniqueSkinned;
-    auto collectSkinned = [&](const SceneDrawItem& d) {
-        if (d.mesh != SceneMeshSlot::Custom || !d.skinnedMesh) {
-            return;
-        }
-        const SkinnedMesh* sp = d.skinnedMesh.Get();
-        bool seen = false;
-        for (std::size_t u = 0; u < uniqueSkinned.GetSize(); ++u) {
-            if (uniqueSkinned[u] == sp) {
-                seen = true;
-                break;
-            }
-        }
-        if (!seen) {
-            uniqueSkinned.PushBack(sp);
-        }
-    };
-    for (std::size_t i = 0; i < scene.draws.GetSize(); ++i) {
-        collectSkinned(scene.draws[i]);
-    }
-    for (std::size_t i = 0; i < scene.transparentDraws.GetSize(); ++i) {
-        collectSkinned(scene.transparentDraws[i]);
-    }
-    for (std::size_t i = 0; i < scene.waterDraws.GetSize(); ++i) {
-        collectSkinned(scene.waterDraws[i].item);
-    }
-
-    interleaved.Clear();
-    meshIndices.Clear();
-    rigidSlices.Clear();
-    skinnedSlices.Clear();
-
-    for (std::size_t ui = 0; ui < uniqueRigid.GetSize(); ++ui) {
-        const Mesh* mp = uniqueRigid[ui];
-        if (mp == nullptr || mp->GetVertices().IsEmpty() || mp->GetIndices().IsEmpty()) {
+void VulkanCustomMeshPool::UpdateSkinnedMeshPacks(
+        const std::uint64_t frameCounter,
+        const std::uint32_t maxFramesInFlight) {
+    for (std::size_t si = 0; si < knownSkinnedMeshes.GetSize(); ++si) {
+        const SkinnedMesh* mesh = knownSkinnedMeshes[si];
+        if (mesh == nullptr || mesh->GetVertices().IsEmpty() || mesh->GetIndices().IsEmpty()) {
             continue;
         }
-        const std::uint32_t vBase =
-                static_cast<std::uint32_t>(interleaved.GetSize() / VulkanSceneVertexLayout::kFloatsPerVertex);
-        const std::uint32_t firstIdx = static_cast<std::uint32_t>(meshIndices.GetSize());
-        const auto& verts = mp->GetVertices();
-        const auto& inds = mp->GetIndices();
-        for (std::size_t vi = 0; vi < verts.GetSize(); ++vi) {
-            VulkanRendererGpu::AppendRigidMeshVertexToInterleaved(verts[vi], interleaved);
-        }
-        for (std::size_t ii = 0; ii < inds.GetSize(); ++ii) {
-            meshIndices.PushBack(vBase + inds[ii]);
-        }
-        CustomMeshGpuSlice slice{};
-        slice.firstIndex = firstIdx;
-        slice.indexCount = static_cast<std::uint32_t>(inds.GetSize());
-        slice.vertexOffset = 0;
-        rigidSlices.Add(mp, slice);
-    }
-
-    for (std::size_t ui = 0; ui < uniqueSkinned.GetSize(); ++ui) {
-        const SkinnedMesh* sp = uniqueSkinned[ui];
-        if (sp == nullptr || sp->GetVertices().IsEmpty() || sp->GetIndices().IsEmpty()) {
+        const std::uint64_t fp = SkinnedMeshFingerprint(mesh);
+        SkinnedMeshGpuPack* pack = skinnedMeshPacks.Find(mesh);
+        if (pack != nullptr && pack->fingerprint == fp && pack->buffers.vertexBuffer != VK_NULL_HANDLE &&
+            !pack->uploadPending) {
             continue;
         }
-        const std::uint32_t vBase =
-                static_cast<std::uint32_t>(interleaved.GetSize() / VulkanSceneVertexLayout::kFloatsPerVertex);
-        const std::uint32_t firstIdx = static_cast<std::uint32_t>(meshIndices.GetSize());
-        const auto& verts = sp->GetVertices();
-        const auto& inds = sp->GetIndices();
-        for (std::size_t vi = 0; vi < verts.GetSize(); ++vi) {
-            VulkanRendererGpu::AppendSkinnedVertexToInterleaved(verts[vi], interleaved);
+        const bool isNewPack = pack == nullptr;
+        if (isNewPack) {
+            SkinnedMeshGpuPack created{};
+            skinnedMeshPacks.Add(mesh, MoveTemp(created));
+            skinnedMeshPackKeys.PushBack(mesh);
+            pack = skinnedMeshPacks.Find(mesh);
         }
-        for (std::size_t ii = 0; ii < inds.GetSize(); ++ii) {
-            meshIndices.PushBack(vBase + inds[ii]);
+        if (pack == nullptr) {
+            continue;
         }
-        CustomMeshGpuSlice slice{};
-        slice.firstIndex = firstIdx;
-        slice.indexCount = static_cast<std::uint32_t>(inds.GetSize());
-        slice.vertexOffset = 0;
-        skinnedSlices.Add(sp, slice);
+        if (pack->buffers.vertexBuffer != VK_NULL_HANDLE || pack->buffers.indexBuffer != VK_NULL_HANDLE) {
+            QueueRetire(MoveTemp(pack->buffers), frameCounter + static_cast<std::uint64_t>(maxFramesInFlight));
+        }
+        PackSkinnedMeshCpu(*mesh, pack->cpuInterleaved, pack->cpuIndices);
+        if (pack->cpuInterleaved.IsEmpty() || pack->cpuIndices.IsEmpty()) {
+            pack->fingerprint = 0;
+            pack->uploadPending = false;
+            continue;
+        }
+        const VkDeviceSize vbSize = sizeof(float) * static_cast<std::size_t>(pack->cpuInterleaved.GetSize());
+        const VkDeviceSize ibSize = sizeof(std::uint32_t) * static_cast<std::size_t>(pack->cpuIndices.GetSize());
+        VulkanRendererGpu::CreateBuffer(
+                physicalDevice,
+                device,
+                vbSize,
+                VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+                VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                pack->buffers.vertexBuffer,
+                pack->buffers.vertexMemory);
+        VulkanRendererGpu::CreateBuffer(
+                physicalDevice,
+                device,
+                ibSize,
+                VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+                VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+                pack->buffers.indexBuffer,
+                pack->buffers.indexMemory);
+        pack->buffers.vertexCapacityBytes = vbSize;
+        pack->buffers.indexCapacityBytes = ibSize;
+        pack->fingerprint = fp;
+        pack->uploadPending = true;
     }
+    RemoveStaleSkinnedMeshPacks(frameCounter, maxFramesInFlight);
+}
+
+void VulkanCustomMeshPool::RecordSkinnedMeshUploads(const VkCommandBuffer commandBuffer) {
+    lastSkinnedStagingVertexBytes = 0;
+    lastSkinnedStagingIndexBytes = 0;
+    if (device == VK_NULL_HANDLE || commandBuffer == VK_NULL_HANDLE) {
+        return;
+    }
+
+    VkDeviceSize totalVtxStaging = 0;
+    VkDeviceSize totalIdxStaging = 0;
+    for (std::size_t ki = 0; ki < skinnedMeshPackKeys.GetSize(); ++ki) {
+        const SkinnedMeshGpuPack* packPtr = skinnedMeshPacks.Find(skinnedMeshPackKeys[ki]);
+        if (packPtr == nullptr || !packPtr->uploadPending ||
+            packPtr->buffers.vertexBuffer == VK_NULL_HANDLE ||
+            packPtr->buffers.indexBuffer == VK_NULL_HANDLE) {
+            continue;
+        }
+        const VkDeviceSize vbSize = sizeof(float) * static_cast<std::size_t>(packPtr->cpuInterleaved.GetSize());
+        const VkDeviceSize ibSize = sizeof(std::uint32_t) * static_cast<std::size_t>(packPtr->cpuIndices.GetSize());
+        if (vbSize == 0 || ibSize == 0) {
+            continue;
+        }
+        totalVtxStaging += vbSize;
+        totalIdxStaging += ibSize;
+    }
+    if (totalVtxStaging == 0 && totalIdxStaging == 0) {
+        return;
+    }
+    EnsureStagingCapacity(totalVtxStaging, totalIdxStaging);
+
+    auto* const stagingVtxBytes = static_cast<unsigned char*>(stagingVertexMapped);
+    auto* const stagingIdxBytes = static_cast<unsigned char*>(stagingIndexMapped);
+    VkDeviceSize vtxStagingOffset = 0;
+    VkDeviceSize idxStagingOffset = 0;
+
+    for (std::size_t ki = 0; ki < skinnedMeshPackKeys.GetSize(); ++ki) {
+        SkinnedMeshGpuPack* packPtr = skinnedMeshPacks.Find(skinnedMeshPackKeys[ki]);
+        if (packPtr == nullptr) {
+            continue;
+        }
+        SkinnedMeshGpuPack& pack = *packPtr;
+        if (!pack.uploadPending || pack.buffers.vertexBuffer == VK_NULL_HANDLE ||
+            pack.buffers.indexBuffer == VK_NULL_HANDLE) {
+            continue;
+        }
+        const VkDeviceSize vbSize = sizeof(float) * static_cast<std::size_t>(pack.cpuInterleaved.GetSize());
+        const VkDeviceSize ibSize = sizeof(std::uint32_t) * static_cast<std::size_t>(pack.cpuIndices.GetSize());
+        if (vbSize == 0 || ibSize == 0) {
+            pack.uploadPending = false;
+            continue;
+        }
+        std::memcpy(stagingVtxBytes + vtxStagingOffset, pack.cpuInterleaved.GetData(), static_cast<std::size_t>(vbSize));
+        std::memcpy(stagingIdxBytes + idxStagingOffset, pack.cpuIndices.GetData(), static_cast<std::size_t>(ibSize));
+
+        VkBufferCopy vtxCopy{};
+        vtxCopy.srcOffset = vtxStagingOffset;
+        vtxCopy.size = vbSize;
+        vkCmdCopyBuffer(commandBuffer, stagingVertex, pack.buffers.vertexBuffer, 1, &vtxCopy);
+
+        VkBufferCopy idxCopy{};
+        idxCopy.srcOffset = idxStagingOffset;
+        idxCopy.size = ibSize;
+        vkCmdCopyBuffer(commandBuffer, stagingIndex, pack.buffers.indexBuffer, 1, &idxCopy);
+
+        VkBufferMemoryBarrier barriers[2]{};
+        barriers[0].sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+        barriers[0].srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        barriers[0].dstAccessMask = VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT;
+        barriers[0].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        barriers[0].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        barriers[0].buffer = pack.buffers.vertexBuffer;
+        barriers[0].offset = 0;
+        barriers[0].size = vbSize;
+
+        barriers[1].sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+        barriers[1].srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        barriers[1].dstAccessMask = VK_ACCESS_INDEX_READ_BIT;
+        barriers[1].srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        barriers[1].dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        barriers[1].buffer = pack.buffers.indexBuffer;
+        barriers[1].offset = 0;
+        barriers[1].size = ibSize;
+
+        vkCmdPipelineBarrier(
+                commandBuffer,
+                VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
+                0,
+                0,
+                nullptr,
+                2,
+                barriers,
+                0,
+                nullptr);
+
+        pack.uploadPending = false;
+        vtxStagingOffset += vbSize;
+        idxStagingOffset += ibSize;
+    }
+    lastSkinnedStagingVertexBytes = vtxStagingOffset;
+    lastSkinnedStagingIndexBytes = idxStagingOffset;
+}
+
+VulkanCustomMeshPool::SkinnedMeshBindings VulkanCustomMeshPool::TryGetSkinnedMeshBindings(
+        const SkinnedMesh* mesh) const noexcept {
+    const SkinnedMeshGpuPack* pack = skinnedMeshPacks.Find(mesh);
+    if (pack == nullptr || pack->uploadPending) {
+        return {};
+    }
+    return SkinnedMeshBindings{
+            .vertexBuffer = pack->buffers.vertexBuffer,
+            .indexBuffer = pack->buffers.indexBuffer,
+    };
 }
 
 void VulkanCustomMeshPool::UpdateFromScene(
@@ -525,7 +652,7 @@ void VulkanCustomMeshPool::UpdateFromScene(
             QueueRetire(MoveTemp(active), frameCounter + static_cast<std::uint64_t>(maxFramesInFlight));
         }
         rigidSlices.Clear();
-        skinnedSlices.Clear();
+        RemoveStaleSkinnedMeshPacks(frameCounter, maxFramesInFlight);
         lastFingerprint = 0;
         uploadPending = false;
         pendingVertexBytes = 0;
@@ -533,7 +660,9 @@ void VulkanCustomMeshPool::UpdateFromScene(
         return;
     }
 
-    const std::uint64_t fp = ComputeKnownFingerprint();
+    UpdateSkinnedMeshPacks(frameCounter, maxFramesInFlight);
+
+    const std::uint64_t fp = ComputeRigidFingerprint();
     if (fp == lastFingerprint && active.vertexBuffer != VK_NULL_HANDLE && !uploadPending) {
         return;
     }
@@ -541,7 +670,7 @@ void VulkanCustomMeshPool::UpdateFromScene(
 
     Array<float> interleaved;
     Array<std::uint32_t> meshIndices;
-    PackKnownGeometry(interleaved, meshIndices);
+    PackRigidKnownGeometry(interleaved, meshIndices);
 
     const VkDeviceSize vbSize = sizeof(float) * static_cast<std::size_t>(interleaved.GetSize());
     const VkDeviceSize ibSize = sizeof(std::uint32_t) * static_cast<std::size_t>(meshIndices.GetSize());
@@ -550,7 +679,8 @@ void VulkanCustomMeshPool::UpdateFromScene(
             QueueRetire(MoveTemp(active), frameCounter + static_cast<std::uint64_t>(maxFramesInFlight));
         }
         rigidSlices.Clear();
-        skinnedSlices.Clear();
+        rigidCpuInterleaved.Clear();
+        rigidCpuIndices.Clear();
         lastFingerprint = 0;
         uploadPending = false;
         pendingVertexBytes = 0;
@@ -558,9 +688,8 @@ void VulkanCustomMeshPool::UpdateFromScene(
         return;
     }
 
-    EnsureStagingCapacity(vbSize, ibSize);
-    std::memcpy(stagingVertexMapped, interleaved.GetData(), static_cast<std::size_t>(vbSize));
-    std::memcpy(stagingIndexMapped, meshIndices.GetData(), static_cast<std::size_t>(ibSize));
+    rigidCpuInterleaved = MoveTemp(interleaved);
+    rigidCpuIndices = MoveTemp(meshIndices);
     pendingVertexBytes = vbSize;
     pendingIndexBytes = ibSize;
 
@@ -569,20 +698,36 @@ void VulkanCustomMeshPool::UpdateFromScene(
 }
 
 void VulkanCustomMeshPool::RecordUploads(const VkCommandBuffer commandBuffer) {
+    RecordSkinnedMeshUploads(commandBuffer);
     if (!uploadPending || device == VK_NULL_HANDLE || commandBuffer == VK_NULL_HANDLE) {
         return;
     }
     if (active.vertexBuffer == VK_NULL_HANDLE || active.indexBuffer == VK_NULL_HANDLE ||
-        stagingVertex == VK_NULL_HANDLE || stagingIndex == VK_NULL_HANDLE) {
+        stagingVertex == VK_NULL_HANDLE || stagingIndex == VK_NULL_HANDLE ||
+        rigidCpuInterleaved.IsEmpty() || rigidCpuIndices.IsEmpty()) {
         uploadPending = false;
         return;
     }
 
+    const VkDeviceSize vtxStagingOffset = lastSkinnedStagingVertexBytes;
+    const VkDeviceSize idxStagingOffset = lastSkinnedStagingIndexBytes;
+    EnsureStagingCapacity(vtxStagingOffset + pendingVertexBytes, idxStagingOffset + pendingIndexBytes);
+    std::memcpy(
+            static_cast<unsigned char*>(stagingVertexMapped) + vtxStagingOffset,
+            rigidCpuInterleaved.GetData(),
+            static_cast<std::size_t>(pendingVertexBytes));
+    std::memcpy(
+            static_cast<unsigned char*>(stagingIndexMapped) + idxStagingOffset,
+            rigidCpuIndices.GetData(),
+            static_cast<std::size_t>(pendingIndexBytes));
+
     VkBufferCopy vtxCopy{};
+    vtxCopy.srcOffset = vtxStagingOffset;
     vtxCopy.size = pendingVertexBytes;
     vkCmdCopyBuffer(commandBuffer, stagingVertex, active.vertexBuffer, 1, &vtxCopy);
 
     VkBufferCopy idxCopy{};
+    idxCopy.srcOffset = idxStagingOffset;
     idxCopy.size = pendingIndexBytes;
     vkCmdCopyBuffer(commandBuffer, stagingIndex, active.indexBuffer, 1, &idxCopy);
 
@@ -624,7 +769,8 @@ void VulkanCustomMeshPool::ClearKnownMeshes() noexcept {
     knownRigidMeshes.Clear();
     knownSkinnedMeshes.Clear();
     rigidSlices.Clear();
-    skinnedSlices.Clear();
+    rigidCpuInterleaved.Clear();
+    rigidCpuIndices.Clear();
     lastFingerprint = 0;
 }
 
@@ -713,20 +859,25 @@ CustomMeshGpuSlice VulkanCustomMeshPool::ResolveSkinnedDrawSlice(const SceneDraw
     if (!draw.skinnedMesh) {
         return CustomMeshGpuSlice{};
     }
-    const CustomMeshGpuSlice* base = skinnedSlices.Find(draw.skinnedMesh.Get());
-    if (base == nullptr) {
+    const SkinnedMesh* meshPtr = draw.skinnedMesh.Get();
+    const SkinnedMeshGpuPack* pack = skinnedMeshPacks.Find(meshPtr);
+    if (pack == nullptr || pack->buffers.indexBuffer == VK_NULL_HANDLE || pack->cpuIndices.IsEmpty()) {
         return CustomMeshGpuSlice{};
     }
+    CustomMeshGpuSlice slice{};
+    slice.skinnedMeshBinding = meshPtr;
+    slice.vertexOffset = 0;
+    slice.firstIndex = 0;
+    slice.indexCount = static_cast<std::uint32_t>(pack->cpuIndices.GetSize());
     if (draw.submeshIndex == kSceneDrawFullSubmesh) {
-        return *base;
+        return slice;
     }
     const Array<MeshSubmesh>& submeshes = draw.skinnedMesh->GetSubmeshes();
     if (draw.submeshIndex >= submeshes.GetSize()) {
-        return *base;
+        return slice;
     }
     const MeshSubmesh& sm = submeshes[draw.submeshIndex];
-    CustomMeshGpuSlice slice = *base;
-    slice.firstIndex += sm.indexOffset;
+    slice.firstIndex = sm.indexOffset;
     slice.indexCount = sm.indexCount;
     return slice;
 }

@@ -169,7 +169,7 @@ Add loop mode to AnimatorComponent and stop unconditional fmod looping in Skelet
 | AN3D-M5-03 | **Budget enforcement:** max skinned draws / palette updates per frame (OPEN_WORLD A2) | P1 | [x] |
 | AN3D-M5-04 | **glTF interpolation:** STEP path type for stepped keys | P2 | [ ] |
 | AN3D-M5-05 | **glTF interpolation:** CUBICSPLINE (or document unsupported + exporter preset) | P2 | [ ] |
-| AN3D-M5-06 | **Multi-primitive skinned mesh:** all primitives of skin node merged (material slots later) | P1 | [ ] |
+| AN3D-M5-06 | **Multi-primitive skinned mesh:** all skinned primitives merged; per-primitive submeshes + `MultiMaterialComponent` | P1 | [x] |
 | AN3D-M5-07 | **Skinned glTF PBR:** normal + ORM textures from materials (align with `MaterialComponent`) | P1 | [x] |
 | AN3D-M5-08 | **Morph targets:** load + CPU blend 1–4 shapes (or GPU attribute stream) | P2 | [ ] |
 | AN3D-M5-09 | **Foot IK (v1):** raycast down; adjust ankle/knee with simple two-bone IK | P2 | [x] |

@@ -19,6 +19,13 @@ public:
     [[nodiscard]] static int OpaqueDrawSortKey(const SceneDrawItem& item) noexcept;
 
     static void StableSortOpaqueDraws(Array<SceneDrawItem>& items) noexcept;
+
+    /**
+     * After stable sort (especially when a second skinned character interleaves with multi-submesh draws),
+     * ensures every draw for the same <c>skinnedMesh</c> + <c>model</c> instance copies the largest
+     * non-empty <c>jointPalette</c> in that instance group.
+     */
+    static void ReplicateSkinnedJointPalettesPerInstance(Array<SceneDrawItem>& items) noexcept;
     static void StableSortSprites(Array<SceneSpriteDraw>& items, SceneSpriteSortMode mode) noexcept;
     static void StableSortTilemaps(Array<SceneTilemapDraw>& draws) noexcept;
     static void StableSortWaterBackToFront(

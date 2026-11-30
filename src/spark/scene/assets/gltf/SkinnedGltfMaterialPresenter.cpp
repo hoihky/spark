@@ -3,10 +3,14 @@
 #include "spark/ecs/GameObject.hpp"
 #include "spark/ecs/components/rendering/MaterialComponent.hpp"
 #include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
+#include "spark/scene/mesh/MeshSubmesh.hpp"
+#include "spark/scene/mesh/SkinnedMesh.hpp"
 #include "spark/scene/assets/GltfAssetPathResolver.hpp"
 #include "spark/scene/core/GameWorld.hpp"
 #include "spark/scene/material/GltfMaterial.hpp"
 #include "spark/scene/material/MaterialAssetLoader.hpp"
+
+#include <algorithm>
 
 namespace Spark {
 
@@ -44,7 +48,11 @@ public:
 };
 
 bool SkinnedGltfMaterialPresenter::ShouldUseMultiMaterial(const SkinnedGltfAsset& asset) const noexcept {
-    return asset.mesh && asset.mesh->GetSubmeshes().GetSize() > 1U;
+    if (!asset.mesh) {
+        return false;
+    }
+    const Array<MeshSubmesh>& submeshes = asset.mesh->GetSubmeshes();
+    return submeshes.GetSize() > 1U;
 }
 
 std::uint32_t SkinnedGltfMaterialPresenter::ResolvePrimaryMaterialIndex(const SkinnedGltfAsset& asset) const noexcept {

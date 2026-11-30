@@ -11,6 +11,8 @@
 
 namespace Spark {
 
+class VulkanCustomMeshPool;
+
 /** Which vertex/index buffer pair a scene draw item uses. */
 enum class SceneMeshGeometryBinding : std::uint8_t {
     None,
@@ -25,6 +27,8 @@ struct SceneMeshDrawRange {
     std::uint32_t indexCount = 0;
     std::uint32_t firstIndex = 0;
     std::int32_t vertexOffset = 0;
+    VkBuffer customVertexBufferOverride = VK_NULL_HANDLE;
+    VkBuffer customIndexBufferOverride = VK_NULL_HANDLE;
 };
 
 /** Non-owning handles for static + custom scene mesh buffers. */
@@ -39,6 +43,7 @@ struct SceneMeshDrawBindings {
     std::int32_t cubeVertexOffset = 0;
     std::int32_t planeVertexOffset = 0;
     const Array<CustomMeshGpuSlice>* customDrawPacked = nullptr;
+    const VulkanCustomMeshPool* customMeshPool = nullptr;
 };
 
 /**
@@ -49,5 +54,19 @@ struct SceneMeshDrawBindings {
         const SceneDrawItem& draw,
         std::size_t drawIndex,
         const SceneMeshDrawBindings& bindings) noexcept;
+
+/** Tracks last-bound buffers so per-skinned-mesh custom VB/IB overrides rebind correctly. */
+struct SceneMeshBindState {
+    SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
+    VkBuffer lastCustomVertex = VK_NULL_HANDLE;
+    VkBuffer lastCustomIndex = VK_NULL_HANDLE;
+};
+
+void BindSceneMeshBuffersForDraw(
+        VkCommandBuffer commandBuffer,
+        const SceneMeshDrawRange& range,
+        const SceneMeshDrawBindings& bindings,
+        SceneMeshBindState& state,
+        VkDeviceSize vertexBindingOffset = 0) noexcept;
 
 }  // namespace Spark

@@ -155,6 +155,7 @@ private:
             Quaternion* outBindUpAlignment,
             float* outBindFacingYawOffset,
             Array<GltfMaterialDesc>* outMaterials,
+            Array<Utf8String>* outMaterialVariantNames,
             Utf8String* outError);
     friend GltfSkinNodeBuildResult TryBuildSkinNode(
             const cgltf_data* data,
@@ -203,6 +204,7 @@ bool TryLoadSkinnedCharacterFromGltf(
         Quaternion* outBindUpAlignment = nullptr,
         float* outBindFacingYawOffset = nullptr,
         Array<GltfMaterialDesc>* outMaterials = nullptr,
+        Array<Utf8String>* outMaterialVariantNames = nullptr,
         Utf8String* outError = nullptr);
 
 }  // namespace Spark

@@ -503,6 +503,7 @@ void GameWorldAssetLoader::WorkerLoop() {
                 Skeleton skeleton;
                 GltfMaterialDesc material{};
                 Array<GltfMaterialDesc> materials;
+                Array<Utf8String> materialVariantNames;
                 std::uint32_t walkClip = 0;
                 Quaternion bindUp{};
                 float facingYaw = 0.0F;
@@ -517,6 +518,7 @@ void GameWorldAssetLoader::WorkerLoop() {
                         &bindUp,
                         &facingYaw,
                         &materials,
+                        &materialVariantNames,
                         &loadError);
                 if (result.ok) {
                     result.asset.mesh = MakeShared<SkinnedMesh>(MoveTemp(mesh));
@@ -525,6 +527,7 @@ void GameWorldAssetLoader::WorkerLoop() {
                     if (result.asset.materials.IsEmpty()) {
                         result.asset.PrimaryMaterialMutable() = material;
                     }
+                    result.asset.materialVariantNames = materialVariantNames;
                     result.asset.walkClipIndex = walkClip;
                     result.asset.bindUpAlignment = bindUp;
                     result.asset.bindFacingYawOffset = facingYaw;

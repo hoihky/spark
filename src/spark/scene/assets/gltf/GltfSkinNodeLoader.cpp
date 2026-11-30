@@ -173,6 +173,9 @@ GltfSkinNodeBuildResult TryBuildSkinNode(
         const GltfMeshBuildOutcome primitiveOutcome = GltfSkinnedMeshBuilder::AppendSkinnedPrimitive(
                 data, &prim, bakeWorld, tc, &primHadNormals, &primHadTangents, *mesh);
         if (!primitiveOutcome.ok) {
+            if (primitiveOutcome.skipped) {
+                continue;
+            }
             result.errorMessage = primitiveOutcome.errorMessage.IsEmpty() ? Utf8String("Failed to build skinned primitive") :
                                                                               primitiveOutcome.errorMessage;
             return result;

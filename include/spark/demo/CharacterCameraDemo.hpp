@@ -102,7 +102,6 @@ private:
     Spark::GameObject* attackSocketMarker = nullptr;
     Spark::Array<Spark::GameObject*> meleeTargets{};
     Spark::SkinnedMeshComponent* characterSkinnedMesh = nullptr;
-    Spark::MaterialComponent* characterMaterial = nullptr;
     CharAvatarModel activeAvatarModel = CharAvatarModel::Fox;
     Spark::SkinnedGltfAsset foxAssetCached{};
     Spark::SkinnedGltfAsset cesiumAssetCached{};

@@ -290,6 +290,7 @@ AssetLoadOutcome<SkinnedGltfAsset> GameWorldAssetCache::TryLoadSkinnedGltf(const
     Skeleton skeleton;
     GltfMaterialDesc material{};
     Array<GltfMaterialDesc> materials;
+    Array<Utf8String> materialVariantNames;
     std::uint32_t walkClip = 0;
     Quaternion bindUp{};
     float facingYaw = 0.0F;
@@ -304,6 +305,7 @@ AssetLoadOutcome<SkinnedGltfAsset> GameWorldAssetCache::TryLoadSkinnedGltf(const
                 &bindUp,
                 &facingYaw,
                 &materials,
+                &materialVariantNames,
                 &loadError)) {
         outcome.errorMessage = loadError.IsEmpty() ? Utf8String("Failed to load skinned glTF") : loadError;
         std::fprintf(stderr, "Spark: LoadSkinnedGltf failed: %s\n", outcome.errorMessage.CStr());
@@ -319,6 +321,7 @@ AssetLoadOutcome<SkinnedGltfAsset> GameWorldAssetCache::TryLoadSkinnedGltf(const
     if (asset.materials.IsEmpty()) {
         asset.PrimaryMaterialMutable() = material;
     }
+    asset.materialVariantNames = materialVariantNames;
     asset.walkClipIndex = walkClip;
     asset.bindUpAlignment = bindUp;
     asset.bindFacingYawOffset = facingYaw;

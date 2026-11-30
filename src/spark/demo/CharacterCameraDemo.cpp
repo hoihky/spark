@@ -32,6 +32,7 @@
 #include "spark/scene/submit/SkinnedAnimationService.hpp"
 #include "spark/scene/submit/SkinnedSceneDrawMaterialApplicator.hpp"
 #include "spark/ecs/components/world/SceneSpatialPolicyComponent.hpp"
+#include "spark/scene/assets/gltf/GltfAssetBindings.hpp"
 #include "spark/scene/material/GltfMaterial.hpp"
 #include "spark/physics/3d/CharacterController3D.hpp"
 #include "spark/demo/ShellDemoSceneUtil.hpp"
@@ -285,7 +286,6 @@ void CharacterCameraDemo::Load(Spark::GameWorld& w, Spark::IEngineContext& conte
         humanModelBindFix = Spark::Quaternion::Identity;
         characterAvatarHudName = Spark::Utf8String{};
         characterSkinnedMesh = nullptr;
-        characterMaterial = nullptr;
         attackSocketMarker = nullptr;
         attackSocket = nullptr;
         footIk = nullptr;
@@ -406,7 +406,6 @@ void CharacterCameraDemo::Unload(Spark::GameWorld& w)
         skeletonDebugDraw = nullptr;
         meleeTargets.Clear();
         characterSkinnedMesh = nullptr;
-        characterMaterial = nullptr;
         foxAssetReady = false;
         cesiumAssetReady = false;
         foxAssetCached = {};
@@ -978,12 +977,6 @@ void CharacterCameraDemo::ApplyAvatarModel(const CharAvatarModel model) {
         animLayers->ConfigureUpperBodyMaskFromSpine(*asset.skeleton, "spine");
         playerAnimator = characterVisual->AddComponent<Spark::AnimatorComponent>(
                 asset.skeleton, asset.walkClipIndex, 1.0F);
-        if (asset.PrimaryMaterial().HasAnyTexture() || asset.PrimaryBaseColor()) {
-            characterMaterial = characterVisual->AddComponent<Spark::MaterialComponent>();
-            Spark::ApplyGltfMaterialDesc(*characterMaterial, asset.PrimaryMaterial());
-        } else {
-            characterMaterial = characterVisual->AddComponent<Spark::MaterialComponent>();
-        }
     } else {
         characterSkinnedMesh->SetMesh(asset.mesh);
         characterSkinnedMesh->SetSkeleton(asset.skeleton);
@@ -991,9 +984,12 @@ void CharacterCameraDemo::ApplyAvatarModel(const CharAvatarModel model) {
             playerAnimator->RetargetSkeleton(asset.skeleton, asset.walkClipIndex, 1.0F);
             playerAnimator->RestartCurrentClip();
         }
-        if (characterMaterial != nullptr) {
-            Spark::ApplyGltfMaterialDesc(*characterMaterial, asset.PrimaryMaterial());
-        }
+    }
+
+    {
+        Spark::Utf8String gltfPath(SPARK_ASSETS_DIR);
+        gltfPath.AppendUtf8(isFox ? "/models/Fox.glb" : "/models/CesiumMan.glb");
+        Spark::GltfAssetBinder::ApplyMaterials(*characterVisual, asset, gltfPath.CStr());
     }
 
     if (characterVisualTr != nullptr) {

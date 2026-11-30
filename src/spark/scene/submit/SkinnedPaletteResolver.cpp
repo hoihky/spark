@@ -11,7 +11,25 @@
 #include "spark/scene/submit/SkinnedAnimationBudget.hpp"
 #include "spark/scene/submit/SkinnedIkService.hpp"
 
+#include <cmath>
+
 namespace Spark {
+
+namespace {
+
+constexpr float kPausedAnimatorSpeedEpsilon = 1.0e-4F;
+
+[[nodiscard]] bool ShouldSampleAnimatorPose(const AnimatorComponent* animator) noexcept {
+    if (animator == nullptr || !animator->GetSkeleton()) {
+        return false;
+    }
+    if (animator->IsCrossfading() || animator->IsLocomotionBlending()) {
+        return true;
+    }
+    return std::fabs(animator->GetSpeed()) > kPausedAnimatorSpeedEpsilon;
+}
+
+}  // namespace
 
 SkinnedPaletteResolver::SkinnedPaletteResolver(
         SkinnedAnimationBudget& inBudget,
@@ -45,11 +63,20 @@ bool SkinnedPaletteResolver::TryResolveAnimatedPalette(
         Array<Matrix4>& outPalette,
         const std::uint32_t paletteMax,
         const std::uint32_t paletteUpdateStride) {
+    if (animator != nullptr && animator->GetSkeleton() && !ShouldSampleAnimatorPose(animator)) {
+        FillBindPose(mesh, animator, outPalette, paletteMax);
+        return true;
+    }
+
     if (animator != nullptr && animator->GetSkeleton()) {
         cacheKey.CaptureFromAnimator(*animator, paletteCache.GetQuantizationHz());
         if (paletteCache.IsEnabled() && paletteCache.TryCopy(cacheKey, outPalette)) {
-            budget.RecordPaletteCacheHit();
-            return true;
+            const std::uint32_t expectedJoints = animator->GetSkeleton()->GetJointCount();
+            if (outPalette.GetSize() == expectedJoints) {
+                budget.RecordPaletteCacheHit();
+                return true;
+            }
+            outPalette.Resize(expectedJoints);
         }
 
         if (!ShouldRefreshPaletteThisFrame(paletteUpdateStride)) {
