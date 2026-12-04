@@ -122,15 +122,29 @@ void SkinnedDrawableSubmitCollector::FillJointPalette(
         Array<Matrix4>& outPalette,
         const std::uint32_t paletteUpdateStride) {
     outPalette.Clear();
-    (void)inGameWorld.GetSkinnedAnimationService().TryResolvePalette(
-            owner,
-            ownerWorld,
-            inGameWorld,
-            mesh,
-            animator,
-            outPalette,
-            Skeleton::MaxJoints,
-            paletteUpdateStride);
+    if (inGameWorld.GetSkinnedAnimationService().TryResolvePalette(
+                owner,
+                ownerWorld,
+                inGameWorld,
+                mesh,
+                animator,
+                outPalette,
+                Skeleton::MaxJoints,
+                paletteUpdateStride)) {
+        return;
+    }
+    const std::uint32_t jointCount = animator != nullptr && animator->GetSkeleton()
+            ? animator->GetSkeleton()->GetJointCount()
+            : (mesh.GetSkeleton() ? mesh.GetSkeleton()->GetJointCount() : 0U);
+    if (jointCount == 0 || jointCount > Skeleton::MaxJoints) {
+        return;
+    }
+    outPalette.Resize(jointCount);
+    if (animator != nullptr && animator->GetSkeleton()) {
+        animator->GetSkeleton()->BuildBindPosePalette(outPalette.GetData(), Skeleton::MaxJoints);
+    } else if (const SharedPtr<Skeleton>& skel = mesh.GetSkeleton()) {
+        skel->BuildBindPosePalette(outPalette.GetData(), Skeleton::MaxJoints);
+    }
 }
 
 void SkinnedDrawableSubmitCollector::OnSkinnedDrawable(

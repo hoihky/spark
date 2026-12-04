@@ -920,6 +920,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/render/sprites2d/VulkanCompositeTonemapBlit.cpp
         src/spark/render/sprites2d/VulkanScene2DCompositeCapture.cpp
         src/spark/render/scene/VulkanSceneMeshDraw.cpp
+        src/spark/render/scene/SceneSkinSsboBatch.cpp
         src/spark/render/scene/VulkanSceneOpaquePass.cpp
         src/spark/render/scene/VulkanScenePipeline.cpp
         src/spark/render/scene/VulkanSceneTextureUploader.cpp

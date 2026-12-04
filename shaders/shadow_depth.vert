@@ -16,7 +16,7 @@ layout(push_constant) uniform ShadowPush {
     mat4 lightViewProj;
     int useSkinning;
     int jointCount;
-    int _sp0;
+    int skinPaletteBase;
     int _sp1;
 } sp;
 
@@ -40,12 +40,15 @@ void main() {
             if (int(ji) >= sp.jointCount) {
                 continue;
             }
-            mat4 BM = skin.bones[ji];
+            int paletteIndex = sp.skinPaletteBase + int(ji);
+            mat4 BM = skin.bones[paletteIndex];
             spv += w * BM * vec4(inPosition, 1.0);
             weightSum += w;
         }
         if (weightSum > 1.0e-6) {
             spv /= weightSum;
+        } else {
+            spv = vec4(inPosition, 1.0);
         }
         vec4 wp = sp.model * vec4(spv.xyz, 1.0);
         worldPos = wp.xyz;

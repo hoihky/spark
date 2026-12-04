@@ -24,6 +24,7 @@
 #include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 #include "spark/scene/submit/SkinnedSceneDrawMaterialApplicator.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <sys/stat.h>
@@ -591,5 +592,94 @@ TEST(BrainStemLitSubmitEndToEndTest, AppendSkinnedDrawsReplicatesPaletteAcrossSu
         for (std::size_t ji = 0; ji < base.jointPalette.GetSize(); ++ji) {
             EXPECT_TRUE(MatricesNear(draw.jointPalette[ji], base.jointPalette[ji], 1.0e-5F));
         }
+    }
+}
+
+namespace {
+
+[[nodiscard]] std::uint32_t MaxInfluenceJointIndex(const Spark::SkinnedMesh& mesh) {
+    std::uint32_t maxJoint = 0;
+    const auto& verts = mesh.GetVertices();
+    for (std::size_t vi = 0; vi < verts.GetSize(); ++vi) {
+        for (std::size_t wi = 0; wi < 4; ++wi) {
+            if (verts[vi].weights[wi] <= 1.0e-6F) {
+                continue;
+            }
+            maxJoint = std::max(maxJoint, verts[vi].joints[wi]);
+        }
+    }
+    return maxJoint;
+}
+
+}  // namespace
+
+TEST(BrainStemLitSubmitEndToEndTest, WithFoxAnimatedPalettesNeverUndersizedForMesh) {
+    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    path.AppendUtf8("/models/BrainStem.glb");
+    if (!IsRegularFile(path.CStr())) {
+        GTEST_SKIP() << "BrainStem.glb not available";
+    }
+    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    foxPath.AppendUtf8("/models/Fox.glb");
+    if (!IsRegularFile(foxPath.CStr())) {
+        GTEST_SKIP() << "Fox.glb not available";
+    }
+
+    Spark::GameWorld world{};
+    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
+    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    SetupDemoWithFoxWorld(world, path.CStr(), brainMesh, brainSkeleton, true);
+
+    Spark::GameObject* brainOwner = nullptr;
+    world.Entities().ForEachActive([&](Spark::GameObject* object) {
+        if (brainOwner != nullptr || object == nullptr) {
+            return;
+        }
+        if (object->GetComponent<Spark::SkinnedMeshComponent>() != nullptr &&
+            object->GetComponent<Spark::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
+            brainOwner = object;
+        }
+    });
+    ASSERT_NE(brainOwner, nullptr);
+    if (Spark::AnimatorComponent* anim = brainOwner->GetComponent<Spark::AnimatorComponent>()) {
+        anim->SetSpeed(1.0F);
+    }
+
+    const std::uint32_t brainRequired = MaxInfluenceJointIndex(*brainMesh) + 1U;
+    EXPECT_EQ(brainSkeleton->GetJointCount(), brainRequired);
+
+    NoOpEngineContext context{};
+    Spark::SceneRenderParams params{};
+    Spark::LitSceneSubmitOptions options{};
+    world.Rendering().FillLit(
+            context,
+            MakeDemoViewProjection(),
+            Spark::Vector3{0.0F, 1.55F, 4.2F},
+            options,
+            params);
+
+    Spark::SharedPtr<Spark::SkinnedMesh> foxMesh;
+    for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
+        const Spark::SceneDrawItem& draw = params.draws[di];
+        if (draw.skinnedMesh && draw.skinnedMesh.Get() != brainMesh.Get()) {
+            foxMesh = draw.skinnedMesh;
+            break;
+        }
+    }
+    ASSERT_TRUE(static_cast<bool>(foxMesh));
+    const std::uint32_t foxRequired = MaxInfluenceJointIndex(*foxMesh) + 1U;
+    EXPECT_NE(foxRequired, brainRequired);
+
+    for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
+        const Spark::SceneDrawItem& draw = params.draws[di];
+        if (!draw.skinnedMesh) {
+            continue;
+        }
+        const std::uint32_t required = draw.skinnedMesh.Get() == brainMesh.Get() ? brainRequired : foxRequired;
+        const Spark::Array<Spark::Matrix4>* gpuPalette =
+                Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
+        ASSERT_NE(gpuPalette, nullptr);
+        ASSERT_FALSE(gpuPalette->IsEmpty());
+        EXPECT_GE(gpuPalette->GetSize(), static_cast<std::size_t>(required));
     }
 }

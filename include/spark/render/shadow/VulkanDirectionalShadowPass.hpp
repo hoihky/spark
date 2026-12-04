@@ -3,6 +3,7 @@
 #include "spark/core/Array.hpp"
 #include "spark/engine/SceneRenderParams.hpp"
 #include "spark/render/shadow/VulkanDirectionalShadowFrameState.hpp"
+#include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/render/scene/VulkanSceneMeshGpu.hpp"
 #include "spark/render/gpu/VulkanSpvShaderLoader.hpp"
 
@@ -32,6 +33,7 @@ struct VulkanShadowRecordContext {
     const Array<void*>* skinSsboMapped = nullptr;
     VkDescriptorSet descriptorSet = VK_NULL_HANDLE;
     std::uint32_t maxSkinJoints = 64;
+    const SceneSkinSsboFrameState* skinSsboBatch = nullptr;
     const VulkanCustomMeshPool* customMeshPool = nullptr;
     /** Uploads binding-16 rigid instance SSBO for instanced shadow draws. */
     const VulkanSceneOpaquePass* opaquePass = nullptr;

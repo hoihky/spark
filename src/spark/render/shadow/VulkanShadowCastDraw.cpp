@@ -7,6 +7,7 @@
 #include "spark/render/scene/VulkanSceneOpaquePass.hpp"
 #include "spark/scene/mesh/SceneMeshInstancedBatch.hpp"
 #include "spark/scene/submit/SceneMeshInstancedShadowCast.hpp"
+#include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 
 #include <cstring>
@@ -63,25 +64,37 @@ void RecordShadowCastMeshes(
 
         sh.useSkinning = 0;
         sh.jointCount = 0;
-        sh.sp0 = 0;
+        sh.skinPaletteBase = 0;
         sh.sp1 = 0;
         if (ctx.skinSsboMapped != nullptr && frameIndex < ctx.skinSsboMapped->GetSize() &&
             (*ctx.skinSsboMapped)[frameIndex] != nullptr && d.skinnedMesh) {
-            const Array<Matrix4>* palette = nullptr;
-            if (!d.jointPalette.IsEmpty()) {
-                palette = &d.jointPalette;
-            } else {
-                palette = SceneSkinnedDrawPalette::ResolveForDraw(d, ctx.scene, ctx.scene->draws);
-            }
-            if (palette != nullptr && !palette->IsEmpty()) {
-                const std::uint32_t jc = static_cast<std::uint32_t>(palette->GetSize());
-                if (jc > 0 && jc <= ctx.maxSkinJoints) {
-                    sh.useSkinning = 1;
-                    sh.jointCount = static_cast<std::int32_t>(jc);
-                    std::memcpy(
-                            (*ctx.skinSsboMapped)[frameIndex],
-                            palette->GetData(),
-                            static_cast<std::size_t>(jc) * sizeof(Matrix4));
+            ApplySkinnedPalettePush(
+                    d,
+                    ctx.scene,
+                    ctx.scene->draws,
+                    ctx.skinSsboBatch,
+                    ctx.maxSkinJoints,
+                    sh.useSkinning,
+                    sh.jointCount,
+                    sh.skinPaletteBase);
+            const bool batched = ctx.skinSsboBatch != nullptr && ctx.skinSsboBatch->uploaded &&
+                                   d.skinnedPaletteHandle != SceneRenderParams::kInvalidSkinnedPaletteHandle;
+            if (sh.useSkinning != 0 && !batched) {
+                const Array<Matrix4>* palette = nullptr;
+                if (!d.jointPalette.IsEmpty()) {
+                    palette = &d.jointPalette;
+                } else {
+                    palette = SceneSkinnedDrawPalette::ResolveForDraw(d, ctx.scene, ctx.scene->draws);
+                }
+                if (palette != nullptr && !palette->IsEmpty()) {
+                    const std::uint32_t jc = static_cast<std::uint32_t>(palette->GetSize());
+                    if (jc > 0 && jc <= ctx.maxSkinJoints) {
+                        auto* jointOut = static_cast<Matrix4*>((*ctx.skinSsboMapped)[frameIndex]);
+                        std::memcpy(
+                                jointOut + static_cast<std::size_t>(sh.skinPaletteBase),
+                                palette->GetData(),
+                                static_cast<std::size_t>(jc) * sizeof(Matrix4));
+                    }
                 }
             }
         }
@@ -170,7 +183,7 @@ void RecordShadowCastInstancedMeshes(
 
         BindSceneMeshBuffersForDraw(commandBuffer, range, meshBindings, meshBindState, vbOffset);
 
-        sh.sp0 = static_cast<std::int32_t>(batch.GetInstanceBegin());
+        sh.skinPaletteBase = static_cast<std::int32_t>(batch.GetInstanceBegin());
         vkCmdPushConstants(
                 commandBuffer,
                 pipelineLayout,

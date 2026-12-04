@@ -242,8 +242,7 @@ void SkinnedMultiMaterial3DDemo::Simulate(const FrameTiming& timing, IEngineCont
         const SkinnedMeshComponent* smc = brainStemObject->GetComponent<SkinnedMeshComponent>();
         if (anim == nullptr) {
             if (smc != nullptr && smc->GetSkeleton()) {
-                // Clip 0 at t=0 is not bind pose for BrainStem; start paused.
-                brainStemObject->AddComponent<AnimatorComponent>(smc->GetSkeleton(), 0U, 0.0F);
+                brainStemObject->AddComponent<AnimatorComponent>(smc->GetSkeleton(), 0U, 1.0F);
             }
         } else if (anim->GetSpeed() < 1.0e-4F) {
             anim->SetSpeed(1.0F);

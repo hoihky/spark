@@ -11,6 +11,7 @@ layout(push_constant) uniform Push {
     vec4 emissive;
     int useSkinning;
     int jointCount;
+    int skinPaletteBase;
     int shadingModel;
     int toonDiffuseBands;
     float toonRimIntensity;

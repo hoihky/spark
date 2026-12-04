@@ -3,6 +3,7 @@
 #include "spark/core/Array.hpp"
 #include "spark/engine/SceneRenderParams.hpp"
 #include "spark/math/Matrix4.hpp"
+#include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/render/scene/VulkanSceneMeshDraw.hpp"
 
 #include <vulkan/vulkan.h>
@@ -29,6 +30,7 @@ struct VulkanSceneOpaqueRecordContext {
     SceneMeshDrawBindings meshBindings{};
     Array<void*>* skinSsboMapped = nullptr;
     std::uint32_t maxSkinJoints = 64;
+    const SceneSkinSsboFrameState* skinSsboBatch = nullptr;
 };
 
 /** Lit + sky mesh draws into the HDR color pass (shares scene descriptor set). */
@@ -44,6 +46,7 @@ public:
         float emissive[4]{};
         std::int32_t useSkinning = 0;
         std::int32_t jointCount = 0;
+        std::int32_t skinPaletteBase = 0;
         std::int32_t shadingModel = 0;
         std::int32_t toonDiffuseBands = 3;
         float toonRimIntensity = 0.35F;
@@ -57,8 +60,6 @@ public:
         float occlusionStrength = 1.0F;
         std::int32_t shadowFlags = 0;
         float alphaCutoff = 0.0F;
-        /** Matches GLSL vec2[] 8-byte alignment (SPIR-V offset 176). */
-        std::uint8_t padMapUvAlign[4]{};
         float mapUvScale[5][2];
         float mapUvOffset[5][2];
         float mapUvRotation[5]{};

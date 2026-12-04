@@ -11,6 +11,7 @@
 
 namespace Spark {
 
+class SkinnedMesh;
 class VulkanCustomMeshPool;
 
 /** Which vertex/index buffer pair a scene draw item uses. */
@@ -29,6 +30,7 @@ struct SceneMeshDrawRange {
     std::int32_t vertexOffset = 0;
     VkBuffer customVertexBufferOverride = VK_NULL_HANDLE;
     VkBuffer customIndexBufferOverride = VK_NULL_HANDLE;
+    const SkinnedMesh* skinnedMeshKey = nullptr;
 };
 
 /** Non-owning handles for static + custom scene mesh buffers. */
@@ -60,6 +62,7 @@ struct SceneMeshBindState {
     SceneMeshGeometryBinding bound = SceneMeshGeometryBinding::None;
     VkBuffer lastCustomVertex = VK_NULL_HANDLE;
     VkBuffer lastCustomIndex = VK_NULL_HANDLE;
+    const SkinnedMesh* lastSkinnedMesh = nullptr;
 };
 
 void BindSceneMeshBuffersForDraw(

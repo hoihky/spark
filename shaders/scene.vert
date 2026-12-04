@@ -54,7 +54,8 @@ void main() {
             if (int(ji) >= push.jointCount) {
                 continue;
             }
-            mat4 BM = skin.bones[ji];
+            int paletteIndex = push.skinPaletteBase + int(ji);
+            mat4 BM = skin.bones[paletteIndex];
             sp += w * BM * vec4(inPosition, 1.0);
             acc += w * mat3(BM);
             weightSum += w;
@@ -62,6 +63,9 @@ void main() {
         if (weightSum > 1.0e-6) {
             sp /= weightSum;
             acc /= weightSum;
+        } else {
+            sp = vec4(inPosition, 1.0);
+            acc = mat3(1.0);
         }
         vec3 nLin = acc * inNormal;
         worldNrm = length(nLin) > 1e-5 ? normalize(nLin) : normalize(inNormal);

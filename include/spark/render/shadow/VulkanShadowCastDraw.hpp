@@ -13,7 +13,7 @@ struct VulkanShadowPushConstants {
     float lightViewProj[16]{};
     std::int32_t useSkinning = 0;
     std::int32_t jointCount = 0;
-    std::int32_t sp0 = 0;
+    std::int32_t skinPaletteBase = 0;
     std::int32_t sp1 = 0;
 };
 

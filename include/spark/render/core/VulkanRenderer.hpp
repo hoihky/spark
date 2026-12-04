@@ -12,6 +12,7 @@
 #include "spark/render/core/VulkanFrameSync.hpp"
 #include "spark/render/scene/VulkanSceneDescriptors.hpp"
 #include "spark/render/scene/VulkanClusteredForwardLights.hpp"
+#include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/render/scene/VulkanCustomMeshPool.hpp"
 #include "spark/render/scene/VulkanDeferredUploadBatch.hpp"
 #include "spark/render/present/VulkanDepthResources.hpp"
@@ -188,6 +189,7 @@ private:
     Array<CustomMeshGpuSlice> customDrawPacked;
     Array<CustomMeshGpuSlice> customDrawPackedTransparent;
     Array<CustomMeshGpuSlice> customDrawPackedWater;
+    SceneSkinSsboFrameState skinSsboFrameState{};
     std::uint64_t submittedFrameCounter = 0;
 
     VkCommandPool commandPool = VK_NULL_HANDLE;

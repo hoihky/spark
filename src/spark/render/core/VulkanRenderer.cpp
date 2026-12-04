@@ -20,6 +20,7 @@
 
 #include "spark/render/lighting/SceneLightingResolver.hpp"
 #include "spark/render/core/VulkanRendererGpu.hpp"
+#include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/render/scene/VulkanSceneOpaqueSnapshot.hpp"
 #include "spark/render/scene/VulkanSceneVertexLayout.hpp"
 #include "spark/render/post/VulkanScreenSpaceEffectsPass.hpp"
@@ -252,6 +253,14 @@ void VulkanRenderer::RecordSceneCommandBuffer(
 
     deferredUploadBatch.Record(commandBuffer, device(), sceneTextureUploader, sceneHdrTextureUploader, screenUi);
     customMeshPool.RecordUploads(commandBuffer);
+    customMeshPool.FillCustomDrawPacked(
+            pendingScene, customDrawPacked, customDrawPackedTransparent, customDrawPackedWater);
+    BatchUploadSkinnedPalettes(
+            sceneParamsValid ? &pendingScene : nullptr,
+            frameIndex,
+            &sceneDescriptors.SkinSsboMapped(),
+            VulkanSceneDescriptors::kMaxSkinJoints,
+            skinSsboFrameState);
     RecordShadowMapPass(commandBuffer, frameIndex);
 
     hdrTonemapPass.BeginColorAttachmentBarrierIfNeeded(commandBuffer, frameIndex);
@@ -345,6 +354,7 @@ void VulkanRenderer::RecordSceneCommandBuffer(
                         },
                 .skinSsboMapped = &sceneDescriptors.SkinSsboMapped(),
                 .maxSkinJoints = VulkanSceneDescriptors::kMaxSkinJoints,
+                .skinSsboBatch = &skinSsboFrameState,
         };
         sceneOpaquePass.Record(commandBuffer, opaqueCtx);
 
@@ -602,8 +612,6 @@ void VulkanRenderer::DrawFrame() {
             VulkanFrameSync::kMaxFramesInFlight);
 
     customMeshPool.UpdateFromScene(pendingScene, submittedFrameCounter, VulkanFrameSync::kMaxFramesInFlight);
-    customMeshPool.FillCustomDrawPacked(
-            pendingScene, customDrawPacked, customDrawPackedTransparent, customDrawPackedWater);
     ++submittedFrameCounter;
 
     if (frameCapture.NeedsPostSubmitWork()) {
@@ -855,6 +863,7 @@ void VulkanRenderer::RecordShadowMapPass(VkCommandBuffer commandBuffer, std::uin
     ctx.skinSsboMapped = &sceneDescriptors.SkinSsboMapped();
     ctx.descriptorSet = sceneDescriptors.DescriptorSet(frameIndex);
     ctx.maxSkinJoints = VulkanSceneDescriptors::kMaxSkinJoints;
+    ctx.skinSsboBatch = &skinSsboFrameState;
     ctx.customMeshPool = &customMeshPool;
     ctx.opaquePass = &sceneOpaquePass;
     punctualShadow.Record(commandBuffer, frameIndex, ctx, punctualShadowFrameState);

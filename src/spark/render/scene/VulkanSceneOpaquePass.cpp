@@ -14,6 +14,7 @@
 #include "spark/render/ui/VulkanScreenUiClip.hpp"
 #include "spark/scene/material/MaterialGltfExtensions.hpp"
 #include "spark/scene/material/MaterialUvMap.hpp"
+#include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 
 #include <algorithm>
@@ -76,11 +77,23 @@ void UploadDrawSkinPalette(
         const std::size_t frameIndex,
         Spark::Array<void*>* skinSsboMapped,
         const std::uint32_t maxSkinJoints,
+        const Spark::SceneSkinSsboFrameState* skinSsboBatch,
         Spark::VulkanSceneOpaquePass::ModelPushConstants& push) noexcept {
-    push.useSkinning = 0;
-    push.jointCount = 0;
-    if (skinSsboMapped == nullptr || frameIndex >= skinSsboMapped->GetSize() ||
-        (*skinSsboMapped)[frameIndex] == nullptr || !draw.skinnedMesh) {
+    Spark::ApplySkinnedPalettePush(
+            draw,
+            sceneParams,
+            sceneDraws,
+            skinSsboBatch,
+            maxSkinJoints,
+            push.useSkinning,
+            push.jointCount,
+            push.skinPaletteBase);
+    if (push.useSkinning == 0 || skinSsboMapped == nullptr || frameIndex >= skinSsboMapped->GetSize() ||
+        (*skinSsboMapped)[frameIndex] == nullptr) {
+        return;
+    }
+    if (skinSsboBatch != nullptr && skinSsboBatch->uploaded &&
+        draw.skinnedPaletteHandle != Spark::SceneRenderParams::kInvalidSkinnedPaletteHandle) {
         return;
     }
     const Spark::Array<Spark::Matrix4>* palette = nullptr;
@@ -90,16 +103,21 @@ void UploadDrawSkinPalette(
         palette = Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, sceneParams, sceneDraws);
     }
     if (palette == nullptr || palette->IsEmpty()) {
+        push.useSkinning = 0;
+        push.jointCount = 0;
+        push.skinPaletteBase = 0;
         return;
     }
     const std::uint32_t jc = static_cast<std::uint32_t>(palette->GetSize());
     if (jc == 0 || jc > maxSkinJoints) {
+        push.useSkinning = 0;
+        push.jointCount = 0;
+        push.skinPaletteBase = 0;
         return;
     }
-    push.useSkinning = 1;
-    push.jointCount = static_cast<std::int32_t>(jc);
+    auto* jointOut = static_cast<Spark::Matrix4*>((*skinSsboMapped)[frameIndex]);
     std::memcpy(
-            (*skinSsboMapped)[frameIndex],
+            jointOut + static_cast<std::size_t>(push.skinPaletteBase),
             palette->GetData(),
             static_cast<std::size_t>(jc) * sizeof(Spark::Matrix4));
 }
@@ -109,6 +127,8 @@ void UploadDrawSkinPalette(
 namespace Spark {
 
 static_assert(sizeof(VulkanSceneOpaquePass::ModelPushConstants) == 352);
+static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, textureLayer) == 80);
+static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, skinPaletteBase) == 120);
 static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, mapUvScale) == 176);
 static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, clearcoatFactor) == 296);
 static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, emissiveStrength) == 304);
@@ -218,6 +238,7 @@ void VulkanSceneOpaquePass::Record(
                 ctx.frameIndex,
                 ctx.skinSsboMapped,
                 ctx.maxSkinJoints,
+                ctx.skinSsboBatch,
                 push);
 
         push.instanceBase = 0;
@@ -323,6 +344,7 @@ void VulkanSceneOpaquePass::RecordLitMeshDraws(
                 ctx.frameIndex,
                 ctx.skinSsboMapped,
                 ctx.maxSkinJoints,
+                ctx.skinSsboBatch,
                 push);
 
         vkCmdPushConstants(
@@ -434,6 +456,7 @@ void VulkanSceneOpaquePass::RecordTransparent(
                 ctx.frameIndex,
                 ctx.skinSsboMapped,
                 ctx.maxSkinJoints,
+                ctx.skinSsboBatch,
                 push);
 
         vkCmdPushConstants(
