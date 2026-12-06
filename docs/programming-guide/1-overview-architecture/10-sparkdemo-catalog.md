@@ -46,6 +46,8 @@
 | 28 * | H | Grass field terrain | 3D Graphics | [Environment stack](../3-3d-graphics/09-environment-stack.md) |
 | 29 * | P | Physics 3D showcase | 3D Gameplay | [Layers & showcase](../5-physics/09-triggers-contacts-and-showcase.md), [Physics product path](../9-3d-game/08-physics-3d-product-path.md) |
 | 30 | Z | Spark-pix atlas | 2D Gameplay | Custom sprite atlases |
+| 31 | B | Skinned multi-material | 3D Graphics | glTF submesh materials |
+| 32 * | U | FPS campaign P0 | 3D Gameplay | [FPS campaign](../9-3d-game/11-fps-campaign-components.md), [`FPS_CAMPAIGN_ROADMAP`](../../FPS_CAMPAIGN_ROADMAP.md) |
 
 \* = recommended in launcher (`DemoCatalogEntry::recommended`).
 
@@ -87,5 +89,11 @@
 1. SparkDemo **#29 (P)**  
 2. [Physics 3D product path](../9-3d-game/08-physics-3d-product-path.md)  
 3. [Part 5](../5-physics/05-physics-3d.md)
+
+### FPS campaign (authored maps)
+
+1. SparkDemo **#32 (U)**  
+2. [FPS campaign components](../9-3d-game/11-fps-campaign-components.md)  
+3. [Scenes and saves](11-scenes-and-saves.md) · [`FPS_CAMPAIGN_ROADMAP`](../../FPS_CAMPAIGN_ROADMAP.md)
 
 Next: [Scenes and saves](11-scenes-and-saves.md).

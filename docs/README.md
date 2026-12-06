@@ -32,6 +32,7 @@
 | [**COMPONENT_SCRIPT_CODEGEN.md**](COMPONENT_SCRIPT_CODEGEN.md) | Scripting | Component script catalog, regen pipeline |
 | [**BINDINGS_COVERAGE.md**](BINDINGS_COVERAGE.md) | Scripting | C# mirrors vs C++ components; closing gaps |
 | [**OPEN_WORLD_ACTION_ROADMAP.md**](OPEN_WORLD_ACTION_ROADMAP.md) | Long-term | Streaming, rendering scale (D8–D12), physics (E5–E10), AI/nav (Phase K), combat |
+| [**FPS_CAMPAIGN_ROADMAP.md**](FPS_CAMPAIGN_ROADMAP.md) | 3D gameplay | Multi-map FPS demo (**#32 / U**), level components, checkpoints |
 | [**2D_ARPG_FEATURES.md**](2D_ARPG_FEATURES.md) | 2D gameplay | Physics, queries, anim FSM backlog |
 
 **Also:** [`.run/README.md`](../.run/README.md) (CLion run configs), [`spark_editor/CLION.md`](../spark_editor/CLION.md), [`assets/CREDITS.md`](../assets/CREDITS.md).

@@ -1153,7 +1153,7 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td>Punctual shadows</td>
 <td>Max 2 point + 4 spot per frame</td>
-<td>No API to assign <strong>shadow priority</strong> to lights (many local lights, stadiums, arenas)</td>
+<td><strong><code>shadowPriority</code></strong> on <code>PointLightComponent</code> / <code>SpotLightComponent</code> → <code>ScenePointLight</code> / <code>SceneSpotLight</code>; higher wins, tie-break = camera heuristic (<code>PunctualShadowSelection.hpp</code>)</td>
 </tr>
 <tr>
 <td>Skinned instancing</td>
@@ -1219,8 +1219,8 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Decals</strong></td>
-<td><code>DecalProjectorComponent</code> → <code>SceneRenderParams::decals</code></td>
-<td>GPU decal projection pass in <code>VulkanRenderer</code> (data path implemented)</td>
+<td><code>DecalProjectorComponent</code> → <code>SceneRenderParams::decals</code> + <code>VulkanDecalPass</code> (depth reproject, albedo/ORM-tint)</td>
+<td>Deferred decal list on meshes; multi-material ORM g-buffer blend</td>
 </tr>
 <tr>
 <td><strong>Directional light ECS</strong></td>

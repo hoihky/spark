@@ -39,6 +39,8 @@ goalTrigger->SetOnEnter([](GameObject& other) {
 
 Signals are delivered to **sibling** `GameComponent` instances on the **same** `GameObject` as the trigger.
 
+`IsOverlapping` and `GetOverlappingIds()` reflect the state after the latest `SimulateTriggerVolumes3D` step. Gameplay that must not miss visitors who were already inside at load (for example `Usable3DComponent` on FPS doors) should refresh from those ids each frame — see [FPS campaign ch.11](../9-3d-game/11-fps-campaign-components.md).
+
 ### C\#
 
 ```csharp

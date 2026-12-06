@@ -167,4 +167,14 @@ if (tb.TimeLeft <= 0f) { World.DestroyGameObject(tb.Go); _tracers.RemoveAt(i); }
 
 Pair hits with `SoundCueComponent` on the camera for feedback ([Part 6](../6-sound/03-cues.md)).
 
+## ECS hitscan (`HitscanWeapon3DComponent`)
+
+For maps and persistent players, use the component on the pawn instead of hand-rolled sphere tests:
+
+- `TryFire(world, instigator, origin, direction, outLabel, optionalImpact)` — `ScenePhysicsRaycast3D` + `Combat3DTarget`
+- Magazine, reserve, **R** reload via `TickReloadInput`
+- Scene tag `hitscan_weapon_3d` on pickups or templates
+
+SparkDemo **#32 / U** and [FPS campaign components](11-fps-campaign-components.md) show the full stack (loadout **Q**, ammo grants, projectiles).
+
 Next: [Rendering the 3D Scene](05-rendering.md).

@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -1243,7 +1249,7 @@ enemy.add_gameplay_team().set_team_id(<span class="hljs-number">2</span>)
 </tr>
 </tbody>
 </table>
-<p>Pair <code>InteractableComponent</code> with <code>TriggerVolume2DComponent</code> for range, or set <code>SetInteractionRadius</code>.</p>
+<p>Pair <code>InteractableComponent</code> with <code>TriggerVolume2DComponent</code> or <code>TriggerVolume3DComponent</code> for overlap range, or set <code>SetInteractionRadius</code> when no trigger is present. FPS maps often add <code>Usable3DComponent</code> for <strong>E</strong> — see <a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign</a>.</p>
 <h3 id="concept-press-to-interact">Concept: press to interact</h3>
 <h4 id="c_4">C++</h4>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/gameplay/GameplayInteractionProcessor.hpp&quot;</span></span>

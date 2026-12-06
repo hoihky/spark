@@ -26,7 +26,7 @@ A comprehensive developer guide for building **2D and 3D games** with Spark — 
 | **6** | `6-sound/` | Mixer, clips, cues, **spatial audio**, **ambient zones** |
 | **7** | `7-game-components-usage/` | **Game components usage** — grouped guides with C++ / C\# / Python per component family |
 | **8** | `8-2d-game/` | **2D game (unified)** — platformer, tilemap gameplay, nav, minimap, P0 path, **2D handbook** |
-| **9** | `9-3d-game/` | **3D game** — FPS, character camera, physics showcase, maze AI, **3D handbook** |
+| **9** | `9-3d-game/` | **3D game** — FPS arena, **FPS campaign (ch.11)**, character camera, physics showcase, maze AI, **3D handbook** |
 | **10** | `10-tools-and-workflows/` | Scene editor, ImGui tools, Spark editor direction |
 
 ### Part 1 — new hub chapters
@@ -67,5 +67,6 @@ Full link table: [Glossary & roadmap hub](1-overview-architecture/16-glossary-an
 |----------|----------------|
 | [ARCHITECTURE_AND_DEVELOPER_GUIDE.md](../ARCHITECTURE_AND_DEVELOPER_GUIDE.md) | Engine contributors, Vulkan/subsystem deep dive |
 | [SPARK_EDITOR_PLAN.md](../SPARK_EDITOR_PLAN.md) | Editor product direction — [Part 10](10-tools-and-workflows/00-tools-and-workflows-map.md) |
+| [FPS_CAMPAIGN_ROADMAP.md](../FPS_CAMPAIGN_ROADMAP.md) | Multi-map FPS (**#32 / U**) — [ch.11](9-3d-game/11-fps-campaign-components.md) |
 
 Start with [Introduction](1-overview-architecture/01-introduction.md). Pick a demo: [SparkDemo catalog](1-overview-architecture/10-sparkdemo-catalog.md). For component examples: [Part 7](7-game-components-usage/00-introduction.md). For 2D / 3D games: [Part 8](8-2d-game/00-2d-game-systems-map.md) / [Part 9](9-3d-game/00-3d-game-systems-map.md). Tools: [Part 10](10-tools-and-workflows/00-tools-and-workflows-map.md).

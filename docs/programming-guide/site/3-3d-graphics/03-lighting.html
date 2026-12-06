@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -1147,6 +1153,7 @@ pl-&gt;<span class="hljs-built_in">SetColor</span>({<span class="hljs-number">1.
 pl-&gt;<span class="hljs-built_in">SetIntensity</span>(<span class="hljs-number">4.0F</span>);
 pl-&gt;<span class="hljs-built_in">SetRange</span>(<span class="hljs-number">12.0F</span>);
 pl-&gt;<span class="hljs-built_in">SetCastsShadow</span>(<span class="hljs-literal">true</span>);
+pl-&gt;<span class="hljs-built_in">SetShadowPriority</span>(<span class="hljs-number">8</span>);  <span class="hljs-comment">// when &gt;2 shadow-casting point lights compete per frame</span>
 
 GameObject* spotGo = world.<span class="hljs-built_in">CreateGameObject</span>();
 TransformComponent* str = spotGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;();
@@ -1159,6 +1166,7 @@ sl-&gt;<span class="hljs-built_in">SetRange</span>(<span class="hljs-number">18.
 sl-&gt;<span class="hljs-built_in">SetInnerConeDegrees</span>(<span class="hljs-number">12.0F</span>);
 sl-&gt;<span class="hljs-built_in">SetOuterConeDegrees</span>(<span class="hljs-number">28.0F</span>);
 sl-&gt;<span class="hljs-built_in">SetCastsShadow</span>(<span class="hljs-literal">true</span>);
+sl-&gt;<span class="hljs-built_in">SetShadowPriority</span>(<span class="hljs-number">5</span>);
 </code></pre>
 <h3 id="c_1">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">var</span> lamp = world.CreateGameObject(<span class="hljs-string">&quot;Lamp&quot;</span>);

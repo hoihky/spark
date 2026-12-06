@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -1218,6 +1224,7 @@ GameSave::<span class="hljs-built_in">TrySave</span>(GameSave::<span class="hljs
 </code></pre>
 <h2 id="serialization-and-round-trip">Serialization and round-trip</h2>
 <p>Component handlers (e.g. <code>ComponentSnapshotHandlersGameFlow.cpp</code>) register which <code>ComponentKind</code> values survive capture/reload. Integration test: <code>PlatformerLevelSceneRoundTripTest</code> loads <code>platformer_level.sparkscene</code>, captures, and verifies TMX path + player spawn.</p>
+<p><strong>3D FPS maps:</strong> <code>assets/scenes/fps_*.sparkscene</code> add portal, weapon, and checkpoint kinds — see <a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign components</a> and <a href="../../FPS_CAMPAIGN_ROADMAP.html"><code>FPS_CAMPAIGN_ROADMAP.md</code></a>.</p>
 <p>When adding a new gameplay component to scenes:</p>
 <ol>
 <li>Implement snapshot read/write in the handler set used by your scene template.  </li>

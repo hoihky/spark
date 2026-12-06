@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -1229,9 +1235,12 @@ mat-&gt;<span class="hljs-built_in">ClearShadowCastOverride</span>();
 <pre><code class="hljs language-python language-python" data-highlighted="yes">mat.set_shadow_cast_override(<span class="hljs-literal">False</span>)
 </code></pre>
 <h2 id="concept-punctual-shadows">Concept: punctual shadows</h2>
+<p>Caps: <strong>2</strong> point cubemap shadows and <strong>4</strong> spot atlas tiles per frame. When more lights have <code>castsShadow</code>, <code>SetShadowPriority</code> picks winners (higher first; equal priority uses brightness × proximity to the camera).</p>
 <h3 id="c_6">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">pl-&gt;<span class="hljs-built_in">SetCastsShadow</span>(<span class="hljs-literal">true</span>);
+pl-&gt;<span class="hljs-built_in">SetShadowPriority</span>(<span class="hljs-number">10</span>);  <span class="hljs-comment">// hero torch / quest marker light</span>
 sl-&gt;<span class="hljs-built_in">SetCastsShadow</span>(<span class="hljs-literal">true</span>);
+sl-&gt;<span class="hljs-built_in">SetShadowPriority</span>(<span class="hljs-number">5</span>);
 </code></pre>
 <p>GPU cost scales with shadow-casting light count — budget in <code>MaterialShowcase3DDemo</code> / <code>TimeOfDayDemo</code>.</p>
 <h3 id="c_7">C#</h3>

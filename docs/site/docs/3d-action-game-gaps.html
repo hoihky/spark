@@ -775,10 +775,10 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </table>
 <h3 id="architecture-constraint">Architecture constraint</h3>
 <pre><code class="language-text">MaterialComponent → SceneDrawItem (up to 4 layers/draw)
-                 → sceneTextures[32] @ 1024², full mip chain
+                 → sceneTextures[64] @ 1024², full mip chain
                  → BC7 / ASTC 4x4 (device + build) or RGBA8 + GPU mip blit
 </code></pre>
-<p>See <code>include/spark/engine/SceneRenderParams.hpp</code> (<code>MaxSceneTextures = 32</code>) and <code>include/spark/render/scene/VulkanSceneTextureUploader.hpp</code>.</p>
+<p>See <code>include/spark/engine/SceneRenderParams.hpp</code> (<code>MaxSceneTextures = 64</code>), <code>include/spark/scene/submit/SceneTextureLayerOverflow.hpp</code>, and <code>include/spark/render/scene/VulkanSceneTextureUploader.hpp</code>.</p>
 <h3 id="gaps-for-3d-action_1">Gaps for 3D action</h3>
 <table>
 <thead>
@@ -790,9 +790,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
+<td><strong>P0</strong></td>
+<td><strong>Texture layer overflow UX</strong></td>
+<td>When <code>FindOrAddSceneTexture</code> drops a map, lit submit emits a <strong>one-frame</strong> <code>screenOverlayTexts</code> banner plus a single stderr summary (material key, texture name, lit draw count). Medium term: atlases or raise GPU layer count (memory).</td>
+</tr>
+<tr>
 <td><strong>P1</strong></td>
-<td><strong>32 textures/frame at 1024²</strong></td>
-<td>Large scenes still overflow the layer budget</td>
+<td><strong>64 textures/frame at 1024²</strong></td>
+<td>Large scenes still overflow the layer budget (BrainStem-scale multi-material)</td>
 </tr>
 <tr>
 <td><strong>P1</strong></td>
@@ -831,7 +836,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li>Pack environment textures into atlases manually; reuse materials across props.</li>
 <li>After <code>LoadGltf</code> / <code>LoadSkinnedGltf</code>, materials are applied automatically via <code>GltfMaterialDesc</code> + <code>ApplyGltfMaterialDesc</code>.</li>
 <li>Ship hero props as <code>.ktx2</code> (BC7/ASTC mips) for best quality; PNG/JPEG are mipmapped and BC7-encoded at upload when supported.</li>
-<li>Keep unique textured draws ≤ 32 visible per frame (<code>MaxSceneTextures</code>).</li>
+<li>Keep unique scene textures ≤ 64 per frame (<code>MaxSceneTextures</code>); watch for the red overflow overlay when debugging demos.</li>
 </ol>
 <hr />
 <h2 id="3-scene-management-system">3. Scene management system</h2>

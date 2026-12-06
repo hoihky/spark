@@ -261,7 +261,7 @@ When resolving textures from components into `sceneTextures`, use **`ApplyMateri
 | **2D camera rig** | Follow, look-ahead, shake offset | `Camera2DComponent`, `Camera2DRigComponent` (300), `ScreenShakeComponent` (295) |
 | **Semantic input** | Action maps + runtime polling | `InputActionMapComponent`, `PlayerInputComponent`, `InputActionTypes.hpp` |
 | **Game flow** | Win/lose/pause state machine | `GameStateComponent`, `GameFlowTriggerComponent` |
-| **Interact / pickup** | Triggers, collectibles, deferred destroy | `TriggerVolume2DComponent`, `InteractableComponent`, `PickupComponent` |
+| **Interact / pickup** | Triggers, collectibles, deferred destroy | `TriggerVolume2DComponent`, `TriggerVolume3DComponent`, `InteractableComponent`, `Usable3DComponent`, `PickupComponent`, `AmmoGrant3DComponent`, `WeaponPickup3DComponent` |
 | **Gameplay kit** | Shared teams, damage routing, interaction, inventory hooks | `spark/gameplay/GameplayKit.hpp`, `GameplayDamageDeal`, `GameplayInteractionProcessor`, `GameplayInventoryCollectorComponent` — see [`programming-guide/1-overview-architecture/09-gameplay-kit.md`](programming-guide/1-overview-architecture/09-gameplay-kit.md) |
 | **Tilemaps** | Multi-layer grids, `Tileset` definitions, TMX import, gameplay grid | `TilemapComponent`, `TilemapGameplayGridComponent`, `TilemapMapSourceComponent`, `TmxImporter`, `ApplyTilemapDocument` |
 | **2D camera struct** | Ortho view-projection helper (non-ECS) | `Camera2D` (`spark/scene/camera/Camera2D.hpp`) |
@@ -271,6 +271,7 @@ When resolving textures from components into `sceneTextures`, use **`ApplyMateri
 | **Composite views / minimap** | Offscreen ortho capture → HUD texture | `Scene2DCompositeViewComponent`, `VulkanScene2DCompositeCapture`, `RenderTexture` (`Rgba8Unorm` for UI copy) |
 | **Parametric sprite FX** | Outline, hit flash, dissolve | `SpriteFx2D`, `SpriteLighting2DMode` 13–15, `sprite.frag` |
 | **P0 product demo** | End-to-end grid ARPG teaching path | `GameFlow2DProductPathDemo` (SparkDemo **F**); docs: `programming-guide/8-2d-game/09-2d-gameplay-api-guide.md` |
+| **FPS campaign demo** | Multi-map `.sparkscene`, portals, ECS weapons, saves | `FpsCampaign3DDemo` (SparkDemo **#32 / U**); `FpsCampaignSession`, `docs/FPS_CAMPAIGN_ROADMAP.md`, guide: `programming-guide/9-3d-game/11-fps-campaign-components.md` |
 | **2D physics & queries** | Grid broad-phase, overlaps, raycasts, arcs | `PhysicsSubsystem`, `PhysicsQueryWorld2D` (see §11) |
 
 ### 5.6 3D physics and joints

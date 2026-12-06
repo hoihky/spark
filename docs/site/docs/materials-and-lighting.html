@@ -593,13 +593,13 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><strong>Point</strong></td>
 <td><code>PointLightComponent</code> → <code>ScenePointLight</code></td>
-<td>Optional cubemap shadow (<code>castsShadow</code>, max <strong>2</strong> active/frame)</td>
+<td>Optional cubemap shadow (<code>castsShadow</code>, max <strong>2</strong> active/frame); <code>SetShadowPriority</code> when over budget</td>
 <td><strong>256</strong> max (<code>MaxPointLights</code>).</td>
 </tr>
 <tr>
 <td><strong>Spot</strong></td>
 <td><code>SpotLightComponent</code> → <code>SceneSpotLight</code>; axis = object <strong>local −Z</strong></td>
-<td>Optional atlas shadow (<code>castsShadow</code>, max <strong>4</strong> active/frame)</td>
+<td>Optional atlas shadow (<code>castsShadow</code>, max <strong>4</strong> active/frame); <code>SetShadowPriority</code></td>
 <td><strong>128</strong> max (<code>MaxSpotLights</code>).</td>
 </tr>
 </tbody>

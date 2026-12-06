@@ -1019,7 +1019,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Interact / pickup</strong></td>
 <td>Triggers, collectibles, deferred destroy</td>
-<td><code>TriggerVolume2DComponent</code>, <code>InteractableComponent</code>, <code>PickupComponent</code></td>
+<td><code>TriggerVolume2DComponent</code>, <code>TriggerVolume3DComponent</code>, <code>InteractableComponent</code>, <code>Usable3DComponent</code>, <code>PickupComponent</code>, <code>AmmoGrant3DComponent</code>, <code>WeaponPickup3DComponent</code></td>
 </tr>
 <tr>
 <td><strong>Gameplay kit</strong></td>
@@ -1065,6 +1065,11 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <td><strong>P0 product demo</strong></td>
 <td>End-to-end grid ARPG teaching path</td>
 <td><code>GameFlow2DProductPathDemo</code> (SparkDemo <strong>F</strong>); docs: <code>programming-guide/8-2d-game/09-2d-gameplay-api-guide.md</code></td>
+</tr>
+<tr>
+<td><strong>FPS campaign demo</strong></td>
+<td>Multi-map <code>.sparkscene</code>, portals, ECS weapons, saves</td>
+<td><code>FpsCampaign3DDemo</code> (SparkDemo <strong>#32 / U</strong>); <code>FpsCampaignSession</code>, <code>docs/FPS_CAMPAIGN_ROADMAP.md</code>, guide: <code>programming-guide/9-3d-game/11-fps-campaign-components.md</code></td>
 </tr>
 <tr>
 <td><strong>2D physics &amp; queries</strong></td>

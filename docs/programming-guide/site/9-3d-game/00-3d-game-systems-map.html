@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -1134,13 +1140,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td>Dense foliage + streamed grass; opaque instancing/LOD sample in wind demo — <a href="../3-3d-graphics/09-environment-stack.html">environment stack</a></td>
 </tr>
 <tr>
+<td><code>FpsCampaign3DDemo</code></td>
+<td><strong>#32 / U</strong></td>
+<td>Multi-map FPS, portals, ECS weapons, checkpoints — <a href="11-fps-campaign-components.html">ch.11</a></td>
+</tr>
+<tr>
 <td><code>GameFlow2DProductPathDemo</code></td>
 <td>—</td>
 <td>(2D) see <a href="../8-2d-game/00-2d-game-systems-map.html">Part 8</a></td>
 </tr>
 </tbody>
 </table>
-<p>Custom <strong>FPS arena</strong> chapters (<strong>01–06</strong>) combine fly camera + hitscan from <code>SceneEditor3DDemo</code> / throw demo patterns.</p>
+<p>Custom <strong>FPS arena</strong> chapters (<strong>01–06</strong>) combine fly camera + hitscan from <code>SceneEditor3DDemo</code> / throw demo patterns. For <strong>authored levels + components</strong>, use <strong>ch.11</strong> and SparkDemo <strong>U</strong>.</p>
 <h2 id="chapters-in-this-part">Chapters in this part</h2>
 <table>
 <thead>
@@ -1201,11 +1212,17 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td><strong>3D handbook</strong></td>
 <td>Component stacks for FPS / character / environment</td>
 </tr>
+<tr>
+<td><a href="11-fps-campaign-components.html">11</a></td>
+<td><strong>FPS campaign</strong></td>
+<td><code>.sparkscene</code> tags, demo <strong>#32</strong>, portals, weapons</td>
+</tr>
 </tbody>
 </table>
 <p>Cross-cutting: <a href="../1-overview-architecture/12-assets-and-content-pipeline.html">Assets</a> · <a href="../1-overview-architecture/11-scenes-and-saves.html">Scenes</a> · <a href="../1-overview-architecture/10-sparkdemo-catalog.html">Demo catalog</a>.</p>
 <h2 id="typical-stacks">Typical stacks</h2>
 <p><strong>Fly / arena FPS:</strong> <code>FlyCamera</code> + mesh targets + analytic raycast (ch. <strong>01–06</strong>).</p>
+<p><strong>Campaign FPS (maps):</strong> <code>FpsCampaignSession</code> + <code>HitscanWeapon3DComponent</code> + level components (ch. <strong>11</strong>, demo <strong>U</strong>).</p>
 <p><strong>Character action:</strong> <code>CharacterController3D</code> + <code>SpringArm3D</code> + <code>CameraFollow3D</code> + skinned mesh (ch. <strong>07</strong>).</p>
 <p><strong>Physics sandbox:</strong> <code>Rigidbody3D</code> + triggers + query layers + <code>SimulateAll3D</code> (ch. <strong>08</strong>).</p>
 <p><strong>Stealth / chase:</strong> <code>NavMeshAgent</code> + <code>PerceptionSensor</code> + <code>AiAgent</code> (ch. <strong>09</strong>).</p>

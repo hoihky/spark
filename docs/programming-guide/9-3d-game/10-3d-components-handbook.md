@@ -17,6 +17,7 @@ One page **oriented at 3D action / FPS / open slices** — mirror of [2D compone
 | World / env | [#terrain](#terrain) · [#grassfield](#grassfield) · [#meshlod](#meshlod) · [#rigidmeshinstancedbatch](#rigidmeshinstancedbatch) |
 | glTF | [#gltfscenesource](#gltfscenesource) |
 | AI 3D | [#navmeshagent](#navmeshagent) · [#perceptionsensor](#perceptionsensor) |
+| FPS campaign | [ch.11](11-fps-campaign-components.md) · [#hitscanweapon3d](#hitscanweapon3d) · [#levelportal](#levelportal) |
 
 ---
 
@@ -60,6 +61,9 @@ One page **oriented at 3D action / FPS / open slices** — mirror of [2D compone
 | `MeshLod` | distance mesh/skeleton LOD at submit | paired with mesh or skinned stacks |
 | `GltfSceneSource` / `GltfInstanceNode` | imported scenes | **#21** |
 | `NavMeshAgent` / `PerceptionSensor` | guards | **#8** |
+| `HitscanWeapon3D` / `WeaponLoadout3D` | FPS weapons | **#32 / U** |
+| `LevelPortal` / `LevelPresentation` | map flow + lighting | **#32 / U** |
+| `AmmoGrant3D` / `WeaponPickup3D` / `Usable3D` | pickups + **E** doors | **#32 / U** |
 | `SpawnPoint` | spawn metadata | Scene markers |
 | `DecalProjector` | projected decals | Optional |
 | `Billboard` | camera-facing quads | Optional FX |
@@ -361,7 +365,21 @@ Emitters for local FX; `VfxPlayer` plays `.sparkvfx` assets — [VFX chapter](..
 | Sun | `DirectionalLight`, `Transform` aimed dir |
 | Manager | `GameState`, physics owned by `Game` |
 
-Walkthrough: [FPS intro](01-fps-intro.md).
+Walkthrough: [FPS intro](01-fps-intro.md). Authored multi-map path: [FPS campaign](11-fps-campaign-components.md).
+
+### `HitscanWeapon3DComponent` {#hitscanweapon3d}
+
+| **Kind** | `ComponentKind::HitscanWeapon3D` |
+| **Header** | `spark/ecs/components/gameplay/HitscanWeapon3DComponent.hpp` |
+
+On-player raycast weapon; pairs with `WeaponLoadout3DComponent` for **Q** swap. Scene tag `hitscan_weapon_3d`.
+
+### `LevelPortalComponent` {#levelportal}
+
+| **Kind** | `ComponentKind::LevelPortal` |
+| **Header** | `spark/ecs/components/world/LevelPortalComponent.hpp` |
+
+Target `.sparkscene` path + spawn name; use `LevelPortal::TryResolve` and `LevelTransitionDirector` in session code.
 
 ## Checklist: third-person character
 

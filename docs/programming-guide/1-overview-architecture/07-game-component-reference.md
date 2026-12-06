@@ -1463,9 +1463,9 @@ void OnSignal(GameObject& owner, SignalId id, const SignalPayload& payload) over
 
 ### `InteractableComponent`
 
-**Kind:** `Interactable` · **Optional sibling:** `TriggerVolume2DComponent` for range
+**Kind:** `Interactable` · **Optional sibling:** `TriggerVolume2DComponent` or `TriggerVolume3DComponent` for range
 
-Generic use/interact prompt. `TryInteract(instigator)` runs when the instigator is in range (radius around owner transform) and passes optional tag filter.
+Generic use/interact prompt. `TryInteract(instigator)` runs when the instigator is in range (2D/3D trigger overlap, else 3D radius around owner transform) and passes optional tag filter. Pair with **`Usable3DComponent`** for FPS **E** key polling on the same entity.
 
 ```cpp
 #include "spark/ecs/components/gameplay/InteractableComponent.hpp"
@@ -1700,6 +1700,28 @@ level->AddComponent<TilemapCollider2DComponent>();
 
 ---
 
+## FPS campaign components (3D)
+
+Authored `.sparkscene` kinds for SparkDemo **#32 / U** (`FpsCampaignSession`). Field-level tables and snapshot payloads: [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) · roadmap: [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md).
+
+| Kind | Component | Role |
+|------|-----------|------|
+| `HitscanWeapon3D` | `HitscanWeapon3DComponent` | Raycast weapon on player or pickup template |
+| `WeaponLoadout3D` | `WeaponLoadout3DComponent` | Slot list + equip for **Q** |
+| `WeaponPickup3D` | `WeaponPickup3DComponent` | Trigger pickup (`pickupOnce` default) |
+| `AmmoGrant3D` | `AmmoGrant3DComponent` | Trigger ammo (`grantOnce` default) |
+| `Usable3D` | `Usable3DComponent` | **E** + `InteractableComponent` |
+| `Projectile3D` | `Projectile3DComponent` | Kinematic projectile; bind queries at map finalize |
+| `CheckpointVolume3D` / `LastCheckpoint3D` | checkpoint components | F5 save hints |
+| `DamageZone3D` / `ShootingTarget3D` | training / hazards | DPS zones, regen targets |
+| `LevelPortal` | `LevelPortalComponent` | Map transitions |
+| `LevelPresentation` | `LevelPresentationComponent` | Lighting profile per map |
+| `EncounterMarker` | `EncounterMarkerComponent` | Encounter id for director |
+| `EnemySpawnPoint3D` | `EnemySpawnPoint3DComponent` | Prefab spawn waves |
+| `ObjectiveMarker` | `ObjectiveMarkerComponent` | Mission metadata |
+
+---
+
 ## Serialization
 
 Scene format **`spark_scene_v4`** captures a subset of components via `ComponentSnapshotRegistry`. Registered kinds include Transform, Mesh, Material, **`GltfSceneSource`** (`gltf_scene` — v1 path or **v2** with per-node mesh/material overrides), lights, cameras, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see `SceneSerializer.cpp` `kCaptureOrder`.
@@ -1716,4 +1738,5 @@ Components without handlers still work at runtime; they are omitted from saved s
 - [Colliders](../5-physics/03-colliders.md) — layer masks, triggers
 - [Sound Cues](../6-sound/03-cues.md) — mixer and spatial audio
 - [Cameras in 3D](../3-3d-graphics/02-cameras-3d.md) — fly camera vs ECS rigs
+- [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) — multi-map demo **#32**
 - [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](../../ARCHITECTURE_AND_DEVELOPER_GUIDE.md) — contributor deep-dive

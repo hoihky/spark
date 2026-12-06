@@ -126,6 +126,8 @@ GameSave::TrySave(GameSave::DefaultSlotPath(), slot);
 
 Component handlers (e.g. `ComponentSnapshotHandlersGameFlow.cpp`) register which `ComponentKind` values survive capture/reload. Integration test: `PlatformerLevelSceneRoundTripTest` loads `platformer_level.sparkscene`, captures, and verifies TMX path + player spawn.
 
+**3D FPS maps:** `assets/scenes/fps_*.sparkscene` add portal, weapon, and checkpoint kinds — see [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) and [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md).
+
 When adding a new gameplay component to scenes:
 
 1. Implement snapshot read/write in the handler set used by your scene template.  

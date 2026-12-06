@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -1126,6 +1132,10 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td>AI 3D</td>
 <td><a href="#navmeshagent">#navmeshagent</a> · <a href="#perceptionsensor">#perceptionsensor</a></td>
+</tr>
+<tr>
+<td>FPS campaign</td>
+<td><a href="11-fps-campaign-components.html">ch.11</a> · <a href="#hitscanweapon3d">#hitscanweapon3d</a> · <a href="#levelportal">#levelportal</a></td>
 </tr>
 </tbody>
 </table>
@@ -1319,6 +1329,21 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td><code>NavMeshAgent</code> / <code>PerceptionSensor</code></td>
 <td>guards</td>
 <td><strong>#8</strong></td>
+</tr>
+<tr>
+<td><code>HitscanWeapon3D</code> / <code>WeaponLoadout3D</code></td>
+<td>FPS weapons</td>
+<td><strong>#32 / U</strong></td>
+</tr>
+<tr>
+<td><code>LevelPortal</code> / <code>LevelPresentation</code></td>
+<td>map flow + lighting</td>
+<td><strong>#32 / U</strong></td>
+</tr>
+<tr>
+<td><code>AmmoGrant3D</code> / <code>WeaponPickup3D</code> / <code>Usable3D</code></td>
+<td>pickups + <strong>E</strong> doors</td>
+<td><strong>#32 / U</strong></td>
 </tr>
 <tr>
 <td><code>SpawnPoint</code></td>
@@ -1538,7 +1563,15 @@ lod-&gt;<span class="hljs-built_in">GetLevels</span>().<span class="hljs-built_i
 </tr>
 </tbody>
 </table>
-<p>Walkthrough: <a href="01-fps-intro.html">FPS intro</a>.</p>
+<p>Walkthrough: <a href="01-fps-intro.html">FPS intro</a>. Authored multi-map path: <a href="11-fps-campaign-components.html">FPS campaign</a>.</p>
+<h3 id="hitscanweapon3dcomponent-hitscanweapon3d"><code>HitscanWeapon3DComponent</code> {#hitscanweapon3d}</h3>
+<p>| <strong>Kind</strong> | <code>ComponentKind::HitscanWeapon3D</code> |
+| <strong>Header</strong> | <code>spark/ecs/components/gameplay/HitscanWeapon3DComponent.hpp</code> |</p>
+<p>On-player raycast weapon; pairs with <code>WeaponLoadout3DComponent</code> for <strong>Q</strong> swap. Scene tag <code>hitscan_weapon_3d</code>.</p>
+<h3 id="levelportalcomponent-levelportal"><code>LevelPortalComponent</code> {#levelportal}</h3>
+<p>| <strong>Kind</strong> | <code>ComponentKind::LevelPortal</code> |
+| <strong>Header</strong> | <code>spark/ecs/components/world/LevelPortalComponent.hpp</code> |</p>
+<p>Target <code>.sparkscene</code> path + spawn name; use <code>LevelPortal::TryResolve</code> and <code>LevelTransitionDirector</code> in session code.</p>
 <h2 id="checklist-third-person-character">Checklist: third-person character</h2>
 <table>
 <thead>

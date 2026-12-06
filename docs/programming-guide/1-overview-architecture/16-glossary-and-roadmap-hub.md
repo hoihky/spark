@@ -44,6 +44,7 @@ Read these when the guide says “planned” or when you hit scale limits.
 | [`ANIMATION_SAMPLE_ASSETS.md`](../../ANIMATION_SAMPLE_ASSETS.md) | Test characters and export validation |
 | [`BLENDER_GLTF_ANIMATION_EXPORT.md`](../../BLENDER_GLTF_ANIMATION_EXPORT.md) | Artist export rules |
 | [`3D_ACTION_GAME_GAPS.md`](../../3D_ACTION_GAME_GAPS.md) | Shipping action title gap list (skim with roadmaps) |
+| [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md) | Multi-map FPS demo, level components, checkpoints |
 | [`OPEN_WORLD_ACTION_ROADMAP.md`](../../OPEN_WORLD_ACTION_ROADMAP.md) | Squads, streaming, crowds, long-horizon |
 
 ### Tools, UI, 2D product
@@ -73,7 +74,7 @@ Read these when the guide says “planned” or when you hit scale limits.
 | **4** AI | `OPEN_WORLD_ACTION` phase K |
 | **5** Physics | `3D_ACTION_GAME_GAPS` physics rows |
 | **8** 2D game | `2D_ARPG_FEATURES`, P0 path chapters |
-| **9** 3D game | `ANIMATION_3D`, `OPEN_WORLD_ACTION` |
+| **9** 3D game | `ANIMATION_3D`, `FPS_CAMPAIGN`, `OPEN_WORLD_ACTION` |
 | **10** Tools | `SPARK_EDITOR_PLAN`, `GUI_EDITOR_ROADMAP` |
 
 ## Program index (quick)

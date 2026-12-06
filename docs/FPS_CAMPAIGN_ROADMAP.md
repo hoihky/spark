@@ -2,12 +2,14 @@
 
 Tracks indoor/outdoor first-person gameplay: one `.sparkscene` per map, persistent player, class-based campaign session.
 
+**Programming guide:** [FPS campaign components](programming-guide/9-3d-game/11-fps-campaign-components.md) · **Demo:** SparkDemo **#32 / U**.
+
 ## P0 — indoor/outdoor FPS + transitions (done)
 
 | Item | Status | Type |
 |------|--------|------|
 | `LevelTransitionDirector` + `LevelTransitionSpec` | Done | `spark/scene/level/` |
-| `LevelPortal` | Done | replaces free parse function |
+| `LevelPortalComponent` / `LevelPortal` | Done | component + resolver (legacy portal names) |
 | `FpsPlayerLocomotion` / `FpsPlayerPawn` | Done | classes |
 | `FpsCampaignSession` | Done | orchestrator |
 | Demo shell | Done | `FpsCampaign3DDemo` → session |
@@ -19,7 +21,7 @@ Tracks indoor/outdoor first-person gameplay: one `.sparkscene` per map, persiste
 | `ReflectionProbeComponent` + scene tag | Done | regional IBL / ambient |
 | `LevelMapRuntime` mesh collider import | Done | static mesh + rigidbody |
 | Regional fog/post (existing) | Done | `ApplyRegionalRenderVolumes` at submit |
-| Outdoor / interior `LevelTransitionSpec` | Done | lighting profile + exposure |
+| Outdoor / interior `LevelTransitionSpec` | Done | lighting profile + exposure via `LevelPresentationComponent` |
 
 ## P2 — production (done in demo path)
 
@@ -27,18 +29,26 @@ Tracks indoor/outdoor first-person gameplay: one `.sparkscene` per map, persiste
 |------|--------|------|
 | `SceneInstanceAssetLedger` on unload | Done | `SceneManager::UnloadScene` |
 | `FpsCampaignSave` checkpoint (F5) | Done | map, pose, ammo |
-| `HitscanWeapon3DComponent` mag + reload (R) | Done | player ECS component |
-| `AmmoGrant3DComponent` | Done | map ammo pickups |
+| `HitscanWeapon3DComponent` mag + reload (R) | Done | player ECS component (replaces ad-hoc hitscan helper) |
+| `AmmoGrant3DComponent` | Done | map ammo pickups; **`grantOnce` default true** |
 | `CheckpointVolume3D` + `LastCheckpoint3D` | Done | F5 spawn hint |
 | `ShootingTarget3DComponent` | Done | regen dummies |
 | `DamageZone3DComponent` | Done | hazard volumes |
-| `Projectile3DComponent` | Done | ballistic / rockets |
-| `Usable3DComponent` + `InteractableComponent` (E) | Done | doors / buttons |
-| `WeaponPickup3DComponent` + `WeaponLoadout3DComponent` (Q) | Done | swaps |
+| `Projectile3DComponent` | Done | lifetime / hit → deferred destroy |
+| `Usable3DComponent` + `InteractableComponent` (E) | Done | syncs trigger overlaps each frame |
+| `WeaponPickup3DComponent` + `WeaponLoadout3DComponent` (Q) | Done | **`pickupOnce` default true** |
 | `EnemySpawnPoint3DComponent` | Done | prefab waves |
-| `ObjectiveMarkerComponent` | Done | mission HUD hooks |
+| `ObjectiveMarkerComponent` | Done | mission data; HUD hook optional |
 | `DamageZone2DComponent` snapshot | Done | `damage_zone_2d` tag |
 | `FpsEncounterDirector` + `PerceptionSensor` in maps | Done | encounter HUD line |
+
+## P3 — polish (open)
+
+| Item | Status | Notes |
+|------|--------|--------|
+| Objective markers on help HUD | Open | `ObjectiveMarkerComponent` authored in maps |
+| Door → portal gameplay callback | Open | `InteractableComponent::SetOnInteract` not wired for bunker door |
+| C# / Python bindings for new kinds | Partial | C++ + `.sparkscene` path is reference |
 
 ## Architecture (object-oriented)
 

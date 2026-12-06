@@ -13,9 +13,10 @@
 | `TimeOfDayDemo` | **#17 / N** | TOD, fog/post volumes — [ch.10](../3-3d-graphics/10-post-process-fog-volumes.md) |
 | `WaterLakeDemo` | **#23 / W** | Island, ocean, SSR — [environment stack](../3-3d-graphics/09-environment-stack.md) |
 | `FoliageWindDemo` / `GrassFieldTerrainDemo` | **#27–28** | Dense foliage + streamed grass; opaque instancing/LOD sample in wind demo — [environment stack](../3-3d-graphics/09-environment-stack.md) |
+| `FpsCampaign3DDemo` | **#32 / U** | Multi-map FPS, portals, ECS weapons, checkpoints — [ch.11](11-fps-campaign-components.md) |
 | `GameFlow2DProductPathDemo` | — | (2D) see [Part 8](../8-2d-game/00-2d-game-systems-map.md) |
 
-Custom **FPS arena** chapters (**01–06**) combine fly camera + hitscan from `SceneEditor3DDemo` / throw demo patterns.
+Custom **FPS arena** chapters (**01–06**) combine fly camera + hitscan from `SceneEditor3DDemo` / throw demo patterns. For **authored levels + components**, use **ch.11** and SparkDemo **U**.
 
 ## Chapters in this part
 
@@ -31,12 +32,15 @@ Custom **FPS arena** chapters (**01–06**) combine fly camera + hitscan from `S
 | [08](08-physics-3d-product-path.md) | Physics 3D path | Showcase **P** integration |
 | [09](09-maze-ai-and-perception.md) | Maze AI | Patrol, perception, nav mesh |
 | [10](10-3d-components-handbook.md) | **3D handbook** | Component stacks for FPS / character / environment |
+| [11](11-fps-campaign-components.md) | **FPS campaign** | `.sparkscene` tags, demo **#32**, portals, weapons |
 
 Cross-cutting: [Assets](../1-overview-architecture/12-assets-and-content-pipeline.md) · [Scenes](../1-overview-architecture/11-scenes-and-saves.md) · [Demo catalog](../1-overview-architecture/10-sparkdemo-catalog.md).
 
 ## Typical stacks
 
 **Fly / arena FPS:** `FlyCamera` + mesh targets + analytic raycast (ch. **01–06**).
+
+**Campaign FPS (maps):** `FpsCampaignSession` + `HitscanWeapon3DComponent` + level components (ch. **11**, demo **U**).
 
 **Character action:** `CharacterController3D` + `SpringArm3D` + `CameraFollow3D` + skinned mesh (ch. **07**).
 

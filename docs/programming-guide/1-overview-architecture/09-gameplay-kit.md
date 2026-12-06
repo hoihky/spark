@@ -131,7 +131,7 @@ Listen on `GameplayDamageEvent`, spawn at the victim transform (or hit point), t
 | `GameplayInteractionProcessor` | `ProcessInteractPress(world, instigator)` |
 | `ProcessInteractables2D` | 2D demo wrapper |
 
-Pair `InteractableComponent` with `TriggerVolume2DComponent` for range, or set `SetInteractionRadius`.
+Pair `InteractableComponent` with `TriggerVolume2DComponent` or `TriggerVolume3DComponent` for overlap range, or set `SetInteractionRadius` when no trigger is present. FPS maps often add `Usable3DComponent` for **E** — see [FPS campaign](../9-3d-game/11-fps-campaign-components.md).
 
 ### Concept: press to interact
 

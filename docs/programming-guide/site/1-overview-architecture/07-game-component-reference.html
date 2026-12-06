@@ -1047,6 +1047,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                             
                         </li>
                         
+                        <li class="nav-item depth-1">
+                          
+                            <a href="../9-3d-game/11-fps-campaign-components.html" class="nav-link">11 fps campaign components</a>
+                            
+                        </li>
+                        
                         <li class="nav-item depth-0 is-group">
                           
                             <span class="nav-group">10 tools and workflows</span>
@@ -2446,8 +2452,8 @@ hp-&gt;<span class="hljs-built_in">SetOnDeath</span>([](GameObject&amp; self, Ga
 }
 </code></pre>
 <h3 id="interactablecomponent"><code>InteractableComponent</code></h3>
-<p><strong>Kind:</strong> <code>Interactable</code> · <strong>Optional sibling:</strong> <code>TriggerVolume2DComponent</code> for range</p>
-<p>Generic use/interact prompt. <code>TryInteract(instigator)</code> runs when the instigator is in range (radius around owner transform) and passes optional tag filter.</p>
+<p><strong>Kind:</strong> <code>Interactable</code> · <strong>Optional sibling:</strong> <code>TriggerVolume2DComponent</code> or <code>TriggerVolume3DComponent</code> for range</p>
+<p>Generic use/interact prompt. <code>TryInteract(instigator)</code> runs when the instigator is in range (2D/3D trigger overlap, else 3D radius around owner transform) and passes optional tag filter. Pair with <strong><code>Usable3DComponent</code></strong> for FPS <strong>E</strong> key polling on the same entity.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/InteractableComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* chest = chestGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;InteractableComponent&gt;();
@@ -2645,6 +2651,85 @@ level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapComponent&gt
 level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DComponent&gt;();
 </code></pre>
 <hr />
+<h2 id="fps-campaign-components-3d">FPS campaign components (3D)</h2>
+<p>Authored <code>.sparkscene</code> kinds for SparkDemo <strong>#32 / U</strong> (<code>FpsCampaignSession</code>). Field-level tables and snapshot payloads: <a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign components</a> · roadmap: <a href="../../FPS_CAMPAIGN_ROADMAP.html"><code>FPS_CAMPAIGN_ROADMAP.md</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HitscanWeapon3D</code></td>
+<td><code>HitscanWeapon3DComponent</code></td>
+<td>Raycast weapon on player or pickup template</td>
+</tr>
+<tr>
+<td><code>WeaponLoadout3D</code></td>
+<td><code>WeaponLoadout3DComponent</code></td>
+<td>Slot list + equip for <strong>Q</strong></td>
+</tr>
+<tr>
+<td><code>WeaponPickup3D</code></td>
+<td><code>WeaponPickup3DComponent</code></td>
+<td>Trigger pickup (<code>pickupOnce</code> default)</td>
+</tr>
+<tr>
+<td><code>AmmoGrant3D</code></td>
+<td><code>AmmoGrant3DComponent</code></td>
+<td>Trigger ammo (<code>grantOnce</code> default)</td>
+</tr>
+<tr>
+<td><code>Usable3D</code></td>
+<td><code>Usable3DComponent</code></td>
+<td><strong>E</strong> + <code>InteractableComponent</code></td>
+</tr>
+<tr>
+<td><code>Projectile3D</code></td>
+<td><code>Projectile3DComponent</code></td>
+<td>Kinematic projectile; bind queries at map finalize</td>
+</tr>
+<tr>
+<td><code>CheckpointVolume3D</code> / <code>LastCheckpoint3D</code></td>
+<td>checkpoint components</td>
+<td>F5 save hints</td>
+</tr>
+<tr>
+<td><code>DamageZone3D</code> / <code>ShootingTarget3D</code></td>
+<td>training / hazards</td>
+<td>DPS zones, regen targets</td>
+</tr>
+<tr>
+<td><code>LevelPortal</code></td>
+<td><code>LevelPortalComponent</code></td>
+<td>Map transitions</td>
+</tr>
+<tr>
+<td><code>LevelPresentation</code></td>
+<td><code>LevelPresentationComponent</code></td>
+<td>Lighting profile per map</td>
+</tr>
+<tr>
+<td><code>EncounterMarker</code></td>
+<td><code>EncounterMarkerComponent</code></td>
+<td>Encounter id for director</td>
+</tr>
+<tr>
+<td><code>EnemySpawnPoint3D</code></td>
+<td><code>EnemySpawnPoint3DComponent</code></td>
+<td>Prefab spawn waves</td>
+</tr>
+<tr>
+<td><code>ObjectiveMarker</code></td>
+<td><code>ObjectiveMarkerComponent</code></td>
+<td>Mission metadata</td>
+</tr>
+</tbody>
+</table>
+<hr />
 <h2 id="serialization">Serialization</h2>
 <p>Scene format <strong><code>spark_scene_v4</code></strong> captures a subset of components via <code>ComponentSnapshotRegistry</code>. Registered kinds include Transform, Mesh, Material, <strong><code>GltfSceneSource</code></strong> (<code>gltf_scene</code> — v1 path or <strong>v2</strong> with per-node mesh/material overrides), lights, cameras, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see <code>SceneSerializer.cpp</code> <code>kCaptureOrder</code>.</p>
 <p><strong>glTF prefabs:</strong> A placed prefab with <code>gltf_scene</code> expands at load into child nodes tagged with <code>GltfInstanceNodeComponent</code>. The editor saves only the root entity plus override records (not the full expanded subtree) to avoid duplicate meshes on reload. See <a href="../../../SPARK_EDITOR_PLAN.html"><code>SPARK_EDITOR_PLAN.md</code></a> §4.1.</p>
@@ -2656,6 +2741,7 @@ level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DCo
 <li><a href="../5-physics/03-colliders.html">Colliders</a> — layer masks, triggers</li>
 <li><a href="../6-sound/03-cues.html">Sound Cues</a> — mixer and spatial audio</li>
 <li><a href="../3-3d-graphics/02-cameras-3d.html">Cameras in 3D</a> — fly camera vs ECS rigs</li>
+<li><a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign components</a> — multi-map demo <strong>#32</strong></li>
 <li><a href="../../ARCHITECTURE_AND_DEVELOPER_GUIDE.html"><code>ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code></a> — contributor deep-dive</li>
 </ul></div>
           <footer class="doc-footer">

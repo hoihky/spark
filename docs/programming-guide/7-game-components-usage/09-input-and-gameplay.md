@@ -13,8 +13,12 @@ Semantic input, game flow, combat vitals, teams, and pickups. These components e
 | `HealthComponent` | HP pool |
 | `DamageableComponent` | Damage filter |
 | `DamageZone2DComponent` | Environmental hurt |
+| `DamageZone3DComponent` | 3D hazard DPS (FPS maps) |
 | `InteractableComponent` | Use / talk |
+| `Usable3DComponent` | FPS **E** on sibling interactable |
 | `PickupComponent` | Collectible |
+| `AmmoGrant3DComponent` / `WeaponPickup3DComponent` | 3D trigger grants |
+| `HitscanWeapon3DComponent` | 3D raycast weapon |
 | `GameplayTeamComponent` | Friendly fire |
 | `GameplayInventoryCollectorComponent` | Bag receiver |
 
@@ -170,6 +174,8 @@ spikes.get_or_add_default_component(ComponentKind.DamageZone2D)
 
 ## InteractableComponent
 
+3D range prefers a sibling `TriggerVolume3DComponent` (`IsOverlapping`). For authored FPS doors, add `Usable3DComponent` on the same entity — [FPS campaign ch.11](../9-3d-game/11-fps-campaign-components.md).
+
 #### C++
 
 ```cpp
@@ -232,5 +238,17 @@ player.AddGameplayTeam().SetTeamId(1);
 ```python
 player.get_or_add_default_component(ComponentKind.GameplayTeam)
 ```
+
+---
+
+## 3D FPS helpers (campaign demo)
+
+| Component | C++ attach |
+|-----------|------------|
+| `HitscanWeapon3DComponent` | `pawn->AddComponent<HitscanWeapon3DComponent>()` |
+| `AmmoGrant3DComponent` | On pickup entity with `TriggerVolume3DComponent` |
+| `WeaponPickup3DComponent` | Same; optional template `HitscanWeapon3DComponent` on owner |
+
+Details, scene tags, and one-shot defaults: [FPS campaign components](../9-3d-game/11-fps-campaign-components.md).
 
 Next: [AI, audio, and world components](10-ai-audio-world.md).
