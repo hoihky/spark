@@ -7,6 +7,7 @@
 #include "spark/scene/mesh/MeshSubmesh.hpp"
 #include "spark/scene/mesh/SkinnedMesh.hpp"
 #include "spark/scene/submit/SceneSubmit.hpp"
+#include "spark/scene/submit/SceneTextureLayerOverflow.hpp"
 
 namespace Spark {
 
@@ -27,25 +28,31 @@ SkinnedSceneDrawMaterialApplicator::SkinnedSceneDrawMaterialApplicator(
         : renderParams(inRenderParams), textureResolver(findTexture) {}
 
 void SkinnedSceneDrawMaterialApplicator::ApplyMaterial(SceneDrawItem& item, const MaterialComponent& material) {
+    renderParams.textureLayerResolveMaterialPath.Clear();
     ApplyMaterialComponentToSceneDrawItem(item, &material, &renderParams);
     item.textureLayer = -1;
     item.normalMapLayer = -1;
     item.metallicRoughnessMapLayer = -1;
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
+    renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
     SceneSubmitDetail::ApplyAlbedoTexture(
             item, material.GetBaseColorTexture(), material.GetTint(), textureResolver.GetFindTexture());
     if (material.GetNormalTexture()) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Normal;
         item.normalMapLayer = textureResolver.Resolve(material.GetNormalTexture());
     }
     if (material.GetMetallicRoughnessTexture()) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::MetallicRoughness;
         item.metallicRoughnessMapLayer =
                 textureResolver.Resolve(material.GetMetallicRoughnessTexture());
     }
     if (material.GetEmissiveTexture()) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Emissive;
         item.emissiveMapLayer = textureResolver.Resolve(material.GetEmissiveTexture());
     }
     if (material.GetIridescenceThicknessTexture()) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::IridescenceThickness;
         item.iridescenceThicknessMapLayer =
                 textureResolver.Resolve(material.GetIridescenceThicknessTexture());
     }
@@ -54,23 +61,29 @@ void SkinnedSceneDrawMaterialApplicator::ApplyMaterial(SceneDrawItem& item, cons
 void SkinnedSceneDrawMaterialApplicator::ApplySlot(
         SceneDrawItem& item,
         const MultiMaterialComponent::Slot& slot) {
+    renderParams.textureLayerResolveMaterialPath = slot.materialAssetKey;
     ApplyMultiMaterialSlotToSceneDrawItem(item, slot, &renderParams);
     item.textureLayer = -1;
     item.normalMapLayer = -1;
     item.metallicRoughnessMapLayer = -1;
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
+    renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
     SceneSubmitDetail::ApplyAlbedoTexture(item, slot.baseColor, slot.tint, textureResolver.GetFindTexture());
     if (slot.normalMap) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Normal;
         item.normalMapLayer = textureResolver.Resolve(slot.normalMap);
     }
     if (slot.metallicRoughness) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::MetallicRoughness;
         item.metallicRoughnessMapLayer = textureResolver.Resolve(slot.metallicRoughness);
     }
     if (slot.emissiveMap) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Emissive;
         item.emissiveMapLayer = textureResolver.Resolve(slot.emissiveMap);
     }
     if (slot.iridescenceThicknessMap) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::IridescenceThickness;
         item.iridescenceThicknessMapLayer = textureResolver.Resolve(slot.iridescenceThicknessMap);
     }
 }

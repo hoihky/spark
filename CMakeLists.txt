@@ -942,6 +942,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/render/gpu/VulkanGpuBufferImage.cpp
         src/spark/render/gpu/SceneTextureArrayFormat.cpp
         src/spark/render/gpu/VulkanGpuMeshInterleaved.cpp
+        src/spark/render/gpu/VulkanSkinnedMeshCpuPack.cpp
         src/spark/render/present/VulkanPresentRenderPass.cpp
         src/spark/render/lighting/SceneLightingProfile.cpp
         src/spark/render/lighting/SceneLightingResolver.cpp
@@ -980,6 +981,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/submit/SceneSubmitWater.cpp
         src/spark/scene/submit/SceneSubmitLighting.cpp
         src/spark/scene/submit/SceneSubmitMaterial.cpp
+        src/spark/scene/submit/SceneTextureLayerOverflow.cpp
         src/spark/scene/serialization/ComponentSnapshotRegistry.cpp
         src/spark/scene/serialization/MaterialSlotSnapshot.cpp
         src/spark/scene/serialization/GltfInstanceOverrides.cpp

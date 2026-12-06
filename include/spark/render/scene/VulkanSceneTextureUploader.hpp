@@ -1,6 +1,7 @@
 #pragma once
 
 #include "spark/engine/SceneRenderParams.hpp"
+#include "spark/render/scene/SceneTextureLayerBudget.hpp"
 #include "spark/scene/texture/TextureFormat.hpp"
 
 #include <vulkan/vulkan.h>
@@ -18,7 +19,8 @@ class Texture2D;
 class VulkanSceneTextureUploader {
 public:
     static constexpr std::uint32_t kLayerSize = 1024;
-    static constexpr std::uint32_t kLayerCount = SceneRenderParams::MaxSceneTextures;
+    static constexpr std::uint32_t kLayerCount = SceneTextureLayerBudget::kMaxLdrLayers;
+    static_assert(kLayerCount == SceneRenderParams::MaxSceneTextures);
 
     void CreateResources(
             VkPhysicalDevice physicalDevice,

@@ -38,6 +38,7 @@
 #include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 #include "spark/scene/submit/SceneSpriteTileCull.hpp"
 #include "spark/scene/submit/SceneSubmit.hpp"
+#include "spark/scene/submit/SceneTextureLayerOverflow.hpp"
 #include "spark/scene/submit/SceneTilemapSubmit.hpp"
 #include "spark/scene/submit/SceneWaterSubmit.hpp"
 #include "spark/scene/submit/SkinnedAnimationService.hpp"
@@ -98,6 +99,7 @@ void LitSceneSubmitter::ResetSceneParams(
     params.uiFont = world.GetUiFont();
     params.uiBoldFont = world.GetUiBoldFont();
     params.draws.Reserve(128);
+    SceneTextureLayerOverflow::ResetFrame(params);
 }
 
 void LitSceneSubmitter::AdvanceTimeOfDay(GameWorld& world, const float sceneTimeSeconds) {
@@ -512,6 +514,7 @@ void LitSceneSubmitter::FinalizeScene(
 #endif
     SceneDrawListSorter::StableSortSprites(params.sprites, params.spriteSortMode);
     CollectScene2DCompositeViews(world, params);
+    SceneTextureLayerOverflow::EmitDebugUx(params);
 }
 
 void LitSceneSubmitter::Fill(

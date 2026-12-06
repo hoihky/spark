@@ -10,6 +10,7 @@
 #include "spark/render/scene/SceneShadingModel.hpp"
 #include "spark/render/sprites2d/Scene2DComposite.hpp"
 #include "spark/render/sprites2d/Scene2DRuntimeLimits.hpp"
+#include "spark/scene/submit/SceneTextureLayerOverflow.hpp"
 #include "spark/render/sprites2d/SpriteLighting2D.hpp"
 #include "spark/scene/submit/DrawableSortKey.hpp"
 #include "spark/scene/submit/SceneRenderQueue.hpp"
@@ -611,6 +612,15 @@ struct SceneRenderParams {
     Array<ScreenTextDraw> screenLateTexts;
     /** Increments for each emitted <c>ScreenRectDraw</c> / <c>ScreenTextDraw</c>; reset when clearing UI lists. */
     std::uint32_t uiPaintOrderNext = 0;
+
+    /** Filled during material resolve when a scene texture layer cannot be allocated. */
+    SceneTextureLayerOverflowFrame textureLayerOverflow{};
+    /**
+     * Optional glTF / material-library key for the draw currently resolving textures (cleared each submit).
+     * Used by texture overflow diagnostics when <c>FindOrAddSceneTexture</c> drops a map.
+     */
+    Utf8String textureLayerResolveMaterialPath{};
+    SceneTextureMapKind textureLayerResolveMapKind = SceneTextureMapKind::Unknown;
 
     /**
      * When set, the 3D scene pass is scissored to this framebuffer rectangle (pixels, Y down).

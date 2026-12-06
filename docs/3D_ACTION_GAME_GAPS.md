@@ -98,17 +98,18 @@ Spark has a **solid prototype foundation**: skeletal playback, forward PBR, addi
 
 ```text
 MaterialComponent → SceneDrawItem (up to 4 layers/draw)
-                 → sceneTextures[32] @ 1024², full mip chain
+                 → sceneTextures[64] @ 1024², full mip chain
                  → BC7 / ASTC 4x4 (device + build) or RGBA8 + GPU mip blit
 ```
 
-See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 32`) and `include/spark/render/scene/VulkanSceneTextureUploader.hpp`.
+See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 64`), `include/spark/scene/submit/SceneTextureLayerOverflow.hpp`, and `include/spark/render/scene/VulkanSceneTextureUploader.hpp`.
 
 ### Gaps for 3D action
 
 | Priority | Gap | Why it matters |
 |----------|-----|----------------|
-| **P1** | **32 textures/frame at 1024²** | Large scenes still overflow the layer budget |
+| **P0** | **Texture layer overflow UX** | When `FindOrAddSceneTexture` drops a map, lit submit emits a **one-frame** `screenOverlayTexts` banner plus a single stderr summary (material key, texture name, lit draw count). Medium term: atlases or raise GPU layer count (memory). |
+| **P1** | **64 textures/frame at 1024²** | Large scenes still overflow the layer budget (BrainStem-scale multi-material) |
 | **P1** | **Runtime ASTC encode needs astc-encoder fetch** | Use `.ktx2` pre-bakes or BC7/RGBA8 fallback until CMake downloads succeed |
 | **P1** | ~~**No shared `MaterialAsset`**~~ | ✅ `MaterialAsset`, `.sparkmat`, glTF `#material/N` keys, `MultiMaterialComponent` parity |
 | **P1** | **Multi-material glTF meshes** | Import + library keys exist; per-slot editing workflow still maturing |
@@ -121,7 +122,7 @@ See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 32`) and `
 1. Pack environment textures into atlases manually; reuse materials across props.
 2. After `LoadGltf` / `LoadSkinnedGltf`, materials are applied automatically via `GltfMaterialDesc` + `ApplyGltfMaterialDesc`.
 3. Ship hero props as `.ktx2` (BC7/ASTC mips) for best quality; PNG/JPEG are mipmapped and BC7-encoded at upload when supported.
-4. Keep unique textured draws ≤ 32 visible per frame (`MaxSceneTextures`).
+4. Keep unique scene textures ≤ 64 per frame (`MaxSceneTextures`); watch for the red overflow overlay when debugging demos.
 
 ---
 

@@ -1,5 +1,6 @@
 #include "spark/scene/submit/SceneSubmit.hpp"
 #include "spark/scene/submit/SceneSubmitTextures.hpp"
+#include "spark/scene/submit/SceneTextureLayerOverflow.hpp"
 
 #include "spark/ecs/GameObject.hpp"
 #include "spark/render/scene/SceneBlendMode.hpp"
@@ -115,12 +116,11 @@ std::int32_t FindOrAddSceneTexture(
     }
 
     if (targetArray.GetSize() >= maxLayers) {
-        std::fprintf(
-                stderr,
-                "Spark: scene %s texture limit (%u) reached; dropping \"%s\"\n",
-                isHdr ? "HDR" : "LDR",
-                maxLayers,
-                resolved->GetName().CStr());
+        SceneTextureLayerOverflow::RecordDrop(
+                params,
+                isHdr,
+                resolved->GetName().CStr(),
+                params.textureLayerResolveMapKind);
         if (outIsHdrLinear != nullptr) {
             *outIsHdrLinear = false;
         }
@@ -325,21 +325,25 @@ void ApplyMaterialComponentToSceneDrawItem(
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
     if (mat->GetNormalTexture()) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Normal;
         item.normalMapLayer =
                 SceneSubmitDetail::FindOrAddSceneTexture(*resolveTextures, mat->GetNormalTexture(), nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.normalUv, mat->GetNormalTexture());
     }
     if (mat->GetMetallicRoughnessTexture()) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::MetallicRoughness;
         item.metallicRoughnessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
                 *resolveTextures, mat->GetMetallicRoughnessTexture(), nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.metallicRoughnessUv, mat->GetMetallicRoughnessTexture());
     }
     if (mat->GetEmissiveTexture()) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Emissive;
         item.emissiveMapLayer =
                 SceneSubmitDetail::FindOrAddSceneTexture(*resolveTextures, mat->GetEmissiveTexture(), nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.emissiveUv, mat->GetEmissiveTexture());
     }
     if (mat->GetIridescenceThicknessTexture()) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::IridescenceThickness;
         item.iridescenceThicknessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
                 *resolveTextures, mat->GetIridescenceThicknessTexture(), nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.iridescenceThicknessUv, mat->GetIridescenceThicknessTexture());
@@ -380,22 +384,27 @@ void ApplyMultiMaterialSlotToSceneDrawItem(
     if (resolveTextures == nullptr) {
         return;
     }
+    resolveTextures->textureLayerResolveMaterialPath = slot.materialAssetKey;
     if (slot.normalMap) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Normal;
         item.normalMapLayer =
                 SceneSubmitDetail::FindOrAddSceneTexture(*resolveTextures, slot.normalMap, nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.normalUv, slot.normalMap);
     }
     if (slot.metallicRoughness) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::MetallicRoughness;
         item.metallicRoughnessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
                 *resolveTextures, slot.metallicRoughness, nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.metallicRoughnessUv, slot.metallicRoughness);
     }
     if (slot.emissiveMap) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Emissive;
         item.emissiveMapLayer =
                 SceneSubmitDetail::FindOrAddSceneTexture(*resolveTextures, slot.emissiveMap, nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.emissiveUv, slot.emissiveMap);
     }
     if (slot.iridescenceThicknessMap) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::IridescenceThickness;
         item.iridescenceThicknessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
                 *resolveTextures, slot.iridescenceThicknessMap, nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.iridescenceThicknessUv, slot.iridescenceThicknessMap);

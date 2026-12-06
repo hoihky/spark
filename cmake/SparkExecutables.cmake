@@ -33,6 +33,7 @@ if (SPARK_BUILD_SPARK_EDITOR)
 endif ()
 
 if (SPARK_BUILD_TESTS)
+    include(CTest)
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkTests.cmake)
     spark_add_physics_tests()
 endif ()

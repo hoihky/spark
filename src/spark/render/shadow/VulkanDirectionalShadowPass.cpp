@@ -4,6 +4,7 @@
 #include "spark/render/core/VulkanRendererGpu.hpp"
 #include "spark/render/scene/VulkanSceneMeshDraw.hpp"
 #include "spark/render/scene/VulkanSceneVertexLayout.hpp"
+#include "spark/render/scene/SceneShadowPushConstantsLayout.hpp"
 #include "spark/render/shadow/VulkanShadowCastDraw.hpp"
 #include "spark/math/Matrix4.hpp"
 
@@ -195,7 +196,7 @@ void VulkanDirectionalShadowPass::CreateGraphicsPipeline(
         const VkDevice device,
         const VkDescriptorSetLayout sceneDescriptorSetLayout,
         const VulkanSpvShaderLoader& shaders) {
-    static_assert(sizeof(VulkanShadowPushConstants) == 144);
+    static_assert(sizeof(VulkanShadowPushConstants) == SceneShadowPushConstantsLayout::kPaddedSize);
     if (device == VK_NULL_HANDLE || renderPass == VK_NULL_HANDLE) {
         return;
     }

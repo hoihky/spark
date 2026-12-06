@@ -6,6 +6,7 @@
 #include "spark/scene/mesh/SkinnedMesh.hpp"
 #include "spark/scene/submit/SceneSubmit.hpp"
 #include "spark/scene/submit/SceneSubmitTextures.hpp"
+#include "spark/scene/submit/SceneTextureLayerOverflow.hpp"
 #include "spark/scene/submit/SkinnedSceneDrawMaterialApplicator.hpp"
 #include "spark/scene/texture/Texture2D.hpp"
 
@@ -53,10 +54,14 @@ void SceneRigidMeshDrawBuilder::AppendRigidMeshDraws(
         SceneDrawItem item = baseItem;
         item.submeshIndex = kSceneDrawFullSubmesh;
         if (mat != nullptr) {
+            params.textureLayerResolveMaterialPath.Clear();
+            params.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
             ApplyMaterialComponentToSceneDrawItem(item, mat, &params);
             ApplyAlbedoTexture(item, mat->GetBaseColorTexture(), mat->GetTint(), findTexture);
         } else if (multiMat != nullptr && multiMat->GetSlotCount() > 0U) {
             const MultiMaterialComponent::Slot& slot = multiMat->GetSlot(0U);
+            params.textureLayerResolveMaterialPath = slot.materialAssetKey;
+            params.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
             ApplyMultiMaterialSlotToSceneDrawItem(item, slot, &params);
             ApplyAlbedoTexture(item, slot.baseColor, slot.tint, findTexture);
         }
@@ -71,9 +76,13 @@ void SceneRigidMeshDrawBuilder::AppendRigidMeshDraws(
         const std::uint32_t materialIndex = sm.ResolveMaterialIndex(multiMat->GetActiveVariantIndex());
         if (materialIndex < multiMat->GetSlotCount()) {
             const MultiMaterialComponent::Slot& slot = multiMat->GetSlot(materialIndex);
+            params.textureLayerResolveMaterialPath = slot.materialAssetKey;
+            params.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
             ApplyMultiMaterialSlotToSceneDrawItem(item, slot, &params);
             ApplyAlbedoTexture(item, slot.baseColor, slot.tint, findTexture);
         } else if (mat != nullptr) {
+            params.textureLayerResolveMaterialPath.Clear();
+            params.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
             ApplyMaterialComponentToSceneDrawItem(item, mat, &params);
             ApplyAlbedoTexture(item, mat->GetBaseColorTexture(), mat->GetTint(), findTexture);
         }

@@ -106,6 +106,10 @@ function(spark_add_physics_tests)
             tests/scene/MeshLodSelectorTest.cpp
             tests/scene/MeshLodSubmitTest.cpp
             tests/render/SceneModelPushConstantsSpirvLayoutTest.cpp
+            tests/render/SceneShadowPushConstantsSpirvLayoutTest.cpp
+            tests/render/SceneTextureLayerBudgetTest.cpp
+            tests/scene/SkinnedDualMeshCpuPackTest.cpp
+            tests/scene/SceneTextureLayerOverflowTest.cpp
     )
 
     include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkSpirvReflect.cmake)
@@ -115,6 +119,7 @@ function(spark_add_physics_tests)
     target_link_libraries(SparkPhysicsTests PRIVATE SparkEngine GTest::gtest_main)
 
     target_include_directories(SparkPhysicsTests PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}
             ${CMAKE_CURRENT_SOURCE_DIR}/include
             ${CMAKE_CURRENT_BINARY_DIR}/include
     )
@@ -128,4 +133,11 @@ function(spark_add_physics_tests)
 
     include(GoogleTest)
     gtest_discover_tests(SparkPhysicsTests)
+
+    add_test(
+            NAME RenderHardening_Tier0
+            COMMAND SparkPhysicsTests
+            --gtest_filter=SceneModelPushConstantsLayoutTest.*:SceneShadowPushConstantsLayoutTest.*:SceneTextureLayerBudgetTest.*:SkinnedDualMeshCpuPackTest.*
+    )
+    set_tests_properties(RenderHardening_Tier0 PROPERTIES LABELS "render_hardening")
 endfunction()
