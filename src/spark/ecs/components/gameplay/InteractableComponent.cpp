@@ -3,6 +3,7 @@
 #include "spark/ecs/components/core/TransformComponent.hpp"
 #include "spark/math/Vector3.hpp"
 #include "spark/ecs/components/physics/2d/TriggerVolume2DComponent.hpp"
+#include "spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
 #include "spark/ecs/GameObject.hpp"
 
 #include <cmath>
@@ -30,6 +31,9 @@ bool InteractableComponent::IsInstigatorInRange(const GameObject& instigator) co
     if (const auto* volume = owner->GetComponent<TriggerVolume2DComponent>()) {
         return volume->IsOverlapping(instigator);
     }
+    if (const auto* volume3d = owner->GetComponent<TriggerVolume3DComponent>()) {
+        return volume3d->IsOverlapping(instigator);
+    }
     const TransformComponent* ownerTr = owner->GetComponent<TransformComponent>();
     const TransformComponent* instigatorTr = instigator.GetComponent<TransformComponent>();
     if (ownerTr == nullptr || instigatorTr == nullptr) {
@@ -39,8 +43,9 @@ bool InteractableComponent::IsInstigatorInRange(const GameObject& instigator) co
     const Vector3 instigatorPos = instigatorTr->GetLocalTransform().translation;
     const float dx = instigatorPos.x - ownerPos.x;
     const float dy = instigatorPos.y - ownerPos.y;
+    const float dz = instigatorPos.z - ownerPos.z;
     const float r2 = interactionRadius * interactionRadius;
-    return dx * dx + dy * dy <= r2;
+    return dx * dx + dy * dy + dz * dz <= r2;
 }
 
 bool InteractableComponent::CanInteract(const GameObject& instigator) const noexcept {

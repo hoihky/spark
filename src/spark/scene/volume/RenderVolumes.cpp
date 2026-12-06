@@ -2,6 +2,7 @@
 
 #include "spark/ecs/components/rendering/FogVolumeComponent.hpp"
 #include "spark/ecs/components/rendering/PostProcessVolumeComponent.hpp"
+#include "spark/ecs/components/rendering/ReflectionProbeComponent.hpp"
 #include "spark/ecs/components/world/TimeOfDayDriverComponent.hpp"
 #include "spark/ecs/GameObject.hpp"
 #include "spark/scene/core/GameWorld.hpp"
@@ -109,6 +110,31 @@ void ApplyRegionalRenderVolumes(
             }
             if (post->HasAmbientScaleOverride()) {
                 params.ambientScale = post->GetAmbientScale();
+            }
+        }
+    });
+
+    bool probeFound = false;
+    std::int32_t probePriority = 0;
+    world.Entities().ForEachActive([&](GameObject* o) {
+        if (o == nullptr) {
+            return;
+        }
+        const ReflectionProbeComponent* probe = o->GetComponent<ReflectionProbeComponent>();
+        if (probe == nullptr || !probe->IsEnabled()) {
+            return;
+        }
+        if (!PointInsideVolume(cameraPositionWorld, *o, probe->GetShape(), probe->GetHalfExtents())) {
+            return;
+        }
+        if (!probeFound || probe->GetPriority() > probePriority) {
+            probeFound = true;
+            probePriority = probe->GetPriority();
+            params.iblEnabled = true;
+            params.iblIntensity = probe->GetIblIntensity();
+            params.ambientScale = probe->GetAmbientScale();
+            if (probe->GetEnvironmentLayer() >= 0) {
+                params.iblEnvironmentLayer = probe->GetEnvironmentLayer();
             }
         }
     });

@@ -13,6 +13,7 @@
 #include "spark/ecs/components/rendering/SkinnedMeshComponent.hpp"
 #include "spark/ecs/components/water/WaterBodyComponent.hpp"
 #include "spark/scene/core/GameWorld.hpp"
+#include "spark/scene/level/SceneInstanceSubmitFilter.hpp"
 #include "spark/scene/submit/DrawableSortResolver.hpp"
 #include "spark/scene/submit/SceneRigidMeshDrawBuilder.hpp"
 #include "spark/ecs/components/rendering/MeshLodComponent.hpp"
@@ -70,6 +71,12 @@ void RigidDrawableSubmitCollector::OnDrawable(
         const MaterialComponent* mat,
         const Matrix4& worldM) {
     if (object == nullptr) {
+        return;
+    }
+    if (!SceneInstanceObjectVisible(
+                object,
+                params.submitSceneInstanceFilter,
+                params.submitIncludePersistentObjects)) {
         return;
     }
     if (!mc.GetMesh() && mc.GetSlot() == SceneMeshSlot::Custom) {

@@ -79,6 +79,8 @@ public:
     /** True while <c>other</c> overlaps this volume (after the last <c>SimulateTriggerVolumes3D</c> step). */
     [[nodiscard]] bool IsOverlapping(const GameObject& other) const noexcept;
 
+    [[nodiscard]] const Array<std::uint64_t>& GetOverlappingIds() const noexcept { return overlappingIds; }
+
 private:
     friend void SimulateTriggerVolumes3D(GameWorld& world, const FrameTiming& timing, const TriggerVolume3DSettings& settings);
     friend class TriggerVolumeWorld3D;

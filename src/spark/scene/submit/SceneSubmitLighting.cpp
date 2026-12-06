@@ -1,6 +1,7 @@
 #include "spark/scene/submit/detail/SceneSubmitLighting.hpp"
 
 #include "spark/ecs/GameObject.hpp"
+#include "spark/scene/level/SceneInstanceSubmitFilter.hpp"
 #include "spark/ecs/components/lighting/DirectionalLightComponent.hpp"
 #include "spark/engine/SceneRenderParams.hpp"
 #include "spark/math/Matrix4.hpp"
@@ -14,6 +15,12 @@ void ApplyEcsDirectionalLight(GameWorld& world, SceneRenderParams& params) {
     world.Entities().ForEachComponent<DirectionalLightComponent>(
             [&](GameObject* object, DirectionalLightComponent& directional) {
                 if (applied || object == nullptr || !directional.IsEnabled()) {
+                    return;
+                }
+                if (!SceneInstanceObjectVisible(
+                            object,
+                            params.submitSceneInstanceFilter,
+                            params.submitIncludePersistentObjects)) {
                     return;
                 }
                 const Matrix4 worldMatrix = object->GetWorldMatrix();

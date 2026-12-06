@@ -12,6 +12,7 @@
 #include "spark/render/sprites2d/Scene2DRuntimeLimits.hpp"
 #include "spark/scene/submit/SceneTextureLayerOverflow.hpp"
 #include "spark/render/sprites2d/SpriteLighting2D.hpp"
+#include "spark/scene/core/load/SceneInstanceId.hpp"
 #include "spark/scene/submit/DrawableSortKey.hpp"
 #include "spark/scene/submit/SceneRenderQueue.hpp"
 #include "spark/core/SharedPtr.hpp"
@@ -433,6 +434,9 @@ struct SceneRenderParams {
     /** Normalized; direction from a surface point toward the light (N·L). */
     Vector3 lightDirectionWorld{0.35F, 0.92F, 0.18F};
     Vector3 cameraPositionWorld{};
+    /** When set, lit submit skips ECS draws/lights from other scene instances. */
+    SceneInstanceId submitSceneInstanceFilter = kInvalidSceneInstanceId;
+    bool submitIncludePersistentObjects = true;
     Vector3 lightColor{1.0F, 0.97F, 0.9F};
     float lightIntensity = 0.92F;
     Vector3 ambientColor{0.05F, 0.055F, 0.07F};

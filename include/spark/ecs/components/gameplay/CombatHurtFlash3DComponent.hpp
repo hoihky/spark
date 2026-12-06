@@ -20,6 +20,9 @@ public:
     void SetFlashDuration(const float seconds) noexcept;
     void SetHurtTint(const Vector3& tint) noexcept { hurtTint = tint; }
 
+    [[nodiscard]] float GetFlashDuration() const noexcept { return flashDuration; }
+    [[nodiscard]] const Vector3& GetHurtTint() const noexcept { return hurtTint; }
+
 private:
     void CaptureBaseTintIfNeeded_(GameObject& owner) noexcept;
     void ApplyFlashTint_(GameObject& owner) noexcept;

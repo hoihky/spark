@@ -43,6 +43,7 @@
 #include "spark/scene/submit/SceneWaterSubmit.hpp"
 #include "spark/scene/submit/SkinnedAnimationService.hpp"
 #include "spark/scene/texture/Texture2D.hpp"
+#include "spark/scene/level/SceneInstanceSubmitFilter.hpp"
 #include "spark/scene/volume/RenderVolumes.hpp"
 #if SPARK_HAS_GAMEPLAY
 #include "spark/ecs/components/gameplay/FogOfWar2DComponent.hpp"
@@ -117,6 +118,12 @@ void LitSceneSubmitter::CollectPunctualLights(GameWorld& world, SceneRenderParam
         if (o == nullptr) {
             return;
         }
+        if (!SceneInstanceObjectVisible(
+                    o,
+                    params.submitSceneInstanceFilter,
+                    params.submitIncludePersistentObjects)) {
+            return;
+        }
         const PointLightComponent* pl = o->GetComponent<PointLightComponent>();
         if (pl == nullptr || !pl->IsEnabled()) {
             return;
@@ -137,6 +144,12 @@ void LitSceneSubmitter::CollectPunctualLights(GameWorld& world, SceneRenderParam
 
     world.Entities().ForEachActive([&params](GameObject* o) {
         if (o == nullptr) {
+            return;
+        }
+        if (!SceneInstanceObjectVisible(
+                    o,
+                    params.submitSceneInstanceFilter,
+                    params.submitIncludePersistentObjects)) {
             return;
         }
         const PointLight2DComponent* light2d = o->GetComponent<PointLight2DComponent>();
@@ -569,6 +582,11 @@ void LitSceneSubmitter::Fill(
         const Vector3& cameraPositionWorld,
         const LitSceneSubmitOptions& options,
         SceneRenderParams& params) {
+    params.submitSceneInstanceFilter = options.activeSceneInstanceId;
+    params.submitIncludePersistentObjects = options.includePersistentObjects;
+    params.lightingProfile = options.lightingProfile;
+    params.iblEnabled = options.enableIbl;
+    params.exposure = options.exposureOverride > 0.0F ? options.exposureOverride : params.exposure;
     Fill(world,
             context,
             viewProjection,

@@ -986,6 +986,28 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/serialization/ComponentSnapshotHandlersRendering.cpp
         src/spark/scene/serialization/ComponentSnapshotHandlersTilemap.cpp
         src/spark/gameplay/save/GameSave.cpp
+        src/spark/gameplay/Combat3D.cpp
+        src/spark/gameplay/fps/FpsPlayerLocomotion.cpp
+        src/spark/ecs/components/gameplay/HitscanWeapon3DComponent.cpp
+        src/spark/ecs/components/gameplay/AmmoGrant3DComponent.cpp
+        src/spark/ecs/components/gameplay/DamageZone3DComponent.cpp
+        src/spark/ecs/components/gameplay/ShootingTarget3DComponent.cpp
+        src/spark/ecs/components/gameplay/Usable3DComponent.cpp
+        src/spark/ecs/components/gameplay/WeaponLoadout3DComponent.cpp
+        src/spark/ecs/components/gameplay/WeaponPickup3DComponent.cpp
+        src/spark/ecs/components/world/CheckpointVolume3DComponent.cpp
+        src/spark/ecs/components/world/EnemySpawnPoint3DComponent.cpp
+        src/spark/ecs/components/world/ObjectiveMarkerComponent.cpp
+        src/spark/ecs/components/physics/3d/Projectile3DComponent.cpp
+        src/spark/gameplay/fps/FpsPlayerPawn.cpp
+        src/spark/gameplay/fps/FpsCampaignSession.cpp
+        src/spark/gameplay/fps/FpsCampaignSave.cpp
+        src/spark/gameplay/fps/FpsEncounterDirector.cpp
+        src/spark/scene/level/LevelTransitionDirector.cpp
+        src/spark/scene/level/LevelTransitionSpec.cpp
+        src/spark/scene/level/LevelPortal.cpp
+        src/spark/scene/level/LevelMapRuntime.cpp
+        src/spark/scene/level/SceneInstanceAssetLedger.cpp
         src/spark/scene/serialization/ComponentSnapshotHandlersPhysics2DExtended.cpp
         src/spark/scene/serialization/ComponentSnapshotHandlersUi.cpp
         src/spark/scene/serialization/ComponentSnapshotHandlersGameplay.cpp

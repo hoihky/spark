@@ -5,6 +5,8 @@
 #include "spark/ecs/components/physics/2d/PolygonCollider2DComponent.hpp"
 #include "spark/ecs/components/gameplay/HealthComponent.hpp"
 #include "spark/ecs/components/physics/3d/BoxCollider3DComponent.hpp"
+#include "spark/ecs/components/physics/3d/MeshCollider3DComponent.hpp"
+#include "spark/ecs/components/rendering/ReflectionProbeComponent.hpp"
 #include "spark/ecs/components/physics/3d/CapsuleCollider3DComponent.hpp"
 #include "spark/ecs/components/physics/3d/CharacterController3DComponent.hpp"
 #include "spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
@@ -1240,6 +1242,132 @@ public:
     }
 };
 
+class MeshCollider3DSnapshotHandler final : public IComponentSnapshotHandler {
+public:
+    [[nodiscard]] ComponentKind GetKind() const noexcept override { return ComponentKind::MeshCollider3D; }
+    [[nodiscard]] const char* GetKindTag() const noexcept override { return "mesh_collider_3d"; }
+
+    [[nodiscard]] bool TryCapture(
+            const GameObject& owner,
+            const SceneCaptureContext& /*ctx*/,
+            ComponentRecord& out) const override {
+        const MeshCollider3DComponent* mesh = owner.GetComponent<MeshCollider3DComponent>();
+        if (mesh == nullptr) {
+            return false;
+        }
+        const Vector3& o = mesh->GetLocalOffset();
+        char buf[128]{};
+        std::snprintf(
+                buf,
+                sizeof(buf),
+                "%.6f %.6f %.6f %u",
+                o.x,
+                o.y,
+                o.z,
+                mesh->GetIsTrigger() ? 1u : 0u);
+        out.kind = Utf8String(GetKindTag());
+        out.payload = Utf8String(buf);
+        return true;
+    }
+
+    [[nodiscard]] bool TryRestore(
+            GameObject& owner,
+            const ComponentRecord& record,
+            GameWorld& /*world*/,
+            const SceneApplyContext& /*ctx*/) const override {
+        if (!KindTagEquals(record.kind, GetKindTag())) {
+            return false;
+        }
+        Vector3 offset{Vector3::Zero};
+        unsigned trigger = 0;
+        if (std::sscanf(record.payload.CStr(), "%f %f %f %u", &offset.x, &offset.y, &offset.z, &trigger) < 4) {
+            return false;
+        }
+        MeshCollider3DComponent* mesh = owner.GetComponent<MeshCollider3DComponent>();
+        if (mesh == nullptr) {
+            mesh = owner.AddComponent<MeshCollider3DComponent>(offset);
+        } else {
+            mesh->SetLocalOffset(offset);
+        }
+        mesh->SetIsTrigger(trigger != 0);
+        return true;
+    }
+};
+
+class ReflectionProbeSnapshotHandler final : public IComponentSnapshotHandler {
+public:
+    [[nodiscard]] ComponentKind GetKind() const noexcept override { return ComponentKind::ReflectionProbe; }
+    [[nodiscard]] const char* GetKindTag() const noexcept override { return "reflection_probe"; }
+
+    [[nodiscard]] bool TryRestore(
+            GameObject& owner,
+            const ComponentRecord& record,
+            GameWorld& /*world*/,
+            const SceneApplyContext& /*ctx*/) const override {
+        if (!KindTagEquals(record.kind, GetKindTag())) {
+            return false;
+        }
+        int enabled = 1;
+        int priority = 0;
+        Vector3 half{8.0F, 5.0F, 8.0F};
+        float ibl = 1.0F;
+        float ambient = 1.0F;
+        int envLayer = -1;
+        if (std::sscanf(
+                    record.payload.CStr(),
+                    "%d %d %f %f %f %f %f %d",
+                    &enabled,
+                    &priority,
+                    &half.x,
+                    &half.y,
+                    &half.z,
+                    &ibl,
+                    &ambient,
+                    &envLayer)
+            < 8) {
+            return false;
+        }
+        ReflectionProbeComponent* probe = owner.GetComponent<ReflectionProbeComponent>();
+        if (probe == nullptr) {
+            probe = owner.AddComponent<ReflectionProbeComponent>();
+        }
+        probe->SetEnabled(enabled != 0);
+        probe->SetPriority(priority);
+        probe->SetHalfExtents(half);
+        probe->SetIblIntensity(ibl);
+        probe->SetAmbientScale(ambient);
+        probe->SetEnvironmentLayer(envLayer);
+        return true;
+    }
+
+    [[nodiscard]] bool TryCapture(
+            const GameObject& owner,
+            const SceneCaptureContext& /*ctx*/,
+            ComponentRecord& out) const override {
+        const ReflectionProbeComponent* probe = owner.GetComponent<ReflectionProbeComponent>();
+        if (probe == nullptr) {
+            return false;
+        }
+        const Vector3& half = probe->GetHalfExtents();
+        char buf[192]{};
+        std::snprintf(
+                buf,
+                sizeof(buf),
+                "%d %d %.6f %.6f %.6f %.6f %.6f %d",
+                probe->IsEnabled() ? 1 : 0,
+                probe->GetPriority(),
+                half.x,
+                half.y,
+                half.z,
+                probe->GetIblIntensity(),
+                probe->GetAmbientScale(),
+                probe->GetEnvironmentLayer());
+        out.kind = Utf8String(GetKindTag());
+        out.payload = Utf8String(buf);
+        return true;
+    }
+};
+
 class PolygonCollider2DSnapshotHandler final : public IComponentSnapshotHandler {
 public:
     [[nodiscard]] ComponentKind GetKind() const noexcept override { return ComponentKind::PolygonCollider2D; }
@@ -1331,6 +1459,8 @@ void RegisterMoreSnapshotHandlers(ComponentSnapshotRegistry& registry) {
     RegisterHandler<Rigidbody3DSnapshotHandler>(registry);
     RegisterHandler<CharacterController3DSnapshotHandler>(registry);
     RegisterHandler<TriggerVolume3DSnapshotHandler>(registry);
+    RegisterHandler<MeshCollider3DSnapshotHandler>(registry);
+    RegisterHandler<ReflectionProbeSnapshotHandler>(registry);
     RegisterHandler<PhysicsMaterial3DSnapshotHandler>(registry);
     RegisterHandler<HealthSnapshotHandler>(registry);
     RegisterHandler<PolygonCollider2DSnapshotHandler>(registry);

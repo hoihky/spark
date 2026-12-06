@@ -7,6 +7,8 @@
 #include "spark/scene/assets/GameWorldAssetLoader.hpp"
 #include "spark/scene/core/load/SceneInstanceId.hpp"
 #include "spark/scene/core/spawn/SceneSpawn.hpp"
+#include "spark/scene/level/SceneLoadProgress.hpp"
+#include "spark/scene/level/SceneInstanceAssetLedger.hpp"
 #include "spark/scene/prefab/PrefabInstantiator.hpp"
 #include "spark/scene/serialization/SceneDocument.hpp"
 
@@ -61,6 +63,7 @@ public:
 
     [[nodiscard]] bool IsSceneReady(SceneInstanceId instanceId) const noexcept;
     [[nodiscard]] bool HasSceneFailed(SceneInstanceId instanceId) const noexcept;
+    [[nodiscard]] SceneLoadProgress GetLoadProgress(SceneInstanceId instanceId) const noexcept;
 
     void UnloadScene(SceneInstanceId instanceId);
     void UnloadAllScenes();
@@ -118,6 +121,7 @@ private:
 
     GameWorld& world;
     PrefabInstantiator prefabInstantiator;
+    SceneInstanceAssetLedger assetLedger;
     SceneInstanceId nextInstanceId = 1;
     Array<LoadedSceneInstance> instances;
 };

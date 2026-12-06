@@ -47,6 +47,7 @@ enum class DemoStorageId : std::uint8_t {
     PhysicsShowcase3D,
     SparkPixShowcase2D,
     SkinnedMultiMaterial3D,
+    FpsCampaign3D,
 #if SPARK_HAS_EDITOR
     SparkEditor,
 #endif

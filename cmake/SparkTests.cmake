@@ -60,6 +60,7 @@ function(spark_add_physics_tests)
             tests/ai/SteeringPathFollowing2DTest.cpp
             tests/save/GameSaveTest.cpp
             tests/scene/SceneEditorSmokeTest.cpp
+            tests/scene/LevelPortalNameTest.cpp
             tests/scene/ParticleEmitterBurstTest.cpp
             tests/scene/VfxAssetP2Test.cpp
             tests/scene/VfxCompositeP3Test.cpp

@@ -1,7 +1,9 @@
 #pragma once
 
 #include "spark/engine/SceneRenderParams.hpp"
+#include "spark/render/lighting/SceneLightingProfile.hpp"
 #include "spark/math/Vector3.hpp"
+#include "spark/scene/core/load/SceneInstanceId.hpp"
 
 namespace Spark {
 
@@ -24,6 +26,13 @@ struct LitSceneSubmitOptions {
     float sceneTimeSeconds = 0.0F;
     SceneSpriteSortMode spriteSortMode = SceneSpriteSortMode::SortOrderOnly;
     const Scene* sceneForCulling = nullptr;
+    /** Limits draws/lights to this loaded map instance (persistent player uses invalid id). */
+    SceneInstanceId activeSceneInstanceId = kInvalidSceneInstanceId;
+    bool includePersistentObjects = true;
+    SceneLightingProfile lightingProfile = SceneLightingProfile::Default;
+    bool enableIbl = true;
+    /** When &gt; 0, overrides tonemap exposure on <c>SceneRenderParams</c>. */
+    float exposureOverride = 0.0F;
 
     LitSceneSubmitOptions& WithDirectionalLight(
             const Vector3& directionWorld,
@@ -62,6 +71,29 @@ struct LitSceneSubmitOptions {
 
     LitSceneSubmitOptions& WithSceneForCulling(const Scene* scene) noexcept {
         sceneForCulling = scene;
+        return *this;
+    }
+
+    LitSceneSubmitOptions& WithActiveSceneInstance(
+            const SceneInstanceId instanceId,
+            const bool persistentObjects = true) noexcept {
+        activeSceneInstanceId = instanceId;
+        includePersistentObjects = persistentObjects;
+        return *this;
+    }
+
+    LitSceneSubmitOptions& WithLightingProfile(const SceneLightingProfile profile) noexcept {
+        lightingProfile = profile;
+        return *this;
+    }
+
+    LitSceneSubmitOptions& WithIbl(const bool enabled) noexcept {
+        enableIbl = enabled;
+        return *this;
+    }
+
+    LitSceneSubmitOptions& WithExposureOverride(const float exposure) noexcept {
+        exposureOverride = exposure;
         return *this;
     }
 };

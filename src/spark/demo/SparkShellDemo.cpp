@@ -30,6 +30,7 @@
 #include "spark/demo/Maze3DDemo.hpp"
 #include "spark/demo/PhysicsBallThrow3DDemo.hpp"
 #include "spark/demo/PhysicsShowcase3DDemo.hpp"
+#include "spark/demo/FpsCampaign3DDemo.hpp"
 #include "spark/demo/SteeringShowcase3DDemo.hpp"
 #include "spark/demo/SceneEditor3DDemo.hpp"
 #if SPARK_HAS_EDITOR
@@ -154,6 +155,9 @@ public:
                 EnterDemoByStorageId(hotkeyId);
             } else if (in.IsKeyPressedThisFrame(GLFW_KEY_P) &&
                        DemoCatalog::TryResolveLetterHotkey(GLFW_KEY_P, hotkeyId)) {
+                EnterDemoByStorageId(hotkeyId);
+            } else if (in.IsKeyPressedThisFrame(GLFW_KEY_U) &&
+                       DemoCatalog::TryResolveLetterHotkey(GLFW_KEY_U, hotkeyId)) {
                 EnterDemoByStorageId(hotkeyId);
 #if SPARK_HAS_EDITOR
             } else if (in.IsKeyPressedThisFrame(GLFW_KEY_E) &&
@@ -313,6 +317,11 @@ public:
             if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
                 ReturnToMenu(context);
             }
+        } else if (mode == DemoMode::FpsCampaign3D) {
+            fpsCampaign3DDemo.Simulate(timing, context, GetWorld(), GetScene());
+            if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
+                ReturnToMenu(context);
+            }
 #if SPARK_HAS_EDITOR
         } else if (mode == DemoMode::SparkEditor) {
             sparkEditorDemo.Simulate(timing, GetScene(), context);
@@ -389,6 +398,8 @@ public:
             grassFieldTerrainDemo.Render(GetScene(), GetWorld(), context);
         } else if (mode == DemoMode::SkinnedMultiMaterial3D) {
             skinnedMultiMaterial3DDemo.Render(GetScene(), GetWorld(), context);
+        } else if (mode == DemoMode::FpsCampaign3D) {
+            fpsCampaign3DDemo.Render(GetScene(), GetWorld(), context);
 #if SPARK_HAS_EDITOR
         } else if (mode == DemoMode::SparkEditor) {
             sparkEditorDemo.Render(GetScene(), context);
@@ -616,6 +627,14 @@ public:
         physicsShowcase3D.Load(GetWorld(), context);
         physicsShowcase3DLoaded = true;
         mode = DemoMode::PhysicsShowcase3D;
+    }
+
+    void EnterFpsCampaign3DDemo(IEngineContext& context) {
+        UnloadAllActiveDemos(context);
+        fpsCampaign3DDemo.Load(GetWorld(), context);
+        fpsCampaign3DDemoLoaded = true;
+        mode = DemoMode::FpsCampaign3D;
+        context.GetInput().SetCursorCaptured(true);
     }
 
     void EnterGrassFieldTerrainDemo(IEngineContext& context) {
@@ -886,6 +905,10 @@ private:
             physicsShowcase3D.Unload(GetWorld());
             physicsShowcase3DLoaded = false;
         }
+        if (fpsCampaign3DDemoLoaded) {
+            fpsCampaign3DDemo.Unload(GetWorld());
+            fpsCampaign3DDemoLoaded = false;
+        }
         if (steeringShowcase3DLoaded) {
             steeringShowcase3D.Unload(GetWorld());
             steeringShowcase3DLoaded = false;
@@ -998,6 +1021,7 @@ private:
                 &ShellGame::EnterPhysicsShowcase3DDemo,
                 &ShellGame::EnterSparkPixShowcase2DDemo,
                 &ShellGame::EnterSkinnedMultiMaterial3DDemo,
+                &ShellGame::EnterFpsCampaign3DDemo,
 #if SPARK_HAS_EDITOR
                 &ShellGame::EnterSparkEditorDemo,
 #endif
@@ -1183,6 +1207,8 @@ private:
     bool physicsBall3DLoaded = false;
     PhysicsShowcase3DDemo physicsShowcase3D{};
     bool physicsShowcase3DLoaded = false;
+    FpsCampaign3DDemo fpsCampaign3DDemo{};
+    bool fpsCampaign3DDemoLoaded = false;
     SteeringShowcase3DDemo steeringShowcase3D{};
     bool steeringShowcase3DLoaded = false;
     SceneEditor3DDemo sceneEditor3D{};

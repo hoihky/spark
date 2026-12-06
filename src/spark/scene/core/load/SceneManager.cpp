@@ -7,6 +7,7 @@
 #include "spark/scene/serialization/ComponentSnapshotRegistry.hpp"
 #include "spark/scene/serialization/SceneSerializer.hpp"
 
+#include <algorithm>
 #include <cstring>
 
 namespace Spark {
@@ -152,6 +153,11 @@ SceneInstanceId SceneManager::BeginLoadSceneInternal(
         instance.options.assetsRoot = nullptr;
     }
     ApplyDocumentInstance(document, instance, instance.options);
+    assetLedger.OnInstanceLoaded(
+            world,
+            instance.id,
+            document,
+            instance.options.assetsRoot);
     instances.PushBack(MoveTemp(instance));
     return instances.GetLast().id;
 }
@@ -231,6 +237,31 @@ bool SceneManager::HasSceneFailed(const SceneInstanceId instanceId) const noexce
     return instance != nullptr && instance->failed;
 }
 
+SceneLoadProgress SceneManager::GetLoadProgress(const SceneInstanceId instanceId) const noexcept {
+    SceneLoadProgress progress{};
+    const LoadedSceneInstance* instance = FindInstance(instanceId);
+    if (instance == nullptr) {
+        return progress;
+    }
+    progress.pendingComponents = instance->pendingComponents.GetSize();
+    progress.outstandingAssetJobs = world.Assets().Loader().GetOutstandingLoadCount();
+    progress.ready = instance->ready && !instance->failed;
+    progress.failed = instance->failed;
+    if (progress.ready) {
+        progress.normalized = 1.0F;
+    } else if (progress.failed) {
+        progress.normalized = 0.0F;
+    } else {
+        const std::size_t pending = progress.pendingComponents + progress.outstandingAssetJobs;
+        if (pending == 0) {
+            progress.normalized = 0.85F;
+        } else {
+            progress.normalized = std::clamp(1.0F / (1.0F + static_cast<float>(pending)), 0.05F, 0.9F);
+        }
+    }
+    return progress;
+}
+
 void SceneManager::UnloadScene(const SceneInstanceId instanceId) {
     if (instanceId == kInvalidSceneInstanceId) {
         return;
@@ -239,6 +270,7 @@ void SceneManager::UnloadScene(const SceneInstanceId instanceId) {
     if (instance == nullptr) {
         return;
     }
+    assetLedger.ReleaseInstance(world, instanceId);
     Array<GameObject*> roots = instance->rootObjects;
     for (std::size_t i = 0; i < roots.GetSize(); ++i) {
         if (roots[i] != nullptr) {
