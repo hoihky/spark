@@ -47,6 +47,7 @@ pl->SetColor({1.0F, 0.85F, 0.6F});
 pl->SetIntensity(4.0F);
 pl->SetRange(12.0F);
 pl->SetCastsShadow(true);
+pl->SetShadowPriority(8);  // when >2 shadow-casting point lights compete per frame
 
 GameObject* spotGo = world.CreateGameObject();
 TransformComponent* str = spotGo->AddComponent<TransformComponent>();
@@ -59,6 +60,7 @@ sl->SetRange(18.0F);
 sl->SetInnerConeDegrees(12.0F);
 sl->SetOuterConeDegrees(28.0F);
 sl->SetCastsShadow(true);
+sl->SetShadowPriority(5);
 ```
 
 ### C\#

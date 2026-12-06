@@ -30,4 +30,8 @@ void PointLightComponent::SetCastsShadow(bool c) {
     castsShadow = c;
 }
 
+void PointLightComponent::SetShadowPriority(const std::int32_t priority) {
+    shadowPriority = priority;
+}
+
 }  // namespace Spark

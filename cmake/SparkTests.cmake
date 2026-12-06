@@ -1,6 +1,9 @@
 # CMake configuration for Spark unit tests (Phase 0 physics foundation).
+set(_SPARK_CMAKE_MODULE_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
 function(spark_add_physics_tests)
+    include("${_SPARK_CMAKE_MODULE_DIR}/SparkFetchContent.cmake")
+    spark_fetchcontent_before_populate()
     include(FetchContent)
 
     set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
@@ -98,8 +101,11 @@ function(spark_add_physics_tests)
             tests/scene/FullFrameIntegrationGoldenTest.cpp
             tests/scene/Scene2DSubmitCapsTest.cpp
             tests/scene/LitSceneSubmit2DLightingTest.cpp
+            tests/scene/LitSceneSubmitShadowPriorityTest.cpp
+            tests/scene/CustomGroundPlaneSubmitTest.cpp
             tests/scene/DrawableSortSceneDrawTest.cpp
             tests/scene/TransparentPassPartitionTest.cpp
+            tests/render/PunctualShadowSelectionTest.cpp
             tests/scene/MeshInstancedSubmitTest.cpp
             tests/scene/MeshInstancedShadowCastTest.cpp
             tests/scene/MeshInstancedLodBucketTest.cpp
@@ -132,7 +138,11 @@ function(spark_add_physics_tests)
     endif ()
 
     include(GoogleTest)
-    gtest_discover_tests(SparkPhysicsTests)
+    # PRE_TEST: do not execute SparkPhysicsTests during CMake configure (saves ~60–90s on IDE reload).
+    gtest_discover_tests(SparkPhysicsTests
+            DISCOVERY_MODE PRE_TEST
+            DISCOVERY_TIMEOUT 120
+    )
 
     add_test(
             NAME RenderHardening_Tier0

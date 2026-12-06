@@ -130,11 +130,15 @@ mat.set_shadow_cast_override(False)
 
 ## Concept: punctual shadows
 
+Caps: **2** point cubemap shadows and **4** spot atlas tiles per frame. When more lights have `castsShadow`, `SetShadowPriority` picks winners (higher first; equal priority uses brightness × proximity to the camera).
+
 ### C++
 
 ```cpp
 pl->SetCastsShadow(true);
+pl->SetShadowPriority(10);  // hero torch / quest marker light
 sl->SetCastsShadow(true);
+sl->SetShadowPriority(5);
 ```
 
 GPU cost scales with shadow-casting light count — budget in `MaterialShowcase3DDemo` / `TimeOfDayDemo`.

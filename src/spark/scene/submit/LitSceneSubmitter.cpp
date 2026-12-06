@@ -131,6 +131,7 @@ void LitSceneSubmitter::CollectPunctualLights(GameWorld& world, SceneRenderParam
         gpu.color = pl->GetColor();
         gpu.intensity = pl->GetIntensity();
         gpu.castsShadow = pl->CastsShadow();
+        gpu.shadowPriority = pl->GetShadowPriority();
         params.pointLights.PushBack(gpu);
     });
 
@@ -189,6 +190,7 @@ void LitSceneSubmitter::CollectPunctualLights(GameWorld& world, SceneRenderParam
         gpu.color = sl->GetColor();
         gpu.intensity = sl->GetIntensity();
         gpu.castsShadow = sl->CastsShadow();
+        gpu.shadowPriority = sl->GetShadowPriority();
         params.spotLights.PushBack(gpu);
     });
 }

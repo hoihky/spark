@@ -15,6 +15,7 @@
 #include "spark/math/Frustum.hpp"
 #include "spark/scene/core/Scene.hpp"
 #include "spark/scene/mesh/SkinnedMesh.hpp"
+#include "spark/render/scene/SceneGroundExtent.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -23,6 +24,15 @@
 namespace Spark {
 
 namespace {
+
+constexpr float kGroundFrustumCullVerticalPadMeters = 0.5F;
+
+void PadDegenerateVerticalExtent(Vector3& outMin, Vector3& outMax) noexcept {
+    if (outMax.y - outMin.y < 1.0e-4F) {
+        outMin.y -= kGroundFrustumCullVerticalPadMeters;
+        outMax.y += kGroundFrustumCullVerticalPadMeters;
+    }
+}
 
 struct DrawableRecord {
     GameObject* object = nullptr;
@@ -50,8 +60,8 @@ struct SkinnedRecord {
         outMax = Vector3{0.5F, 0.5F, 0.5F};
         return true;
     case SceneMeshSlot::GroundPlane:
-        outMin = Vector3{-0.5F, 0.0F, -0.5F};
-        outMax = Vector3{0.5F, 0.0F, 0.5F};
+        outMin = Vector3{-kSceneGroundHalfExtent, 0.0F, -kSceneGroundHalfExtent};
+        outMax = Vector3{kSceneGroundHalfExtent, 0.0F, kSceneGroundHalfExtent};
         return true;
     case SceneMeshSlot::Custom:
         break;
@@ -62,15 +72,16 @@ struct SkinnedRecord {
 [[nodiscard]] bool TryWorldAabbFromMesh(const MeshComponent& mc, const Matrix4& world, Vector3& outMin, Vector3& outMax) {
     Vector3 lm;
     Vector3 lx;
-    if (!mc.GetMesh()) {
-        if (!TryBuiltinMeshLocalBounds(mc.GetSlot(), lm, lx)) {
-            return false;
+    if (mc.GetMesh()) {
+        if (!mc.GetMesh()->TryComputeAxisAlignedBounds(lm, lx)) {
+            lm = Vector3{-1.0F, -1.0F, -1.0F};
+            lx = Vector3{1.0F, 1.0F, 1.0F};
         }
-    } else if (!mc.GetMesh()->TryComputeAxisAlignedBounds(lm, lx)) {
-        lm = Vector3{-1.0F, -1.0F, -1.0F};
-        lx = Vector3{1.0F, 1.0F, 1.0F};
+    } else if (!TryBuiltinMeshLocalBounds(mc.GetSlot(), lm, lx)) {
+        return false;
     }
     AxisAlignedBox::EncapsulateTransformedLocal(lm, lx, world, outMin, outMax);
+    PadDegenerateVerticalExtent(outMin, outMax);
     return true;
 }
 

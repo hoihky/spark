@@ -20,6 +20,36 @@
 #include "spark/scene/submit/SceneSubmit.hpp"
 namespace Spark {
 
+namespace {
+
+[[nodiscard]] bool IsFlatGroundRigidMesh(const Mesh& mesh) noexcept {
+    Vector3 boundsMin{};
+    Vector3 boundsMax{};
+    if (!mesh.TryComputeAxisAlignedBounds(boundsMin, boundsMax)) {
+        return false;
+    }
+    constexpr float kFlatThicknessEpsilon = 1.0e-3F;
+    if (boundsMax.y - boundsMin.y > kFlatThicknessEpsilon) {
+        return false;
+    }
+    constexpr float kMinGroundSpanMeters = 1.0F;
+    const float spanX = boundsMax.x - boundsMin.x;
+    const float spanZ = boundsMax.z - boundsMin.z;
+    return spanX >= kMinGroundSpanMeters && spanZ >= kMinGroundSpanMeters;
+}
+
+[[nodiscard]] bool NeedsGroundPlaneRasterFlags(const MeshLodResolvedDraw& resolved) noexcept {
+    if (resolved.meshSlot == SceneMeshSlot::GroundPlane) {
+        return true;
+    }
+    if (resolved.meshSlot == SceneMeshSlot::Custom && resolved.rigidMesh) {
+        return IsFlatGroundRigidMesh(*resolved.rigidMesh);
+    }
+    return false;
+}
+
+}  // namespace
+
 RigidDrawableSubmitCollector::RigidDrawableSubmitCollector(
         Array<SceneDrawItem>& inDrawList,
         SceneRenderParams& inParams,
@@ -77,7 +107,7 @@ void RigidDrawableSubmitCollector::OnDrawable(
             return;
         }
     }
-    if (resolved.meshSlot == SceneMeshSlot::GroundPlane) {
+    if (NeedsGroundPlaneRasterFlags(resolved)) {
         baseItem.doubleSided = true;
     }
     baseItem.shadowFlags = SceneSubmitDetail::ResolveDrawableShadowFlags(
@@ -95,6 +125,9 @@ void RigidDrawableSubmitCollector::OnDrawable(
     if (mat != nullptr) {
         ApplyMaterialComponentToSceneDrawItem(item, mat, &params);
         SceneRigidMeshDrawBuilder::ApplyAlbedoTexture(item, mat->GetBaseColorTexture(), mat->GetTint(), findTexture);
+    }
+    if (NeedsGroundPlaneRasterFlags(resolved)) {
+        item.doubleSided = true;
     }
     drawList.PushBack(item);
 }

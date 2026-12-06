@@ -12,7 +12,7 @@ fi
 
 GLOB=(
   '*.py' '*.sh' '*.json' '*.yml' '*.yaml' '*.cmake' '*.cmake.in'
-  'CMakeLists.txt' 'CMakePresets.json'
+  'CMakeLists.txt' 'CMakePresets.json' 'cmake/*.hpp.in'
   '*.md' '*.html' '*.xml' '*.properties'
   '.vscode/*' '.run/*' '.idea/runConfigurations/*'
 )

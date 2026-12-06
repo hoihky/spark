@@ -86,6 +86,11 @@ struct ScenePointLight {
     Vector3 color{1.0F, 1.0F, 1.0F};
     float intensity = 1.0F;
     bool castsShadow = false;
+    /**
+     * Punctual shadow map slot selection when more than two point lights cast shadows in one frame.
+     * Higher wins; tie-break uses camera distance × luminance heuristic.
+     */
+    std::int32_t shadowPriority = 0;
 };
 
 /**
@@ -103,6 +108,8 @@ struct SceneSpotLight {
     Vector3 color{1.0F, 1.0F, 1.0F};
     float intensity = 3.0F;
     bool castsShadow = false;
+    /** See {@link ScenePointLight::shadowPriority}; up to four spot shadow maps per frame. */
+    std::int32_t shadowPriority = 0;
 };
 
 /** One billboard particle instance (CPU sim → Vulkan particle pass). */

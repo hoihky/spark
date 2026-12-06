@@ -779,14 +779,15 @@ public:
         std::snprintf(
                 buf,
                 sizeof(buf),
-                "%.6f %.6f %.6f %.6f %.6f %d %d",
+                "%.6f %.6f %.6f %.6f %.6f %d %d %d",
                 c.x,
                 c.y,
                 c.z,
                 pl->GetIntensity(),
                 pl->GetRange(),
                 pl->CastsShadow() ? 1 : 0,
-                pl->IsEnabled() ? 1 : 0);
+                pl->IsEnabled() ? 1 : 0,
+                static_cast<int>(pl->GetShadowPriority()));
         out.kind = Utf8String(GetKindTag());
         out.payload = Utf8String(buf);
         return true;
@@ -805,16 +806,18 @@ public:
         float range = 12.0F;
         int shadow = 0;
         int enabled = 1;
+        int shadowPriority = 0;
         if (std::sscanf(
                     record.payload.CStr(),
-                    "%f %f %f %f %f %d %d",
+                    "%f %f %f %f %f %d %d %d",
                     &color.x,
                     &color.y,
                     &color.z,
                     &intensity,
                     &range,
                     &shadow,
-                    &enabled)
+                    &enabled,
+                    &shadowPriority)
             < 5) {
             return false;
         }
@@ -828,6 +831,7 @@ public:
         }
         pl->SetCastsShadow(shadow != 0);
         pl->SetEnabled(enabled != 0);
+        pl->SetShadowPriority(static_cast<std::int32_t>(shadowPriority));
         return true;
     }
 };

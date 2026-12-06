@@ -3,6 +3,8 @@
 #include "spark/ecs/GameComponent.hpp"
 #include "spark/math/Vector3.hpp"
 
+#include <cstdint>
+
 namespace Spark {
 
 /**
@@ -29,6 +31,7 @@ public:
     [[nodiscard]] float GetOuterConeDegrees() const noexcept { return outerConeDegrees; }
     [[nodiscard]] bool IsEnabled() const noexcept { return enabled; }
     [[nodiscard]] bool CastsShadow() const noexcept { return castsShadow; }
+    [[nodiscard]] std::int32_t GetShadowPriority() const noexcept { return shadowPriority; }
 
     void SetColor(const Vector3& c);
     void SetIntensity(float v);
@@ -37,6 +40,7 @@ public:
     void SetOuterConeDegrees(float deg);
     void SetEnabled(bool e);
     void SetCastsShadow(bool c);
+    void SetShadowPriority(std::int32_t priority);
 
 private:
     Vector3 color{1.0F, 0.95F, 0.88F};
@@ -46,6 +50,7 @@ private:
     float outerConeDegrees = 45.0F;
     bool enabled = true;
     bool castsShadow = false;
+    std::int32_t shadowPriority = 0;
 };
 
 }  // namespace Spark

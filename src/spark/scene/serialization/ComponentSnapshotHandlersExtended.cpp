@@ -203,7 +203,7 @@ public:
         std::snprintf(
                 buf,
                 sizeof(buf),
-                "%.6f %.6f %.6f %.6f %.6f %.6f %.6f %d %d",
+                "%.6f %.6f %.6f %.6f %.6f %.6f %.6f %d %d %d",
                 c.x,
                 c.y,
                 c.z,
@@ -212,7 +212,8 @@ public:
                 sl->GetInnerConeDegrees(),
                 sl->GetOuterConeDegrees(),
                 sl->CastsShadow() ? 1 : 0,
-                sl->IsEnabled() ? 1 : 0);
+                sl->IsEnabled() ? 1 : 0,
+                static_cast<int>(sl->GetShadowPriority()));
         out.kind = Utf8String(GetKindTag());
         out.payload = Utf8String(buf);
         return true;
@@ -233,9 +234,10 @@ public:
         float outerDeg = 45.0F;
         int shadow = 0;
         int enabled = 1;
+        int shadowPriority = 0;
         if (std::sscanf(
                     record.payload.CStr(),
-                    "%f %f %f %f %f %f %f %d %d",
+                    "%f %f %f %f %f %f %f %d %d %d",
                     &color.x,
                     &color.y,
                     &color.z,
@@ -244,7 +246,8 @@ public:
                     &innerDeg,
                     &outerDeg,
                     &shadow,
-                    &enabled)
+                    &enabled,
+                    &shadowPriority)
             < 7) {
             return false;
         }
@@ -260,6 +263,7 @@ public:
         }
         sl->SetCastsShadow(shadow != 0);
         sl->SetEnabled(enabled != 0);
+        sl->SetShadowPriority(static_cast<std::int32_t>(shadowPriority));
         return true;
     }
 };

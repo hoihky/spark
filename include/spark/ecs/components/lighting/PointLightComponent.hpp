@@ -3,6 +3,8 @@
 #include "spark/ecs/GameComponent.hpp"
 #include "spark/math/Vector3.hpp"
 
+#include <cstdint>
+
 namespace Spark {
 
 /**
@@ -25,12 +27,15 @@ public:
     [[nodiscard]] float GetRange() const noexcept { return range; }
     [[nodiscard]] bool IsEnabled() const noexcept { return enabled; }
     [[nodiscard]] bool CastsShadow() const noexcept { return castsShadow; }
+    /** Higher values win punctual shadow slots when more than two point lights cast shadows (see {@link ScenePointLight::shadowPriority}). */
+    [[nodiscard]] std::int32_t GetShadowPriority() const noexcept { return shadowPriority; }
 
     void SetColor(const Vector3& c);
     void SetIntensity(float v);
     void SetRange(float r);
     void SetEnabled(bool e);
     void SetCastsShadow(bool c);
+    void SetShadowPriority(std::int32_t priority);
 
 private:
     Vector3 color{1.0F, 0.92F, 0.82F};
@@ -39,6 +44,7 @@ private:
     float range = 12.0F;
     bool enabled = true;
     bool castsShadow = false;
+    std::int32_t shadowPriority = 0;
 };
 
 }  // namespace Spark

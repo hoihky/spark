@@ -66,6 +66,9 @@ python -m spark samples.hello_game
 | `SPARK_ENABLE_IMGUI` | ON | Dear ImGui + Vulkan/GLFW backends |
 | `SPARK_BUILD_GAMEPLAY` | ON | `SparkGameplay` kit linked by demos |
 | `SPARK_BUILD_TESTS` | OFF | Unit tests (`ctest`) |
+| `SPARK_FETCHCONTENT_FAST_RECONFIGURE` | ON | Skip FetchContent network/update checks when deps are already populated (faster IDE reload) |
+
+With `SPARK_BUILD_TESTS=ON`, gtest registration uses **PRE_TEST** discovery so CMake configure does not run `SparkPhysicsTests` up front (configure stays near ~1s instead of ~60–90s). The first `ctest` or IDE test run discovers cases from the built binary.
 
 Disable ImGui for shipping builds without tools:
 

@@ -241,8 +241,8 @@ void CharacterCameraDemo::Load(Spark::GameWorld& w, Spark::IEngineContext& conte
         ground->GetName() = Spark::Utf8String("CharGround");
         Spark::TransformComponent* groundTr = ground->AddComponent<Spark::TransformComponent>();
         groundTr->SetUniformScale(kCharGroundLayoutScale);
-        ground->AddComponent<Spark::MeshComponent>(
-                groundAsset, Spark::SceneMeshSlot::GroundPlane, Spark::Vector3::One);
+        // Custom mesh carries authored UV span; GroundPlane slot would ignore it and only draw the built-in plane.
+        ground->AddComponent<Spark::MeshComponent>(groundAsset, Spark::Vector3::One);
         if (Spark::MaterialComponent* gm = ground->AddComponent<Spark::MaterialComponent>(
                     groundDiffTex, Spark::Vector3::One)) {
             gm->SetMetallic(0.0F);

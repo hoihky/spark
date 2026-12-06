@@ -3,6 +3,7 @@
 #include "spark/math/Constants.hpp"
 #include "spark/math/Matrix4.hpp"
 #include "spark/math/Vector3.hpp"
+#include "spark/render/shadow/PunctualShadowSelection.hpp"
 #include "spark/render/shadow/VulkanPunctualShadowGpu.hpp"
 #include "spark/render/core/VulkanRendererGpu.hpp"
 #include "spark/render/scene/VulkanSceneVertexLayout.hpp"
@@ -18,18 +19,6 @@
 namespace Spark {
 
 namespace {
-
-struct ShadowCandidate {
-    std::size_t lightIndex = 0;
-    float score = 0.0F;
-};
-
-float LightScore(const Vector3& camPos, const Vector3& lightPos, float intensity, const Vector3& color) {
-    const Vector3 delta = lightPos - camPos;
-    const float dist = delta.Length();
-    const float lum = color.x * 0.2126F + color.y * 0.7152F + color.z * 0.0722F;
-    return intensity * lum / (1.0F + dist * 0.08F);
-}
 
 Matrix4 BuildSpotShadowMatrix(const SceneSpotLight& spot) {
     Vector3 up{0.0F, 1.0F, 0.0F};
@@ -553,42 +542,11 @@ void VulkanPunctualShadowPass::PrepareAndUpload(
         return;
     }
 
-    std::vector<ShadowCandidate> spotCands;
-    spotCands.reserve(scene.spotLights.GetSize());
-    for (std::size_t i = 0; i < scene.spotLights.GetSize(); ++i) {
-        const SceneSpotLight& sl = scene.spotLights[i];
-        if (!sl.castsShadow) {
-            continue;
-        }
-        ShadowCandidate c{};
-        c.lightIndex = i;
-        c.score = LightScore(scene.cameraPositionWorld, sl.positionWorld, sl.intensity, sl.color);
-        spotCands.push_back(c);
-    }
-    std::sort(spotCands.begin(), spotCands.end(), [](const ShadowCandidate& a, const ShadowCandidate& b) {
-        return a.score > b.score;
-    });
+    const std::vector<std::size_t> spotCands = SelectSpotShadowLightIndices(scene);
+    const std::vector<std::size_t> pointCands = SelectPointShadowLightIndices(scene);
 
-    std::vector<ShadowCandidate> pointCands;
-    pointCands.reserve(scene.pointLights.GetSize());
-    for (std::size_t i = 0; i < scene.pointLights.GetSize(); ++i) {
-        const ScenePointLight& pl = scene.pointLights[i];
-        if (!pl.castsShadow) {
-            continue;
-        }
-        ShadowCandidate c{};
-        c.lightIndex = i;
-        c.score = LightScore(scene.cameraPositionWorld, pl.positionWorld, pl.intensity, pl.color);
-        pointCands.push_back(c);
-    }
-    std::sort(pointCands.begin(), pointCands.end(), [](const ShadowCandidate& a, const ShadowCandidate& b) {
-        return a.score > b.score;
-    });
-
-    const std::uint32_t numSpots =
-            static_cast<std::uint32_t>(std::min(spotCands.size(), static_cast<std::size_t>(kMaxSpotShadowMaps)));
-    const std::uint32_t numPoints =
-            static_cast<std::uint32_t>(std::min(pointCands.size(), static_cast<std::size_t>(kMaxPointShadowMaps)));
+    const std::uint32_t numSpots = static_cast<std::uint32_t>(spotCands.size());
+    const std::uint32_t numPoints = static_cast<std::uint32_t>(pointCands.size());
 
     gpu.numSpotShadows = numSpots;
     gpu.numPointShadows = numPoints;
@@ -597,10 +555,11 @@ void VulkanPunctualShadowPass::PrepareAndUpload(
     out.active = (numSpots > 0U || numPoints > 0U);
 
     for (std::uint32_t slot = 0; slot < numSpots; ++slot) {
-        const SceneSpotLight& sl = scene.spotLights[spotCands[slot].lightIndex];
-        gpu.spotLightIndex[slot] = static_cast<std::int32_t>(spotCands[slot].lightIndex);
+        const std::size_t lightIndex = spotCands[slot];
+        const SceneSpotLight& sl = scene.spotLights[lightIndex];
+        gpu.spotLightIndex[slot] = static_cast<std::int32_t>(lightIndex);
         out.spotLightIndex[slot] = gpu.spotLightIndex[slot];
-        gpu.spotShadowSlotByLight[spotCands[slot].lightIndex] = static_cast<std::int32_t>(slot);
+        gpu.spotShadowSlotByLight[lightIndex] = static_cast<std::int32_t>(slot);
         out.spotWorldToClip[slot] = BuildSpotShadowMatrix(sl);
         std::memcpy(gpu.spotWorldToClip[slot], out.spotWorldToClip[slot].m, sizeof(gpu.spotWorldToClip[slot]));
         FillSpotAtlasUv(slot, gpu.spotAtlas[slot]);
@@ -608,10 +567,11 @@ void VulkanPunctualShadowPass::PrepareAndUpload(
     }
 
     for (std::uint32_t slot = 0; slot < numPoints; ++slot) {
-        const ScenePointLight& pl = scene.pointLights[pointCands[slot].lightIndex];
-        gpu.pointLightIndex[slot] = static_cast<std::int32_t>(pointCands[slot].lightIndex);
+        const std::size_t lightIndex = pointCands[slot];
+        const ScenePointLight& pl = scene.pointLights[lightIndex];
+        gpu.pointLightIndex[slot] = static_cast<std::int32_t>(lightIndex);
         out.pointLightIndex[slot] = gpu.pointLightIndex[slot];
-        gpu.pointShadowSlotByLight[pointCands[slot].lightIndex] = static_cast<std::int32_t>(slot);
+        gpu.pointShadowSlotByLight[lightIndex] = static_cast<std::int32_t>(slot);
         gpu.pointBaseLayer[slot] = slot * kPointShadowFaceCount;
         out.pointBaseLayer[slot] = gpu.pointBaseLayer[slot];
         gpu.pointPosRange[slot][0] = pl.positionWorld.x;

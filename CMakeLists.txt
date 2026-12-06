@@ -9,6 +9,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # --- Dependencies ---
 include(FetchContent)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkFetchContent.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkPathPrivacy.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkRuntimeAssets.cmake)
+spark_fetchcontent_before_populate()
 FetchContent_Declare(
         glfw
         GIT_REPOSITORY https://github.com/glfw/glfw.git
@@ -155,7 +159,8 @@ if (EXISTS "${SPARK_UI_BOLD_FONT_TTF}")
     if (_spark_bold_sz GREATER SPARK_UI_FONT_MIN_BYTES)
         set(_spark_need_bold_font FALSE)
     else ()
-        message(WARNING "Existing ${SPARK_UI_BOLD_FONT_TTF} is too small (${_spark_bold_sz} bytes); re-fetching …")
+        spark_path_for_log("${SPARK_UI_BOLD_FONT_TTF}" _spark_bold_log_path)
+        message(WARNING "Existing ${_spark_bold_log_path} is too small (${_spark_bold_sz} bytes); re-fetching …")
         file(REMOVE "${SPARK_UI_BOLD_FONT_TTF}")
     endif ()
 endif ()
@@ -173,7 +178,8 @@ if (EXISTS "${SPARK_UI_FONT_TTF}")
     if (_spark_font_sz GREATER SPARK_UI_FONT_MIN_BYTES)
         set(_spark_need_font FALSE)
     else ()
-        message(WARNING "Existing ${SPARK_UI_FONT_TTF} is too small (${_spark_font_sz} bytes); re-fetching …")
+        spark_path_for_log("${SPARK_UI_FONT_TTF}" _spark_font_log_path)
+        message(WARNING "Existing ${_spark_font_log_path} is too small (${_spark_font_sz} bytes); re-fetching …")
         file(REMOVE "${SPARK_UI_FONT_TTF}")
     endif ()
 endif ()
@@ -192,12 +198,10 @@ file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/fonts")
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/materials")
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/screenshots")
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/recordings")
-if (EXISTS "${SPARK_UI_FONT_TTF}")
-    file(COPY "${SPARK_UI_FONT_TTF}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/fonts")
-endif ()
-if (EXISTS "${SPARK_UI_BOLD_FONT_TTF}")
-    file(COPY "${SPARK_UI_BOLD_FONT_TTF}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/fonts")
-endif ()
+spark_mirror_path_if_changed(
+        "${SPARK_UI_FONT_TTF}" "${SPARK_BUILD_ASSETS_DIR}/fonts/Roboto-Regular.ttf" "fonts/Roboto-Regular.ttf")
+spark_mirror_path_if_changed(
+        "${SPARK_UI_BOLD_FONT_TTF}" "${SPARK_BUILD_ASSETS_DIR}/fonts/Roboto-Bold.ttf" "fonts/Roboto-Bold.ttf")
 # Prefer the copied file for the baked-in path when it exists (same bytes as source).
 set(SPARK_UI_FONT_PATH "${SPARK_BUILD_ASSETS_DIR}/fonts/Roboto-Regular.ttf")
 if (NOT EXISTS "${SPARK_UI_FONT_PATH}")
@@ -221,9 +225,8 @@ if (NOT EXISTS "${SPARK_SKY_TEX_SRC}")
     )
 endif ()
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/textures/sky")
-if (EXISTS "${SPARK_SKY_TEX_SRC}")
-    file(COPY "${SPARK_SKY_TEX_SRC}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/textures/sky")
-endif ()
+spark_mirror_path_if_changed(
+        "${SPARK_SKY_TEX_SRC}" "${SPARK_BUILD_ASSETS_DIR}/textures/sky/${SPARK_SKY_TEX_NAME}" "textures/sky/${SPARK_SKY_TEX_NAME}")
 set(SPARK_SKY_TEXTURE_PATH "${SPARK_BUILD_ASSETS_DIR}/textures/sky/${SPARK_SKY_TEX_NAME}")
 if (NOT EXISTS "${SPARK_SKY_TEXTURE_PATH}")
     set(SPARK_SKY_TEXTURE_PATH "${SPARK_SKY_TEX_SRC}")
@@ -241,9 +244,9 @@ if (NOT EXISTS "${SPARK_STUDIO_HDR_SRC}")
             TLS_VERIFY ON
     )
 endif ()
-if (EXISTS "${SPARK_STUDIO_HDR_SRC}")
-    file(COPY "${SPARK_STUDIO_HDR_SRC}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/textures/sky")
-endif ()
+spark_mirror_path_if_changed(
+        "${SPARK_STUDIO_HDR_SRC}" "${SPARK_BUILD_ASSETS_DIR}/textures/sky/${SPARK_STUDIO_HDR_NAME}"
+        "textures/sky/${SPARK_STUDIO_HDR_NAME}")
 set(SPARK_STUDIO_HDR_PATH "${SPARK_BUILD_ASSETS_DIR}/textures/sky/${SPARK_STUDIO_HDR_NAME}")
 if (NOT EXISTS "${SPARK_STUDIO_HDR_PATH}")
     set(SPARK_STUDIO_HDR_PATH "${SPARK_STUDIO_HDR_SRC}")
@@ -474,21 +477,19 @@ if (NOT EXISTS "${SPARK_TERRAIN_ALBEDO_SRC}")
         file(RENAME "${SPARK_ASSETS_DIR}/textures/terrain/floor_ground_grass_overlay.png" "${SPARK_TERRAIN_ALBEDO_SRC}")
     endif ()
 endif ()
-if (EXISTS "${SPARK_TERRAIN_SOIL_SRC}")
-    file(COPY "${SPARK_TERRAIN_SOIL_SRC}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/textures/terrain")
-endif ()
-if (EXISTS "${SPARK_TERRAIN_ALBEDO_SRC}")
-    file(COPY "${SPARK_TERRAIN_ALBEDO_SRC}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/textures/terrain")
-endif ()
-# Kenney / demo textures and sprite packs — copied beside the binary for runtime path fallbacks.
-if (EXISTS "${SPARK_ASSETS_DIR}/textures")
-    file(COPY "${SPARK_ASSETS_DIR}/textures" DESTINATION "${SPARK_BUILD_ASSETS_DIR}")
-endif ()
+spark_mirror_path_if_changed(
+        "${SPARK_TERRAIN_SOIL_SRC}" "${SPARK_BUILD_ASSETS_DIR}/textures/terrain/soil_albedo.png"
+        "textures/terrain/soil_albedo.png")
+spark_mirror_path_if_changed(
+        "${SPARK_TERRAIN_ALBEDO_SRC}" "${SPARK_BUILD_ASSETS_DIR}/textures/terrain/ground_albedo.png"
+        "textures/terrain/ground_albedo.png")
+# Kenney / demo textures and sprite packs — mirrored beside the binary for runtime path fallbacks.
+spark_mirror_path_if_changed("${SPARK_ASSETS_DIR}/textures" "${SPARK_BUILD_ASSETS_DIR}/textures" "textures_tree")
 foreach (_spark_sprite_pack IN ITEMS kenney_simplified-platformer-pack kenney_tiny-dungeon kenney)
     set(_spark_sprite_src "${SPARK_ASSETS_DIR}/sprites/${_spark_sprite_pack}")
-    if (EXISTS "${_spark_sprite_src}")
-        file(COPY "${_spark_sprite_src}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/sprites")
-    endif ()
+    spark_mirror_path_if_changed(
+            "${_spark_sprite_src}" "${SPARK_BUILD_ASSETS_DIR}/sprites/${_spark_sprite_pack}"
+            "sprites/${_spark_sprite_pack}")
 endforeach ()
 
 file(MAKE_DIRECTORY "${SPARK_ASSETS_DIR}/scenes")
@@ -496,22 +497,17 @@ file(MAKE_DIRECTORY "${SPARK_ASSETS_DIR}/prefabs")
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/scenes")
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/prefabs")
 file(MAKE_DIRECTORY "${SPARK_BUILD_ASSETS_DIR}/vfx")
-if (EXISTS "${SPARK_ASSETS_DIR}/scenes")
-    file(COPY "${SPARK_ASSETS_DIR}/scenes/" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/scenes")
-endif ()
-if (EXISTS "${SPARK_ASSETS_DIR}/project.spark")
-    file(COPY "${SPARK_ASSETS_DIR}/project.spark" DESTINATION "${SPARK_BUILD_ASSETS_DIR}")
-endif ()
-if (EXISTS "${SPARK_ASSETS_DIR}/prefabs")
-    file(COPY "${SPARK_ASSETS_DIR}/prefabs/" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/prefabs")
-endif ()
-if (EXISTS "${SPARK_ASSETS_DIR}/vfx")
-    file(COPY "${SPARK_ASSETS_DIR}/vfx/" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/vfx")
-endif ()
+spark_mirror_tree_contents_if_changed(
+        "${SPARK_ASSETS_DIR}/scenes" "${SPARK_BUILD_ASSETS_DIR}/scenes" "scenes_tree")
+spark_mirror_path_if_changed(
+        "${SPARK_ASSETS_DIR}/project.spark" "${SPARK_BUILD_ASSETS_DIR}/project.spark" "project.spark")
+spark_mirror_tree_contents_if_changed(
+        "${SPARK_ASSETS_DIR}/prefabs" "${SPARK_BUILD_ASSETS_DIR}/prefabs" "prefabs_tree")
+spark_mirror_tree_contents_if_changed(
+        "${SPARK_ASSETS_DIR}/vfx" "${SPARK_BUILD_ASSETS_DIR}/vfx" "vfx_tree")
 file(MAKE_DIRECTORY "${SPARK_ASSETS_DIR}/water")
-if (EXISTS "${SPARK_ASSETS_DIR}/water")
-    file(COPY "${SPARK_ASSETS_DIR}/water/" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/water")
-endif ()
+spark_mirror_tree_contents_if_changed(
+        "${SPARK_ASSETS_DIR}/water" "${SPARK_BUILD_ASSETS_DIR}/water" "water_tree")
 
 # Kenney CC0 — Simplified Platformer character (idle + walk frames), merged horizontally in Platformer2D demo.
 set(SPARK_KENNEY_PLATFORMER_DIR "${SPARK_ASSETS_DIR}/sprites/kenney")
@@ -528,12 +524,12 @@ foreach (_kenney_pf IN ITEMS platformChar_idle.png platformChar_walk1.png platfo
         endif ()
     endif ()
 endforeach ()
-if (EXISTS "${SPARK_KENNEY_PLATFORMER_DIR}/platformChar_idle.png")
-    file(COPY "${SPARK_KENNEY_PLATFORMER_DIR}" DESTINATION "${SPARK_BUILD_ASSETS_DIR}/sprites")
-endif ()
+spark_mirror_path_if_changed(
+        "${SPARK_KENNEY_PLATFORMER_DIR}" "${SPARK_BUILD_ASSETS_DIR}/sprites/kenney" "sprites/kenney")
 
 option(SPARK_ENABLE_IMGUI "Integrate Dear ImGui (docking branch) for immediate-mode tool UI" ON)
 
+# Machine-local absolute paths expand here only (under CMAKE_BINARY_DIR); never commit the output — see docs/PATHS_AND_PRIVACY.md.
 configure_file(
         ${CMAKE_CURRENT_SOURCE_DIR}/cmake/spark_config.hpp.in
         ${CMAKE_CURRENT_BINARY_DIR}/include/spark/config.hpp
@@ -767,7 +763,6 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/foliage/GrassFieldStreamingPolicy.cpp
         src/spark/scene/foliage/GrassFieldInstanceDistanceSort.cpp
         src/spark/scene/foliage/GrassChunkFrustumCull.cpp
-        src/spark/scene/foliage/GrassChunkFrustumCull.cpp
         src/spark/scene/foliage/GrassInstanceTintGenerator.cpp
         src/spark/ecs/components/foliage/WindEnvironmentComponent.cpp
         src/spark/ecs/components/foliage/FoliageInstancedMeshComponent.cpp
@@ -783,7 +778,6 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/submit/SceneSpatialCull.cpp
         src/spark/scene/submit/SceneSpriteTileCull.cpp
         src/spark/scene/texture/SceneTileAtlas.cpp
-        src/spark/scene/submit/Scene2DSubmitCaps.cpp
         src/spark/scene/submit/Scene2DSubmitCaps.cpp
         src/spark/scene/submit/SceneTilemapSubmit.cpp
         src/spark/scene/submit/RenderLayerRegistry.cpp
@@ -957,7 +951,6 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/submit/LitScene.cpp
         src/spark/scene/submit/LitSceneSubmitter.cpp
         src/spark/scene/submit/SceneDrawListSorter.cpp
-        src/spark/scene/submit/SceneSkinnedDrawPalette.cpp
         src/spark/scene/submit/SceneSkinnedDrawPalette.cpp
         src/spark/scene/submit/MeshInstancedSceneCollector.cpp
         src/spark/scene/submit/SceneMeshInstancedShadowCast.cpp

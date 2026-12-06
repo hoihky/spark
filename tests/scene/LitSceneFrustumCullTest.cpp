@@ -14,6 +14,8 @@
 #include "spark/scene/core/SceneDrawableFrustumSink.hpp"
 #include "spark/scene/core/world/WorldRendering.hpp"
 #include "spark/scene/submit/LitSceneSubmitOptions.hpp"
+#include "spark/scene/mesh/Mesh.hpp"
+#include "spark/render/scene/SceneGroundExtent.hpp"
 
 namespace {
 
@@ -31,6 +33,15 @@ public:
     Spark::Scene* TryGetScene() noexcept override { return nullptr; }
     Spark::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
 };
+
+void AddCharacterStyleGround(Spark::GameWorld& world, const float uniformScale) {
+    Spark::GameObject* object = world.CreateGameObject();
+    Spark::TransformComponent* transform = object->AddComponent<Spark::TransformComponent>();
+    transform->SetUniformScale(uniformScale);
+    auto mesh = Spark::MakeShared<Spark::Mesh>();
+    *mesh = Spark::Mesh::CreateGroundPlane(Spark::kSceneGroundHalfExtent, 8.0F);
+    object->AddComponent<Spark::MeshComponent>(mesh, Spark::SceneMeshSlot::GroundPlane, Spark::Vector3::One);
+}
 
 void AddUnitCube(Spark::GameWorld& world, const Spark::Vector3& position) {
     Spark::GameObject* object = world.CreateGameObject();
@@ -159,6 +170,30 @@ INSTANTIATE_TEST_SUITE_P(
                 Spark::ScenePartitionKind::BoundingVolumeHierarchy,
                 Spark::ScenePartitionKind::Octree,
                 Spark::ScenePartitionKind::QuadTree));
+
+TEST(LitSceneFrustumCullTest, ScaledGroundPlaneMeshSurvivesFrustumCull) {
+    Spark::Scene scene;
+    scene.SetSpatialPartitionKind(Spark::ScenePartitionKind::BoundingVolumeHierarchy);
+    Spark::GameWorld& world = scene.GetWorld();
+
+    const LitSceneFrustumSetup frustum = MakeLitSceneFrustumSetup();
+    AddCharacterStyleGround(world, 3.0F);
+    AddUnitCube(world, {4.0F, 0.0F, -6.0F});
+
+    NoOpEngineContext context;
+    Spark::SceneRenderParams unculled{};
+    Spark::LitSceneSubmitOptions noScene{};
+    noScene.WithSceneForCulling(nullptr);
+    FillLitScene(world, context, frustum, noScene, unculled);
+
+    Spark::SceneRenderParams culled{};
+    Spark::LitSceneSubmitOptions withScene{};
+    withScene.WithSceneForCulling(&scene);
+    FillLitScene(world, context, frustum, withScene, culled);
+
+    EXPECT_EQ(CountMeshDraws(unculled), 2U);
+    EXPECT_EQ(CountMeshDraws(culled), 2U);
+}
 
 TEST(LitSceneFrustumCullTest, ScenePartitionNoneMatchesUnculledWalk) {
     Spark::Scene scene;

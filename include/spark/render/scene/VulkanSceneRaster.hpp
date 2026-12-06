@@ -24,7 +24,7 @@ inline void VulkanSceneApplyRasterState(
         vkCmdSetFrontFace(commandBuffer, VK_FRONT_FACE_CLOCKWISE);
         return;
     }
-    if (item.doubleSided || item.mesh == SceneMeshSlot::GroundPlane) {
+    if (item.doubleSided) {
         vkCmdSetCullMode(commandBuffer, VK_CULL_MODE_NONE);
     } else {
         vkCmdSetCullMode(commandBuffer, VK_CULL_MODE_BACK_BIT);

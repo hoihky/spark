@@ -231,7 +231,7 @@ Games control rendering through **`SceneRenderParams`** and submit helpers — n
 | `worldClearColor` | Solid HDR background clear | No gradient/skybox mesh — single RGB color only |
 | `MaxPointLights` | 256 | OK for forward; no API to prioritize / cull lights per tile |
 | `MaxSpotLights` | 128 | Same |
-| Punctual shadows | Max 2 point + 4 spot per frame | No API to assign **shadow priority** to lights (many local lights, stadiums, arenas) |
+| Punctual shadows | Max 2 point + 4 spot per frame | **`shadowPriority`** on `PointLightComponent` / `SpotLightComponent` → `ScenePointLight` / `SceneSpotLight`; higher wins, tie-break = camera heuristic (`PunctualShadowSelection.hpp`) |
 | Skinned instancing | 128 joints per draw | No multi-draw skinned instancing for duplicate agents |
 | `MaxSprites` | `8192` via `Scene2DRuntimeLimits` | Hard cap; spill = drop + one `stderr` line per process (`Scene2DSubmitCaps`); batching API TBD (§3.6) |
 | `MaxTilemapTiles` | `65536` culled instances / frame | Same spill path; split maps or chunk streaming before scaling past cap |

@@ -30,8 +30,8 @@ This note complements [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md) (shad
 |------|--------|--------|------------------|
 | **Directional** | `DirectionalLightComponent` → submit overrides, or `SceneRenderParams::lightDirectionWorld` (+ color, intensity) | Optional **CSM** (4 cascades) | 2×2 atlas in 2048² shadow map; PCF in `scene.frag`. |
 | **Ambient** | `ambientColor` | — | Hemispheric tint hacks exist only inside **toon** path; PBR uses flat ambient × AO when ORM present. |
-| **Point** | `PointLightComponent` → `ScenePointLight` | Optional cubemap shadow (`castsShadow`, max **2** active/frame) | **256** max (`MaxPointLights`). |
-| **Spot** | `SpotLightComponent` → `SceneSpotLight`; axis = object **local −Z** | Optional atlas shadow (`castsShadow`, max **4** active/frame) | **128** max (`MaxSpotLights`). |
+| **Point** | `PointLightComponent` → `ScenePointLight` | Optional cubemap shadow (`castsShadow`, max **2** active/frame); `SetShadowPriority` when over budget | **256** max (`MaxPointLights`). |
+| **Spot** | `SpotLightComponent` → `SceneSpotLight`; axis = object **local −Z** | Optional atlas shadow (`castsShadow`, max **4** active/frame); `SetShadowPriority` | **128** max (`MaxSpotLights`). |
 
 ---
 
