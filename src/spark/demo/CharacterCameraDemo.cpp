@@ -443,9 +443,7 @@ void CharacterCameraDemo::Simulate(const Spark::FrameTiming& timing, Spark::IEng
             }
         }
         if (in.IsCursorCaptured()) {
-            if (timing.frameIndex > 0) {
-                rig.AddLook(in.GetMouseDeltaX(), in.GetMouseDeltaY());
-            }
+            rig.AddLook(in.GetMouseDeltaX(), in.GetMouseDeltaY());
         }
         const Spark::Vector3 posBeforeWalk = rig.characterPosition;
         rig.ProcessWalk(in, timing.deltaTimeSeconds);

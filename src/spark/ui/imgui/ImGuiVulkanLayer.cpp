@@ -86,18 +86,41 @@ public:
         style.WindowRounding = 6.0F;
         style.FrameRounding = 4.0F;
 
-        if (!ImGui_ImplGlfw_InitForVulkan(window.Handle(), false)) {
+        glfwWindow = window.Handle();
+        if (!ImGui_ImplGlfw_InitForVulkan(glfwWindow, false)) {
             throw std::runtime_error("ImGui_ImplGlfw_InitForVulkan failed");
         }
         glfwReady = true;
     }
 
     void InstallPlatformCallbacks(Window& window) override {
-        if (!glfwReady || glfwCallbacksInstalled) {
+        if (!glfwReady || glfwCallbacksInstalled || gameplayInputPassthrough) {
             return;
         }
-        ImGui_ImplGlfw_InstallCallbacks(window.Handle());
+        glfwWindow = window.Handle();
+        ImGui_ImplGlfw_InstallCallbacks(glfwWindow);
         glfwCallbacksInstalled = true;
+    }
+
+    void SetPlatformInputPassthrough(const bool passthrough) noexcept override {
+        if (gameplayInputPassthrough == passthrough) {
+            return;
+        }
+        gameplayInputPassthrough = passthrough;
+        if (passthrough) {
+            savedEnabledBeforePassthrough = enabled;
+            enabled = false;
+            if (glfwCallbacksInstalled && glfwWindow != nullptr) {
+                ImGui_ImplGlfw_RestoreCallbacks(glfwWindow);
+                glfwCallbacksInstalled = false;
+            }
+            return;
+        }
+        enabled = savedEnabledBeforePassthrough;
+        if (glfwReady && glfwWindow != nullptr && !glfwCallbacksInstalled) {
+            ImGui_ImplGlfw_InstallCallbacks(glfwWindow);
+            glfwCallbacksInstalled = true;
+        }
     }
 
     void InitVulkan(const ImGuiVulkanBackendInfo& info) override {
@@ -177,9 +200,12 @@ public:
 
 private:
     bool enabled = false;
+    bool savedEnabledBeforePassthrough = false;
+    bool gameplayInputPassthrough = false;
     bool glfwReady = false;
     bool glfwCallbacksInstalled = false;
     bool vulkanReady = false;
+    GLFWwindow* glfwWindow = nullptr;
     VkDevice device = VK_NULL_HANDLE;
     ImGuiVulkanBackendInfo backendInfo{};
 };

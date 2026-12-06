@@ -247,7 +247,7 @@ Games control rendering through **`SceneRenderParams`** and submit helpers — n
 |-----|-------------|------------------------|
 | **glTF extensions** | Core PBR + emissive + **clearcoat**, **transmission** (screen-space), **iridescence**, **material variants**, `normalTexture.scale` | Sheen, specular-glossiness, true multi-layer transmission / OIT |
 | **Second UV** | Single UV in mesh | `uv1` channel on `Mesh` / material |
-| **Decals** | `DecalProjectorComponent` → `SceneRenderParams::decals` | GPU decal projection pass in `VulkanRenderer` (data path implemented) |
+| **Decals** | `DecalProjectorComponent` → `SceneRenderParams::decals` + `VulkanDecalPass` (depth reproject, albedo/ORM-tint) | Deferred decal list on meshes; multi-material ORM g-buffer blend |
 | **Directional light ECS** | `DirectionalLightComponent` + `world.Rendering().FillLit` override | Multiple directional lights with blending / priority |
 | **Reflection probes** | `iblEnabled` + env layer index | `ReflectionProbeComponent`, blend weights per object |
 | **Material instances** | Per-object `MaterialComponent` | Shared `MaterialAsset` + instance overrides |

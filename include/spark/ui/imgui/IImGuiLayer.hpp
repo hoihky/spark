@@ -24,6 +24,12 @@ public:
     /** Install GLFW input callbacks after the engine wires its own hooks (chains user callbacks). */
     virtual void InstallPlatformCallbacks(Window& window) = 0;
 
+    /**
+     * FPS / captured-cursor gameplay: restore raw GLFW callbacks and skip ImGui frames until cleared.
+     * Reinstalls ImGui callbacks when passthrough is turned off.
+     */
+    virtual void SetPlatformInputPassthrough(bool passthrough) noexcept = 0;
+
     /** Call after game update, before building ImGui UI (issues <c>ImGui::NewFrame</c>). */
     virtual void BeginFrame(Window& window, IInput& input, const ImGuiFrameTiming& timing) = 0;
     /** Call after ImGui UI is built; issues <c>ImGui::Render</c> for the Vulkan backend. */

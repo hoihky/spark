@@ -31,6 +31,7 @@
 #include "spark/render/scene/VulkanOffscreenRenderTarget.hpp"
 #include "spark/render/scene/VulkanRenderTargetRegistry.hpp"
 #include "spark/render/scene/VulkanWaterPass.hpp"
+#include "spark/render/scene/VulkanDecalPass.hpp"
 #include "spark/render/scene/VulkanSceneOpaquePass.hpp"
 #include "spark/render/scene/VulkanScenePipeline.hpp"
 #include "spark/render/scene/VulkanSceneHdrTextureUploader.hpp"
@@ -150,6 +151,7 @@ private:
     VulkanTilemapPass tilemapPass;
     VulkanSpritePass spritePass;
     VulkanFoliageInstancedPass foliagePass;
+    VulkanDecalPass decalPass;
     Vulkan2DCompositePass composite2DPass;
     VulkanScene2DCompositeCapture scene2DCompositeCapture;
     VulkanCompositeTonemapBlit compositeTonemapBlit;

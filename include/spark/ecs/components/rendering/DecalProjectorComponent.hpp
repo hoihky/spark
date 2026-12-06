@@ -11,7 +11,7 @@ class Texture2D;
 
 /**
  * Projects a decal into the scene each frame (data path via <c>SceneRenderParams::decals</c>).
- * Full GPU projection is renderer-dependent; this component collects authoritative decal instances.
+ * Consumed each frame by <c>LitSceneSubmitter</c> and drawn in <c>VulkanDecalPass</c> after the opaque pass.
  */
 class DecalProjectorComponent final : public GameComponent {
 public:

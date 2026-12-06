@@ -594,7 +594,7 @@ struct SceneRenderParams {
     Vector3 particleCameraRight{1.0F, 0.0F, 0.0F};
     Vector3 particleCameraUp{0.0F, 1.0F, 0.0F};
 
-    /** Oriented decal volumes collected from <c>DecalProjectorComponent</c> (renderer may ignore until implemented). */
+    /** Oriented decal volumes collected from <c>DecalProjectorComponent</c> (GPU projected pass in lit HDR). */
     static constexpr std::uint32_t MaxDecals = 256;
     Array<SceneDecalDraw> decals;
 

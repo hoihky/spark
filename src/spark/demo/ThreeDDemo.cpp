@@ -381,9 +381,7 @@ void ThreeDDemo::Simulate(const Spark::FrameTiming& timing, Spark::IEngineContex
             in.SetCursorCaptured(!in.IsCursorCaptured());
         }
         if (in.IsCursorCaptured()) {
-            if (timing.frameIndex > 0) {
-                camera.AddLook(in.GetMouseDeltaX(), in.GetMouseDeltaY());
-            }
+            camera.AddLook(in.GetMouseDeltaX(), in.GetMouseDeltaY());
             camera.ProcessMovement(in, timing.deltaTimeSeconds);
         }
 

@@ -12,11 +12,14 @@ class VulkanSceneOpaqueBackground;
 /**
  * Interrupts the HDR opaque pass, copies color (+ optional depth) into per-flight scratch
  * images (descriptor bindings **13** / **14**), and resumes the HDR pass for dependent draws
- * (water refraction, glTF transmission).
+ * (water refraction, projected decals, glTF transmission).
  */
 class VulkanSceneOpaqueSnapshot {
 public:
-    [[nodiscard]] static bool IsRequired(bool hasWaterDraws, bool hasTransparentDraws) noexcept;
+    [[nodiscard]] static bool IsRequired(
+            bool hasWaterDraws,
+            bool hasTransparentDraws,
+            bool hasDecalDraws) noexcept;
 
     static void RecordInterruptAndExport(
             VkCommandBuffer commandBuffer,

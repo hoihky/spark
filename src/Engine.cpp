@@ -104,6 +104,9 @@ struct Engine::Impl {
         , engineContext(MakeUnique<EngineContext>(window, *renderer, *input, audio))
         , game(MoveTemp(ownedGame)) {
         input->WireToWindow(window);
+        input->SetPlatformInputPassthroughCallback([this](const bool passthrough) {
+            renderer->GetImGuiLayer().SetPlatformInputPassthrough(passthrough);
+        });
         renderer->GetImGuiLayer().InstallPlatformCallbacks(window);
         engineContext->BindImGuiLayer(renderer->GetImGuiLayer());
         Ui::UiSystem::Get().BindImGuiLayer(&renderer->GetImGuiLayer());

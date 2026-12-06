@@ -98,6 +98,7 @@ void VulkanRenderer::CleanupSwapchain() {
     tilemapPass.DestroyGraphicsPipeline(device());
     spritePass.DestroyGraphicsPipeline(device());
     foliagePass.DestroyGraphicsPipeline(device());
+    decalPass.DestroyGraphicsPipeline(device());
     presentRenderPass.Destroy(device());
     deviceContext.DestroySwapchain();
 }
@@ -140,6 +141,8 @@ void VulkanRenderer::RecreateSwapchain() {
     spritePass.CreateGraphicsPipeline(
             device(), hdrTonemapPass.HdrRenderPass(), sceneDescriptors.Layout(), shaderLoader);
     foliagePass.CreateGraphicsPipeline(
+            device(), hdrTonemapPass.HdrRenderPass(), sceneDescriptors.Layout(), shaderLoader);
+    decalPass.CreateGraphicsPipeline(
             device(), hdrTonemapPass.HdrRenderPass(), sceneDescriptors.Layout(), shaderLoader);
     spritePass.CreateOffscreenLdrGraphicsPipeline(device(), offscreenLdrRenderPass.Pass());
     CreateFramebuffers();
@@ -374,14 +377,16 @@ void VulkanRenderer::RecordSceneCommandBuffer(
 
         const bool hasWaterDraws = sceneParamsValid && !pendingScene.waterDraws.IsEmpty();
         const bool hasTransparentDraws = sceneParamsValid && !pendingScene.transparentDraws.IsEmpty();
-        const bool needsOpaqueSnapshot =
-                VulkanSceneOpaqueSnapshot::IsRequired(hasWaterDraws, hasTransparentDraws);
+        const bool hasDecalDraws = sceneParamsValid && !pendingScene.decals.IsEmpty();
+        const bool needsOpaqueSnapshot = VulkanSceneOpaqueSnapshot::IsRequired(
+                hasWaterDraws, hasTransparentDraws, hasDecalDraws);
 
         if (needsOpaqueSnapshot) {
             const VulkanHdrTonemapPass::FlightTarget& hdrFlight = hdrTonemapPass.Flight(frameIndex);
             const VkImage sceneDepthImage =
                     frameIndex < sceneDepthResources.GetSize() ? sceneDepthResources[frameIndex].image
                                                                : VK_NULL_HANDLE;
+            const bool exportSceneDepth = hasWaterDraws || hasDecalDraws;
             VulkanSceneOpaqueSnapshot::RecordInterruptAndExport(
                     commandBuffer,
                     frameIndex,
@@ -390,9 +395,27 @@ void VulkanRenderer::RecordSceneCommandBuffer(
                     opaqueBackground,
                     hdrFlight.colorImage,
                     sceneDepthImage,
-                    hasWaterDraws);
+                    exportSceneDepth);
             VulkanSceneOpaqueSnapshot::RecordResumeOpaquePass(
                     commandBuffer, frameIndex, presentSwapchain().extent, hdrTonemapPass);
+        }
+
+        if (hasDecalDraws) {
+            const VulkanDecalRecordContext decalCtx{
+                    .scene = &pendingScene,
+                    .sceneParamsValid = sceneParamsValid,
+                    .frameIndex = frameIndex,
+                    .extent = presentSwapchain().extent,
+                    .descriptorSet = sceneDescriptors.DescriptorSet(frameIndex),
+                    .meshBindings =
+                            {
+                                    .staticVertexBuffer = vertexBuffer,
+                                    .staticIndexBuffer = indexBuffer,
+                                    .cubeIndexCount = cubeIndexCount,
+                                    .cubeVertexOffset = cubeVertexOffset,
+                            },
+            };
+            decalPass.Record(commandBuffer, decalCtx);
         }
 
         if (hasWaterDraws) {
@@ -798,6 +821,7 @@ void VulkanRenderer::DestroyPersistentSceneResources() {
     tilemapPass.DestroyGraphicsPipeline(device());
     spritePass.DestroyGraphicsPipeline(device());
     foliagePass.DestroyGraphicsPipeline(device());
+    decalPass.DestroyGraphicsPipeline(device());
     screenUi.DestroyPipelines(device());
     particlePass.DestroyGpuResources(device());
     spritePass.DestroyGpuResources(device());

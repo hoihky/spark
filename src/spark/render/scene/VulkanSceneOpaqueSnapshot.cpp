@@ -5,8 +5,11 @@
 
 namespace Spark {
 
-bool VulkanSceneOpaqueSnapshot::IsRequired(const bool hasWaterDraws, const bool hasTransparentDraws) noexcept {
-    return hasWaterDraws || hasTransparentDraws;
+bool VulkanSceneOpaqueSnapshot::IsRequired(
+        const bool hasWaterDraws,
+        const bool hasTransparentDraws,
+        const bool hasDecalDraws) noexcept {
+    return hasWaterDraws || hasTransparentDraws || hasDecalDraws;
 }
 
 void VulkanSceneOpaqueSnapshot::RecordInterruptAndExport(

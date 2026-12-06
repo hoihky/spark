@@ -26,18 +26,19 @@ void SetTranslation(Spark::SceneDrawItem& item, const float x, const float y, co
  * CPU contract for the 3D transparency stack:
  *
  * 1. Opaque HDR pass (<c>params.draws</c>)
- * 2. Opaque snapshot when <c>waterDraws</c> OR <c>transparentDraws</c> non-empty (binding 13 color; depth for water)
+ * 2. Opaque snapshot when <c>waterDraws</c>, <c>transparentDraws</c>, or <c>decals</c> non-empty (bindings 13/14)
  * 3. <c>waterDraws</c> (SSR / refraction use depth scratch)
  * 4. <c>transparentDraws</c> (alpha + transmission sample binding 13 — water must run before glass)
  *
  * These tests lock partition + sort behavior so pass-order refactors do not silently break transmission.
  */
 
-TEST(TransparentPassPartitionTest, OpaqueSnapshotRequiredWhenWaterOrTransparent) {
-    EXPECT_FALSE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(false, false));
-    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(true, false));
-    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(false, true));
-    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(true, true));
+TEST(TransparentPassPartitionTest, OpaqueSnapshotRequiredWhenWaterTransparentOrDecals) {
+    EXPECT_FALSE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(false, false, false));
+    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(true, false, false));
+    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(false, true, false));
+    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(false, false, true));
+    EXPECT_TRUE(Spark::VulkanSceneOpaqueSnapshot::IsRequired(true, true, true));
 }
 
 TEST(TransparentPassPartitionTest, OpacityBelowOneRoutesToTransparentPass) {

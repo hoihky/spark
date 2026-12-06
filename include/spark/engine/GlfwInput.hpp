@@ -4,6 +4,8 @@
 
 #include <GLFW/glfw3.h>
 
+#include <functional>
+
 struct GLFWwindow;
 
 namespace Spark {
@@ -17,6 +19,9 @@ public:
 
     void WireToWindow(Window& win);
     void BeginFrame();
+
+    /** Notified when cursor capture changes (e.g. restore ImGui GLFW hooks when released). */
+    void SetPlatformInputPassthroughCallback(std::function<void(bool passthrough)> callback);
 
     [[nodiscard]] bool IsKeyDown(int keyCode) const override;
     [[nodiscard]] bool IsKeyPressedThisFrame(int keyCode) const override;
@@ -61,6 +66,7 @@ private:
     unsigned char gamepadButtonsCurr[GLFW_GAMEPAD_BUTTON_LAST + 1U]{};
     unsigned char gamepadButtonsPrev[GLFW_GAMEPAD_BUTTON_LAST + 1U]{};
     float gamepadAxes[GLFW_GAMEPAD_AXIS_LAST + 1U]{};
+    std::function<void(bool)> platformInputPassthroughCallback{};
 };
 
 }  // namespace Spark

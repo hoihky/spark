@@ -1,6 +1,7 @@
 #include "spark/engine/GlfwInput.hpp"
 
 #include "spark/core/Array.hpp"
+#include "spark/core/Utility.hpp"
 #include "spark/render/platform/Window.hpp"
 
 #include <cmath>
@@ -49,25 +50,8 @@ void GlfwInput::BeginFrame() {
         glfwGetCursorPos(window, &mx, &my);
         mouseDeltaX = static_cast<float>(mx - lastMouseX);
         mouseDeltaY = static_cast<float>(my - lastMouseY);
-        int winW = 0;
-        int winH = 0;
-        glfwGetWindowSize(window, &winW, &winH);
-        if (winW > 0 && winH > 0) {
-            const double cx = static_cast<double>(winW) * 0.5;
-            const double cy = static_cast<double>(winH) * 0.5;
-            glfwSetCursorPos(window, cx, cy);
-            glfwGetCursorPos(window, &lastMouseX, &lastMouseY);
-        }
-        constexpr float kCapturedMouseDeadZone = 0.12F;
-        if (std::fabs(mouseDeltaX) < kCapturedMouseDeadZone) {
-            mouseDeltaX = 0.0F;
-        }
-        if (std::fabs(mouseDeltaY) < kCapturedMouseDeadZone) {
-            mouseDeltaY = 0.0F;
-        }
-        if (glfwRawMouseMotionSupported() != 0) {
-            glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
-        }
+        lastMouseX = mx;
+        lastMouseY = my;
     } else {
 #if SPARK_GLFW_USE_CURSOR_CALLBACK
         mx = cursorXWin;
@@ -210,6 +194,10 @@ void GlfwInput::GetCursorFramebufferPixels(float& outX, float& outY, int drawabl
     }
 }
 
+void GlfwInput::SetPlatformInputPassthroughCallback(std::function<void(bool)> callback) {
+    platformInputPassthroughCallback = MoveTemp(callback);
+}
+
 void GlfwInput::SetCursorCaptured(bool capture) {
     if (cursorCaptured == capture) {
         if (!capture) {
@@ -242,6 +230,9 @@ void GlfwInput::SetCursorCaptured(bool capture) {
     }
     mouseDeltaX = 0.0F;
     mouseDeltaY = 0.0F;
+    if (platformInputPassthroughCallback) {
+        platformInputPassthroughCallback(capture);
+    }
 }
 
 bool GlfwInput::IsCursorCaptured() const {

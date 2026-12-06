@@ -20,6 +20,7 @@ public:
     [[nodiscard]] bool IsEnabled() const noexcept override { return false; }
     void SetEnabled(bool) noexcept override {}
     void InstallPlatformCallbacks(Window&) override {}
+    void SetPlatformInputPassthrough(bool) noexcept override {}
     void BeginFrame(Window&, IInput&, const ImGuiFrameTiming&) override {}
     void EndFrame() override {}
     [[nodiscard]] bool WantsCaptureMouse() const noexcept override { return false; }
