@@ -31,6 +31,8 @@ public:
         SharedPtr<Texture2D> metallicRoughness;
         SharedPtr<Texture2D> emissiveMap;
         SharedPtr<Texture2D> iridescenceThicknessMap;
+        SharedPtr<Texture2D> sheenColorMap;
+        SharedPtr<Texture2D> sheenRoughnessMap;
         Vector3 tint{Vector3::One};
         float metallic = 0.0F;
         float roughness = 0.45F;
@@ -53,6 +55,8 @@ public:
         MaterialUvMap metallicRoughnessUv{};
         MaterialUvMap emissiveUv{};
         MaterialUvMap iridescenceThicknessUv{};
+        MaterialUvMap sheenColorUv{};
+        MaterialUvMap sheenRoughnessUv{};
         float normalScale = 1.0F;
         MaterialGltfExtensions gltfExtensions{};
         Utf8String materialAssetKey;

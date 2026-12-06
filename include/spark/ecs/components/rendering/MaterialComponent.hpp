@@ -45,6 +45,10 @@ public:
     [[nodiscard]] const SharedPtr<Texture2D>& GetIridescenceThicknessTexture() const noexcept {
         return iridescenceThicknessMap;
     }
+    [[nodiscard]] const SharedPtr<Texture2D>& GetSheenColorTexture() const noexcept { return sheenColorMap; }
+    [[nodiscard]] const SharedPtr<Texture2D>& GetSheenRoughnessTexture() const noexcept {
+        return sheenRoughnessMap;
+    }
     [[nodiscard]] const Vector3& GetTint() const noexcept { return tint; }
     [[nodiscard]] float GetMetallic() const noexcept { return metallic; }
     [[nodiscard]] float GetRoughness() const noexcept { return roughness; }
@@ -60,6 +64,8 @@ public:
     void SetMetallicRoughnessTexture(SharedPtr<Texture2D> tex);
     void SetEmissiveTexture(SharedPtr<Texture2D> tex);
     void SetIridescenceThicknessTexture(SharedPtr<Texture2D> tex);
+    void SetSheenColorTexture(SharedPtr<Texture2D> tex);
+    void SetSheenRoughnessTexture(SharedPtr<Texture2D> tex);
     void SetTint(const Vector3& t);
     void SetMetallic(float m);
     void SetRoughness(float r);
@@ -99,11 +105,15 @@ public:
     [[nodiscard]] const MaterialUvMap& GetIridescenceThicknessUvMap() const noexcept {
         return iridescenceThicknessUv;
     }
+    [[nodiscard]] const MaterialUvMap& GetSheenColorUvMap() const noexcept { return sheenColorUv; }
+    [[nodiscard]] const MaterialUvMap& GetSheenRoughnessUvMap() const noexcept { return sheenRoughnessUv; }
     void SetBaseColorUvMap(const MaterialUvMap& map) noexcept { baseColorUv = map; }
     void SetNormalUvMap(const MaterialUvMap& map) noexcept { normalUv = map; }
     void SetMetallicRoughnessUvMap(const MaterialUvMap& map) noexcept { metallicRoughnessUv = map; }
     void SetEmissiveUvMap(const MaterialUvMap& map) noexcept { emissiveUv = map; }
     void SetIridescenceThicknessUvMap(const MaterialUvMap& map) noexcept { iridescenceThicknessUv = map; }
+    void SetSheenColorUvMap(const MaterialUvMap& map) noexcept { sheenColorUv = map; }
+    void SetSheenRoughnessUvMap(const MaterialUvMap& map) noexcept { sheenRoughnessUv = map; }
 
     [[nodiscard]] float GetNormalScale() const noexcept { return normalScale; }
     void SetNormalScale(const float scale) noexcept { normalScale = scale; }
@@ -151,6 +161,8 @@ private:
     SharedPtr<Texture2D> metallicRoughness;
     SharedPtr<Texture2D> emissiveMap;
     SharedPtr<Texture2D> iridescenceThicknessMap;
+    SharedPtr<Texture2D> sheenColorMap;
+    SharedPtr<Texture2D> sheenRoughnessMap;
     Vector3 tint{Vector3::One};
     float metallic = 0.0F;
     float roughness = 0.45F;
@@ -173,6 +185,8 @@ private:
     MaterialUvMap metallicRoughnessUv{};
     MaterialUvMap emissiveUv{};
     MaterialUvMap iridescenceThicknessUv{};
+    MaterialUvMap sheenColorUv{};
+    MaterialUvMap sheenRoughnessUv{};
     float normalScale = 1.0F;
     MaterialGltfExtensions gltfExtensions{};
     MaterialLibraryBinding libraryBinding;

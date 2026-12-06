@@ -1,4 +1,4 @@
-// glTF KHR material extensions: clearcoat, transmission, emissive_strength.
+// glTF KHR material extensions: clearcoat, sheen, transmission, emissive_strength.
 #ifndef SPARK_GLTF_PBR_EXTENSIONS_GLSL
 #define SPARK_GLTF_PBR_EXTENSIONS_GLSL
 
@@ -32,6 +32,43 @@ vec3 sparkComputeEmissive(vec4 vEmissive, int emissiveMapLayer) {
         e *= sparkSrgbToLinear(texture(sceneTextures, vec3(sparkMapUv(3), float(el))).rgb);
     }
     return e;
+}
+
+vec3 sparkSampleSheenColor() {
+    vec3 sheen = vec3(push.sheenColorFactor[0], push.sheenColorFactor[1], push.sheenColorFactor[2]);
+    if (push.sheenColorMapLayer >= 0) {
+        int sl = clamp(push.sheenColorMapLayer, 0, 63);
+        sheen *= sparkSrgbToLinear(texture(sceneTextures, vec3(sparkMapUv(5), float(sl))).rgb);
+    }
+    return sheen;
+}
+
+float sparkSampleSheenRoughness() {
+    float rough = max(push.sheenRoughnessFactor, 0.0);
+    if (push.sheenRoughnessMapLayer >= 0) {
+        int srl = clamp(push.sheenRoughnessMapLayer, 0, 63);
+        rough *= texture(sceneTextures, vec3(sparkMapUv(6), float(srl))).a;
+    }
+    return clamp(rough, 0.06, 1.0);
+}
+
+void sparkAccumulateSheen(
+        vec3 nGeom,
+        vec3 V,
+        vec3 Ld,
+        vec3 sunRad,
+        float sunShadow,
+        float occlusion,
+        inout vec3 Lo,
+        inout vec3 iblSpecular) {
+    vec3 sheenColor = sparkSampleSheenColor();
+    float sheenLum = max(max(sheenColor.r, sheenColor.g), sheenColor.b);
+    if (sheenLum < 1e-4) {
+        return;
+    }
+    float sheenRough = sparkSampleSheenRoughness();
+    Lo += evalBRDF(nGeom, V, Ld, sheenColor, 0.0, sheenRough, sunRad, 0.0) * sunShadow;
+    iblSpecular += 0.45 * sparkEvalSpecularIbl(sceneTextures, sceneHdrTextures, nGeom, V, sheenColor, 0.0, sheenRough, occlusion);
 }
 
 void sparkAccumulateClearcoat(

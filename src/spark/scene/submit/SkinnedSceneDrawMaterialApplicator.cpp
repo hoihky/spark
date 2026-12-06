@@ -35,6 +35,8 @@ void SkinnedSceneDrawMaterialApplicator::ApplyMaterial(SceneDrawItem& item, cons
     item.metallicRoughnessMapLayer = -1;
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
+    item.sheenColorMapLayer = -1;
+    item.sheenRoughnessMapLayer = -1;
     renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
     SceneSubmitDetail::ApplyAlbedoTexture(
             item, material.GetBaseColorTexture(), material.GetTint(), textureResolver.GetFindTexture());
@@ -56,6 +58,14 @@ void SkinnedSceneDrawMaterialApplicator::ApplyMaterial(SceneDrawItem& item, cons
         item.iridescenceThicknessMapLayer =
                 textureResolver.Resolve(material.GetIridescenceThicknessTexture());
     }
+    if (material.GetSheenColorTexture()) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenColorMapLayer = textureResolver.Resolve(material.GetSheenColorTexture());
+    }
+    if (material.GetSheenRoughnessTexture()) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenRoughnessMapLayer = textureResolver.Resolve(material.GetSheenRoughnessTexture());
+    }
 }
 
 void SkinnedSceneDrawMaterialApplicator::ApplySlot(
@@ -68,6 +78,8 @@ void SkinnedSceneDrawMaterialApplicator::ApplySlot(
     item.metallicRoughnessMapLayer = -1;
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
+    item.sheenColorMapLayer = -1;
+    item.sheenRoughnessMapLayer = -1;
     renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Albedo;
     SceneSubmitDetail::ApplyAlbedoTexture(item, slot.baseColor, slot.tint, textureResolver.GetFindTexture());
     if (slot.normalMap) {
@@ -85,6 +97,14 @@ void SkinnedSceneDrawMaterialApplicator::ApplySlot(
     if (slot.iridescenceThicknessMap) {
         renderParams.textureLayerResolveMapKind = SceneTextureMapKind::IridescenceThickness;
         item.iridescenceThicknessMapLayer = textureResolver.Resolve(slot.iridescenceThicknessMap);
+    }
+    if (slot.sheenColorMap) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenColorMapLayer = textureResolver.Resolve(slot.sheenColorMap);
+    }
+    if (slot.sheenRoughnessMap) {
+        renderParams.textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenRoughnessMapLayer = textureResolver.Resolve(slot.sheenRoughnessMap);
     }
 }
 

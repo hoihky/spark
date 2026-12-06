@@ -56,22 +56,28 @@ inline constexpr MemberOffset kMemberOffsets[] = {
         {"iridescenceIor", offsetof(Push, iridescenceIor)},
         {"iridescenceThicknessMin", offsetof(Push, iridescenceThicknessMin)},
         {"iridescenceThicknessMax", offsetof(Push, iridescenceThicknessMax)},
+        {"sheenColorFactor", offsetof(Push, sheenColorFactor)},
+        {"sheenRoughnessFactor", offsetof(Push, sheenRoughnessFactor)},
+        {"sheenColorMapLayer", offsetof(Push, sheenColorMapLayer)},
+        {"sheenRoughnessMapLayer", offsetof(Push, sheenRoughnessMapLayer)},
         {"instanceBase", offsetof(Push, instanceBase)},
 };
 
 inline constexpr std::size_t kMemberOffsetCount = sizeof(kMemberOffsets) / sizeof(kMemberOffsets[0]);
 
-static_assert(kPaddedSize == 352U);
+static_assert(kPaddedSize == 424U);
 static_assert(offsetof(Push, textureLayer) == 80U);
 static_assert(offsetof(Push, skinPaletteBase) == 120U);
 static_assert(offsetof(Push, mapUvScale) == 176U);
-static_assert(offsetof(Push, clearcoatFactor) == 296U);
-static_assert(offsetof(Push, emissiveStrength) == 304U);
-static_assert(offsetof(Push, transmissionFactor) == 308U);
-static_assert(offsetof(Push, emissiveFactor) == 312U);
-static_assert(offsetof(Push, albedoHdrLinear) == 324U);
-static_assert(offsetof(Push, normalScale) == 328U);
-static_assert(offsetof(Push, iridescenceFactor) == 332U);
-static_assert(offsetof(Push, iridescenceThicknessMax) == 344U);
+static_assert(offsetof(Push, clearcoatFactor) == 344U);
+static_assert(offsetof(Push, emissiveStrength) == 352U);
+static_assert(offsetof(Push, transmissionFactor) == 356U);
+static_assert(offsetof(Push, emissiveFactor) == 360U);
+static_assert(offsetof(Push, albedoHdrLinear) == 372U);
+static_assert(offsetof(Push, normalScale) == 376U);
+static_assert(offsetof(Push, iridescenceFactor) == 380U);
+static_assert(offsetof(Push, iridescenceThicknessMax) == 392U);
+static_assert(offsetof(Push, sheenColorFactor) == 396U);
+static_assert(offsetof(Push, sheenRoughnessMapLayer) == 416U);
 
 }  // namespace Spark::SceneModelPushConstantsLayout

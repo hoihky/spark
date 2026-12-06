@@ -28,6 +28,8 @@ public:
     SharedPtr<Texture2D> metallicRoughness;
     SharedPtr<Texture2D> emissiveMap;
     SharedPtr<Texture2D> iridescenceThicknessMap;
+    SharedPtr<Texture2D> sheenColorMap;
+    SharedPtr<Texture2D> sheenRoughnessMap;
 
     Vector3 baseColorFactor{Vector3::One};
     float metallicFactor = 1.0F;
@@ -49,12 +51,15 @@ public:
     MaterialUvMap metallicRoughnessUv{};
     MaterialUvMap emissiveUv{};
     MaterialUvMap iridescenceThicknessUv{};
+    MaterialUvMap sheenColorUv{};
+    MaterialUvMap sheenRoughnessUv{};
     MaterialGltfExtensions gltfExtensions{};
 
     [[nodiscard]] bool HasAnyTexture() const noexcept {
         return static_cast<bool>(baseColor) || static_cast<bool>(normalMap) ||
                static_cast<bool>(metallicRoughness) || static_cast<bool>(emissiveMap) ||
-               static_cast<bool>(iridescenceThicknessMap);
+               static_cast<bool>(iridescenceThicknessMap) || static_cast<bool>(sheenColorMap) ||
+               static_cast<bool>(sheenRoughnessMap);
     }
 
     /** True when scalar factors or flags differ from implicit glTF defaults (no textures required). */

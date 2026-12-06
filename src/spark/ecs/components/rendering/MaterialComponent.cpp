@@ -50,6 +50,16 @@ void MaterialComponent::SetIridescenceThicknessTexture(SharedPtr<Texture2D> tex)
     NotifyMaterialChanged();
 }
 
+void MaterialComponent::SetSheenColorTexture(SharedPtr<Texture2D> tex) {
+    sheenColorMap = MoveTemp(tex);
+    NotifyMaterialChanged();
+}
+
+void MaterialComponent::SetSheenRoughnessTexture(SharedPtr<Texture2D> tex) {
+    sheenRoughnessMap = MoveTemp(tex);
+    NotifyMaterialChanged();
+}
+
 void MaterialComponent::SetTint(const Vector3& t) {
     tint = t;
     NotifyMaterialChanged();

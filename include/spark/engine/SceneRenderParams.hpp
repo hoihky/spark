@@ -216,6 +216,10 @@ struct SceneDrawItem {
     std::int32_t emissiveMapLayer = -1;
     /** KHR_materials_iridescence thickness map layer (-1 = use scalar min/max only). */
     std::int32_t iridescenceThicknessMapLayer = -1;
+    /** KHR_materials_sheen sheenColorTexture layer (-1 = factor only). */
+    std::int32_t sheenColorMapLayer = -1;
+    /** KHR_materials_sheen sheenRoughnessTexture layer (-1 = factor only). */
+    std::int32_t sheenRoughnessMapLayer = -1;
     /** Required when mesh == Custom (rigid); used by VulkanRenderer to pack GPU geometry. */
     SharedPtr<Mesh> customMesh{};
     /** When set, custom mesh path uses skinned vertices + jointPalette (mutually exclusive with customMesh). */
@@ -273,6 +277,8 @@ struct SceneDrawItem {
     MaterialUvMap metallicRoughnessUv{};
     MaterialUvMap emissiveUv{};
     MaterialUvMap iridescenceThicknessUv{};
+    MaterialUvMap sheenColorUv{};
+    MaterialUvMap sheenRoughnessUv{};
     float normalScale = 1.0F;
     MaterialGltfExtensions gltfExtensions{};
 

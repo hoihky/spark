@@ -614,6 +614,7 @@ void main() {
     }
 
     sparkAccumulateClearcoat(nGeom, V, Ld, sunRad, sunShadow, occlusion, Lo, iblSpecular);
+    sparkAccumulateSheen(nGeom, V, Ld, sunRad, sunShadow, occlusion, Lo, iblSpecular);
 
     vec3 iridSpecTint = sparkEvalIridescenceSpecTint(N, V, base);
     Lo = mix(Lo, Lo * iridSpecTint, clamp(push.iridescenceFactor * mix(0.45, 0.9, met), 0.0, 1.0));

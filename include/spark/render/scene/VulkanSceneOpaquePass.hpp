@@ -36,6 +36,8 @@ struct VulkanSceneOpaqueRecordContext {
 /** Lit + sky mesh draws into the HDR color pass (shares scene descriptor set). */
 class VulkanSceneOpaquePass {
 public:
+    static constexpr int kMaterialMapSlotCount = 7;
+
     struct ModelPushConstants {
         float model[16]{};
         float albedo[4]{1.0F, 1.0F, 1.0F, 1.0F};
@@ -60,10 +62,10 @@ public:
         float occlusionStrength = 1.0F;
         std::int32_t shadowFlags = 0;
         float alphaCutoff = 0.0F;
-        float mapUvScale[5][2];
-        float mapUvOffset[5][2];
-        float mapUvRotation[5]{};
-        std::int32_t mapTexCoordSet[5]{};
+        float mapUvScale[kMaterialMapSlotCount][2];
+        float mapUvOffset[kMaterialMapSlotCount][2];
+        float mapUvRotation[kMaterialMapSlotCount]{};
+        std::int32_t mapTexCoordSet[kMaterialMapSlotCount]{};
         /** KHR_materials_clearcoat factors. */
         float clearcoatFactor = 0.0F;
         float clearcoatRoughnessFactor = 0.0F;
@@ -77,6 +79,10 @@ public:
         float iridescenceIor = 1.3F;
         float iridescenceThicknessMin = 100.0F;
         float iridescenceThicknessMax = 400.0F;
+        float sheenColorFactor[3]{};
+        float sheenRoughnessFactor = 0.0F;
+        std::int32_t sheenColorMapLayer = -1;
+        std::int32_t sheenRoughnessMapLayer = -1;
         std::uint32_t instanceBase = 0;
     };
 

@@ -56,6 +56,8 @@ void FillMaterialMapUvPush(
     WriteMapUvPush(push, 2, draw.metallicRoughnessUv);
     WriteMapUvPush(push, 3, draw.emissiveUv);
     WriteMapUvPush(push, 4, draw.iridescenceThicknessUv);
+    WriteMapUvPush(push, 5, draw.sheenColorUv);
+    WriteMapUvPush(push, 6, draw.sheenRoughnessUv);
 }
 
 void FillMaterialExtensionPush(
@@ -69,6 +71,10 @@ void FillMaterialExtensionPush(
     push.iridescenceIor = ext.iridescenceIor;
     push.iridescenceThicknessMin = ext.iridescenceThicknessMin;
     push.iridescenceThicknessMax = ext.iridescenceThicknessMax;
+    push.sheenColorFactor[0] = ext.sheenColorFactor.x;
+    push.sheenColorFactor[1] = ext.sheenColorFactor.y;
+    push.sheenColorFactor[2] = ext.sheenColorFactor.z;
+    push.sheenRoughnessFactor = ext.sheenRoughnessFactor;
 }
 
 void UploadDrawSkinPalette(
@@ -221,6 +227,8 @@ void VulkanSceneOpaquePass::Record(
         push.metallicRoughnessMapLayer = d.metallicRoughnessMapLayer;
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
+        push.sheenColorMapLayer = d.sheenColorMapLayer;
+        push.sheenRoughnessMapLayer = d.sheenRoughnessMapLayer;
 
         UploadDrawSkinPalette(
                 d,
@@ -327,6 +335,8 @@ void VulkanSceneOpaquePass::RecordLitMeshDraws(
         push.metallicRoughnessMapLayer = d.metallicRoughnessMapLayer;
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
+        push.sheenColorMapLayer = d.sheenColorMapLayer;
+        push.sheenRoughnessMapLayer = d.sheenRoughnessMapLayer;
 
         UploadDrawSkinPalette(
                 d,
@@ -439,6 +449,8 @@ void VulkanSceneOpaquePass::RecordTransparent(
         push.metallicRoughnessMapLayer = d.metallicRoughnessMapLayer;
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
+        push.sheenColorMapLayer = d.sheenColorMapLayer;
+        push.sheenRoughnessMapLayer = d.sheenRoughnessMapLayer;
 
         UploadDrawSkinPalette(
                 d,
@@ -636,6 +648,8 @@ void VulkanSceneOpaquePass::RecordRigidInstancedBatches(
         push.metallicRoughnessMapLayer = d.metallicRoughnessMapLayer;
         push.emissiveMapLayer = d.emissiveMapLayer;
         push.iridescenceThicknessMapLayer = d.iridescenceThicknessMapLayer;
+        push.sheenColorMapLayer = d.sheenColorMapLayer;
+        push.sheenRoughnessMapLayer = d.sheenRoughnessMapLayer;
         push.instanceBase = batch.GetInstanceBegin();
 
         vkCmdPushConstants(

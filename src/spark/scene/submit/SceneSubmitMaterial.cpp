@@ -49,6 +49,8 @@ void ApplyMaterialComponentToSceneDrawItemImpl(SceneDrawItem& item, const Materi
     item.metallicRoughnessUv = mat->GetMetallicRoughnessUvMap();
     item.emissiveUv = mat->GetEmissiveUvMap();
     item.iridescenceThicknessUv = mat->GetIridescenceThicknessUvMap();
+    item.sheenColorUv = mat->GetSheenColorUvMap();
+    item.sheenRoughnessUv = mat->GetSheenRoughnessUvMap();
     item.normalScale = mat->GetNormalScale();
     item.gltfExtensions = mat->GetGltfExtensions();
 }
@@ -324,6 +326,8 @@ void ApplyMaterialComponentToSceneDrawItem(
     item.metallicRoughnessMapLayer = -1;
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
+    item.sheenColorMapLayer = -1;
+    item.sheenRoughnessMapLayer = -1;
     if (mat->GetNormalTexture()) {
         resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Normal;
         item.normalMapLayer =
@@ -347,6 +351,18 @@ void ApplyMaterialComponentToSceneDrawItem(
         item.iridescenceThicknessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
                 *resolveTextures, mat->GetIridescenceThicknessTexture(), nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.iridescenceThicknessUv, mat->GetIridescenceThicknessTexture());
+    }
+    if (mat->GetSheenColorTexture()) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenColorMapLayer =
+                SceneSubmitDetail::FindOrAddSceneTexture(*resolveTextures, mat->GetSheenColorTexture(), nullptr, nullptr, nullptr);
+        ApplyAtlasUvToMap(item.sheenColorUv, mat->GetSheenColorTexture());
+    }
+    if (mat->GetSheenRoughnessTexture()) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenRoughnessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
+                *resolveTextures, mat->GetSheenRoughnessTexture(), nullptr, nullptr, nullptr);
+        ApplyAtlasUvToMap(item.sheenRoughnessUv, mat->GetSheenRoughnessTexture());
     }
 }
 
@@ -375,12 +391,16 @@ void ApplyMultiMaterialSlotToSceneDrawItem(
     item.metallicRoughnessUv = slot.metallicRoughnessUv;
     item.emissiveUv = slot.emissiveUv;
     item.iridescenceThicknessUv = slot.iridescenceThicknessUv;
+    item.sheenColorUv = slot.sheenColorUv;
+    item.sheenRoughnessUv = slot.sheenRoughnessUv;
     item.normalScale = slot.normalScale;
     item.gltfExtensions = slot.gltfExtensions;
     item.normalMapLayer = -1;
     item.metallicRoughnessMapLayer = -1;
     item.emissiveMapLayer = -1;
     item.iridescenceThicknessMapLayer = -1;
+    item.sheenColorMapLayer = -1;
+    item.sheenRoughnessMapLayer = -1;
     if (resolveTextures == nullptr) {
         return;
     }
@@ -408,6 +428,18 @@ void ApplyMultiMaterialSlotToSceneDrawItem(
         item.iridescenceThicknessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
                 *resolveTextures, slot.iridescenceThicknessMap, nullptr, nullptr, nullptr);
         ApplyAtlasUvToMap(item.iridescenceThicknessUv, slot.iridescenceThicknessMap);
+    }
+    if (slot.sheenColorMap) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenColorMapLayer =
+                SceneSubmitDetail::FindOrAddSceneTexture(*resolveTextures, slot.sheenColorMap, nullptr, nullptr, nullptr);
+        ApplyAtlasUvToMap(item.sheenColorUv, slot.sheenColorMap);
+    }
+    if (slot.sheenRoughnessMap) {
+        resolveTextures->textureLayerResolveMapKind = SceneTextureMapKind::Other;
+        item.sheenRoughnessMapLayer = SceneSubmitDetail::FindOrAddSceneTexture(
+                *resolveTextures, slot.sheenRoughnessMap, nullptr, nullptr, nullptr);
+        ApplyAtlasUvToMap(item.sheenRoughnessUv, slot.sheenRoughnessMap);
     }
 }
 

@@ -4,6 +4,9 @@
 #include "spark/scene/assets/AssetLoadOutcome.hpp"
 #include "spark/scene/assets/gltf/GltfContentClassifier.hpp"
 #include "spark/scene/core/GameWorld.hpp"
+#include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
+#include "spark/engine/SceneRenderParams.hpp"
+#include "spark/scene/assets/gltf/GltfAssetBindings.hpp"
 #include "spark/scene/material/GltfMaterial.hpp"
 
 #include <sys/stat.h>
@@ -50,6 +53,37 @@ TEST(GltfDisplayCompatibilityTest, ClassifiesRigidAndSkinnedAssets) {
     const Spark::GltfContentClassifier::ProbeResult fox = Spark::GltfContentClassifier::ProbeFile(foxPath.CStr());
     ASSERT_TRUE(fox.parseOk);
     EXPECT_EQ(fox.kind, Spark::GltfContentKind::Skinned);
+}
+
+TEST(GltfDisplayCompatibilityTest, SheenChairMaterialsLoadSheenExtension) {
+    Spark::Utf8String chairPath(SPARK_ASSETS_DIR);
+    chairPath.AppendUtf8("/models/SheenChair.glb");
+    if (!IsRegularFile(chairPath.CStr())) {
+        GTEST_SKIP() << "SheenChair.glb not available";
+    }
+
+    Spark::GameWorld world{};
+    const Spark::AssetLoadOutcome<Spark::GltfAsset> loaded = world.Assets().TryLoadGltf(chairPath.CStr());
+    ASSERT_TRUE(loaded.ok) << loaded.errorMessage.CStr();
+    ASSERT_TRUE(static_cast<bool>(loaded.value.mesh));
+
+    Spark::GameObject* owner = world.CreateGameObject();
+    ASSERT_NE(owner, nullptr);
+    Spark::GltfAssetBinder::BindRigidMesh(
+            *owner, loaded.value, Spark::SceneMeshSlot::Custom, Spark::Vector3::One, chairPath.CStr());
+    const Spark::MultiMaterialComponent* multi = owner->GetComponent<Spark::MultiMaterialComponent>();
+    ASSERT_NE(multi, nullptr);
+    ASSERT_GT(multi->GetSlotCount(), 0U);
+
+    bool anySheen = false;
+    for (std::size_t i = 0; i < multi->GetSlotCount(); ++i) {
+        const Spark::MultiMaterialComponent::Slot& slot = multi->GetSlot(i);
+        if (slot.gltfExtensions.HasSheen()) {
+            anySheen = true;
+            break;
+        }
+    }
+    EXPECT_TRUE(anySheen);
 }
 
 TEST(GltfDisplayCompatibilityTest, RigidLoaderRejectsSkinnedFile) {

@@ -333,6 +333,14 @@ void ApplyGltfExtensions(const cgltf_material& mat, GltfMaterial& out) {
         out.gltfExtensions.iridescenceThicknessMin = static_cast<float>(ir.iridescence_thickness_min);
         out.gltfExtensions.iridescenceThicknessMax = static_cast<float>(ir.iridescence_thickness_max);
     }
+    if (mat.has_sheen) {
+        const cgltf_sheen& sh = mat.sheen;
+        out.gltfExtensions.sheenColorFactor = {
+                static_cast<float>(sh.sheen_color_factor[0]),
+                static_cast<float>(sh.sheen_color_factor[1]),
+                static_cast<float>(sh.sheen_color_factor[2])};
+        out.gltfExtensions.sheenRoughnessFactor = static_cast<float>(sh.sheen_roughness_factor);
+    }
 }
 
 bool TryLoadTexturesFromMaterial(
@@ -436,10 +444,18 @@ bool TryLoadTexturesFromMaterial(
         }
     }
 
-    if (!mat.has_pbr_metallic_roughness && mat.has_sheen) {
-        if (mat.sheen.sheen_color_texture.texture != nullptr && !out.baseColor) {
-            const Utf8String name = MakeTextureName(gltfPath, mat.sheen.sheen_color_texture.texture->image, "sheen");
-            (void)TryGetOrDecodeTextureView(mat.sheen.sheen_color_texture, dir, name, caches, out.baseColor);
+    if (mat.has_sheen) {
+        const cgltf_sheen& sh = mat.sheen;
+        if (sh.sheen_color_texture.texture != nullptr) {
+            const Utf8String name = MakeTextureName(gltfPath, sh.sheen_color_texture.texture->image, "sheenColor");
+            ReadTextureViewUv(sh.sheen_color_texture, out.sheenColorUv);
+            (void)TryGetOrDecodeTextureView(sh.sheen_color_texture, dir, name, caches, out.sheenColorMap);
+        }
+        if (sh.sheen_roughness_texture.texture != nullptr) {
+            const Utf8String name =
+                    MakeTextureName(gltfPath, sh.sheen_roughness_texture.texture->image, "sheenRoughness");
+            ReadTextureViewUv(sh.sheen_roughness_texture, out.sheenRoughnessUv);
+            (void)TryGetOrDecodeTextureView(sh.sheen_roughness_texture, dir, name, caches, out.sheenRoughnessMap);
         }
     }
 
@@ -474,7 +490,7 @@ bool GltfMaterial::HasScalarPresentation() const noexcept {
         return true;
     }
     if (gltfExtensions.HasClearcoat() || gltfExtensions.HasTransmission() || gltfExtensions.HasEmissiveStrength() ||
-        gltfExtensions.HasIridescence()) {
+        gltfExtensions.HasIridescence() || gltfExtensions.HasSheen()) {
         return true;
     }
     return false;
@@ -498,6 +514,8 @@ void GltfMaterial::ApplyTo(MaterialComponent& material) const {
     }
     material.SetEmissiveTexture(emissiveMap);
     material.SetIridescenceThicknessTexture(iridescenceThicknessMap);
+    material.SetSheenColorTexture(sheenColorMap);
+    material.SetSheenRoughnessTexture(sheenRoughnessMap);
     material.SetTint(baseColorFactor);
     material.SetOcclusionStrength(occlusionStrength);
     material.SetEmissive(emissiveFactor, emissiveIntensity);
@@ -511,6 +529,8 @@ void GltfMaterial::ApplyTo(MaterialComponent& material) const {
     material.SetMetallicRoughnessUvMap(metallicRoughnessUv);
     material.SetEmissiveUvMap(emissiveUv);
     material.SetIridescenceThicknessUvMap(iridescenceThicknessUv);
+    material.SetSheenColorUvMap(sheenColorUv);
+    material.SetSheenRoughnessUvMap(sheenRoughnessUv);
     material.SetNormalScale(normalScale);
     material.SetGltfExtensions(gltfExtensions);
     if (unlit) {
@@ -524,6 +544,8 @@ void GltfMaterial::ApplyTo(MultiMaterialComponent::Slot& slot) const {
     slot.metallicRoughness = metallicRoughness;
     slot.emissiveMap = emissiveMap;
     slot.iridescenceThicknessMap = iridescenceThicknessMap;
+    slot.sheenColorMap = sheenColorMap;
+    slot.sheenRoughnessMap = sheenRoughnessMap;
     slot.tint = baseColorFactor;
     if (metallicRoughness) {
         slot.metallic = 1.0F;
@@ -549,6 +571,8 @@ void GltfMaterial::ApplyTo(MultiMaterialComponent::Slot& slot) const {
     slot.metallicRoughnessUv = metallicRoughnessUv;
     slot.emissiveUv = emissiveUv;
     slot.iridescenceThicknessUv = iridescenceThicknessUv;
+    slot.sheenColorUv = sheenColorUv;
+    slot.sheenRoughnessUv = sheenRoughnessUv;
     slot.normalScale = normalScale;
     slot.gltfExtensions = gltfExtensions;
     if (unlit) {

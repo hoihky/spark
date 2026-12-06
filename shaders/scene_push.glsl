@@ -25,10 +25,10 @@ layout(push_constant) uniform Push {
     float occlusionStrength;
     int shadowFlags;
     float alphaCutoff;
-    vec2 mapUvScale[5];
-    vec2 mapUvOffset[5];
-    float mapUvRotation[5];
-    int mapTexCoordSet[5];
+    vec2 mapUvScale[7];
+    vec2 mapUvOffset[7];
+    float mapUvRotation[7];
+    int mapTexCoordSet[7];
     float clearcoatFactor;
     float clearcoatRoughnessFactor;
     float emissiveStrength;
@@ -40,6 +40,10 @@ layout(push_constant) uniform Push {
     float iridescenceIor;
     float iridescenceThicknessMin;
     float iridescenceThicknessMax;
+    float sheenColorFactor[3];
+    float sheenRoughnessFactor;
+    int sheenColorMapLayer;
+    int sheenRoughnessMapLayer;
     uint instanceBase;
 } push;
 

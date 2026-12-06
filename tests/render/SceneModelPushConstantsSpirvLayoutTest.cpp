@@ -23,9 +23,9 @@ void ExpectScenePushMatchesCpp(const char* spirvPath) {
 
 }  // namespace
 
-TEST(SceneModelPushConstantsLayoutTest, CppStructSizeIs352Bytes) {
-    EXPECT_EQ(352U, sizeof(Spark::SceneModelPushConstantsLayout::Push));
-    EXPECT_EQ(352U, Spark::SceneModelPushConstantsLayout::kPaddedSize);
+TEST(SceneModelPushConstantsLayoutTest, CppStructSizeIs424Bytes) {
+    EXPECT_EQ(424U, sizeof(Spark::SceneModelPushConstantsLayout::Push));
+    EXPECT_EQ(424U, Spark::SceneModelPushConstantsLayout::kPaddedSize);
 }
 
 #if defined(SPARK_HAS_SPIRV_REFLECT) && SPARK_HAS_SPIRV_REFLECT
