@@ -105,7 +105,12 @@ function(spark_add_physics_tests)
             tests/scene/MeshInstancedLodBucketTest.cpp
             tests/scene/MeshLodSelectorTest.cpp
             tests/scene/MeshLodSubmitTest.cpp
+            tests/render/SceneModelPushConstantsSpirvLayoutTest.cpp
     )
+
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkSpirvReflect.cmake)
+    spark_attach_spirv_reflect(SparkPhysicsTests)
+    add_dependencies(SparkPhysicsTests SparkShaders)
 
     target_link_libraries(SparkPhysicsTests PRIVATE SparkEngine GTest::gtest_main)
 

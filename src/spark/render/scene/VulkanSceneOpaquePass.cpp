@@ -14,6 +14,7 @@
 #include "spark/render/ui/VulkanScreenUiClip.hpp"
 #include "spark/scene/material/MaterialGltfExtensions.hpp"
 #include "spark/scene/material/MaterialUvMap.hpp"
+#include "spark/render/scene/SceneModelPushConstantsLayout.hpp"
 #include "spark/render/scene/SceneSkinSsboBatch.hpp"
 #include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
 
@@ -126,18 +127,8 @@ void UploadDrawSkinPalette(
 
 namespace Spark {
 
-static_assert(sizeof(VulkanSceneOpaquePass::ModelPushConstants) == 352);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, textureLayer) == 80);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, skinPaletteBase) == 120);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, mapUvScale) == 176);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, clearcoatFactor) == 296);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, emissiveStrength) == 304);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, transmissionFactor) == 308);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, emissiveFactor) == 312);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, albedoHdrLinear) == 324);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, normalScale) == 328);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, iridescenceFactor) == 332);
-static_assert(offsetof(VulkanSceneOpaquePass::ModelPushConstants, iridescenceThicknessMax) == 344);
+static_assert(SceneModelPushConstantsLayout::kPaddedSize ==
+              sizeof(VulkanSceneOpaquePass::ModelPushConstants));
 
 void VulkanSceneOpaquePass::Record(
         const VkCommandBuffer commandBuffer,
