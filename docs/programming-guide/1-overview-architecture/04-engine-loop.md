@@ -72,6 +72,7 @@ void MyGame::OnUpdate(const FrameTiming& timing, IEngineContext& context) overri
 
     // 3) Physics (after controllers wrote intent, if you simulate after components).
     GetWorld().Physics(physics).Simulate2D(timing);  // or Simulate3D / SimulateAll3D
+    // Fixed-step 3D alternative (OPEN_WORLD A4b): GetWorld().Physics(physics).StepAll3D(1.0F / 60.0F);
 
     // 4) Post-physics gameplay (2D pickups / interactables when SPARK_HAS_GAMEPLAY).
     GetWorld().Simulation().RunGameplaySlice();

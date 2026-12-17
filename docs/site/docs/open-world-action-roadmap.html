@@ -589,25 +589,25 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td>A4</td>
-<td><strong>Determinism hooks</strong> — fixed timestep option, stable ordering where needed</td>
+<td><strong>Determinism hooks</strong> — Done: stable EntityId ordering, fixed-step modes, <code>SimulationRng</code></td>
 <td>P0</td>
 <td>QA/replay; prerequisite if you ever add netcode</td>
 </tr>
 <tr>
 <td>A4b</td>
-<td><strong>Fixed physics step</strong> — <code>Step(fixedDt)</code> decoupled from render <code>deltaTime</code>; documented non-deterministic vs deterministic modes</td>
+<td><strong>Fixed physics step</strong> — Done: <code>PhysicsWorld3D::Step(fixedDt)</code>, <code>StepAll3D</code>, <code>EnableFixedStep</code></td>
 <td>P0</td>
-<td>Pair with A4; see <code>SCENE_AND_RENDERING_GAPS.md</code> §2.5</td>
+<td>See physics 3D contract docs</td>
 </tr>
 <tr>
 <td>A4c</td>
 <td><strong>Input + sim state ring buffer</strong> — record ticks for replay playback (no game rules in engine)</td>
 <td>P1</td>
-<td>Depends on A4; replay viewport in D8</td>
+<td>Depends on A4; physics domain ring exists; full input ring still open</td>
 </tr>
 <tr>
 <td>A5</td>
-<td><strong>Seedable RNG service</strong> for encounters</td>
+<td><strong>Seedable RNG service</strong> — Done: <code>SimulationRng</code> on <code>GameWorld</code> / <code>Simulation().Rng()</code></td>
 <td>P1</td>
 <td>Reproducible world events</td>
 </tr>

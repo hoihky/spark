@@ -153,8 +153,8 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Character controller** | `CharacterController3DComponent` + `SimulateCharacterControllers3D` | Capsule mesh, moving platforms, dynamic body pushes |
 | **3D triggers** | `TriggerVolume3DComponent` + `SimulateTriggerVolumes3D` (enter/exit callbacks + signals) | Layer masks, trigger stay events |
 | **Triggers** | 2D overlap signals; 3D enter/exit | `OnTriggerStay3D`, unified layer filtering |
-| **Fixed timestep** | `PhysicsWorld3DSettings::substeps` only | `IPhysicsWorld::Step(fixedDt)` decoupled from render rate — see [`OPEN_WORLD_ACTION_ROADMAP.md`](OPEN_WORLD_ACTION_ROADMAP.md) A4 |
-| **Determinism** | Float integration | Documented deterministic mode, stable ordering, seedable sim — prerequisite for replay/netcode (A4, K7) |
+| **Fixed timestep** | ~~substeps only~~ → **`PhysicsWorld3D::Step(fixedDt)`**, `PhysicsSubsystem::Step3D` / `StepAll3D`, `EnableFixedStep` + accumulator `Simulate` | — |
+| **Determinism** | ~~undocumented~~ → stable `EntityId` body/collider ordering (`stableSimulationOrdering`), **`SimulationRng`**, contract in [physics-3d-contract](programming-guide/5-physics/07-physics-3d-contract.md) (A4 / A4b / A5) | Bit-identical cross-platform floats still not claimed |
 | **Dynamic–dynamic CCD** | Swept CCD vs static colliders | Fast small dynamic vs moving dynamic (tunneling at high relative speed) |
 | **Contact callbacks** | Restitution/friction on materials | Per-contact notify hooks (game implements spin/grip on top) |
 | **Kinematic authority** | Character controller + rigid bodies | Documented attach/release/handoff between kinematic motor and dynamic bodies |
@@ -337,7 +337,7 @@ Prioritized for **C++ game authors** (no editor dependency):
 | **5** | `EntityId` + deferred destroy | Safer gameplay code |
 | **6** | ~~Instancing fields on submit path~~ (rigid opaque **partial**); foliage F1 done | Skinned/GPU-driven crowds, foliage LOD buckets |
 | **7** | `RenderTexture` / multi-view `SceneRenderParams` | Mirrors, split-screen, replay viewport (OPEN_WORLD D8) |
-| **8** | Fixed timestep + determinism hooks | Replay, QA repro, future netcode (OPEN_WORLD A4) |
+| **8** | ~~Fixed timestep + determinism hooks~~ → **Done** (`Step`, stable order, `SimulationRng`) | Replay input ring (A4c) still open |
 | **9** | 3D navmesh + group AI primitives | Many agents, team-scale games (OPEN_WORLD Phase K) |
 | **10** | General animation graph + 2D blend | Analog locomotion, data-driven actions (`ANIMATION_3D_ROADMAP` M7) |
 

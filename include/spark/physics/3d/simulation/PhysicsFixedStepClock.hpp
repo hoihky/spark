@@ -6,6 +6,9 @@ namespace Spark {
  * Accumulates real frame time and emits a bounded number of fixed simulation steps per frame.
  * When fixed timestep is disabled (<c>fixedTimestepSeconds <= 0</c>), <c>BeginFrame</c> reports one step
  * equal to the frame delta.
+ *
+ * Prefer game-owned clocks calling <c>PhysicsWorld3D::Step(fixedDt)</c> / <c>PhysicsSubsystem::StepAll3D</c>
+ * when you need an explicit fixed tick decoupled from render (OPEN_WORLD A4b).
  */
 class PhysicsFixedStepClock {
 public:

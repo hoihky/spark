@@ -2,6 +2,7 @@
 
 #include "spark/ai/AiSubsystem.hpp"
 #include "spark/audio/SoundSubsystem.hpp"
+#include "spark/core/SimulationRng.hpp"
 #include "spark/scene/core/world/WorldView.hpp"
 #include "spark/scene/vfx/VfxSubsystem.hpp"
 
@@ -36,6 +37,10 @@ public:
         ProcessVfx();
         ProcessAudio(context);
     }
+
+    /** Seedable simulation RNG (encounters, loot rolls). Same instance as <c>GameWorld::GetSimulationRng</c>. */
+    [[nodiscard]] SimulationRng& Rng() noexcept { return hostWorld.GetSimulationRng(); }
+    [[nodiscard]] const SimulationRng& Rng() const noexcept { return hostWorld.GetSimulationRng(); }
 
     /** Flushes pending entity destroys after 2D physics. No-op when <c>SPARK_HAS_GAMEPLAY</c> is 0. Call after <c>Physics().Simulate2D</c>. */
     void RunGameplaySlice() noexcept {

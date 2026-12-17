@@ -36,12 +36,18 @@ struct PhysicsWorld3DSettings {
      */
     int sweptDynamicCcdBinaryIterations = 8;
     /**
-     * When &gt; 0, simulation advances in fixed steps of this many seconds (accumulator on <c>PhysicsWorld3D</c>).
-     * When 0, each frame uses <c>FrameTiming::deltaTimeSeconds</c> directly.
+     * When &gt; 0, <c>Simulate</c> advances in fixed steps of this many seconds (accumulator).
+     * When 0, each frame uses <c>FrameTiming::deltaTimeSeconds</c> directly (variable / non-fixed mode).
+     * Prefer <c>Step(fixedDt)</c> when the game owns its own fixed clock.
      */
     float fixedSimulationTimestep = 0.0F;
     /** Caps fixed steps per frame when <c>fixedSimulationTimestep</c> is enabled (spiral-of-death guard). */
     int maxFixedSimulationStepsPerFrame = 8;
+    /**
+     * When true, dynamic bodies and baked colliders are sorted by <c>EntityId</c> each step
+     * so contact resolution order is stable for QA / replay (OPEN_WORLD A4).
+     */
+    bool stableSimulationOrdering = true;
     /**
      * Kinetic Coulomb friction applies only for contacts with meaningful normal approach (m/s). Static contacts use
      * pre-restitution <c>v·n</c> (negative into the surface); sphere–sphere uses positive closing speed along <c>n</c>.
@@ -61,7 +67,18 @@ public:
     PhysicsWorld3D() = default;
     explicit PhysicsWorld3D(PhysicsWorld3DSettings settingsIn) noexcept : settings(settingsIn) {}
 
+    /**
+     * Frame entry: accumulates render <c>deltaTime</c> and runs zero or more <c>Step</c> calls.
+     * When <c>fixedSimulationTimestep &gt; 0</c>, each step uses that fixed dt (decoupled from render).
+     * When 0, runs a single variable step equal to the frame delta.
+     */
     void Simulate(GameWorld& world, const FrameTiming& timing);
+
+    /**
+     * Exactly one physics step with the given dt (OPEN_WORLD A4b).
+     * Does not touch the frame accumulator — use when the game drives fixed ticks itself.
+     */
+    void Step(GameWorld& world, float fixedDt);
 
     [[nodiscard]] PhysicsWorld3DSettings& GetSettings() noexcept { return settings; }
     [[nodiscard]] const PhysicsWorld3DSettings& GetSettings() const noexcept { return settings; }
@@ -70,7 +87,14 @@ public:
     void SetBroadPhaseCellSize(float cellWorldSize) noexcept { broadPhaseCellSize = cellWorldSize; }
     [[nodiscard]] float GetBroadPhaseCellSize() const noexcept { return broadPhaseCellSize; }
 
+    /** Enables accumulator-based fixed stepping for subsequent <c>Simulate</c> calls. */
+    void EnableFixedStep(float fixedDtSeconds, int maxStepsPerFrame = 8) noexcept;
+    /** Disables fixed stepping (<c>Simulate</c> uses variable frame delta). */
+    void DisableFixedStep() noexcept;
+    [[nodiscard]] bool IsFixedStepEnabled() const noexcept { return settings.fixedSimulationTimestep > 0.0F; }
+
     void ResetFixedStepAccumulator() noexcept;
+    [[nodiscard]] const PhysicsFixedStepClock& GetFixedStepClock() const noexcept { return fixedStepClock; }
 
     [[nodiscard]] PhysicsSimulationDomain3D& GetSimulationDomain() noexcept { return simulationDomain; }
     [[nodiscard]] const PhysicsSimulationDomain3D& GetSimulationDomain() const noexcept { return simulationDomain; }
@@ -81,8 +105,6 @@ public:
     }
 
 private:
-    void SimulateStep(GameWorld& world, float stepDeltaSeconds);
-
     PhysicsWorld3DSettings settings{};
     float broadPhaseCellSize = DefaultBroadPhaseCellSize;
     PhysicsFixedStepClock fixedStepClock{};

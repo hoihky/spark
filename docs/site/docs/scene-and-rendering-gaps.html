@@ -915,12 +915,12 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td><strong>Fixed timestep</strong></td>
 <td><code>PhysicsWorld3DSettings::substeps</code> only</td>
-<td><code>IPhysicsWorld::Step(fixedDt)</code> decoupled from render rate — see <a href="open-world-action-roadmap.html"><code>OPEN_WORLD_ACTION_ROADMAP.md</code></a> A4</td>
+<td>— Done: <code>PhysicsWorld3D::Step(fixedDt)</code>, <code>StepAll3D</code>, <code>EnableFixedStep</code> (A4b)</td>
 </tr>
 <tr>
 <td><strong>Determinism</strong></td>
 <td>Float integration</td>
-<td>Documented deterministic mode, stable ordering, seedable sim — prerequisite for replay/netcode (A4, K7)</td>
+<td>— Done: stable EntityId ordering, <code>SimulationRng</code>, contract docs (A4 / A5)</td>
 </tr>
 <tr>
 <td><strong>Dynamic–dynamic CCD</strong></td>

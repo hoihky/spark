@@ -1,6 +1,7 @@
 #pragma once
 
 #include "spark/core/Utility.hpp"
+#include "spark/core/SimulationRng.hpp"
 #include "spark/ecs/GameObjectQuery.hpp"
 #include "spark/engine/FrameTiming.hpp"
 #include "spark/core/SharedPtr.hpp"
@@ -110,6 +111,13 @@ public:
     [[nodiscard]] GameWorldEntityGraph& GetEntityGraph() noexcept { return entityGraph; }
     [[nodiscard]] const GameWorldEntityGraph& GetEntityGraph() const noexcept { return entityGraph; }
 
+    /**
+     * Optional seedable RNG for encounters / sim (OPEN_WORLD A4 / A5).
+     * Seed once at session start for reproducible event streams.
+     */
+    [[nodiscard]] SimulationRng& GetSimulationRng() noexcept { return simulationRng; }
+    [[nodiscard]] const SimulationRng& GetSimulationRng() const noexcept { return simulationRng; }
+
 private:
     friend class GameObject;
     friend class WorldAssets;
@@ -120,6 +128,7 @@ private:
     GameWorldEntityGraph entityGraph;
     GameWorldAssetStore assetStore;
     GameWorldPresentation presentation;
+    SimulationRng simulationRng{};
 };
 
 }  // namespace Spark

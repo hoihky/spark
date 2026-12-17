@@ -1,18 +1,56 @@
 # Physics 3D Contract
 
-This chapter summarizes **what Spark 3D physics guarantees** for gameplay programmers — aligned with `PhysicsShowcase3DDemo` and `PhysicsSubsystem` sources.
+This chapter summarizes **what Spark 3D physics guarantees** for gameplay programmers — aligned with `PhysicsShowcase3DDemo` and `PhysicsSubsystem` sources. Covers OPEN_WORLD **A4 / A4b** (fixed step + determinism hooks).
 
 ## Simulation entry points
 
 | Call | Includes |
 |------|----------|
-| `Simulate3D` | Rigidbodies, joints, some triggers |
-| `SimulateAll3D` | Above + character controllers + trigger volume sync + query cell sync |
+| `Simulate3D(timing)` | Rigidbodies (accumulator may emit 0..N fixed steps from render `deltaTime`) |
+| `SimulateAll3D(timing)` | Above + character controllers + trigger volume sync + query cell sync |
+| `Step3D(fixedDt)` / `PhysicsWorld3D::Step(fixedDt)` | **Exactly one** rigidbody step with the given dt — no frame accumulator |
+| `StepAll3D(fixedDt)` | One fixed tick: rigidbodies → characters → triggers |
 
 ### C++
 
 ```cpp
+// Variable or accumulator-driven (set fixedSimulationTimestep / EnableFixedStep):
 physics.SimulateAll3D(world, timing);
+
+// Game-owned fixed clock (decoupled from render deltaTime):
+constexpr float kFixedDt = 1.0F / 60.0F;
+world.Physics(physics).StepAll3D(kFixedDt);
+```
+
+## Fixed step vs variable delta (A4b)
+
+| Mode | How to enable | Behavior |
+|------|---------------|----------|
+| **Variable** (default) | `fixedSimulationTimestep == 0` / `DisableFixedStep()` | `Simulate` runs one step = frame `deltaTime` |
+| **Fixed via Simulate** | `EnableFixedStep(1/60)` or set `fixedSimulationTimestep` | Accumulator on `PhysicsFixedStepClock`; each step uses fixed dt |
+| **Fixed via Step** | Call `Step` / `StepAll3D` yourself | Full control; render interpolation is the game’s job |
+
+`Step` does **not** advance the `Simulate` accumulator. Prefer one ownership model per game (either accumulator `Simulate` **or** explicit `Step` ticks).
+
+## Determinism hooks (A4)
+
+Spark documents a **repro-oriented** contract — not bit-identical cross-platform float determinism:
+
+1. **Fixed dt** — same `fixedDt` every tick (above).
+2. **Stable ordering** — with `PhysicsWorld3DSettings::stableSimulationOrdering` (default **true**), dynamic bodies and baked colliders are sorted by ascending `EntityId` before integrate / contact solve.
+3. **Seedable RNG** — `world.GetSimulationRng()` / `world.Simulation().Rng()` (`SimulationRng`). Seed once per session; `Fork(streamId)` for independent encounter streams.
+4. **Replay buffer** — optional `PhysicsSimulationDomain3D` recording (existing) for scrubbing rigidbody state.
+
+**Not guaranteed:** identical floats across CPU architectures, compiler flags, or after non-deterministic content load order that assigns different `EntityId`s. For QA, freeze content spawn order and seed the RNG.
+
+### Recommended frame sketch
+
+```cpp
+physics.GetWorld3D().EnableFixedStep(1.0F / 60.0F);
+world.GetSimulationRng().Seed(sessionSeed);
+
+// OnUpdate:
+world.Physics(physics).SimulateAll3D(timing);  // or StepAll3D in a while(accumulator) loop
 ```
 
 ### C\#

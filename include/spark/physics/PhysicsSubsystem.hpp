@@ -43,6 +43,18 @@ public:
     /** Runs 3D rigidbody simulation, character controllers, and trigger volumes in the recommended order. */
     void SimulateAll3D(GameWorld& world, const FrameTiming& timing);
 
+    /**
+     * Single fixed 3D rigidbody step (no frame accumulator). Decouples sim from render <c>deltaTime</c>.
+     * See <c>PhysicsWorld3D::Step</c> / OPEN_WORLD A4b.
+     */
+    void Step3D(GameWorld& world, float fixedDt);
+
+    /**
+     * One fixed tick: rigidbodies → character controllers → triggers, each advanced with <c>fixedDt</c>.
+     * Preferred when the game owns a fixed simulation clock.
+     */
+    void StepAll3D(GameWorld& world, float fixedDt);
+
     [[nodiscard]] PhysicsWorld2D& GetWorld2D() noexcept { return world2D; }
     [[nodiscard]] const PhysicsWorld2D& GetWorld2D() const noexcept { return world2D; }
 

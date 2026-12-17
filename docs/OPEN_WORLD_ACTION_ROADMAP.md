@@ -52,10 +52,10 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 | A1 | **World partitioning contract** — region/cell/layer IDs, coordinate spaces, streaming roots | P0 | Data-driven region descriptors: bounds, dependencies, preload hints |
 | A2 | **Frame & memory budgets** — caps on draws, skinned draws, particles, UI verts, physics substeps | P0 | Enforce in submit + sim paths |
 | A3 | **Memory pools** for streaming assets (textures, meshes, nav data) | P1 | Reduces fragmentation and spikes |
-| A4 | **Determinism hooks** — fixed timestep option, stable ordering where needed | P0 | QA/replay; prerequisite if you ever add netcode |
-| A4b | **Fixed physics step** — `Step(fixedDt)` decoupled from render `deltaTime`; documented non-deterministic vs deterministic modes | P0 | Pair with A4; see `SCENE_AND_RENDERING_GAPS.md` §2.5 |
-| A4c | **Input + sim state ring buffer** — record ticks for replay playback (no game rules in engine) | P1 | Depends on A4; replay viewport in D8 |
-| A5 | **Seedable RNG service** for encounters | P1 | Reproducible world events |
+| A4 | ~~**Determinism hooks**~~ → **Done** — stable `EntityId` ordering, fixed-step modes, `SimulationRng`, physics contract docs | P0 | QA/replay; prerequisite if you ever add netcode |
+| A4b | ~~**Fixed physics step**~~ → **Done** — `PhysicsWorld3D::Step(fixedDt)`, `StepAll3D`, `EnableFixedStep` / accumulator `Simulate` | P0 | See `programming-guide/5-physics/07-physics-3d-contract.md` |
+| A4c | **Input + sim state ring buffer** — record ticks for replay playback (no game rules in engine) | P1 | Depends on A4; physics domain ring exists; full input ring still open |
+| A5 | ~~**Seedable RNG service**~~ → **Done** — `SimulationRng` on `GameWorld` / `world.Simulation().Rng()` | P1 | Reproducible world events |
 
 **Exit criteria:** Load/unload a region in a harness with **stable FPS** and **bounded RAM** on a min-spec profile.
 

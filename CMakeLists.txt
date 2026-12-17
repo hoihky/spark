@@ -638,6 +638,7 @@ set(SPARK_ENGINE_SOURCES
         src/Engine.cpp
         src/spark/engine/EngineContext.cpp
         src/spark/engine/GlfwInput.cpp
+        src/spark/core/SimulationRng.cpp
         src/spark/ecs/GameObject.cpp
         src/spark/ecs/GameObjectQuery.cpp
         src/spark/ecs/components/core/TransformComponent.cpp

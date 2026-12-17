@@ -57,6 +57,32 @@ void PhysicsSubsystem::SimulateAll3D(GameWorld& world, const FrameTiming& timing
     world.FlushPendingDestroyGameObjects();
 }
 
+void PhysicsSubsystem::Step3D(GameWorld& world, const float fixedDt) {
+    if (fixedDt <= 0.0F) {
+        return;
+    }
+    world.BeginDeferredDestroyScope();
+    queries3D.SetCellWorldSize(world3D.GetBroadPhaseCellSize());
+    world3D.Step(world, fixedDt);
+    world.EndDeferredDestroyScope();
+    world.FlushPendingDestroyGameObjects();
+}
+
+void PhysicsSubsystem::StepAll3D(GameWorld& world, const float fixedDt) {
+    if (fixedDt <= 0.0F) {
+        return;
+    }
+    FrameTiming stepTiming{};
+    stepTiming.deltaTimeSeconds = fixedDt;
+    world.BeginDeferredDestroyScope();
+    queries3D.SetCellWorldSize(world3D.GetBroadPhaseCellSize());
+    world3D.Step(world, fixedDt);
+    characterController3D.Simulate(world, stepTiming);
+    triggerVolumes3D.Simulate(world, stepTiming);
+    world.EndDeferredDestroyScope();
+    world.FlushPendingDestroyGameObjects();
+}
+
 bool PhysicsSubsystem::PlaybackPhysics3DFrame(GameWorld& world, const std::size_t framesBackFromLatest) noexcept {
     return world3D.GetSimulationDomain().PlaybackFrameFromLatest(framesBackFromLatest, world);
 }

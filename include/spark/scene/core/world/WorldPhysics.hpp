@@ -19,6 +19,12 @@ public:
 
     void SimulateAll3D(const FrameTiming& timing) { physicsSubsystem.SimulateAll3D(hostWorld, timing); }
 
+    /** Exactly one fixed 3D rigidbody step (game-owned clock). */
+    void Step3D(const float fixedDt) { physicsSubsystem.Step3D(hostWorld, fixedDt); }
+
+    /** Fixed tick: rigidbodies + characters + triggers with <c>fixedDt</c>. */
+    void StepAll3D(const float fixedDt) { physicsSubsystem.StepAll3D(hostWorld, fixedDt); }
+
     void SimulateCharacters2D(const FrameTiming& timing) {
         physicsSubsystem.SimulateCharacterControllers2D(hostWorld, timing);
     }
