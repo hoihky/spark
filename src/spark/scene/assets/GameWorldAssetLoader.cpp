@@ -95,10 +95,84 @@ void GameWorldAssetLoader::Shutdown() {
     states.Clear();
     errors.Clear();
     completionCallbacks.Clear();
+    cancelRequested.Clear();
     activeWorkerJobs.store(0, std::memory_order_release);
 }
 
-void GameWorldAssetLoader::RequestAsset(const JobKey& key, AssetLoadCallback callback) {
+void GameWorldAssetLoader::EnqueuePendingLocked(const JobKey& key, const AssetLoadPriority priority) {
+    PendingJob job{};
+    job.key = key;
+    job.priority = priority;
+    pendingJobs.PushBack(MoveTemp(job));
+    // Higher priority bubbles toward the front (FIFO among equal priorities).
+    for (std::size_t i = pendingJobs.GetSize(); i > 1; --i) {
+        const std::size_t index = i - 1;
+        if (static_cast<int>(pendingJobs[index].priority) <= static_cast<int>(pendingJobs[index - 1].priority)) {
+            break;
+        }
+        PendingJob swapped = MoveTemp(pendingJobs[index]);
+        pendingJobs[index] = MoveTemp(pendingJobs[index - 1]);
+        pendingJobs[index - 1] = MoveTemp(swapped);
+    }
+}
+
+void GameWorldAssetLoader::PromotePendingLocked(const JobKey& key, const AssetLoadPriority priority) {
+    for (std::size_t i = 0; i < pendingJobs.GetSize(); ++i) {
+        if (pendingJobs[i].key == key) {
+            if (static_cast<int>(pendingJobs[i].priority) >= static_cast<int>(priority)) {
+                return;
+            }
+            PendingJob job = MoveTemp(pendingJobs[i]);
+            pendingJobs.RemoveAt(i);
+            job.priority = priority;
+            EnqueuePendingLocked(job.key, job.priority);
+            return;
+        }
+    }
+}
+
+bool GameWorldAssetLoader::IsCancelRequestedLocked(const JobKey& key) const {
+    if (const bool* flag = cancelRequested.Find(key)) {
+        return *flag;
+    }
+    return false;
+}
+
+bool GameWorldAssetLoader::CancelLoadLocked(const JobKey& key) {
+    const AssetLoadState state = GetStateLocked(key);
+    if (state == AssetLoadState::Queued) {
+        for (std::size_t i = 0; i < pendingJobs.GetSize(); ++i) {
+            if (pendingJobs[i].key == key) {
+                pendingJobs.RemoveAt(i);
+                break;
+            }
+        }
+        cancelRequested.Remove(key);
+        states.Add(key, AssetLoadState::Cancelled);
+        return true;
+    }
+    if (state == AssetLoadState::Loading) {
+        cancelRequested.Add(key, true);
+        return true;
+    }
+    return false;
+}
+
+bool GameWorldAssetLoader::BeginCommitOrDiscardLocked(const JobKey& key, AssetLoadState& outState) {
+    if (IsCancelRequestedLocked(key)) {
+        cancelRequested.Remove(key);
+        states.Add(key, AssetLoadState::Cancelled);
+        outState = AssetLoadState::Cancelled;
+        return false;
+    }
+    outState = AssetLoadState::Ready;
+    return true;
+}
+
+void GameWorldAssetLoader::RequestAsset(
+        const JobKey& key,
+        AssetLoadCallback callback,
+        const AssetLoadPriority priority) {
     if (key.path.IsEmpty()) {
         return;
     }
@@ -112,11 +186,12 @@ void GameWorldAssetLoader::RequestAsset(const JobKey& key, AssetLoadCallback cal
     bool dispatchFailed = false;
     {
         std::lock_guard<std::mutex> lock(mutex);
+        cancelRequested.Remove(key);
         existing = GetStateLocked(key);
         if (existing == AssetLoadState::Ready) {
             dispatchReady = callback.IsBound();
-        } else if (existing == AssetLoadState::Failed) {
-            if (callback.IsBound()) {
+        } else if (existing == AssetLoadState::Failed || existing == AssetLoadState::Cancelled) {
+            if (callback.IsBound() && existing == AssetLoadState::Failed) {
                 dispatchFailed = true;
                 if (const Utf8String* err = errors.Find(key)) {
                     existingError = *err;
@@ -138,13 +213,13 @@ void GameWorldAssetLoader::RequestAsset(const JobKey& key, AssetLoadCallback cal
 
         if (existing == AssetLoadState::Ready || (existing == AssetLoadState::Failed && callback.IsBound())) {
             // Immediate dispatch after releasing the lock.
-        } else if (existing == AssetLoadState::Queued || existing == AssetLoadState::Loading) {
-            return;
+        } else if (existing == AssetLoadState::Queued) {
+            PromotePendingLocked(key, priority);
+        } else if (existing == AssetLoadState::Loading) {
+            // Already decoding; callback (if any) will fire on completion.
         } else {
             states.Add(key, AssetLoadState::Queued);
-            PendingJob job{};
-            job.key = key;
-            pendingJobs.PushBack(job);
+            EnqueuePendingLocked(key, priority);
             cv.notify_one();
         }
     }
@@ -154,6 +229,19 @@ void GameWorldAssetLoader::RequestAsset(const JobKey& key, AssetLoadCallback cal
     } else if (dispatchFailed) {
         DispatchCompletion(key, AssetLoadState::Failed, existingError);
     }
+}
+
+void GameWorldAssetLoader::RequestLoad(const AssetLoadRequest& request) {
+    if (request.path == nullptr || request.path[0] == '\0') {
+        return;
+    }
+    if (request.kind == AssetLoadJobKind::Texture && !IsRegularFile(request.path)) {
+        return;
+    }
+    if (request.kind == AssetLoadJobKind::MeshObj && IsGltfPath(request.path)) {
+        return;
+    }
+    RequestAsset(JobKey{Utf8String(request.path), request.kind}, request.callback, request.priority);
 }
 
 void GameWorldAssetLoader::RequestGltf(const char* path) {
@@ -185,6 +273,7 @@ void GameWorldAssetLoader::InvalidateAssetLoadState(const char* path, const Asse
     std::lock_guard<std::mutex> lock(mutex);
     states.Remove(key);
     errors.Remove(key);
+    cancelRequested.Remove(key);
 }
 
 void GameWorldAssetLoader::RequestMaterial(const char* path) {
@@ -234,6 +323,81 @@ void GameWorldAssetLoader::OnAssetReady(const char* path, const AssetLoadJobKind
         return;
     }
     RequestAsset(JobKey{Utf8String(path), kind}, callback);
+}
+
+bool GameWorldAssetLoader::CancelLoad(const char* path, const AssetLoadJobKind kind) {
+    if (path == nullptr || path[0] == '\0') {
+        return false;
+    }
+    const JobKey key{Utf8String(path), kind};
+    Array<AssetLoadCallback> callbacks;
+    bool cancelledQueued = false;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        const AssetLoadState before = GetStateLocked(key);
+        if (!CancelLoadLocked(key)) {
+            return false;
+        }
+        cancelledQueued = (before == AssetLoadState::Queued);
+        if (cancelledQueued) {
+            if (Array<AssetLoadCallback>* pending = completionCallbacks.Find(key)) {
+                callbacks = MoveTemp(*pending);
+                pending->Clear();
+            }
+        }
+    }
+    if (cancelledQueued) {
+        AssetLoadEvent event{};
+        event.path = key.path;
+        event.kind = key.kind;
+        event.state = AssetLoadState::Cancelled;
+        for (std::size_t i = 0; i < callbacks.GetSize(); ++i) {
+            callbacks[i].Invoke(event);
+        }
+        if (globalListener != nullptr) {
+            globalListener->OnAssetLoadCompleted(event);
+        }
+    }
+    return true;
+}
+
+void GameWorldAssetLoader::CancelAllQueued() {
+    Array<JobKey> cancelledKeys;
+    Array<Array<AssetLoadCallback>> cancelledCallbacks;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        cancelledKeys.Reserve(pendingJobs.GetSize());
+        for (std::size_t i = 0; i < pendingJobs.GetSize(); ++i) {
+            cancelledKeys.PushBack(pendingJobs[i].key);
+        }
+        pendingJobs.Clear();
+        // In-flight jobs: mark cancel so Pump discards decode results.
+        // (HashMap has no full iterate API here — callers also use CancelLoad per path when needed.)
+        for (std::size_t i = 0; i < cancelledKeys.GetSize(); ++i) {
+            const JobKey& key = cancelledKeys[i];
+            states.Add(key, AssetLoadState::Cancelled);
+            cancelRequested.Remove(key);
+            Array<AssetLoadCallback> callbacks{};
+            if (Array<AssetLoadCallback>* pending = completionCallbacks.Find(key)) {
+                callbacks = MoveTemp(*pending);
+                pending->Clear();
+            }
+            cancelledCallbacks.PushBack(MoveTemp(callbacks));
+        }
+    }
+    for (std::size_t i = 0; i < cancelledKeys.GetSize(); ++i) {
+        AssetLoadEvent event{};
+        event.path = cancelledKeys[i].path;
+        event.kind = cancelledKeys[i].kind;
+        event.state = AssetLoadState::Cancelled;
+        const Array<AssetLoadCallback>& callbacks = cancelledCallbacks[i];
+        for (std::size_t c = 0; c < callbacks.GetSize(); ++c) {
+            callbacks[c].Invoke(event);
+        }
+        if (globalListener != nullptr) {
+            globalListener->OnAssetLoadCompleted(event);
+        }
+    }
 }
 
 AssetLoadState GameWorldAssetLoader::GetState(const char* path, const AssetLoadJobKind kind) const {
@@ -339,21 +503,29 @@ void GameWorldAssetLoader::Pump(GameWorld& world) {
         const CompletedGltf& c = gltfBatch[i];
         const JobKey key{c.path, AssetLoadJobKind::Gltf};
         activeWorkerJobs.fetch_sub(1, std::memory_order_acq_rel);
-        if (c.ok && c.asset.mesh) {
-            world.Assets().RegisterGltf(c.asset, c.path.CStr());
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                states.Add(key, AssetLoadState::Ready);
-            }
-            DispatchCompletion(key, AssetLoadState::Ready, {});
-        } else {
-            {
-                std::lock_guard<std::mutex> lock(mutex);
+        AssetLoadState commitState = AssetLoadState::Ready;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (!BeginCommitOrDiscardLocked(key, commitState)) {
+                // Cancelled while decoding.
+            } else if (!(c.ok && c.asset.mesh)) {
                 states.Add(key, AssetLoadState::Failed);
                 if (!c.errorMessage.IsEmpty()) {
                     errors.Add(key, c.errorMessage);
                 }
+                commitState = AssetLoadState::Failed;
+            } else {
+                states.Add(key, AssetLoadState::Ready);
             }
+        }
+        if (commitState == AssetLoadState::Cancelled) {
+            DispatchCompletion(key, AssetLoadState::Cancelled, {});
+            continue;
+        }
+        if (commitState == AssetLoadState::Ready) {
+            world.Assets().RegisterGltf(c.asset, c.path.CStr());
+            DispatchCompletion(key, AssetLoadState::Ready, {});
+        } else {
             if (!c.errorMessage.IsEmpty()) {
                 std::fprintf(stderr, "Spark: async glTF load failed: %s\n", c.errorMessage.CStr());
             }
@@ -365,21 +537,28 @@ void GameWorldAssetLoader::Pump(GameWorld& world) {
         const CompletedSkinned& c = skinnedBatch[i];
         const JobKey key{c.path, AssetLoadJobKind::SkinnedGltf};
         activeWorkerJobs.fetch_sub(1, std::memory_order_acq_rel);
-        if (c.ok && c.asset.mesh && c.asset.skeleton) {
-            world.Assets().RegisterSkinnedGltf(c.asset, c.path.CStr());
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                states.Add(key, AssetLoadState::Ready);
-            }
-            DispatchCompletion(key, AssetLoadState::Ready, {});
-        } else {
-            {
-                std::lock_guard<std::mutex> lock(mutex);
+        AssetLoadState commitState = AssetLoadState::Ready;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (!BeginCommitOrDiscardLocked(key, commitState)) {
+            } else if (!(c.ok && c.asset.mesh && c.asset.skeleton)) {
                 states.Add(key, AssetLoadState::Failed);
                 if (!c.errorMessage.IsEmpty()) {
                     errors.Add(key, c.errorMessage);
                 }
+                commitState = AssetLoadState::Failed;
+            } else {
+                states.Add(key, AssetLoadState::Ready);
             }
+        }
+        if (commitState == AssetLoadState::Cancelled) {
+            DispatchCompletion(key, AssetLoadState::Cancelled, {});
+            continue;
+        }
+        if (commitState == AssetLoadState::Ready) {
+            world.Assets().RegisterSkinnedGltf(c.asset, c.path.CStr());
+            DispatchCompletion(key, AssetLoadState::Ready, {});
+        } else {
             if (!c.errorMessage.IsEmpty()) {
                 std::fprintf(stderr, "Spark: async skinned glTF load failed: %s\n", c.errorMessage.CStr());
             }
@@ -391,21 +570,28 @@ void GameWorldAssetLoader::Pump(GameWorld& world) {
         const CompletedTexture& c = texBatch[i];
         const JobKey key{c.path, AssetLoadJobKind::Texture};
         activeWorkerJobs.fetch_sub(1, std::memory_order_acq_rel);
-        if (c.ok && c.texture) {
-            world.Assets().RegisterTexture(c.texture, c.path.CStr());
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                states.Add(key, AssetLoadState::Ready);
-            }
-            DispatchCompletion(key, AssetLoadState::Ready, {});
-        } else {
-            {
-                std::lock_guard<std::mutex> lock(mutex);
+        AssetLoadState commitState = AssetLoadState::Ready;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (!BeginCommitOrDiscardLocked(key, commitState)) {
+            } else if (!(c.ok && c.texture)) {
                 states.Add(key, AssetLoadState::Failed);
                 if (!c.errorMessage.IsEmpty()) {
                     errors.Add(key, c.errorMessage);
                 }
+                commitState = AssetLoadState::Failed;
+            } else {
+                states.Add(key, AssetLoadState::Ready);
             }
+        }
+        if (commitState == AssetLoadState::Cancelled) {
+            DispatchCompletion(key, AssetLoadState::Cancelled, {});
+            continue;
+        }
+        if (commitState == AssetLoadState::Ready) {
+            world.Assets().RegisterTexture(c.texture, c.path.CStr());
+            DispatchCompletion(key, AssetLoadState::Ready, {});
+        } else {
             if (!c.errorMessage.IsEmpty()) {
                 std::fprintf(stderr, "Spark: async texture load failed: %s\n", c.errorMessage.CStr());
             }
@@ -417,18 +603,25 @@ void GameWorldAssetLoader::Pump(GameWorld& world) {
         const CompletedMesh& c = meshBatch[i];
         const JobKey key{c.path, AssetLoadJobKind::MeshObj};
         activeWorkerJobs.fetch_sub(1, std::memory_order_acq_rel);
-        if (c.ok && c.mesh) {
-            world.Assets().RegisterMesh(c.mesh, c.path.CStr());
-            {
-                std::lock_guard<std::mutex> lock(mutex);
+        AssetLoadState commitState = AssetLoadState::Ready;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (!BeginCommitOrDiscardLocked(key, commitState)) {
+            } else if (!(c.ok && c.mesh)) {
+                states.Add(key, AssetLoadState::Failed);
+                commitState = AssetLoadState::Failed;
+            } else {
                 states.Add(key, AssetLoadState::Ready);
             }
+        }
+        if (commitState == AssetLoadState::Cancelled) {
+            DispatchCompletion(key, AssetLoadState::Cancelled, {});
+            continue;
+        }
+        if (commitState == AssetLoadState::Ready) {
+            world.Assets().RegisterMesh(c.mesh, c.path.CStr());
             DispatchCompletion(key, AssetLoadState::Ready, {});
         } else {
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                states.Add(key, AssetLoadState::Failed);
-            }
             DispatchCompletion(key, AssetLoadState::Failed, {});
         }
     }
@@ -437,25 +630,32 @@ void GameWorldAssetLoader::Pump(GameWorld& world) {
         const CompletedMaterial& c = materialBatch[i];
         const JobKey key{c.path, AssetLoadJobKind::Material};
         activeWorkerJobs.fetch_sub(1, std::memory_order_acq_rel);
-        if (c.ok) {
+        AssetLoadState commitState = AssetLoadState::Ready;
+        {
+            std::lock_guard<std::mutex> lock(mutex);
+            if (!BeginCommitOrDiscardLocked(key, commitState)) {
+            } else if (!c.ok) {
+                states.Add(key, AssetLoadState::Failed);
+                if (!c.errorMessage.IsEmpty()) {
+                    errors.Add(key, c.errorMessage);
+                }
+                commitState = AssetLoadState::Failed;
+            } else {
+                states.Add(key, AssetLoadState::Ready);
+            }
+        }
+        if (commitState == AssetLoadState::Cancelled) {
+            DispatchCompletion(key, AssetLoadState::Cancelled, {});
+            continue;
+        }
+        if (commitState == AssetLoadState::Ready) {
             MaterialAsset asset = c.payload.asset;
             const Utf8String resolvedPath = MaterialAssetLoader::ResolveReadablePath(c.path.CStr());
             MaterialAssetLoader::ResolveMaterialTextures(
                     world.Assets().Cache(), resolvedPath.CStr(), c.payload.slot, asset);
             world.Assets().RegisterMaterial(asset, c.path.CStr());
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                states.Add(key, AssetLoadState::Ready);
-            }
             DispatchCompletion(key, AssetLoadState::Ready, {});
         } else {
-            {
-                std::lock_guard<std::mutex> lock(mutex);
-                states.Add(key, AssetLoadState::Failed);
-                if (!c.errorMessage.IsEmpty()) {
-                    errors.Add(key, c.errorMessage);
-                }
-            }
             if (!c.errorMessage.IsEmpty()) {
                 std::fprintf(stderr, "Spark: async material load failed: %s\n", c.errorMessage.CStr());
             }

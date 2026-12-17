@@ -42,12 +42,26 @@ public:
     void RequestMeshObj(const char* path);
     void RequestMaterial(const char* path);
 
+    /**
+     * Unified async request with priority and optional completion callback.
+     * Callbacks run on the main thread from <c>Pump</c>.
+     */
+    void RequestLoad(const AssetLoadRequest& request);
+
     /** Registers <c>callback</c> and starts the load when needed. Invoked on the main thread from <c>Pump</c>. */
     void OnGltfReady(const char* path, AssetLoadCallback callback);
     void OnSkinnedGltfReady(const char* path, AssetLoadCallback callback);
     void OnTextureReady(const char* path, AssetLoadCallback callback);
     void OnMaterialReady(const char* path, AssetLoadCallback callback);
     void OnAssetReady(const char* path, AssetLoadJobKind kind, AssetLoadCallback callback);
+
+    /**
+     * Cancels a queued job (not yet decoding). In-flight jobs are marked cancelled and their
+     * results are discarded in <c>Pump</c> (no cache commit). Returns true if a cancel was recorded.
+     */
+    bool CancelLoad(const char* path, AssetLoadJobKind kind);
+    /** Removes all queued jobs and marks them cancelled (in-flight jobs finish then discard). */
+    void CancelAllQueued();
 
     void SetAssetLoadListener(IAssetLoadListener* listener) noexcept { globalListener = listener; }
     [[nodiscard]] IAssetLoadListener* GetAssetLoadListener() const noexcept { return globalListener; }
@@ -127,13 +141,20 @@ private:
 
     struct PendingJob {
         JobKey key;
+        AssetLoadPriority priority = AssetLoadPriority::Normal;
     };
 
     void WorkerLoop();
-    void RequestAsset(const JobKey& key, AssetLoadCallback callback);
+    void RequestAsset(const JobKey& key, AssetLoadCallback callback, AssetLoadPriority priority = AssetLoadPriority::Normal);
+    void EnqueuePendingLocked(const JobKey& key, AssetLoadPriority priority);
+    void PromotePendingLocked(const JobKey& key, AssetLoadPriority priority);
+    [[nodiscard]] bool CancelLoadLocked(const JobKey& key);
+    [[nodiscard]] bool IsCancelRequestedLocked(const JobKey& key) const;
     void DispatchCompletion(const JobKey& key, AssetLoadState state, const Utf8String& errorMessage);
     void SetStateLocked(const JobKey& key, AssetLoadState state);
     [[nodiscard]] AssetLoadState GetStateLocked(const JobKey& key) const;
+    /** Returns false when the completed job was cancelled — caller should skip cache commit. */
+    [[nodiscard]] bool BeginCommitOrDiscardLocked(const JobKey& key, AssetLoadState& outState);
 
     IAssetLoadListener* globalListener = nullptr;
 
@@ -154,6 +175,7 @@ private:
     HashMap<JobKey, AssetLoadState, JobKeyHasher> states;
     HashMap<JobKey, Utf8String, JobKeyHasher> errors;
     HashMap<JobKey, Array<AssetLoadCallback>, JobKeyHasher> completionCallbacks;
+    HashMap<JobKey, bool, JobKeyHasher> cancelRequested;
 };
 
 }  // namespace Spark

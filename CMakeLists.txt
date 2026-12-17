@@ -1046,6 +1046,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/platform/NativeFilePicker.cpp
         src/spark/scene/prefab/PrefabInstantiator.cpp
         src/spark/scene/prefab/PrefabOverrideMap.cpp
+        src/spark/scene/assets/AssetHandle.cpp
         src/spark/scene/assets/GameWorldAssetLoader.cpp
         src/spark/scene/core/load/SceneManager.cpp
         src/spark/physics/2d/shapes/BoxShape2D.cpp

@@ -3,6 +3,7 @@
 #include "spark/core/Utf8String.hpp"
 #include "spark/math/Vector3.hpp"
 #include "spark/core/SharedPtr.hpp"
+#include "spark/scene/assets/AssetHandle.hpp"
 #include "spark/scene/assets/AssetLoadEvents.hpp"
 #include "spark/scene/assets/CachedAssetKind.hpp"
 #include "spark/scene/assets/GameWorldAssetCache.hpp"
@@ -45,6 +46,13 @@ public:
     void RequestGltf(const char* path);
     void RequestSkinnedGltf(const char* path);
     void RequestMaterial(const char* path);
+    void RequestTexture(const char* path);
+    void RequestMeshObj(const char* path);
+
+    /** Async load with priority + optional callback (see <c>AssetLoadRequest</c>). */
+    void RequestLoad(const AssetLoadRequest& request);
+    bool CancelLoad(const char* path, AssetLoadJobKind kind);
+    void CancelAllQueuedLoads();
 
     void OnGltfReady(const char* path, AssetLoadCallback callback);
     void OnSkinnedGltfReady(const char* path, AssetLoadCallback callback);
@@ -105,6 +113,24 @@ public:
     void RetainAsset(CachedAssetKind kind, const char* key);
     bool ReleaseAsset(CachedAssetKind kind, const char* key);
     [[nodiscard]] std::uint32_t GetAssetRetainCount(CachedAssetKind kind, const char* key) const;
+
+    /** Convenience release helpers (evict when retain count reaches zero). */
+    bool ReleaseMesh(const char* keyOrPath);
+    bool ReleaseTexture(const char* keyOrPath);
+    bool ReleaseMaterial(const char* keyOrPath);
+    bool ReleaseGltf(const char* keyOrPath);
+    bool ReleaseSkinnedGltf(const char* keyOrPath);
+
+    /**
+     * Ensures the asset is cached, then returns an <c>AssetHandle</c> that holds one retain.
+     * Dropping the handle releases that retain (may evict if no other retains remain).
+     */
+    [[nodiscard]] AssetHandle AcquireMesh(const char* keyOrPath);
+    [[nodiscard]] AssetHandle AcquireTexture(const char* keyOrPath);
+    [[nodiscard]] AssetHandle AcquireMaterial(const char* keyOrPath);
+    [[nodiscard]] AssetHandle AcquireGltf(const char* keyOrPath);
+    [[nodiscard]] AssetHandle AcquireSkinnedGltf(const char* keyOrPath);
+    [[nodiscard]] AssetHandle HoldAsset(CachedAssetKind kind, const char* key);
 
     [[nodiscard]] bool BuildTextureAtlas(const char* atlasKey, const char* const* textureKeys, std::size_t count);
     [[nodiscard]] bool TryAutoPackTextureIntoAtlas(const char* atlasGroupKey, const SharedPtr<Texture2D>& texture);

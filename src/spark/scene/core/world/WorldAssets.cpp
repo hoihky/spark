@@ -67,6 +67,26 @@ void WorldAssets::RequestMaterial(const char* path) {
     Loader().RequestMaterial(path);
 }
 
+void WorldAssets::RequestTexture(const char* path) {
+    Loader().RequestTexture(path);
+}
+
+void WorldAssets::RequestMeshObj(const char* path) {
+    Loader().RequestMeshObj(path);
+}
+
+void WorldAssets::RequestLoad(const AssetLoadRequest& request) {
+    Loader().RequestLoad(request);
+}
+
+bool WorldAssets::CancelLoad(const char* path, const AssetLoadJobKind kind) {
+    return Loader().CancelLoad(path, kind);
+}
+
+void WorldAssets::CancelAllQueuedLoads() {
+    Loader().CancelAllQueued();
+}
+
 void WorldAssets::OnGltfReady(const char* path, AssetLoadCallback callback) {
     Loader().OnGltfReady(path, callback);
 }
@@ -258,6 +278,117 @@ bool WorldAssets::ReleaseAsset(CachedAssetKind kind, const char* key) {
 
 std::uint32_t WorldAssets::GetAssetRetainCount(CachedAssetKind kind, const char* key) const {
     return Cache().GetAssetRetainCount(kind, key);
+}
+
+bool WorldAssets::ReleaseMesh(const char* keyOrPath) {
+    return ReleaseAsset(CachedAssetKind::Mesh, keyOrPath);
+}
+
+bool WorldAssets::ReleaseTexture(const char* keyOrPath) {
+    return ReleaseAsset(CachedAssetKind::Texture, keyOrPath);
+}
+
+bool WorldAssets::ReleaseMaterial(const char* keyOrPath) {
+    return ReleaseAsset(CachedAssetKind::Material, keyOrPath);
+}
+
+bool WorldAssets::ReleaseGltf(const char* keyOrPath) {
+    return ReleaseAsset(CachedAssetKind::Gltf, keyOrPath);
+}
+
+bool WorldAssets::ReleaseSkinnedGltf(const char* keyOrPath) {
+    return ReleaseAsset(CachedAssetKind::SkinnedGltf, keyOrPath);
+}
+
+AssetHandle WorldAssets::HoldAsset(const CachedAssetKind kind, const char* key) {
+    return AssetHandle::Acquire(Cache(), kind, key);
+}
+
+namespace {
+
+[[nodiscard]] Spark::AssetHandle AcquireOrAdopt(
+        Spark::GameWorldAssetCache& cache,
+        const Spark::CachedAssetKind kind,
+        const char* key,
+        const bool wasCached) {
+    if (wasCached) {
+        return Spark::AssetHandle::Acquire(cache, kind, key);
+    }
+    return Spark::AssetHandle::Adopt(cache, kind, key);
+}
+
+}  // namespace
+
+AssetHandle WorldAssets::AcquireMesh(const char* keyOrPath) {
+    if (keyOrPath == nullptr || keyOrPath[0] == '\0') {
+        return {};
+    }
+    const bool wasCached = static_cast<bool>(TryGetMeshByKeyOrPath(keyOrPath));
+    if (!wasCached) {
+        (void)LoadMesh(keyOrPath);
+    }
+    if (!TryGetMeshByKeyOrPath(keyOrPath)) {
+        return {};
+    }
+    return AcquireOrAdopt(Cache(), CachedAssetKind::Mesh, keyOrPath, wasCached);
+}
+
+AssetHandle WorldAssets::AcquireTexture(const char* keyOrPath) {
+    if (keyOrPath == nullptr || keyOrPath[0] == '\0') {
+        return {};
+    }
+    const bool wasCached = static_cast<bool>(TryGetTextureByKeyOrPath(keyOrPath));
+    if (!wasCached) {
+        (void)LoadTexture(keyOrPath);
+    }
+    if (!TryGetTextureByKeyOrPath(keyOrPath)) {
+        return {};
+    }
+    return AcquireOrAdopt(Cache(), CachedAssetKind::Texture, keyOrPath, wasCached);
+}
+
+AssetHandle WorldAssets::AcquireMaterial(const char* keyOrPath) {
+    if (keyOrPath == nullptr || keyOrPath[0] == '\0') {
+        return {};
+    }
+    const bool wasCached = TryGetMaterialByKeyOrPath(keyOrPath) != nullptr;
+    if (!wasCached) {
+        (void)LoadMaterial(keyOrPath);
+    }
+    if (TryGetMaterialByKeyOrPath(keyOrPath) == nullptr) {
+        return {};
+    }
+    return AcquireOrAdopt(Cache(), CachedAssetKind::Material, keyOrPath, wasCached);
+}
+
+AssetHandle WorldAssets::AcquireGltf(const char* keyOrPath) {
+    if (keyOrPath == nullptr || keyOrPath[0] == '\0') {
+        return {};
+    }
+    GltfAsset unused{};
+    const bool wasCached = TryGetCachedGltf(keyOrPath, unused);
+    if (!wasCached) {
+        unused = LoadGltf(keyOrPath);
+    }
+    if (!TryGetCachedGltf(keyOrPath, unused)) {
+        return {};
+    }
+    return AcquireOrAdopt(Cache(), CachedAssetKind::Gltf, keyOrPath, wasCached);
+}
+
+AssetHandle WorldAssets::AcquireSkinnedGltf(const char* keyOrPath) {
+    if (keyOrPath == nullptr || keyOrPath[0] == '\0') {
+        return {};
+    }
+    SkinnedGltfAsset unused{};
+    const bool wasCached = TryGetCachedSkinnedGltf(keyOrPath, unused);
+    if (!wasCached) {
+        unused = LoadSkinnedGltf(keyOrPath);
+    }
+    if (!TryGetCachedSkinnedGltf(keyOrPath, unused)) {
+        return {};
+    }
+    return AcquireOrAdopt(Cache(), CachedAssetKind::SkinnedGltf, keyOrPath, wasCached);
 }
 
 bool WorldAssets::BuildTextureAtlas(const char* atlasKey, const char* const* textureKeys, std::size_t count) {

@@ -68,7 +68,7 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 | ID | Feature | Priority | Notes |
 |----|---------|----------|--------|
 | B1 | **Async resource system** — background queue, priorities (near player vs horizon) | P0 | |
-| B2 | **Cancellation** when player u-turns; ref-counting for shared assets | P1 | |
+| B2 | ~~**Cancellation** / ref-counting~~ → **Done** (`CancelLoad`, `AssetHandle` / retain) | P1 | Region streamer still open |
 | B3 | **Region lifecycle** — `LoadRegion` / `UnloadRegion`, explicit GPU+CPU teardown | P0 | |
 | B4 | **Staged region load** — collision/low-res first, visuals after | P1 | Reduces hitches |
 | B5 | **Region overlay state** — destroyed props, doors, dropped loot | P0 | Serialize per chunk |

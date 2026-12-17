@@ -821,12 +821,12 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td><strong>Async load</strong></td>
 <td><code>GameWorldAssetLoader</code> + <code>SceneManager::Pump</code></td>
-<td>Per-asset callbacks, priority queues, cancellation</td>
+<td>— Done: <code>RequestLoad</code>, priority, <code>CancelLoad</code> / <code>CancelAllQueued</code></td>
 </tr>
 <tr>
 <td><strong>No unload</strong></td>
 <td>Cache grows until world destroyed</td>
-<td><code>ReleaseMesh(path)</code>, ref-counted <code>AssetHandle</code></td>
+<td>— Done: <code>AssetHandle</code>, <code>AcquireMesh</code> / <code>ReleaseMesh</code> (+ texture/material/glTF)</td>
 </tr>
 <tr>
 <td><strong>glTF surface</strong></td>
@@ -1489,7 +1489,7 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>4</strong></td>
-<td><code>AssetHandle</code> + async <code>RequestLoad*</code></td>
+<td>— Done: <code>AssetHandle</code> + async <code>RequestLoad</code> (priority/cancel)</td>
 <td>Large levels without hitches</td>
 </tr>
 <tr>

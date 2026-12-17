@@ -37,7 +37,7 @@ world.register_checkerboard_texture("game/tiles", c0, c1)
 
 When files are missing, demos often call `Texture2D::CreateCheckerboard`, `Mesh::CreateUnitCube`, or `ProceduralSoundPresets` — keep shipping paths and keys aligned before stripping procedural code.
 
-## Concept: mesh registration
+## Concept: mesh registration and lifetime
 
 ### C++
 
@@ -46,6 +46,10 @@ SharedPtr<Mesh> cube = MakeShared<Mesh>(Mesh::CreateUnitCube());
 world.Assets().RegisterMesh(cube, "fps/unit_cube");
 
 go->AddComponent<MeshComponent>(cube, SceneMeshSlot::Custom, albedoTint);
+
+// Ref-counted cache pin (RAII). Dropping the handle releases one retain; may evict.
+AssetHandle held = world.Assets().AcquireMesh("fps/unit_cube");
+world.Assets().ReleaseMesh("fps/unit_cube");  // also available for explicit unpin
 ```
 
 ### C\#
@@ -61,12 +65,18 @@ go.AddMesh(SceneMeshSlot.Custom, albedo, "fps/unit_cube");
 world.register_unit_cube_mesh("fps/unit_cube")
 ```
 
-## Concept: glTF async load
+## Concept: glTF async load (priority + cancel)
 
 ### C++
 
 ```cpp
-world.Assets().RequestGltf("assets/models/Fox.glb");
+AssetLoadRequest req{};
+req.path = "assets/models/Fox.glb";
+req.kind = AssetLoadJobKind::Gltf;
+req.priority = AssetLoadPriority::High;
+req.callback = AssetLoadCallback{OnFoxReady, userData};
+world.Assets().RequestLoad(req);
+// world.Assets().CancelLoad(req.path, req.kind);  // if still Queued
 
 void OnUpdate(const FrameTiming& timing, IEngineContext& ctx) override {
     world.Assets().Pump();
@@ -77,6 +87,8 @@ void OnUpdate(const FrameTiming& timing, IEngineContext& ctx) override {
     Game::OnUpdate(timing, ctx);
 }
 ```
+
+`RequestGltf` / `OnGltfReady` remain as convenience wrappers around the same queue.
 
 Always **pump** on the main thread while loads are in flight (`ThreeDDemo`, `CharacterCameraDemo`, **#21**).
 
