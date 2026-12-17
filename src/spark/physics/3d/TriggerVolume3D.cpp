@@ -79,6 +79,9 @@ void BuildSphereBounds(const Vector3& center, const float radius, CollisionAabb3
 }
 
 [[nodiscard]] bool PassesLayerFilter(const TriggerVolume3DComponent& volume, const GameObject& probeObject) noexcept {
+    if (!volume.GetObjectLayerMask().Contains(probeObject.GetLayer())) {
+        return false;
+    }
     ColliderFilter volumeFilter{};
     volumeFilter.categoryBits = volume.GetCategoryBits();
     volumeFilter.maskBits = volume.GetMaskBits();

@@ -4,6 +4,7 @@
 #include "spark/core/Function.hpp"
 #include "spark/ecs/GameComponent.hpp"
 #include "spark/math/Vector2.hpp"
+#include "spark/scene/core/LayerMask.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -56,6 +57,13 @@ public:
     [[nodiscard]] const char* GetFilterTag() const noexcept { return filterTag; }
     void SetFilterTag(const char* tag) noexcept { filterTag = tag; }
 
+    /**
+     * GameObject gameplay-layer filter. Default <c>All()</c>. When not all, probes outside
+     * the mask are ignored (parity with 3D trigger volumes).
+     */
+    [[nodiscard]] LayerMask GetObjectLayerMask() const noexcept { return objectLayerMask; }
+    void SetObjectLayerMask(const LayerMask mask) noexcept { objectLayerMask = mask; }
+
     void SetOnEnter(ObjectCallback callback) { onEnter = MoveTemp(callback); }
     void SetOnStay(ObjectCallback callback) { onStay = MoveTemp(callback); }
     void SetOnExit(ObjectCallback callback) { onExit = MoveTemp(callback); }
@@ -76,6 +84,7 @@ private:
     float radius = 0.5F;
     Vector2 offset{Vector2::Zero};
     const char* filterTag = nullptr;
+    LayerMask objectLayerMask = LayerMask::All();
     ObjectCallback onEnter{};
     ObjectCallback onStay{};
     ObjectCallback onExit{};

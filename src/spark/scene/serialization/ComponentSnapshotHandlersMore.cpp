@@ -1080,7 +1080,7 @@ public:
         std::snprintf(
                 buf,
                 sizeof(buf),
-                "%u %.6f %.6f %.6f %.6f %.6f %u %.6f %.6f %.6f",
+                "%u %.6f %.6f %.6f %.6f %.6f %u %.6f %.6f %.6f %u %u %u",
                 static_cast<unsigned>(volume->GetShape()),
                 he.x,
                 he.y,
@@ -1090,7 +1090,10 @@ public:
                 static_cast<unsigned>(volume->GetCapsuleDirection()),
                 o.x,
                 o.y,
-                o.z);
+                o.z,
+                static_cast<unsigned>(volume->GetCategoryBits()),
+                static_cast<unsigned>(volume->GetMaskBits()),
+                volume->GetObjectLayerMask().GetBits());
         out.kind = Utf8String(GetKindTag());
         out.payload = Utf8String(buf);
         return true;
@@ -1110,20 +1113,26 @@ public:
         float height = 2.0F;
         unsigned direction = static_cast<unsigned>(CapsuleDirection3D::Y);
         Vector3 offset{Vector3::Zero};
-        if (std::sscanf(
-                    record.payload.CStr(),
-                    "%u %f %f %f %f %f %u %f %f %f",
-                    &shape,
-                    &half.x,
-                    &half.y,
-                    &half.z,
-                    &radius,
-                    &height,
-                    &direction,
-                    &offset.x,
-                    &offset.y,
-                    &offset.z)
-            != 10) {
+        unsigned category = 1u;
+        unsigned mask = 0xFFFFu;
+        unsigned layerBits = 0xFFFFFFFFu;
+        const int parsed = std::sscanf(
+                record.payload.CStr(),
+                "%u %f %f %f %f %f %u %f %f %f %u %u %u",
+                &shape,
+                &half.x,
+                &half.y,
+                &half.z,
+                &radius,
+                &height,
+                &direction,
+                &offset.x,
+                &offset.y,
+                &offset.z,
+                &category,
+                &mask,
+                &layerBits);
+        if (parsed < 10) {
             return false;
         }
         TriggerVolume3DComponent* volume = owner.GetComponent<TriggerVolume3DComponent>();
@@ -1137,6 +1146,13 @@ public:
         volume->SetHeight(height);
         volume->SetCapsuleDirection(static_cast<CapsuleDirection3D>(std::min(direction, 2U)));
         volume->SetOffset(offset);
+        if (parsed >= 12) {
+            volume->SetCategoryBits(static_cast<std::uint16_t>(category));
+            volume->SetMaskBits(static_cast<std::uint16_t>(mask));
+        }
+        if (parsed >= 13) {
+            volume->SetObjectLayerMask(LayerMask{layerBits});
+        }
         return true;
     }
 };

@@ -22,6 +22,7 @@
 #include "spark/math/Matrix4.hpp"
 #include "spark/scene/core/GameWorld.hpp"
 #include "spark/scene/core/SceneDrawableFrustumSink.hpp"
+#include "spark/scene/query/SceneQuery3D.hpp"
 #include "spark/scene/query/SceneRaycast.hpp"
 
 namespace Spark {
@@ -470,6 +471,31 @@ public:
             const SceneRay& ray,
             SceneRaycastHit& outHit,
             const SceneRaycastOptions& options = {}) const;
+
+    /**
+     * Unified closest-hit raycast: mesh pick + optional physics bodies.
+     * When <c>physicsQueries</c> is null, behaves like <c>RaycastPick</c>.
+     */
+    [[nodiscard]] bool Raycast(
+            const SceneRay& ray,
+            SceneRaycastHit& outHit,
+            PhysicsQueryWorld3D* physicsQueries,
+            const SceneRaycastOptions& sceneOptions = {},
+            const PhysicsQueryFilter3D& physicsFilter = {},
+            GameObject* ignoreDynamic = nullptr);
+
+    /**
+     * Unified sphere overlap across mesh AABBs and optional physics bodies.
+     * Clears <c>outObjects</c> then appends unique owners.
+     */
+    void OverlapSphere(
+            const Vector3& center,
+            float radius,
+            Array<GameObject*>& outObjects,
+            PhysicsQueryWorld3D* physicsQueries,
+            const SceneOverlapOptions& options = {},
+            const PhysicsQueryFilter3D& physicsFilter = {},
+            GameObject* ignoreDynamic = nullptr);
 
 private:
     GameWorld world;

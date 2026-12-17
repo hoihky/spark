@@ -43,6 +43,12 @@ namespace {
     return std::strcmp(probeObject.GetTag().CStr(), required) == 0;
 }
 
+[[nodiscard]] bool PassesObjectLayerFilter(
+        const TriggerVolume2DComponent& volume,
+        const GameObject& probeObject) noexcept {
+    return volume.GetObjectLayerMask().Contains(probeObject.GetLayer());
+}
+
 [[nodiscard]] bool AabbOverlapsCircle(
         const CollisionAabb2& box,
         const float cx,
@@ -225,6 +231,9 @@ void TriggerVolumeWorld2D::Simulate(GameWorld& world, const FrameTiming& timing)
                 continue;
             }
             if (!PassesTagFilter(volume, *probeEntry.owner)) {
+                continue;
+            }
+            if (!PassesObjectLayerFilter(volume, *probeEntry.owner)) {
                 continue;
             }
             if (!TriggerVolume2DOverlapsProbe(volumeEntry.world, probeEntry.probe)) {

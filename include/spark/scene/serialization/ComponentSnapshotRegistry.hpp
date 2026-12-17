@@ -6,7 +6,11 @@
 
 namespace Spark {
 
-/** Owns component snapshot handlers keyed by ComponentKind (registry pattern). */
+/**
+ * Owns component snapshot handlers keyed by ComponentKind (registry pattern).
+ * Games extend capture/restore by implementing <c>IComponentSnapshotHandler</c> and calling
+ * <c>RegisterHandler&lt;T&gt;()</c> (or <c>Register</c>) on a custom registry / <c>Default()</c>.
+ */
 class ComponentSnapshotRegistry {
 public:
     ComponentSnapshotRegistry();
@@ -16,6 +20,18 @@ public:
     ComponentSnapshotRegistry& operator=(const ComponentSnapshotRegistry&) = delete;
 
     void Register(UniquePtr<IComponentSnapshotHandler> handler);
+
+    /**
+     * Constructs <c>HandlerT</c> and registers it. <c>HandlerT</c> must derive from
+     * <c>IComponentSnapshotHandler</c> and be default-constructible.
+     */
+    template<typename HandlerT>
+    void RegisterHandler() {
+        UniquePtr<HandlerT> concrete = MakeUnique<HandlerT>();
+        Register(UniquePtr<IComponentSnapshotHandler>(
+                static_cast<IComponentSnapshotHandler*>(concrete.Release())));
+    }
+
     [[nodiscard]] const IComponentSnapshotHandler* Find(ComponentKind kind) const noexcept;
     [[nodiscard]] const IComponentSnapshotHandler* FindByTag(const char* tag) const noexcept;
     [[nodiscard]] std::size_t GetHandlerCount() const noexcept { return handlers.GetSize(); }

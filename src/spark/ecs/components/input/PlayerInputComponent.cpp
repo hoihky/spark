@@ -9,6 +9,7 @@
 #include "spark/input/InputAction.hpp"
 #include "spark/input/InputActionSample.hpp"
 #include "spark/input/InputActionTypes.hpp"
+#include "spark/input/InputReplayRingBuffer.hpp"
 
 #include <cmath>
 #include <cstring>
@@ -140,6 +141,32 @@ bool PlayerInputComponent::WasActionReleasedThisFrame(const char* const actionNa
 float PlayerInputComponent::GetActionAxis1D(const char* const actionName) const noexcept {
     const InputActionRuntimeState* state = FindRuntimeState(actionName);
     return state != nullptr ? state->GetAxisValue() : 0.0F;
+}
+
+void PlayerInputComponent::CaptureRecordedActions(Array<RecordedInputAction>& out) const {
+    out.Clear();
+    out.Reserve(runtimeStates.GetSize());
+    for (std::size_t i = 0; i < runtimeStates.GetSize(); ++i) {
+        const InputActionRuntimeState& state = runtimeStates[i];
+        RecordedInputAction row{};
+        row.name = state.GetName();
+        row.isPressed = state.IsPressed();
+        row.wasPressedThisFrame = state.WasPressedThisFrame();
+        row.wasReleasedThisFrame = state.WasReleasedThisFrame();
+        row.axisValue = state.GetAxisValue();
+        out.PushBack(MoveTemp(row));
+    }
+}
+
+void PlayerInputComponent::ApplyRecordedActions(const Array<RecordedInputAction>& actions) noexcept {
+    for (std::size_t i = 0; i < actions.GetSize(); ++i) {
+        const RecordedInputAction& row = actions[i];
+        InputActionRuntimeState* state = FindRuntimeState(row.name.CStr());
+        if (state == nullptr) {
+            continue;
+        }
+        state->ApplyRecorded(row.isPressed, row.wasPressedThisFrame, row.wasReleasedThisFrame, row.axisValue);
+    }
 }
 
 }  // namespace Spark

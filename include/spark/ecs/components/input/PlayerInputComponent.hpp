@@ -10,6 +10,7 @@ class GameObject;
 class IInput;
 class InputAction;
 class InputActionMapComponent;
+struct RecordedInputAction;
 
 /** Per-action runtime state updated each frame by <c>PlayerInputComponent</c>. */
 class InputActionRuntimeState final {
@@ -23,6 +24,17 @@ public:
     [[nodiscard]] float GetAxisValue() const noexcept { return axisValue; }
 
     void ApplySample(const class InputActionSample& sample) noexcept;
+
+    void ApplyRecorded(
+            bool pressed,
+            bool pressedEdge,
+            bool releasedEdge,
+            float axis) noexcept {
+        isPressed = pressed;
+        wasPressedThisFrame = pressedEdge;
+        wasReleasedThisFrame = releasedEdge;
+        axisValue = axis;
+    }
 
 private:
     friend class PlayerInputComponent;
@@ -59,6 +71,12 @@ public:
     [[nodiscard]] bool WasActionPressedThisFrame(const char* actionName) const noexcept;
     [[nodiscard]] bool WasActionReleasedThisFrame(const char* actionName) const noexcept;
     [[nodiscard]] float GetActionAxis1D(const char* actionName) const noexcept;
+
+    /** Snapshot semantic action states for <c>InputReplayRingBuffer</c> (OPEN_WORLD A4c). */
+    void CaptureRecordedActions(Array<RecordedInputAction>& out) const;
+
+    /** Apply a recorded semantic frame (playback). Unknown action names are ignored. */
+    void ApplyRecordedActions(const Array<RecordedInputAction>& actions) noexcept;
 
 private:
     InputActionMapComponent* actionMap = nullptr;

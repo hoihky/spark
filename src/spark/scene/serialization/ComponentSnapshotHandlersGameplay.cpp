@@ -4,6 +4,7 @@
 #include "spark/math/Vector3.hpp"
 #include "spark/ecs/GameObject.hpp"
 #include "spark/ecs/components/ai/AiAgentComponent.hpp"
+#include "spark/ecs/components/ai/NavMeshAgentComponent.hpp"
 #include "spark/ecs/components/ai/PerceptionSensorComponent.hpp"
 #include "spark/ecs/components/animation/AnimationEventReceiverComponent.hpp"
 #include "spark/ecs/components/animation/AnimationEventVfxComponent.hpp"
@@ -2611,6 +2612,84 @@ public:
     }
 };
 
+class NavMeshAgentSnapshotHandler final : public IComponentSnapshotHandler {
+public:
+    [[nodiscard]] ComponentKind GetKind() const noexcept override { return ComponentKind::NavMeshAgent; }
+    [[nodiscard]] const char* GetKindTag() const noexcept override { return "nav_mesh_agent"; }
+
+    [[nodiscard]] bool TryCapture(
+            const GameObject& owner,
+            const SceneCaptureContext& /*ctx*/,
+            ComponentRecord& out) const override {
+        const NavMeshAgentComponent* agent = owner.GetComponent<NavMeshAgentComponent>();
+        if (agent == nullptr) {
+            return false;
+        }
+        const GameObject* patrol = agent->GetPatrolPathObject();
+        const Vector2 origin = agent->GetGridOriginXZ();
+        char buf[192]{};
+        std::snprintf(
+                buf,
+                sizeof(buf),
+                "%u %u %.6f %.6f %.6f %d %d %llu",
+                agent->IsEnabled() ? 1u : 0u,
+                agent->UseGridPathfinding() ? 1u : 0u,
+                origin.x,
+                origin.y,
+                agent->GetGridCellSize(),
+                static_cast<int>(agent->GetGridWidth()),
+                static_cast<int>(agent->GetGridHeight()),
+                patrol != nullptr ? static_cast<unsigned long long>(patrol->GetId()) : 0ull);
+        out.kind = Utf8String(GetKindTag());
+        out.payload = Utf8String(buf);
+        return true;
+    }
+
+    [[nodiscard]] bool TryRestore(
+            GameObject& owner,
+            const ComponentRecord& record,
+            GameWorld& /*world*/,
+            const SceneApplyContext& ctx) const override {
+        if (!ComponentSnapshotPayload::KindTagEquals(record.kind, GetKindTag())) {
+            return false;
+        }
+        unsigned enabled = 1u;
+        unsigned useGrid = 0u;
+        float ox = 0.0F;
+        float oy = 0.0F;
+        float cell = 1.0F;
+        int width = 64;
+        int height = 64;
+        unsigned long long patrolId = 0ull;
+        if (std::sscanf(
+                    record.payload.CStr(),
+                    "%u %u %f %f %f %d %d %llu",
+                    &enabled,
+                    &useGrid,
+                    &ox,
+                    &oy,
+                    &cell,
+                    &width,
+                    &height,
+                    &patrolId)
+            < 7) {
+            return false;
+        }
+        NavMeshAgentComponent* agent = owner.GetComponent<NavMeshAgentComponent>();
+        if (agent == nullptr) {
+            agent = owner.AddComponent<NavMeshAgentComponent>();
+        }
+        agent->SetEnabled(enabled != 0u);
+        agent->SetUseGridPathfinding(useGrid != 0u);
+        agent->SetGridOriginXZ({ox, oy});
+        agent->SetGridCellSize(cell);
+        agent->SetGridWidth(width);
+        agent->SetGridHeight(height);
+        agent->SetPatrolPathObject(ComponentSnapshotPayload::ResolveEntityRef(ctx, patrolId));
+        return true;
+    }
+};
+
 class PerceptionSensorSnapshotHandler final : public IComponentSnapshotHandler {
 public:
     [[nodiscard]] ComponentKind GetKind() const noexcept override { return ComponentKind::PerceptionSensor; }
@@ -2721,6 +2800,7 @@ void RegisterGameplaySnapshotHandlers(ComponentSnapshotRegistry& registry) {
     RegisterHandler<SpringArm3DSnapshotHandler>(registry);
     RegisterHandler<DecalProjectorSnapshotHandler>(registry);
     RegisterHandler<AiAgentSnapshotHandler>(registry);
+    RegisterHandler<NavMeshAgentSnapshotHandler>(registry);
     RegisterHandler<PerceptionSensorSnapshotHandler>(registry);
 }
 

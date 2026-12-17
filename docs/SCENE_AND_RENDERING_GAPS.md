@@ -114,10 +114,10 @@ C <kind> <payload>
 
 | Gap | Current API | Missing API / behavior |
 |-----|-------------|------------------------|
-| **Handler coverage** | 28+ / 51 kinds | Handlers for remaining 2D physics, `UiCanvas`, `Tilemap`, `AiAgent`, audio, animation sockets, … |
+| **Handler coverage** | ~~28+ kinds~~ → **~90 handlers** incl. `NavMeshAgent`, `CharacterController2D`, `TriggerVolume2D`, game-flow input | Remaining specialty kinds (foliage/water/audio cues, …) |
 | **Asset references** | Paths embedded in snapshots | Stable asset IDs, optional binary format, version migration hooks |
-| **Partial apply** | `Apply` creates full document | Merge into existing world, diff/patch documents |
-| **Runtime registration** | `ComponentSnapshotRegistry::Default()` fixed set | Public `RegisterHandler` for game-specific `GameComponent` subclasses |
+| **Partial apply** | Fail-closed `Apply` + `outError` | Merge into existing world, diff/patch documents |
+| **Runtime registration** | ~~fixed set only~~ → **`ComponentSnapshotRegistry::RegisterHandler<T>()`** | — |
 
 Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance overrides), DirectionalLight, PointLight, SpotLight, Camera, SkinnedMesh, Animator, Sky, Sprite, SceneSpatialPolicy, TextOverlay, ParticleEmitter, Terrain, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see `ComponentSnapshotRegistry` registration.
 
@@ -142,8 +142,8 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Occlusion** | Frustum culling only (`ForEach*InViewFrustum`) | Occlusion query API or prebuilt cell visibility |
 | **LOD** | **`MeshLodComponent`** + submit LOD resolve; `Scene::ForEachDrawableLod` / `ForEachSkinnedDrawableLod` (+ frustum variants) | Impostor/billboard tiers (FOLIAGE F4), streaming unload |
 | **Light iterators** | Point, spot, directional (`ForEachDirectionalLight`) | Area lights, light probes |
-| **Physics overlap from Scene** | Separate `PhysicsQueries2D` | `Scene::OverlapSphere`, `Raycast` unified with 3D physics bodies |
-| **Picking** | `Scene::RaycastPick` (rigid + skinned bind pose); `MeshRaycast` for low-level use | Physics-body picks, deformed skinned mesh picks; **unified** scene raycast vs `PhysicsQueries3D` (see §2.5) |
+| **Physics overlap from Scene** | ~~separate only~~ → **`Scene::OverlapSphere`**, **`SceneQuery3D`** (mesh AABB + physics) | 2D scene-level overlap parity |
+| **Picking** | `Scene::RaycastPick`; **`Scene::Raycast`** / `SceneQuery3D` / `ScenePhysicsRaycast3D` unify mesh + physics | Deformed skinned mesh picks |
 
 ### 2.5 Physics API (`spark/physics/`)
 
@@ -151,15 +151,15 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 |-----|-------------|------------------------|
 | **3D scope** | Spheres/capsules vs static boxes/capsules + dynamic pairs | Meshes, convex hulls, compound colliders |
 | **Character controller** | `CharacterController3DComponent` + `SimulateCharacterControllers3D` | Capsule mesh, moving platforms, dynamic body pushes |
-| **3D triggers** | `TriggerVolume3DComponent` + `SimulateTriggerVolumes3D` (enter/exit callbacks + signals) | Layer masks, trigger stay events |
-| **Triggers** | 2D overlap signals; 3D enter/exit | `OnTriggerStay3D`, unified layer filtering |
+| **3D triggers** | Enter / **Stay** / Exit callbacks + signals; physics category/mask bits; **`SetObjectLayerMask`** | — |
+| **Triggers** | 2D + 3D enter/stay/exit; **`LayerMask`** object-layer filter on both | — |
 | **Fixed timestep** | ~~substeps only~~ → **`PhysicsWorld3D::Step(fixedDt)`**, `PhysicsSubsystem::Step3D` / `StepAll3D`, `EnableFixedStep` + accumulator `Simulate` | — |
 | **Determinism** | ~~undocumented~~ → stable `EntityId` body/collider ordering (`stableSimulationOrdering`), **`SimulationRng`**, contract in [physics-3d-contract](programming-guide/5-physics/07-physics-3d-contract.md) (A4 / A4b / A5) | Bit-identical cross-platform floats still not claimed |
 | **Dynamic–dynamic CCD** | Swept CCD vs static colliders | Fast small dynamic vs moving dynamic (tunneling at high relative speed) |
 | **Contact callbacks** | Restitution/friction on materials | Per-contact notify hooks (game implements spin/grip on top) |
 | **Kinematic authority** | Character controller + rigid bodies | Documented attach/release/handoff between kinematic motor and dynamic bodies |
 | **Simulation isolation** | Single global `PhysicsWorld3D` per `GameWorld` | Per-scene or paused sim domains; replay mode without advancing live world |
-| **Unified queries** | `PhysicsQueries2D` / `PhysicsQueries3D` separate from `Scene` | `Scene::Raycast` / overlap that hits registered physics bodies consistently |
+| **Unified queries** | ~~separate only~~ → **`Scene::Raycast` / `OverlapSphere`** + `SceneQuery3D` | Keep `PhysicsQueries*` for low-level filters |
 
 ### 2.6 Animation API (`spark/animation/`, `AnimatorComponent`)
 
@@ -186,7 +186,7 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Spatial reasoning** | Perception FOV/hearing | Lanes, occupancy grids, influence fields as reusable query helpers |
 | **Target assignment** | Manual blackboard keys | Claim/release target API to avoid duplicate pursuit |
 | **Perception memory** | Instantaneous sight tests | Last known position, stale time, forget rules |
-| **Deterministic AI tick** | Frame `deltaTime` | Fixed-step AI aligned with physics (see OPEN_WORLD A4, K7) |
+| **Deterministic AI tick** | ~~frame dt only~~ → **`AiSubsystem::Step` / `EnableFixedStep`** (K7) | Bit-identical cross-platform still not claimed |
 | **Dynamic steering obstacles** | Static avoidance | Other moving agents as first-class steering obstacles |
 | **Serialization** | — | `AiAgent`, nav, perception snapshot handlers |
 
@@ -337,7 +337,7 @@ Prioritized for **C++ game authors** (no editor dependency):
 | **5** | `EntityId` + deferred destroy | Safer gameplay code |
 | **6** | ~~Instancing fields on submit path~~ (rigid opaque **partial**); foliage F1 done | Skinned/GPU-driven crowds, foliage LOD buckets |
 | **7** | `RenderTexture` / multi-view `SceneRenderParams` | Mirrors, split-screen, replay viewport (OPEN_WORLD D8) |
-| **8** | ~~Fixed timestep + determinism hooks~~ → **Done** (`Step`, stable order, `SimulationRng`) | Replay input ring (A4c) still open |
+| **8** | ~~Fixed timestep + determinism hooks~~ → **Done** (`Step`, stable order, `SimulationRng`) | ~~Replay input ring (A4c)~~ → **`InputReplayRingBuffer` / `SimulationInputDomain`** |
 | **9** | 3D navmesh + group AI primitives | Many agents, team-scale games (OPEN_WORLD Phase K) |
 | **10** | General animation graph + 2D blend | Analog locomotion, data-driven actions (`ANIMATION_3D_ROADMAP` M7) |
 

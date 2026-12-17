@@ -178,4 +178,29 @@ bool Scene::RaycastPick(const SceneRay& ray, SceneRaycastHit& outHit, const Scen
     return true;
 }
 
+bool Scene::Raycast(
+        const SceneRay& ray,
+        SceneRaycastHit& outHit,
+        PhysicsQueryWorld3D* physicsQueries,
+        const SceneRaycastOptions& sceneOptions,
+        const PhysicsQueryFilter3D& physicsFilter,
+        GameObject* ignoreDynamic) {
+    SceneQuery3D query{*this};
+    query.SetPhysicsQueries(physicsQueries);
+    return query.Raycast(world, ray, outHit, sceneOptions, physicsFilter, ignoreDynamic);
+}
+
+void Scene::OverlapSphere(
+        const Vector3& center,
+        const float radius,
+        Array<GameObject*>& outObjects,
+        PhysicsQueryWorld3D* physicsQueries,
+        const SceneOverlapOptions& options,
+        const PhysicsQueryFilter3D& physicsFilter,
+        GameObject* ignoreDynamic) {
+    SceneQuery3D query{*this};
+    query.SetPhysicsQueries(physicsQueries);
+    query.OverlapSphere(world, center, radius, outObjects, options, physicsFilter, ignoreDynamic);
+}
+
 }  // namespace Spark

@@ -707,6 +707,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/ecs/components/ai/GridPathFollower2DComponent.cpp
         src/spark/ecs/components/input/InputActionMapComponent.cpp
         src/spark/ecs/components/input/PlayerInputComponent.cpp
+        src/spark/input/InputReplayRingBuffer.cpp
         src/spark/ecs/components/script/ScriptSignalListenerComponent.cpp
         src/spark/input/InputAction.cpp
         src/spark/input/KeyboardInputBindings.cpp
@@ -794,6 +795,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/mesh/MeshRaycast.cpp
         src/spark/scene/query/SceneRaycast.cpp
         src/spark/scene/query/ScenePhysicsRaycast3D.cpp
+        src/spark/scene/query/SceneQuery3D.cpp
         src/spark/scene/mesh/TerrainMeshGenerator.cpp
         src/spark/scene/mesh/mesh_gltf.cpp
         src/spark/scene/assets/gltf/GltfContentClassifier.cpp

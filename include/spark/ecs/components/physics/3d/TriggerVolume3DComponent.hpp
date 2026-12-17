@@ -1,11 +1,11 @@
 #pragma once
 
 #include "spark/core/Array.hpp"
+#include "spark/core/Function.hpp"
 #include "spark/ecs/GameComponent.hpp"
 #include "spark/ecs/components/physics/3d/CapsuleCollider3DComponent.hpp"
 #include "spark/math/Vector3.hpp"
-
-#include "spark/core/Function.hpp"
+#include "spark/scene/core/LayerMask.hpp"
 
 #include <cstdint>
 
@@ -72,6 +72,14 @@ public:
     [[nodiscard]] std::uint16_t GetMaskBits() const noexcept { return maskBits; }
     void SetMaskBits(const std::uint16_t bits) noexcept { maskBits = bits; }
 
+    /**
+     * GameObject gameplay-layer filter (parity with <c>LayerMask</c> queries).
+     * Default is <c>All()</c>. When not all, probes whose <c>GetLayer()</c> is outside the
+     * mask are ignored (in addition to physics category/mask bits).
+     */
+    [[nodiscard]] LayerMask GetObjectLayerMask() const noexcept { return objectLayerMask; }
+    void SetObjectLayerMask(const LayerMask mask) noexcept { objectLayerMask = mask; }
+
     void SetOnEnter(ObjectCallback callback) { onEnter = MoveTemp(callback); }
     void SetOnStay(ObjectCallback callback) { onStay = MoveTemp(callback); }
     void SetOnExit(ObjectCallback callback) { onExit = MoveTemp(callback); }
@@ -99,6 +107,7 @@ private:
     const char* filterTag = nullptr;
     std::uint16_t categoryBits = 1u;
     std::uint16_t maskBits = 0xFFFFu;
+    LayerMask objectLayerMask = LayerMask::All();
     ObjectCallback onEnter{};
     ObjectCallback onStay{};
     ObjectCallback onExit{};

@@ -43,7 +43,9 @@ constexpr ComponentKind kCaptureOrder[] = {
         ComponentKind::CapsuleCollider3D,
         ComponentKind::Rigidbody3D,
         ComponentKind::CharacterController3D,
+        ComponentKind::CharacterController2D,
         ComponentKind::TriggerVolume3D,
+        ComponentKind::TriggerVolume2D,
         ComponentKind::PhysicsMaterial3D,
         ComponentKind::AudioListener,
         ComponentKind::Billboard,
@@ -96,6 +98,10 @@ constexpr ComponentKind kCaptureOrder[] = {
         ComponentKind::PerceptionSensor,
         ComponentKind::Character3DAnimFsm,
         ComponentKind::AiAgent,
+        ComponentKind::NavMeshAgent,
+        ComponentKind::GameState,
+        ComponentKind::InputActionMap,
+        ComponentKind::PlayerInput,
 };
 
 bool WriteEscapedName(std::FILE* f, const Utf8String& name) {

@@ -7,6 +7,9 @@ TEST(ComponentSnapshotRegistryBuiltInHandlersTest, CoreGameplayHandlersAreRegist
     EXPECT_NE(registry.Find(Spark::ComponentKind::Rigidbody2D), nullptr);
     EXPECT_NE(registry.Find(Spark::ComponentKind::SpawnPoint), nullptr);
     EXPECT_NE(registry.Find(Spark::ComponentKind::AiAgent), nullptr);
+    EXPECT_NE(registry.Find(Spark::ComponentKind::NavMeshAgent), nullptr);
+    EXPECT_NE(registry.Find(Spark::ComponentKind::CharacterController2D), nullptr);
+    EXPECT_NE(registry.Find(Spark::ComponentKind::TriggerVolume2D), nullptr);
     EXPECT_NE(registry.Find(Spark::ComponentKind::PerceptionSensor), nullptr);
     EXPECT_NE(registry.Find(Spark::ComponentKind::TilemapMapSource), nullptr);
     EXPECT_NE(registry.Find(Spark::ComponentKind::LevelPortal), nullptr);
