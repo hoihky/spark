@@ -103,11 +103,11 @@ C <kind> <payload>
 | Gap | Current API | Missing API / behavior |
 |-----|-------------|------------------------|
 | **Stable handles** | ~~`EntityId` only~~ → **`EntityHandle`** (`id` + generation), `GetHandle`, `TryResolve` / `IsAlive` on `GameWorld` + `WorldEntities` | — |
-| **Multi-scene** | `SceneManager` additive load/unload on one `GameWorld` | Named scene registry, cross-scene references, persistent “manager” world separate from gameplay |
-| **Prefab API** | `PrefabInstantiator::Instantiate`, `SceneManager::InstantiatePrefab` | Component override map on load; editor persists glTF overrides via `gltf_scene` v2 |
-| **Tags / layers** | Name string on `GameObject` | `Tag`, `LayerMask`, query by tag/layer on `Scene` |
+| **Multi-scene** | ~~Additive only~~ → **`FindSceneByName` / `CollectLoadedScenes` / `CollectSceneRoots`**, `SceneEntityRef` cross-scene weak refs, `GameObject::MarkPersistent` | — |
+| **Prefab API** | ~~Pose-only options~~ → **`PrefabOverrideMap`** on `PrefabInstantiateOptions::overrides` (tag/layer/enable/pose by object name); glTF overrides via `gltf_scene` v2 | — |
+| **Tags / layers** | ~~Tag string only~~ → **`LayerId` / `LayerMask`**, `GameObject::SetLayer`, query filter + `Scene::FindWithTag` / `FindWithLayer` / `CollectWithLayerMask` | — |
 | **Deferred destroy** | Single queue: defer during `UpdateGameObjects`, `PhysicsSubsystem::Simulate*`, `AiSubsystem::RunFrame`; `DestroyGameObjectAtEndOfFrame` enqueues; `FlushPendingDestroyGameObjects` at slice end | — |
-| **Component queries** | Per-object `GetComponent<T>` | World queries: `ForEach<MeshComponent>`, archetype-style iteration |
+| **Component queries** | ~~`GetComponent` only~~ → **`ForEachComponent` / `ForEachWithComponents`**, archetype **`Entities().View<Ts...>().Each(...)`** | — |
 | **Enable/disable** | ~~Varying names~~ → **`GameObject::SetEnabled` / `IsEnabledInHierarchy`** (aliases `SetActive`); update + `ForEachActive` / lit submit skip disabled hierarchy | — |
 
 ### 2.2 `ComponentSnapshotRegistry` / serialization

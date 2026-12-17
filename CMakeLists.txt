@@ -747,6 +747,7 @@ set(SPARK_ENGINE_SOURCES
         # scene/core — world runtime + facets
         src/spark/scene/core/GameWorld.cpp
         src/spark/scene/core/GameWorldEntityGraph.cpp
+        src/spark/scene/core/SceneEntityRef.cpp
         src/spark/scene/core/GameWorldAssetStore.cpp
         src/spark/scene/core/GameWorldPresentation.cpp
         src/spark/scene/core/GameWorldFacets.cpp
@@ -1043,6 +1044,7 @@ set(SPARK_ENGINE_SOURCES
         src/spark/scene/editor/GltfImportService.cpp
         src/spark/platform/NativeFilePicker.cpp
         src/spark/scene/prefab/PrefabInstantiator.cpp
+        src/spark/scene/prefab/PrefabOverrideMap.cpp
         src/spark/scene/assets/GameWorldAssetLoader.cpp
         src/spark/scene/core/load/SceneManager.cpp
         src/spark/physics/2d/shapes/BoxShape2D.cpp

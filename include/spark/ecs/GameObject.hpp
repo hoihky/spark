@@ -4,6 +4,7 @@
 #include "spark/core/Utf8String.hpp"
 #include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
+#include "spark/scene/core/LayerMask.hpp"
 #include "spark/scene/core/load/SceneInstanceId.hpp"
 #include "spark/core/Utility.hpp"
 #include "spark/ecs/GameComponent.hpp"
@@ -73,12 +74,29 @@ public:
     /** Alias of <c>IsEnabledInHierarchy</c>. */
     [[nodiscard]] bool IsActiveInHierarchy() const noexcept { return IsEnabledInHierarchy(); }
 
+    /**
+     * Gameplay layer (0–31). Used with <c>LayerMask</c> filters on queries / scene helpers.
+     * Default is <c>kDefaultLayerId</c> (0).
+     */
+    void SetLayer(const LayerId value) noexcept {
+        layer = value <= kMaxLayerId ? value : kDefaultLayerId;
+    }
+    [[nodiscard]] LayerId GetLayer() const noexcept { return layer; }
+    [[nodiscard]] bool IsOnLayerMask(const LayerMask mask) const noexcept { return mask.Contains(layer); }
+
     [[nodiscard]] GameObject* GetParent() const noexcept { return parent; }
     [[nodiscard]] const Array<GameObject*>& GetChildren() const noexcept { return children; }
 
-    /** Loaded-scene tag for additive multi-scene (see SceneManager). 0 = untagged. */
+    /**
+     * Loaded-scene tag for additive multi-scene (see SceneManager).
+     * <c>kInvalidSceneInstanceId</c> marks a persistent “manager” object that survives level unload filters.
+     */
     [[nodiscard]] SceneInstanceId GetSceneInstanceId() const noexcept { return sceneInstanceId; }
     void SetSceneInstanceId(const SceneInstanceId id) noexcept { sceneInstanceId = id; }
+
+    /** Clears scene instance so this object is treated as persistent across level loads. */
+    void MarkPersistent() noexcept { sceneInstanceId = kInvalidSceneInstanceId; }
+    [[nodiscard]] bool IsPersistent() const noexcept { return sceneInstanceId == kInvalidSceneInstanceId; }
 
     bool SetParent(GameObject* newParent);
 
@@ -147,6 +165,7 @@ private:
     EntityId id = kInvalidEntityId;
     EntityGeneration generation = kInvalidEntityGeneration;
     SceneInstanceId sceneInstanceId = kInvalidSceneInstanceId;
+    LayerId layer = kDefaultLayerId;
     Utf8String name;
     Utf8String tag;
     bool activeSelf = true;

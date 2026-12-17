@@ -8,6 +8,8 @@
 #include "spark/ecs/Signal.hpp"
 #include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
+#include "spark/scene/core/LayerMask.hpp"
+#include "spark/scene/core/SceneEntityRef.hpp"
 
 // Core
 #include "spark/ecs/components/core/TransformComponent.hpp"

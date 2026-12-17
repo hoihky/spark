@@ -3,6 +3,7 @@
 #include "spark/core/Utility.hpp"
 #include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
+#include "spark/scene/core/world/EntityComponentView.hpp"
 #include "spark/scene/core/world/WorldQuery.hpp"
 #include "spark/scene/core/world/WorldView.hpp"
 

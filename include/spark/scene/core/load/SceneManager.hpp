@@ -70,6 +70,18 @@ public:
 
     [[nodiscard]] std::size_t GetLoadedSceneCount() const noexcept { return instances.GetSize(); }
 
+    /** Named scene registry: first loaded instance whose logical name matches (case-sensitive). */
+    [[nodiscard]] SceneInstanceId FindSceneByName(const char* name) const noexcept;
+
+    [[nodiscard]] const Utf8String* TryGetSceneName(SceneInstanceId instanceId) const noexcept;
+    [[nodiscard]] const Utf8String* TryGetScenePath(SceneInstanceId instanceId) const noexcept;
+
+    /** Appends all loaded instance ids (order = load order). */
+    void CollectLoadedScenes(Array<SceneInstanceId>& out) const;
+
+    /** Appends root objects for a loaded instance. Returns number appended. */
+    [[nodiscard]] std::size_t CollectSceneRoots(SceneInstanceId instanceId, Array<GameObject*>& out) const;
+
     /**
      * Loads a scene file and returns the pose of the named <c>SpawnPointComponent</c>.
      * When <c>spawnPointName</c> is null or empty, the first spawn point in the scene is used.

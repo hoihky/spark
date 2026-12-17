@@ -68,4 +68,30 @@ std::size_t WorldQuery::CollectScene(
     return CollectInto(out, QueryFilter::ForScene(sceneId, includeInactive));
 }
 
+std::size_t WorldQuery::CollectWithLayer(
+        const LayerId layer,
+        Array<GameObject*>& out,
+        const bool includeInactive) const {
+    return CollectInto(out, QueryFilter::WithLayer(layer, includeInactive));
+}
+
+std::size_t WorldQuery::CollectWithLayerMask(
+        const LayerMask mask,
+        Array<GameObject*>& out,
+        const bool includeInactive) const {
+    return CollectInto(out, QueryFilter::WithLayerMask(mask, includeInactive));
+}
+
+GameObject* WorldQuery::FindWithLayer(const LayerId layer, const bool includeInactive) const {
+    GameObject* found = nullptr;
+    hostWorld.Entities().ForEach(
+            [&](GameObject* object) {
+                if (found == nullptr) {
+                    found = object;
+                }
+            },
+            QueryFilter::WithLayer(layer, includeInactive));
+    return found;
+}
+
 }  // namespace Spark

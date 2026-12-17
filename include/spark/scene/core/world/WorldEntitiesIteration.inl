@@ -58,3 +58,20 @@
     [[nodiscard]] GameObject* FindFirstWithComponents(const GameObjectQueryFilter& filter = {}) const {
         return hostWorld.GetEntityGraph().FindFirstWithComponents<ComponentTypes...>(filter);
     }
+
+    /**
+     * Archetype-style view: objects that have all <c>ComponentTypes</c>.
+     * @code
+     * world.Entities().View&lt;MeshComponent, MaterialComponent&gt;().Each(
+     *     [](GameObject* o, MeshComponent& mesh, MaterialComponent& mat) { ... });
+     * @endcode
+     */
+    template<typename... ComponentTypes>
+    [[nodiscard]] EntityComponentView<ComponentTypes...> View(const GameObjectQueryFilter& filter = {}) {
+        return EntityComponentView<ComponentTypes...>{hostWorld, filter};
+    }
+
+    template<typename... ComponentTypes>
+    [[nodiscard]] EntityComponentView<ComponentTypes...> View(const GameObjectQueryFilter& filter = {}) const {
+        return EntityComponentView<ComponentTypes...>{const_cast<GameWorld&>(hostWorld), filter};
+    }

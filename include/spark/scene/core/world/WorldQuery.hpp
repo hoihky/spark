@@ -2,6 +2,7 @@
 
 #include "spark/ecs/GameComponent.hpp"
 #include "spark/ecs/GameObjectQuery.hpp"
+#include "spark/scene/core/LayerMask.hpp"
 #include "spark/scene/core/load/SceneInstanceId.hpp"
 #include "spark/scene/core/world/WorldView.hpp"
 
@@ -62,6 +63,18 @@ public:
             ComponentKind kind,
             Array<GameObject*>& out,
             bool includeInactive = false) const;
+
+    [[nodiscard]] std::size_t CollectWithLayer(
+            LayerId layer,
+            Array<GameObject*>& out,
+            bool includeInactive = false) const;
+
+    [[nodiscard]] std::size_t CollectWithLayerMask(
+            LayerMask mask,
+            Array<GameObject*>& out,
+            bool includeInactive = false) const;
+
+    [[nodiscard]] GameObject* FindWithLayer(LayerId layer, bool includeInactive = false) const;
 
     template<typename... ComponentTypes>
     [[nodiscard]] std::size_t CollectWithComponents(

@@ -4,6 +4,7 @@
 #include "spark/math/Quaternion.hpp"
 #include "spark/math/Vector3.hpp"
 #include "spark/scene/core/load/SceneInstanceId.hpp"
+#include "spark/scene/prefab/PrefabOverrideMap.hpp"
 
 namespace Spark {
 
@@ -18,6 +19,8 @@ struct PrefabInstantiateOptions {
     const char* assetsRoot = nullptr;
     bool additive = true;
     bool pumpUntilReady = true;
+    /** Optional named overrides applied after the instance is ready (tag, layer, pose, …). */
+    const PrefabOverrideMap* overrides = nullptr;
 };
 
 /** Result of a prefab instantiation (roots are top-level entities from the prefab file). */

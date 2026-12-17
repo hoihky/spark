@@ -34,6 +34,21 @@ public:
     [[nodiscard]] GameWorld& GetWorld() noexcept { return world; }
     [[nodiscard]] const GameWorld& GetWorld() const noexcept { return world; }
 
+    /** First active object with the given tag (delegates to <c>WorldQuery</c>). */
+    [[nodiscard]] GameObject* FindWithTag(const char* tag) const {
+        return world.QueryObjects().FindWithTag(tag);
+    }
+
+    /** First active object on the given gameplay layer. */
+    [[nodiscard]] GameObject* FindWithLayer(const LayerId layer) const {
+        return world.QueryObjects().FindWithLayer(layer);
+    }
+
+    /** Appends active objects whose layer is contained in <c>mask</c>. */
+    [[nodiscard]] std::size_t CollectWithLayerMask(const LayerMask mask, Array<GameObject*>& out) const {
+        return world.QueryObjects().CollectWithLayerMask(mask, out);
+    }
+
     /** Frustum / spatial traversal mode for ForEach*InViewFrustum (default None = legacy full scene visit). */
     void SetSpatialPartitionKind(ScenePartitionKind k) noexcept { sceneSpatialPartitionKind = k; }
     [[nodiscard]] ScenePartitionKind GetSpatialPartitionKind() const noexcept { return sceneSpatialPartitionKind; }

@@ -40,6 +40,9 @@ bool GameObjectPassesQueryFilter(const GameObject* object, const GameObjectQuery
             && object->TryGetComponentByKind(filter.requiredComponent) == nullptr) {
         return false;
     }
+    if (!filter.layerMask.IsAll() && !object->IsOnLayerMask(filter.layerMask)) {
+        return false;
+    }
     return true;
 }
 

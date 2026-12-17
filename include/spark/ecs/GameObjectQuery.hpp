@@ -2,6 +2,7 @@
 
 #include "spark/core/Array.hpp"
 #include "spark/ecs/GameComponent.hpp"
+#include "spark/scene/core/LayerMask.hpp"
 #include "spark/scene/core/load/SceneInstanceId.hpp"
 
 namespace Spark {
@@ -23,6 +24,11 @@ struct GameObjectQueryFilter {
     const char* tagEquals = nullptr;
     /** When not <c>Unknown</c>, object must have this component kind. */
     ComponentKind requiredComponent = ComponentKind::Unknown;
+    /**
+     * When not <c>All()</c>, object layer must be contained in this mask.
+     * Default <c>All()</c> matches every layer (no layer restriction).
+     */
+    LayerMask layerMask = LayerMask::All();
 };
 
 /** Short builders for <c>GameObjectQueryFilter</c>. */
@@ -61,6 +67,20 @@ public:
         GameObjectQueryFilter f{};
         f.includeInactive = includeInactive;
         f.sceneInstanceId = sceneId;
+        return f;
+    }
+
+    [[nodiscard]] static GameObjectQueryFilter WithLayer(LayerId layer, bool includeInactive = false) noexcept {
+        GameObjectQueryFilter f{};
+        f.includeInactive = includeInactive;
+        f.layerMask = LayerMask::FromLayer(layer);
+        return f;
+    }
+
+    [[nodiscard]] static GameObjectQueryFilter WithLayerMask(LayerMask mask, bool includeInactive = false) noexcept {
+        GameObjectQueryFilter f{};
+        f.includeInactive = includeInactive;
+        f.layerMask = mask;
         return f;
     }
 };

@@ -27,6 +27,8 @@ Scene                    GameWorld
 | `spawn/*` | `SceneManager`, platformer, 2D flow demo | 3D + 2D spawn pose structs |
 | `SceneEntityRole` | Editor content model, 3D scene demo | Not used in shipping game loop |
 | `EntityId` / `EntityHandle` | `GameObject`, facets | Stable id; weak handle (`TryResolve`) with generation stamp |
+| `LayerMask` / `SceneEntityRef` | `GameObject`, `Scene`, queries | Gameplay layers; cross-scene weak refs + persistent objects |
+| `PrefabOverrideMap` | `PrefabInstantiator` | Named overrides after prefab instantiate |
 | `ScenePartitionKind`, `SceneDrawableFrustumSink` | `Scene`, spatial cull submit | |
 
 Nothing in this tree is orphaned; overlap was **organizational** (spawn vs load vs world facets).

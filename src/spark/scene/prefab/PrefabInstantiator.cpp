@@ -81,6 +81,10 @@ PrefabInstantiateResult PrefabInstantiator::Instantiate(
         transform->SetRotation(options.rotation * local.rotation);
     }
 
+    if (options.overrides != nullptr) {
+        options.overrides->Apply(world, result.instanceId);
+    }
+
     return result;
 }
 

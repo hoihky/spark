@@ -744,17 +744,17 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td><strong>Multi-scene</strong></td>
 <td><code>SceneManager</code> additive load/unload on one <code>GameWorld</code></td>
-<td>Named scene registry, cross-scene references, persistent “manager” world separate from gameplay</td>
+<td>— Done: <code>FindSceneByName</code>, scene roots/list, <code>SceneEntityRef</code>, <code>MarkPersistent</code></td>
 </tr>
 <tr>
 <td><strong>Prefab API</strong></td>
 <td><code>PrefabInstantiator::Instantiate</code>, <code>SceneManager::InstantiatePrefab</code></td>
-<td>Component override map on load; editor persists glTF overrides via <code>gltf_scene</code> v2</td>
+<td>— Done: <code>PrefabOverrideMap</code> on instantiate options; glTF overrides via <code>gltf_scene</code> v2</td>
 </tr>
 <tr>
 <td><strong>Tags / layers</strong></td>
 <td>Name string on <code>GameObject</code></td>
-<td><code>Tag</code>, <code>LayerMask</code>, query by tag/layer on <code>Scene</code></td>
+<td>— Done: <code>LayerMask</code> / <code>SetLayer</code>, <code>Scene::FindWithTag</code> / <code>FindWithLayer</code></td>
 </tr>
 <tr>
 <td><strong>Deferred destroy</strong></td>
@@ -764,7 +764,7 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td><strong>Component queries</strong></td>
 <td>Per-object <code>GetComponent&lt;T&gt;</code></td>
-<td>World queries: <code>ForEach&lt;MeshComponent&gt;</code>, archetype-style iteration</td>
+<td>— Done: <code>ForEachComponent</code> / <code>View&lt;Ts…&gt;().Each</code> archetype walks</td>
 </tr>
 <tr>
 <td><strong>Enable/disable</strong></td>

@@ -11,6 +11,8 @@ Spark ECS is **gameplay-oriented**: entities are `GameObject`, data and behavior
 | `GetId()` / `GetEntityId()` | Stable monotonic `EntityId` (not reused after destroy) |
 | `GetHandle()` | Weak `EntityHandle` (`id` + generation) — prefer over raw pointers across frames |
 | `SetEnabled` / `IsEnabledInHierarchy` | Disable update + active iteration / submit for this subtree (`SetActive` is an alias) |
+| `SetLayer` / `GetLayer` | Gameplay layer `0–31` for `LayerMask` queries |
+| `MarkPersistent` | Clears scene instance id (survives level submit filters as manager/player) |
 | `GetName()` | Debug `Utf8String` |
 | `GetParent()` / `SetParent()` | Hierarchy |
 | `GetWorldMatrix()` | Composed TRS from root |
@@ -136,18 +138,26 @@ root.get_or_add_transform().set_translation(Vector3(10, 0, 0))
 child.get_or_add_transform().set_translation(Vector3(0, 2, 0))
 ```
 
-## Concept: queries and tags
+## Concept: queries, tags, and layers
 
 ### C++
 
 ```cpp
 GameObject* player = world.Entities().FindByTag("player");
+enemy->SetLayer(2);
+world.QueryObjects().CollectWithLayer(2, enemies);
 
-world.Entities().ForEachWithComponents<MeshComponent, MaterialComponent>(
-    [](GameObject* go) { /* lit mesh */ });
+world.Entities().View<MeshComponent, MaterialComponent>().Each(
+    [](GameObject* go, MeshComponent& mesh, MaterialComponent& mat) { /* lit mesh */ });
 
 GameObject* camGo = world.Entities().FindFirstWithComponents<Camera2DComponent>();
+scene.FindWithTag("player");
+scene.FindWithLayer(2);
 ```
+
+**Multi-scene:** `scenes.FindSceneByName("Hub")`, `SceneEntityRef::FromObject(*go)` for cross-scene weak refs, `go->MarkPersistent()` for manager/player objects.
+
+**Prefabs:** pass `PrefabOverrideMap` via `PrefabInstantiateOptions::overrides` to set tag/layer/enable/pose by object name after load.
 
 ### C\#
 

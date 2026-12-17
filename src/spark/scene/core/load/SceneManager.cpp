@@ -292,6 +292,51 @@ void SceneManager::UnloadAllScenes() {
     }
 }
 
+SceneInstanceId SceneManager::FindSceneByName(const char* name) const noexcept {
+    if (name == nullptr || name[0] == '\0') {
+        return kInvalidSceneInstanceId;
+    }
+    const Utf8String wanted{name};
+    for (std::size_t i = 0; i < instances.GetSize(); ++i) {
+        if (instances[i].name == wanted) {
+            return instances[i].id;
+        }
+    }
+    return kInvalidSceneInstanceId;
+}
+
+const Utf8String* SceneManager::TryGetSceneName(const SceneInstanceId instanceId) const noexcept {
+    const LoadedSceneInstance* instance = FindInstance(instanceId);
+    return instance != nullptr ? &instance->name : nullptr;
+}
+
+const Utf8String* SceneManager::TryGetScenePath(const SceneInstanceId instanceId) const noexcept {
+    const LoadedSceneInstance* instance = FindInstance(instanceId);
+    return instance != nullptr ? &instance->filePath : nullptr;
+}
+
+void SceneManager::CollectLoadedScenes(Array<SceneInstanceId>& out) const {
+    out.Clear();
+    out.Reserve(instances.GetSize());
+    for (std::size_t i = 0; i < instances.GetSize(); ++i) {
+        out.PushBack(instances[i].id);
+    }
+}
+
+std::size_t SceneManager::CollectSceneRoots(const SceneInstanceId instanceId, Array<GameObject*>& out) const {
+    const std::size_t before = out.GetSize();
+    const LoadedSceneInstance* instance = FindInstance(instanceId);
+    if (instance == nullptr) {
+        return 0;
+    }
+    for (std::size_t i = 0; i < instance->rootObjects.GetSize(); ++i) {
+        if (instance->rootObjects[i] != nullptr) {
+            out.PushBack(instance->rootObjects[i]);
+        }
+    }
+    return out.GetSize() - before;
+}
+
 SceneInstanceId SceneManager::LoadSceneAtSpawnPoint(
         const char* scenePath,
         const char* spawnPointName,
