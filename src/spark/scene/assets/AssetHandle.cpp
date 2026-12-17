@@ -2,6 +2,8 @@
 
 #include "spark/scene/assets/GameWorldAssetCache.hpp"
 
+#include <cassert>
+
 namespace Spark {
 
 AssetHandle::AssetHandle(
@@ -10,6 +12,7 @@ AssetHandle::AssetHandle(
         Utf8String keyIn,
         const bool alreadyRetained)
     : cache(&cacheIn)
+    , lifetime(cacheIn.GetLifetimeToken())
     , kind(kindIn)
     , key(MoveTemp(keyIn))
     , held(alreadyRetained) {}
@@ -20,6 +23,7 @@ AssetHandle::~AssetHandle() {
 
 AssetHandle::AssetHandle(const AssetHandle& other)
     : cache(other.cache)
+    , lifetime(other.lifetime)
     , kind(other.kind)
     , key(other.key)
     , held(false) {
@@ -34,6 +38,7 @@ AssetHandle& AssetHandle::operator=(const AssetHandle& other) {
     }
     ReleaseHeld();
     cache = other.cache;
+    lifetime = other.lifetime;
     kind = other.kind;
     key = other.key;
     held = false;
@@ -45,6 +50,7 @@ AssetHandle& AssetHandle::operator=(const AssetHandle& other) {
 
 AssetHandle::AssetHandle(AssetHandle&& other) noexcept
     : cache(other.cache)
+    , lifetime(MoveTemp(other.lifetime))
     , kind(other.kind)
     , key(MoveTemp(other.key))
     , held(other.held) {
@@ -58,6 +64,7 @@ AssetHandle& AssetHandle::operator=(AssetHandle&& other) noexcept {
     }
     ReleaseHeld();
     cache = other.cache;
+    lifetime = MoveTemp(other.lifetime);
     kind = other.kind;
     key = MoveTemp(other.key);
     held = other.held;
@@ -70,7 +77,7 @@ AssetHandle AssetHandle::Acquire(
         GameWorldAssetCache& cache,
         const CachedAssetKind kind,
         const char* key) {
-    if (key == nullptr || key[0] == '\0') {
+    if (key == nullptr || key[0] == '\0' || !cache.IsAlive()) {
         return {};
     }
     cache.RetainAsset(kind, key);
@@ -81,7 +88,7 @@ AssetHandle AssetHandle::Adopt(
         GameWorldAssetCache& cache,
         const CachedAssetKind kind,
         const char* key) {
-    if (key == nullptr || key[0] == '\0') {
+    if (key == nullptr || key[0] == '\0' || !cache.IsAlive()) {
         return {};
     }
     if (cache.GetAssetRetainCount(kind, key) == 0U) {
@@ -93,12 +100,27 @@ AssetHandle AssetHandle::Adopt(
 void AssetHandle::Reset() noexcept {
     ReleaseHeld();
     cache = nullptr;
+    lifetime.Reset();
     key = Utf8String{};
     held = false;
 }
 
+bool AssetHandle::IsValid() const noexcept {
+    return held && !key.IsEmpty() && cache != nullptr && !lifetime.Expired();
+}
+
+GameWorldAssetCache* AssetHandle::GetCache() const noexcept {
+    return IsValid() ? cache : nullptr;
+}
+
 void AssetHandle::Retain() noexcept {
     if (cache == nullptr || key.IsEmpty()) {
+        return;
+    }
+    if (lifetime.Expired()) {
+        assert(false && "AssetHandle::Retain after GameWorld / asset cache destroy");
+        cache = nullptr;
+        held = false;
         return;
     }
     cache->RetainAsset(kind, key.CStr());
@@ -106,12 +128,19 @@ void AssetHandle::Retain() noexcept {
 }
 
 void AssetHandle::ReleaseHeld() noexcept {
-    if (!held || cache == nullptr || key.IsEmpty()) {
-        held = false;
+    if (!held) {
+        return;
+    }
+    held = false;
+    if (cache == nullptr || key.IsEmpty()) {
+        return;
+    }
+    if (lifetime.Expired()) {
+        // Cache already destroyed — retain accounting is gone; do not touch cache*.
+        cache = nullptr;
         return;
     }
     cache->ReleaseAsset(kind, key.CStr());
-    held = false;
 }
 
 }  // namespace Spark

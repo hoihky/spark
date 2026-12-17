@@ -91,12 +91,41 @@ struct TexturePointerHasher {
 }  // namespace Detail
 
 /**
+ * Lifetime token for <c>AssetHandle</c>. When the cache is destroyed the strong ref drops;
+ * handles holding a <c>WeakPtr</c> become inert and must not call into the cache.
+ */
+struct AssetCacheLifetimeToken {};
+
+/**
  * Path-keyed mesh / glTF / texture caches (Single Responsibility: asset I/O, not entity graph).
  * Owned by <c>GameWorld</c> and shared with async loaders via register APIs.
+ *
+ * Threading: all sync load / retain / release APIs are main-thread only (same rule as
+ * <c>GameWorld</c>). Async decode may run on worker threads; results are applied from
+ * <c>GameWorldAssetLoader::Pump</c> on the main thread.
  */
 class GameWorldAssetCache {
 public:
+    GameWorldAssetCache();
+    ~GameWorldAssetCache();
+
+    GameWorldAssetCache(const GameWorldAssetCache&) = delete;
+    GameWorldAssetCache& operator=(const GameWorldAssetCache&) = delete;
+
+    /** Drops the lifetime token so outstanding <c>AssetHandle</c>s become inert. */
+    void ExpireLifetime() noexcept;
+
+    [[nodiscard]] SharedPtr<AssetCacheLifetimeToken> GetLifetimeToken() const noexcept { return lifetimeToken; }
+    [[nodiscard]] bool IsAlive() const noexcept { return static_cast<bool>(lifetimeToken); }
+
+    /**
+     * Last synchronous load failure for <c>path</c> (empty when the last attempt succeeded
+     * or the path was never loaded). Cleared on successful sync load of the same path.
+     */
+    [[nodiscard]] Utf8String GetSyncLoadError(const char* path) const;
+
     [[nodiscard]] SharedPtr<Mesh> LoadMesh(const char* path);
+    [[nodiscard]] AssetLoadOutcome<SharedPtr<Mesh>> TryLoadMesh(const char* path);
     [[nodiscard]] GltfAsset LoadGltf(const char* path);
     [[nodiscard]] AssetLoadOutcome<GltfAsset> TryLoadGltf(const char* path);
     void RegisterGltf(const GltfAsset& asset, const char* cacheKey);
@@ -155,10 +184,16 @@ private:
     bool EvictIfUnretained(CachedAssetKind kind, const Utf8String& key);
     [[nodiscard]] std::uint32_t GetRetainCount(CachedAssetKind kind, const Utf8String& key) const;
 
+    void RecordSyncLoadError(const char* path, const Utf8String& message);
+    void ClearSyncLoadError(const char* path);
+
     void RegisterGltfMaterialsInLibrary(
             const char* gltfPath,
             const Array<GltfMaterialDesc>& materials,
             const GltfMaterialDesc* legacyMaterial = nullptr);
+
+    SharedPtr<AssetCacheLifetimeToken> lifetimeToken;
+    HashMap<Utf8String, Utf8String, Detail::Utf8StringHasher> syncLoadErrors;
 
     HashMap<Utf8String, SharedPtr<Mesh>, Detail::Utf8StringHasher> meshCache;
     HashMap<Utf8String, GltfAsset, Detail::Utf8StringHasher> gltfCache;

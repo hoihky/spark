@@ -332,6 +332,7 @@ public:
             }
         }
         if (!mesh) {
+            ctx.ReportError("Mesh asset missing or failed to load during snapshot restore");
             return false;
         }
         if (owner.GetComponent<MeshComponent>() != nullptr) {
@@ -951,6 +952,7 @@ public:
             skinned = world.Assets().LoadSkinnedGltf(full.CStr());
         }
         if (!skinned.mesh || !skinned.skeleton) {
+            ctx.ReportError("Skinned glTF missing mesh or skeleton during snapshot restore");
             return false;
         }
         if (owner.GetComponent<SkinnedMeshComponent>() == nullptr) {

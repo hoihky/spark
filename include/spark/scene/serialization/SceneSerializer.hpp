@@ -37,7 +37,9 @@ public:
 
     /**
      * Creates GameObjects, restores components, then links parents.
-     * Returns false if any entity failed; successfully created objects remain in the world.
+     * Fail-closed: on any restore / parent-link failure, destroys every object created by
+     * this call and returns false. Optional <c>ctx.outError</c> receives a clear reason.
+     * Unknown component tags are skipped with a stderr warning (forward-compatible).
      */
     [[nodiscard]] bool Apply(
             const SceneDocument& document,

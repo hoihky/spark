@@ -21,6 +21,10 @@ class IEngineContext;
 /**
  * Entity with optional parent/child hierarchy and attached GameComponents.
  * Components on the same object exchange SignalId messages via EmitSignal / OnSignal (sender excluded).
+ *
+ * Ownership: lifetime is owned by <c>GameWorld</c>. Do not store raw <c>GameObject*</c> across
+ * frames when deferred destroy or scene unload may run — use <c>GetHandle()</c> /
+ * <c>EntityHandle</c> and resolve each use.
  */
 class GameObject {
 public:

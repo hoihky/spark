@@ -1,5 +1,6 @@
 #include "spark/scene/serialization/SceneSerializer.hpp"
 
+#include "spark/core/Array.hpp"
 #include "spark/core/HashMap.hpp"
 #include "spark/core/Utility.hpp"
 #include "spark/ecs/GameComponent.hpp"
@@ -482,14 +483,37 @@ bool SceneDeserializer::Apply(
         const SceneApplyContext& ctx,
         HashMap<std::uint64_t, GameObject*>* outIdToObject) const {
     HashMap<std::uint64_t, GameObject*> idToObject;
+    Array<GameObject*> createdObjects;
+    createdObjects.Reserve(document.entities.GetSize());
+
+    auto failClosed = [&](const char* message) -> bool {
+        ctx.ReportError(message);
+        if (message != nullptr && message[0] != '\0') {
+            std::fprintf(stderr, "Spark: SceneDeserializer::Apply failed: %s\n", message);
+        }
+        for (std::size_t i = 0; i < createdObjects.GetSize(); ++i) {
+            if (createdObjects[i] != nullptr) {
+                world.DestroyGameObjectImmediate(createdObjects[i]);
+            }
+        }
+        if (outIdToObject != nullptr) {
+            outIdToObject->Clear();
+        }
+        return false;
+    };
+
     for (std::size_t ei = 0; ei < document.entities.GetSize(); ++ei) {
         const EntityRecord& record = document.entities[ei];
         GameObject* object = world.CreateGameObject();
+        if (object == nullptr) {
+            return failClosed("CreateGameObject returned null during scene apply");
+        }
         object->GetName() = record.name;
         if (ctx.sceneInstanceId != kInvalidSceneInstanceId) {
             object->SetSceneInstanceId(ctx.sceneInstanceId);
         }
         idToObject.Add(record.id, object);
+        createdObjects.PushBack(object);
         if (ctx.onEntityCreated != nullptr) {
             ctx.onEntityCreated(object, ctx.entityUserData);
         }
@@ -499,7 +523,10 @@ bool SceneDeserializer::Apply(
         const EntityRecord& record = document.entities[ei];
         GameObject* const* found = idToObject.Find(record.id);
         if (found == nullptr || *found == nullptr) {
-            return false;
+            char idBuf[64]{};
+            std::snprintf(idBuf, sizeof(idBuf), "Missing entity during component restore; id=%llu",
+                    static_cast<unsigned long long>(record.id));
+            return failClosed(idBuf);
         }
         GameObject* object = *found;
         SceneApplyContext restoreCtx = ctx;
@@ -508,13 +535,24 @@ bool SceneDeserializer::Apply(
             const ComponentRecord& component = record.components[ci];
             const IComponentSnapshotHandler* handler = registry.FindByTag(component.kind.CStr());
             if (handler == nullptr) {
+                std::fprintf(
+                        stderr,
+                        "Spark: SceneDeserializer skipping unknown component kind '%s' on entity '%s'\n",
+                        component.kind.CStr(),
+                        record.name.CStr());
                 continue;
             }
             if (!handler->TryRestore(*object, component, world, restoreCtx)) {
-                if (std::strcmp(component.kind.CStr(), "skinned_mesh") == 0) {
-                    continue;
+                Utf8String message("Failed to restore component '");
+                message.AppendUtf8(component.kind.CStr());
+                message.AppendUtf8("' on entity '");
+                message.AppendUtf8(record.name.CStr());
+                message.AppendUtf8("'");
+                if (restoreCtx.outError != nullptr && !restoreCtx.outError->IsEmpty()) {
+                    message.AppendUtf8(": ");
+                    message.AppendUtf8(restoreCtx.outError->CStr());
                 }
-                return false;
+                return failClosed(message.CStr());
             }
         }
     }
@@ -527,10 +565,16 @@ bool SceneDeserializer::Apply(
         GameObject* const* childFound = idToObject.Find(record.id);
         GameObject* const* parentFound = idToObject.Find(static_cast<std::uint64_t>(record.parentId));
         if (childFound == nullptr || parentFound == nullptr || *childFound == nullptr || *parentFound == nullptr) {
-            return false;
+            Utf8String message("Missing parent link for entity '");
+            message.AppendUtf8(record.name.CStr());
+            message.AppendUtf8("'");
+            return failClosed(message.CStr());
         }
         if (!world.SetParent(*childFound, *parentFound)) {
-            return false;
+            Utf8String message("SetParent failed for entity '");
+            message.AppendUtf8(record.name.CStr());
+            message.AppendUtf8("'");
+            return failClosed(message.CStr());
         }
     }
     if (outIdToObject != nullptr) {

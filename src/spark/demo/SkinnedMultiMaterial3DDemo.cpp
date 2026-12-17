@@ -137,7 +137,14 @@ void SkinnedMultiMaterial3DDemo::Load(GameWorld& world, IEngineContext& /*contex
 
     char pathBuf[768]{};
     if (TryResolveModelPath("/models/BrainStem.glb", pathBuf, sizeof(pathBuf))) {
-        const SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(pathBuf);
+        const AssetLoadOutcome<SkinnedGltfAsset> loaded = world.Assets().TryLoadSkinnedGltf(pathBuf);
+        const SkinnedGltfAsset& asset = loaded.value;
+        if (!loaded.ok) {
+            const Utf8String err = loaded.errorMessage.IsEmpty()
+                    ? world.Assets().GetLoadError(pathBuf, AssetLoadJobKind::SkinnedGltf)
+                    : loaded.errorMessage;
+            std::fprintf(stderr, "Spark: SkinnedMultiMaterial BrainStem load failed: %s\n", err.CStr());
+        }
         if (asset.mesh && asset.skeleton) {
             brainStemSubmeshCount = asset.mesh->GetSubmeshes().GetSize();
             materialSlotCount = asset.materials.GetSize();
@@ -159,7 +166,14 @@ void SkinnedMultiMaterial3DDemo::Load(GameWorld& world, IEngineContext& /*contex
     }
 
     if (kLoadFoxReference && TryResolveModelPath("/models/Fox.glb", pathBuf, sizeof(pathBuf))) {
-        const SkinnedGltfAsset foxAsset = world.Assets().LoadSkinnedGltf(pathBuf);
+        const AssetLoadOutcome<SkinnedGltfAsset> foxOutcome = world.Assets().TryLoadSkinnedGltf(pathBuf);
+        const SkinnedGltfAsset& foxAsset = foxOutcome.value;
+        if (!foxOutcome.ok) {
+            const Utf8String err = foxOutcome.errorMessage.IsEmpty()
+                    ? world.Assets().GetLoadError(pathBuf, AssetLoadJobKind::SkinnedGltf)
+                    : foxOutcome.errorMessage;
+            std::fprintf(stderr, "Spark: SkinnedMultiMaterial Fox load failed: %s\n", err.CStr());
+        }
         if (foxAsset.mesh && foxAsset.skeleton) {
             foxReferenceObject = world.Entities().Create();
             foxReferenceObject->GetName() = Utf8String("FoxSingleMat");

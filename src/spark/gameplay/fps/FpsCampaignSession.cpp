@@ -357,7 +357,7 @@ void FpsCampaignSession::PollPortals(GameWorld& world) noexcept {
     if (!levelDirector.IsIdle()) {
         return;
     }
-    GameObject* playerObject = player.GetObject();
+    GameObject* playerObject = player.TryResolve(world);
     if (playerObject == nullptr) {
         return;
     }
@@ -405,8 +405,8 @@ void FpsCampaignSession::TryCheckpointSave(IInput& input, GameWorld& world) noex
     if (!input.IsKeyPressedThisFrame(GLFW_KEY_F5)) {
         return;
     }
-    if (player.GetObject() != nullptr && player.GetObject()->GetComponent<TransformComponent>() != nullptr) {
-        const TransformComponent* tr = player.GetObject()->GetComponent<TransformComponent>();
+    if (player.TryResolve(world) != nullptr && player.TryResolve(world)->GetComponent<TransformComponent>() != nullptr) {
+        const TransformComponent* tr = player.TryResolve(world)->GetComponent<TransformComponent>();
         checkpoint.feetPosition = tr->GetLocalTransform().translation;
         checkpoint.feetRotation = tr->GetLocalTransform().rotation;
     }
@@ -419,7 +419,7 @@ void FpsCampaignSession::TryCheckpointSave(IInput& input, GameWorld& world) noex
         checkpoint.ammoInMag = weapon->GetAmmoInMag();
         checkpoint.ammoReserve = weapon->GetAmmoReserve();
     }
-    GameObject* playerObject = player.GetObject();
+    GameObject* playerObject = player.TryResolve(world);
     if (playerObject != nullptr) {
     if (LastCheckpoint3DComponent* lastCp = playerObject->GetComponent<LastCheckpoint3DComponent>()) {
         if (!lastCp->GetCheckpointName().IsEmpty()) {
@@ -471,7 +471,7 @@ void FpsCampaignSession::AppendActiveObjectiveLine(Utf8String& out) const noexce
 }
 
 Utf8String FpsCampaignSession::FindNearbyInteractPrompt(GameWorld& world) const noexcept {
-    const GameObject* playerObject = player.GetObject();
+    const GameObject* playerObject = player.TryResolve(world);
     if (playerObject == nullptr) {
         return {};
     }
@@ -574,7 +574,7 @@ void FpsCampaignSession::TickSimulation(
         } else {
             locomotion.SyncEyeFromFeet();
         }
-        GameObject* playerObject = player.GetObject();
+        GameObject* playerObject = player.TryResolve(world);
         if (input.IsKeyPressedThisFrame(GLFW_KEY_Q) && playerObject != nullptr) {
             if (HitscanWeapon3DComponent* weapon = player.GetWeapon()) {
                 if (WeaponLoadout3DComponent* loadout = playerObject->GetComponent<WeaponLoadout3DComponent>()) {
@@ -618,7 +618,7 @@ void FpsCampaignSession::TickSimulation(
     EnsureActiveMapLoaded(world);
 
     const SceneInstanceId encounterMap = ActiveMapInstance();
-    encounters.Tick(world, encounterMap, player.GetObject());
+    encounters.Tick(world, encounterMap, player.TryResolve(world));
     world.Physics(physics).SimulateAll3D(timing);
 
     UpdateHelpDetail();

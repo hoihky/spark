@@ -30,6 +30,10 @@ class WorldGameplay;
  * Facade over entity graph, assets, and presentation.
  * Prefer <c>Entities()</c>, <c>Assets()</c>, <c>QueryObjects()</c>.
  * Layout: <c>include/spark/scene/core/README.md</c> and <c>docs/SCENE_CORE.md</c>.
+ *
+ * Threading: main-thread only. Do not create/destroy entities, resolve handles, sync-load
+ * assets, or call <c>UpdateGameObjects</c> / <c>Assets().Pump</c> from worker threads.
+ * <c>EntityHandle</c> / <c>AssetHandle</c> must not outlive this world.
  */
 class GameWorld {
 public:

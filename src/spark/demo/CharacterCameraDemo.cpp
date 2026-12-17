@@ -39,6 +39,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <print>
 
 namespace Spark {
@@ -299,8 +300,28 @@ void CharacterCameraDemo::Load(Spark::GameWorld& w, Spark::IEngineContext& conte
         cesiumPath.AppendUtf8("/models/CesiumMan.glb");
         Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
         foxPath.AppendUtf8("/models/Fox.glb");
-        cesiumAssetCached = w.Assets().LoadSkinnedGltf(cesiumPath.CStr());
-        foxAssetCached = w.Assets().LoadSkinnedGltf(foxPath.CStr());
+        {
+            const Spark::AssetLoadOutcome<Spark::SkinnedGltfAsset> cesiumLoad =
+                    w.Assets().TryLoadSkinnedGltf(cesiumPath.CStr());
+            cesiumAssetCached = cesiumLoad.value;
+            if (!cesiumLoad.ok) {
+                const Spark::Utf8String err = cesiumLoad.errorMessage.IsEmpty()
+                        ? w.Assets().GetLoadError(cesiumPath.CStr(), Spark::AssetLoadJobKind::SkinnedGltf)
+                        : cesiumLoad.errorMessage;
+                std::fprintf(stderr, "Spark: CharacterCamera CesiumMan load failed: %s\n", err.CStr());
+            }
+        }
+        {
+            const Spark::AssetLoadOutcome<Spark::SkinnedGltfAsset> foxLoad =
+                    w.Assets().TryLoadSkinnedGltf(foxPath.CStr());
+            foxAssetCached = foxLoad.value;
+            if (!foxLoad.ok) {
+                const Spark::Utf8String err = foxLoad.errorMessage.IsEmpty()
+                        ? w.Assets().GetLoadError(foxPath.CStr(), Spark::AssetLoadJobKind::SkinnedGltf)
+                        : foxLoad.errorMessage;
+                std::fprintf(stderr, "Spark: CharacterCamera Fox load failed: %s\n", err.CStr());
+            }
+        }
         cesiumAssetReady = cesiumAssetCached.mesh && cesiumAssetCached.skeleton;
         foxAssetReady = foxAssetCached.mesh && foxAssetCached.skeleton;
         if (cesiumAssetCached.PrimaryBaseColor()) {

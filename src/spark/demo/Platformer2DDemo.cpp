@@ -755,10 +755,11 @@ void Platformer2DDemo::Load(Spark::GameWorld& w, Spark::IEngineContext& context)
     enemySquad.Load(w, enemyAtlasTex, enemyIdleUv, enemyAttackUv);
     for (std::size_t ei = 0; ei < enemySquad.Enemies().GetSize(); ++ei) {
         Spark::Platformer2D::EnemySquad::Enemy& enemy = enemySquad.Enemies()[ei];
-        if (enemy.go == nullptr) {
+        Spark::GameObject* enemyGo = enemy.TryResolve(w);
+        if (enemyGo == nullptr) {
             continue;
         }
-        if (Spark::HealthComponent* hp = enemy.go->GetComponent<Spark::HealthComponent>()) {
+        if (Spark::HealthComponent* hp = enemyGo->GetComponent<Spark::HealthComponent>()) {
             hp->SetOnDeath([this](Spark::GameObject& self, Spark::GameObject* /*killer*/) {
                 enemySquad.OnEnemyDied(self, explosions);
                 if (playerObject != nullptr && sfxExplosion.Get() != nullptr) {

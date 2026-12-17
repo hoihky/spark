@@ -14,9 +14,10 @@
 namespace Spark {
 
 void FpsPlayerPawn::SpawnPersistent(GameWorld& world) noexcept {
-    object = world.Entities().Create();
+    GameObject* object = world.Entities().Create();
     object->GetName() = Utf8String("FpsPlayer");
     object->SetSceneInstanceId(kInvalidSceneInstanceId);
+    handle = object->GetHandle();
     transform = object->AddComponent<TransformComponent>();
     transform->SetTranslation({0.0F, 1.0F, -6.0F});
     controller = object->AddComponent<CharacterController3DComponent>(0.38F, Vector3{0.0F, 0.92F, 0.0F});
@@ -42,13 +43,17 @@ void FpsPlayerPawn::SpawnPersistent(GameWorld& world) noexcept {
 }
 
 void FpsPlayerPawn::Destroy(GameWorld& world) noexcept {
-    if (object != nullptr) {
+    if (GameObject* object = TryResolve(world)) {
         world.DestroyGameObject(object);
     }
-    object = nullptr;
+    handle = EntityHandle::Null();
     transform = nullptr;
     controller = nullptr;
     weapon = nullptr;
+}
+
+GameObject* FpsPlayerPawn::TryResolve(GameWorld& world) const noexcept {
+    return world.TryResolve(handle);
 }
 
 void FpsPlayerPawn::Teleport(const Vector3& feetPosition, const Quaternion& rotation) noexcept {

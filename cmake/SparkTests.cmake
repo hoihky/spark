@@ -56,6 +56,7 @@ function(spark_add_physics_tests)
             tests/scene/GameObjectEcsApiTest.cpp
             tests/scene/GameWorldEcsApiP1Test.cpp
             tests/scene/AssetLifetimeApiTest.cpp
+            tests/scene/StabilityApiTest.cpp
             tests/scene/PlatformerLevelSceneRoundTripTest.cpp
             tests/scene/TilemapGameplayPlacementTest.cpp
             tests/scene/TileGameplayPropertiesTest.cpp

@@ -47,7 +47,7 @@ void EnemySquad::Load(
         ego->AddComponent<Spark::HealthComponent>(1.0F);
         enemies[static_cast<std::size_t>(ei)] = {
                 true,
-                ego,
+                ego->GetHandle(),
                 etr,
                 espr,
                 pMin,
@@ -96,7 +96,7 @@ Spark::GameObject* EnemySquad::SpawnAt(
     ego->AddComponent<Spark::HealthComponent>(1.0F);
     enemies[ei] = {
             true,
-            ego,
+            ego->GetHandle(),
             etr,
             espr,
             patrolMinX,
@@ -112,8 +112,8 @@ Spark::GameObject* EnemySquad::SpawnAt(
 void EnemySquad::Unload(Spark::GameWorld& world) noexcept
 {
     for (std::size_t ei = 0; ei < enemies.GetSize(); ++ei) {
-        if (enemies[ei].go != nullptr) {
-            world.DestroyGameObject(enemies[ei].go);
+        if (Spark::GameObject* go = enemies[ei].TryResolve(world)) {
+            world.DestroyGameObject(go);
         }
     }
     enemies.Clear();
@@ -136,12 +136,13 @@ bool EnemySquad::TrySpawnEnemyBullet(
     float dirX = 0.0F;
     float dirY = 0.0F;
     CombatMath::NormalizeOrDefault(dx, dy, enemy.patrolDir, 0.0F, dirX, dirY);
+    Spark::GameObject* owner = enemy.tr != nullptr ? enemy.tr->GetOwner() : nullptr;
     const bool spawned = enemyBullets.TrySpawn(
             epos.x + dirX * (Config::kEnemyHalfW * 0.95F),
             epos.y + dirY * (Config::kEnemyHalfW * 0.35F) + Config::kEnemyHalfH * 0.08F,
             dirX,
             dirY,
-            enemy.go,
+            owner,
             profile);
     if (spawned) {
         enemy.attackFlashTimer = 0.24F;
@@ -209,16 +210,17 @@ void EnemySquad::Tick(
 }
 
 void EnemySquad::OnEnemyDied(Spark::GameObject& enemy, ExplosionFx& explosions) noexcept {
+    const Spark::EntityHandle deadHandle = enemy.GetHandle();
     for (std::size_t ei = 0; ei < enemies.GetSize(); ++ei) {
         Enemy& slot = enemies[ei];
-        if (!slot.alive || slot.go != &enemy) {
+        if (!slot.alive || slot.handle != deadHandle) {
             continue;
         }
         const Spark::Vector3 epos = slot.tr != nullptr ? slot.tr->GetLocalTransform().translation : Spark::Vector3::Zero;
         explosions.SpawnMeleeDefeat(epos.x, epos.y);
         slot.alive = false;
         enemy.GetWorld().DestroyGameObjectAtEndOfFrame(&enemy);
-        slot.go = nullptr;
+        slot.handle = Spark::EntityHandle::Null();
         slot.tr = nullptr;
         slot.spr = nullptr;
         ++defeatedCount;

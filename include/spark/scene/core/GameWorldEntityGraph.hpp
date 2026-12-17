@@ -16,10 +16,15 @@ class GameWorld;
 /**
  * Entity storage, hierarchy, deferred destroy, and query iteration (single responsibility).
  * <c>GameWorld</c> delegates here; <c>GameObject</c> lifetime is tied to the owning world.
+ * After <c>MarkDestroyed</c> (world teardown), resolve/create assert in debug and no-op.
  */
 class GameWorldEntityGraph {
 public:
     explicit GameWorldEntityGraph(GameWorld& owner) noexcept : ownerWorld(owner) {}
+
+    /** Called from <c>GameWorld</c> teardown after entities are cleared. */
+    void MarkDestroyed() noexcept { destroyed = true; }
+    [[nodiscard]] bool IsDestroyed() const noexcept { return destroyed; }
 
     [[nodiscard]] GameObject* Create();
 
@@ -172,6 +177,7 @@ private:
     int deferDestroyDepth = 0;
     EntityId nextObjectId = 1;
     EntityGeneration nextGeneration = 1;
+    bool destroyed = false;
 };
 
 }  // namespace Spark

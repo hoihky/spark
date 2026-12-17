@@ -39,6 +39,28 @@ struct SceneApplyContext {
     void* deferredUserData = nullptr;
     /** Entity id → object map for the scene currently being applied (joints, references). */
     const HashMap<std::uint64_t, GameObject*>* entityLookup = nullptr;
+    /**
+     * Optional sink for the first apply/restore failure message.
+     * <c>SceneDeserializer::Apply</c> writes here on fail-closed rollback.
+     */
+    Utf8String* outError = nullptr;
+
+    void ReportError(const char* message) const {
+        if (outError == nullptr || message == nullptr || message[0] == '\0') {
+            return;
+        }
+        if (!outError->IsEmpty()) {
+            return;
+        }
+        *outError = Utf8String(message);
+    }
+
+    void ReportError(const Utf8String& message) const {
+        if (outError == nullptr || message.IsEmpty() || !outError->IsEmpty()) {
+            return;
+        }
+        *outError = message;
+    }
 };
 
 /**

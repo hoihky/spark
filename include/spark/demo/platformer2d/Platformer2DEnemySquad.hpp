@@ -8,6 +8,7 @@
 #include "spark/ecs/components/rendering/SpriteComponent.hpp"
 #include "spark/math/Vector4.hpp"
 #include "spark/core/SharedPtr.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/GameWorld.hpp"
 #include "spark/scene/texture/Texture2D.hpp"
 
@@ -20,7 +21,8 @@ class EnemySquad final {
 public:
     struct Enemy {
         bool alive = false;
-        Spark::GameObject* go = nullptr;
+        /** Prefer resolving via world; do not keep raw pointers across deferred destroy. */
+        Spark::EntityHandle handle{};
         Spark::TransformComponent* tr = nullptr;
         Spark::SpriteComponent* spr = nullptr;
         float patrolMinX = 0.0F;
@@ -30,6 +32,10 @@ public:
         float attackFlashTimer = 0.0F;
         float bobPhase = 0.0F;
         float baseY = 0.0F;
+
+        [[nodiscard]] Spark::GameObject* TryResolve(Spark::GameWorld& world) const noexcept {
+            return world.TryResolve(handle);
+        }
     };
 
     void Load(

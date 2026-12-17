@@ -3,9 +3,15 @@
 #include "spark/ecs/GameObject.hpp"
 #include "spark/scene/core/GameWorld.hpp"
 
+#include <cassert>
+
 namespace Spark {
 
 GameObject* GameWorldEntityGraph::Create() {
+    if (destroyed) {
+        assert(false && "GameWorldEntityGraph::Create after GameWorld destroy");
+        return nullptr;
+    }
     const EntityId oid = nextObjectId++;
     EntityGeneration generation = nextGeneration++;
     if (nextGeneration == kInvalidEntityGeneration) {
@@ -177,6 +183,10 @@ GameObject* GameWorldEntityGraph::FindById(const std::uint64_t id) const noexcep
 }
 
 GameObject* GameWorldEntityGraph::TryResolve(const EntityHandle handle) const noexcept {
+    if (destroyed) {
+        assert(false && "EntityHandle resolved after GameWorld destroy");
+        return nullptr;
+    }
     if (handle.IsNull()) {
         return nullptr;
     }

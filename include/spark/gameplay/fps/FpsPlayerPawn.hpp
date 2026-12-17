@@ -3,6 +3,7 @@
 #include "spark/gameplay/fps/FpsPlayerLocomotion.hpp"
 #include "spark/math/Quaternion.hpp"
 #include "spark/math/Vector3.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
 
 namespace Spark {
 
@@ -20,8 +21,10 @@ public:
 
     void Teleport(const Vector3& feetPosition, const Quaternion& rotation) noexcept;
 
-    [[nodiscard]] GameObject* GetObject() noexcept { return object; }
-    [[nodiscard]] const GameObject* GetObject() const noexcept { return object; }
+    /** Resolves the live object; prefer this over caching a raw pointer across frames. */
+    [[nodiscard]] GameObject* TryResolve(GameWorld& world) const noexcept;
+    [[nodiscard]] EntityHandle GetHandle() const noexcept { return handle; }
+
     [[nodiscard]] FpsPlayerLocomotion& GetLocomotion() noexcept { return locomotion; }
     [[nodiscard]] const FpsPlayerLocomotion& GetLocomotion() const noexcept { return locomotion; }
 
@@ -29,7 +32,7 @@ public:
     [[nodiscard]] const HitscanWeapon3DComponent* GetWeapon() const noexcept { return weapon; }
 
 private:
-    GameObject* object = nullptr;
+    EntityHandle handle{};
     TransformComponent* transform = nullptr;
     CharacterController3DComponent* controller = nullptr;
     HitscanWeapon3DComponent* weapon = nullptr;

@@ -39,6 +39,10 @@ SharedPtr<Mesh> WorldAssets::LoadMesh(const char* path) {
     return Cache().LoadMesh(path);
 }
 
+AssetLoadOutcome<SharedPtr<Mesh>> WorldAssets::TryLoadMesh(const char* path) {
+    return Cache().TryLoadMesh(path);
+}
+
 GltfAsset WorldAssets::LoadGltf(const char* path) {
     return Cache().LoadGltf(path);
 }
@@ -136,7 +140,11 @@ AssetLoadState WorldAssets::GetLoadState(const char* path, AssetLoadJobKind kind
 }
 
 Utf8String WorldAssets::GetLoadError(const char* path, AssetLoadJobKind kind) const {
-    return Loader().GetLoadError(path, kind);
+    Utf8String asyncError = Loader().GetLoadError(path, kind);
+    if (!asyncError.IsEmpty()) {
+        return asyncError;
+    }
+    return Cache().GetSyncLoadError(path);
 }
 
 void WorldAssets::RegisterGltf(const GltfAsset& asset, const char* cacheKey) {

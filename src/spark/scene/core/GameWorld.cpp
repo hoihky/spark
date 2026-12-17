@@ -15,6 +15,9 @@ GameWorld::~GameWorld() {
     presentation.Shutdown(*this);
     assetStore.Shutdown();
     entityGraph.DestroyAllRootObjectsImmediate();
+    entityGraph.MarkDestroyed();
+    // Make outstanding AssetHandles inert before the cache member destructor runs.
+    assetStore.Cache().ExpireLifetime();
 }
 
 void GameWorld::UpdateGameObjects(const FrameTiming& timing, IEngineContext& context) {

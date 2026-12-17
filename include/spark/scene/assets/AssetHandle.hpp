@@ -1,18 +1,23 @@
 #pragma once
 
+#include "spark/core/SharedPtr.hpp"
 #include "spark/core/Utf8String.hpp"
 #include "spark/scene/assets/CachedAssetKind.hpp"
 
 namespace Spark {
 
 class GameWorldAssetCache;
+struct AssetCacheLifetimeToken;
 
 /**
  * RAII retain for one cache entry (path / key + kind).
  * Copying bumps the cache retain count; destruction / Reset releases.
  * Does not keep a <c>SharedPtr</c> to the payload — resolve through the cache while retained.
  *
- * Handles must not outlive the owning <c>GameWorld</c> / asset cache.
+ * Ownership: handles must not outlive the owning <c>GameWorld</c> / asset cache. After the
+ * cache is destroyed (or <c>ExpireLifetime</c>), the handle becomes inert: <c>IsValid</c> is
+ * false and release is a no-op (debug builds assert if retain/release is attempted against
+ * a dead cache pointer without an expired lifetime token).
  */
 class AssetHandle {
 public:
@@ -41,20 +46,25 @@ public:
 
     void Reset() noexcept;
 
-    [[nodiscard]] bool IsValid() const noexcept { return cache != nullptr && !key.IsEmpty() && held; }
+    [[nodiscard]] bool IsValid() const noexcept;
     [[nodiscard]] explicit operator bool() const noexcept { return IsValid(); }
 
     [[nodiscard]] CachedAssetKind GetKind() const noexcept { return kind; }
     [[nodiscard]] const Utf8String& GetKey() const noexcept { return key; }
-    [[nodiscard]] GameWorldAssetCache* GetCache() const noexcept { return cache; }
+    [[nodiscard]] GameWorldAssetCache* GetCache() const noexcept;
 
 private:
-    AssetHandle(GameWorldAssetCache& cacheIn, CachedAssetKind kindIn, Utf8String keyIn, bool alreadyRetained);
+    AssetHandle(
+            GameWorldAssetCache& cacheIn,
+            CachedAssetKind kindIn,
+            Utf8String keyIn,
+            bool alreadyRetained);
 
     void Retain() noexcept;
     void ReleaseHeld() noexcept;
 
     GameWorldAssetCache* cache = nullptr;
+    WeakPtr<AssetCacheLifetimeToken> lifetime{};
     CachedAssetKind kind = CachedAssetKind::Mesh;
     Utf8String key{};
     bool held = false;

@@ -22,7 +22,12 @@ struct GltfSceneDocument;
 class MaterialAsset;
 struct SkinnedGltfAsset;
 
-/** Asset cache + async I/O surface for one world. */
+/**
+ * Asset cache + async I/O surface for one world.
+ * Main-thread only: sync loads, retain/release, Pump, and RequestLoad enrollment.
+ * Prefer <c>TryLoad*</c> when you need failure reasons; <c>GetLoadError</c> covers both
+ * sync and async failures for a path.
+ */
 class WorldAssets final : public WorldView {
 public:
     using WorldView::WorldView;
@@ -38,6 +43,7 @@ public:
     [[nodiscard]] std::size_t OutstandingLoadCount() const noexcept;
 
     [[nodiscard]] SharedPtr<Mesh> LoadMesh(const char* path);
+    [[nodiscard]] AssetLoadOutcome<SharedPtr<Mesh>> TryLoadMesh(const char* path);
     [[nodiscard]] GltfAsset LoadGltf(const char* path);
     [[nodiscard]] AssetLoadOutcome<GltfAsset> TryLoadGltf(const char* path);
     [[nodiscard]] GltfSceneDocument LoadGltfScene(const char* path);
@@ -69,6 +75,10 @@ public:
     [[nodiscard]] bool IsSkinnedGltfReady(const char* path) const;
     [[nodiscard]] bool IsMaterialReady(const char* path) const;
     [[nodiscard]] AssetLoadState GetLoadState(const char* path, AssetLoadJobKind kind) const;
+    /**
+     * Async loader error first; if empty, last synchronous <c>TryLoad*</c> failure for
+     * <c>path</c> (same path string used at load time).
+     */
     [[nodiscard]] Utf8String GetLoadError(const char* path, AssetLoadJobKind kind) const;
 
     void RegisterGltf(const GltfAsset& asset, const char* cacheKey);

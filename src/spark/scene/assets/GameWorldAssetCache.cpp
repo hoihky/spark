@@ -22,6 +22,40 @@
 
 namespace Spark {
 
+GameWorldAssetCache::GameWorldAssetCache() : lifetimeToken(MakeShared<AssetCacheLifetimeToken>()) {}
+
+GameWorldAssetCache::~GameWorldAssetCache() {
+    ExpireLifetime();
+}
+
+void GameWorldAssetCache::ExpireLifetime() noexcept {
+    lifetimeToken.Reset();
+}
+
+void GameWorldAssetCache::RecordSyncLoadError(const char* path, const Utf8String& message) {
+    if (path == nullptr || path[0] == '\0') {
+        return;
+    }
+    syncLoadErrors.Add(Utf8String(path), message);
+}
+
+void GameWorldAssetCache::ClearSyncLoadError(const char* path) {
+    if (path == nullptr || path[0] == '\0') {
+        return;
+    }
+    syncLoadErrors.Remove(Utf8String(path));
+}
+
+Utf8String GameWorldAssetCache::GetSyncLoadError(const char* path) const {
+    if (path == nullptr || path[0] == '\0') {
+        return {};
+    }
+    if (const Utf8String* err = syncLoadErrors.Find(Utf8String(path))) {
+        return *err;
+    }
+    return {};
+}
+
 namespace {
 
 bool IsRegularFile(const char* path) noexcept {
@@ -133,23 +167,53 @@ void GameWorldAssetCache::RegisterGltfMaterialsInLibrary(
 }
 
 SharedPtr<Mesh> GameWorldAssetCache::LoadMesh(const char* path) {
+    return TryLoadMesh(path).value;
+}
+
+AssetLoadOutcome<SharedPtr<Mesh>> GameWorldAssetCache::TryLoadMesh(const char* path) {
+    AssetLoadOutcome<SharedPtr<Mesh>> outcome{};
+    if (path != nullptr) {
+        outcome.path = Utf8String(path);
+    }
     if (path == nullptr || path[0] == '\0') {
-        return SharedPtr<Mesh>();
+        outcome.errorMessage = Utf8String("Empty mesh path");
+        return outcome;
     }
     if (IsGltfPath(path)) {
-        return LoadGltf(path).mesh;
+        const AssetLoadOutcome<GltfAsset> gltf = TryLoadGltf(path);
+        outcome.ok = gltf.ok && static_cast<bool>(gltf.value.mesh);
+        outcome.errorMessage = gltf.errorMessage;
+        outcome.value = gltf.value.mesh;
+        if (outcome.ok) {
+            ClearSyncLoadError(path);
+        } else if (outcome.errorMessage.IsEmpty()) {
+            outcome.errorMessage = Utf8String("glTF mesh load returned empty mesh: ");
+            outcome.errorMessage.AppendUtf8(path);
+            RecordSyncLoadError(path, outcome.errorMessage);
+        }
+        return outcome;
     }
     const Utf8String key(path);
     if (const SharedPtr<Mesh>* cached = meshCache.Find(key)) {
-        return *cached;
+        ClearSyncLoadError(path);
+        outcome.ok = true;
+        outcome.value = *cached;
+        return outcome;
     }
     auto mesh = MakeShared<Mesh>(Utf8String(path));
     if (!Mesh::TryLoadFromObj(path, *mesh)) {
-        return SharedPtr<Mesh>();
+        outcome.errorMessage = Utf8String("Failed to load OBJ mesh: ");
+        outcome.errorMessage.AppendUtf8(path);
+        RecordSyncLoadError(path, outcome.errorMessage);
+        std::fprintf(stderr, "Spark: LoadMesh failed: %s\n", outcome.errorMessage.CStr());
+        return outcome;
     }
     meshCache.Add(key, mesh);
     EnsureInitialRetainCount(CachedAssetKind::Mesh, key);
-    return mesh;
+    ClearSyncLoadError(path);
+    outcome.ok = true;
+    outcome.value = mesh;
+    return outcome;
 }
 
 GltfAsset GameWorldAssetCache::LoadGltf(const char* path) {
@@ -167,6 +231,7 @@ AssetLoadOutcome<GltfAsset> GameWorldAssetCache::TryLoadGltf(const char* path) {
     }
     const Utf8String key(path);
     if (const GltfAsset* cached = gltfCache.Find(key)) {
+        ClearSyncLoadError(path);
         outcome.ok = true;
         outcome.value = *cached;
         return outcome;
@@ -175,11 +240,13 @@ AssetLoadOutcome<GltfAsset> GameWorldAssetCache::TryLoadGltf(const char* path) {
     if (probe.parseOk && probe.kind == GltfContentKind::Skinned) {
         outcome.errorMessage = Utf8String(
                 "glTF contains skinned mesh; use LoadSkinnedGltf or GltfAssetBinder::BindFromPath");
+        RecordSyncLoadError(path, outcome.errorMessage);
         return outcome;
     }
     GltfRigidLoadResult loaded{};
     if (!GltfRigidLoader{}.LoadFromFile(path, loaded) || !loaded.mesh) {
         outcome.errorMessage = loaded.errorMessage.IsEmpty() ? Utf8String("Failed to load glTF mesh") : loaded.errorMessage;
+        RecordSyncLoadError(path, outcome.errorMessage);
         std::fprintf(stderr, "Spark: LoadGltf failed: %s\n", outcome.errorMessage.CStr());
         return outcome;
     }
@@ -199,6 +266,7 @@ AssetLoadOutcome<GltfAsset> GameWorldAssetCache::TryLoadGltf(const char* path) {
             asset.materials.IsEmpty() ? nullptr : &asset.materials[0]);
     gltfCache.Add(key, asset);
     EnsureInitialRetainCount(CachedAssetKind::Gltf, key);
+    ClearSyncLoadError(path);
     outcome.ok = true;
     outcome.value = asset;
     return outcome;
@@ -231,6 +299,7 @@ AssetLoadOutcome<GltfSceneDocument> GameWorldAssetCache::TryLoadGltfScene(const 
     }
     const Utf8String key(path);
     if (const GltfSceneDocument* cached = gltfSceneCache.Find(key)) {
+        ClearSyncLoadError(path);
         outcome.ok = true;
         outcome.value = *cached;
         return outcome;
@@ -238,6 +307,7 @@ AssetLoadOutcome<GltfSceneDocument> GameWorldAssetCache::TryLoadGltfScene(const 
     AssetLoadOutcome<GltfSceneDocument> loaded = GltfSceneLoader::TryLoadFromFile(path);
     if (!loaded.ok) {
         outcome.errorMessage = loaded.errorMessage.IsEmpty() ? Utf8String("Failed to load glTF scene") : loaded.errorMessage;
+        RecordSyncLoadError(path, outcome.errorMessage);
         std::fprintf(stderr, "Spark: LoadGltfScene failed: %s\n", outcome.errorMessage.CStr());
         return outcome;
     }
@@ -251,6 +321,7 @@ AssetLoadOutcome<GltfSceneDocument> GameWorldAssetCache::TryLoadGltfScene(const 
     RegisterGltfMaterialsInLibrary(libraryKey.CStr(), document.materials, nullptr);
     gltfSceneCache.Add(key, document);
     EnsureInitialRetainCount(CachedAssetKind::GltfScene, key);
+    ClearSyncLoadError(path);
     outcome.ok = true;
     outcome.value = document;
     return outcome;
@@ -282,6 +353,7 @@ AssetLoadOutcome<SkinnedGltfAsset> GameWorldAssetCache::TryLoadSkinnedGltf(const
     }
     const Utf8String key(path);
     if (const SkinnedGltfAsset* cached = skinnedGltfCache.Find(key)) {
+        ClearSyncLoadError(path);
         outcome.ok = true;
         outcome.value = *cached;
         return outcome;
@@ -308,6 +380,7 @@ AssetLoadOutcome<SkinnedGltfAsset> GameWorldAssetCache::TryLoadSkinnedGltf(const
                 &materialVariantNames,
                 &loadError)) {
         outcome.errorMessage = loadError.IsEmpty() ? Utf8String("Failed to load skinned glTF") : loadError;
+        RecordSyncLoadError(path, outcome.errorMessage);
         std::fprintf(stderr, "Spark: LoadSkinnedGltf failed: %s\n", outcome.errorMessage.CStr());
         return outcome;
     }
@@ -330,6 +403,7 @@ AssetLoadOutcome<SkinnedGltfAsset> GameWorldAssetCache::TryLoadSkinnedGltf(const
             path, asset.materials, asset.materials.IsEmpty() ? nullptr : &asset.materials[0]);
     skinnedGltfCache.Add(key, asset);
     EnsureInitialRetainCount(CachedAssetKind::SkinnedGltf, key);
+    ClearSyncLoadError(path);
     outcome.ok = true;
     outcome.value = asset;
     return outcome;
@@ -363,10 +437,12 @@ AssetLoadOutcome<SharedPtr<Texture2D>> GameWorldAssetCache::TryLoadTexture(const
     if (!IsRegularFile(path)) {
         outcome.errorMessage = Utf8String("Texture path is not a regular file: ");
         outcome.errorMessage.AppendUtf8(path);
+        RecordSyncLoadError(path, outcome.errorMessage);
         return outcome;
     }
     const Utf8String key(path);
     if (const SharedPtr<Texture2D>* cached = textureCache.Find(key)) {
+        ClearSyncLoadError(path);
         outcome.ok = true;
         outcome.value = *cached;
         return outcome;
@@ -375,11 +451,13 @@ AssetLoadOutcome<SharedPtr<Texture2D>> GameWorldAssetCache::TryLoadTexture(const
     if (!Texture2D::TryLoadFromFile(path, *tex)) {
         outcome.errorMessage = Utf8String("Failed to decode texture: ");
         outcome.errorMessage.AppendUtf8(path);
+        RecordSyncLoadError(path, outcome.errorMessage);
         std::fprintf(stderr, "Spark: LoadTexture failed: %s\n", outcome.errorMessage.CStr());
         return outcome;
     }
     textureCache.Add(key, tex);
     EnsureInitialRetainCount(CachedAssetKind::Texture, key);
+    ClearSyncLoadError(path);
     outcome.ok = true;
     outcome.value = tex;
     return outcome;
@@ -574,6 +652,7 @@ AssetLoadOutcome<MaterialAsset> GameWorldAssetCache::TryLoadMaterial(const char*
     }
     const Utf8String key(path);
     if (const MaterialAsset* cached = materialCache.Find(key)) {
+        ClearSyncLoadError(path);
         outcome.ok = true;
         outcome.value = *cached;
         return outcome;
@@ -582,9 +661,13 @@ AssetLoadOutcome<MaterialAsset> GameWorldAssetCache::TryLoadMaterial(const char*
     if (outcome.ok) {
         materialCache.Add(key, outcome.value);
         EnsureInitialRetainCount(CachedAssetKind::Material, key);
-    } else if (outcome.errorMessage.IsEmpty()) {
-        outcome.errorMessage = Utf8String("Failed to load material asset");
-        std::fprintf(stderr, "Spark: LoadMaterial failed: %s\n", path);
+        ClearSyncLoadError(path);
+    } else {
+        if (outcome.errorMessage.IsEmpty()) {
+            outcome.errorMessage = Utf8String("Failed to load material asset");
+            std::fprintf(stderr, "Spark: LoadMaterial failed: %s\n", path);
+        }
+        RecordSyncLoadError(path, outcome.errorMessage);
     }
     return outcome;
 }
@@ -620,6 +703,7 @@ AssetLoadOutcome<VfxAsset> GameWorldAssetCache::TryLoadVfx(const char* path) {
     }
     const Utf8String key(path);
     if (const VfxAsset* cached = vfxCache.Find(key)) {
+        ClearSyncLoadError(path);
         outcome.ok = true;
         outcome.value = *cached;
         return outcome;
@@ -627,9 +711,13 @@ AssetLoadOutcome<VfxAsset> GameWorldAssetCache::TryLoadVfx(const char* path) {
     outcome = VfxAssetLoader::TryLoadFromFile(path, *this);
     if (outcome.ok) {
         vfxCache.Add(key, outcome.value);
-    } else if (outcome.errorMessage.IsEmpty()) {
-        outcome.errorMessage = Utf8String("Failed to load VFX asset");
-        std::fprintf(stderr, "Spark: LoadVfx failed: %s\n", path);
+        ClearSyncLoadError(path);
+    } else {
+        if (outcome.errorMessage.IsEmpty()) {
+            outcome.errorMessage = Utf8String("Failed to load VFX asset");
+            std::fprintf(stderr, "Spark: LoadVfx failed: %s\n", path);
+        }
+        RecordSyncLoadError(path, outcome.errorMessage);
     }
     return outcome;
 }

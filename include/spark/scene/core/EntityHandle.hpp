@@ -18,6 +18,10 @@ inline constexpr EntityGeneration kInvalidEntityGeneration = 0;
  * Resolve through <c>GameWorld::TryResolve</c> / <c>WorldEntities::TryResolve</c>. After destroy,
  * resolution returns nullptr. The generation stamp rejects a stale handle if the same
  * <c>EntityId</c> is ever reused for a new object.
+ *
+ * Ownership: do not resolve handles after the owning <c>GameWorld</c> is destroyed. Prefer
+ * storing <c>EntityHandle</c> across frames instead of raw <c>GameObject*</c> when deferred
+ * destroy or level unload may invalidate the pointer.
  */
 class EntityHandle {
 public:
