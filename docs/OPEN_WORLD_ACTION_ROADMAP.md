@@ -49,7 +49,7 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 
 | ID | Feature | Priority | Notes |
 |----|---------|----------|--------|
-| A1 | **World partitioning contract** — region/cell/layer IDs, coordinate spaces, streaming roots | P0 | Data-driven region descriptors: bounds, dependencies, preload hints |
+| A1 | ~~**World partitioning contract**~~ → **Done** — `WorldRegionId`, `WorldRegionDescriptor` (bounds, deps, preload, asset manifest) | P0 | Scene/entity streaming roots still separate from asset manifests |
 | A2 | **Frame & memory budgets** — caps on draws, skinned draws, particles, UI verts, physics substeps | P0 | Enforce in submit + sim paths |
 | A3 | **Memory pools** for streaming assets (textures, meshes, nav data) | P1 | Reduces fragmentation and spikes |
 | A4 | ~~**Determinism hooks**~~ → **Done** — stable `EntityId` ordering, fixed-step modes, `SimulationRng`, physics contract docs | P0 | QA/replay; prerequisite if you ever add netcode |
@@ -68,8 +68,8 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 | ID | Feature | Priority | Notes |
 |----|---------|----------|--------|
 | B1 | **Async resource system** — background queue, priorities (near player vs horizon) | P0 | |
-| B2 | ~~**Cancellation** / ref-counting~~ → **Done** (`CancelLoad`, `AssetHandle` / retain) | P1 | Region streamer still open |
-| B3 | **Region lifecycle** — `LoadRegion` / `UnloadRegion`, explicit GPU+CPU teardown | P0 | |
+| B2 | ~~**Cancellation** / ref-counting~~ → **Done** (`CancelLoad`, `AssetHandle` / retain) | P1 | Used by `RegionAssetStreamer` unload |
+| B3 | ~~**Region lifecycle**~~ → **Done** — `IAssetStreamer` / `RegionAssetStreamer::LoadRegion` / `UnloadRegion` (cancel + `AssetHandle` release → CPU cache eviction) | P0 | Explicit Vulkan destroy-on-evict policy still engine-side; pins drop SharedPtr payloads when unretained |
 | B4 | **Staged region load** — collision/low-res first, visuals after | P1 | Reduces hitches |
 | B5 | **Region overlay state** — destroyed props, doors, dropped loot | P0 | Serialize per chunk |
 | B6 | **Designer vs player state** conflict rules | P1 | Patches, versioning |

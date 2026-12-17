@@ -92,6 +92,36 @@ void OnUpdate(const FrameTiming& timing, IEngineContext& ctx) override {
 
 Always **pump** on the main thread while loads are in flight (`ThreeDDemo`, `CharacterCameraDemo`, **#21**).
 
+## Concept: region streaming (OPEN_WORLD A1 / B3)
+
+`IAssetStreamer` / `RegionAssetStreamer` load and unload **asset manifests per world region** on top of `AssetHandle` (no second cache).
+
+```cpp
+#include "spark/scene/assets/streaming/RegionAssetStreamer.hpp"
+
+RegionAssetStreamer streamer{world};
+
+WorldRegionDescriptor hub{};
+hub.id = 1;
+hub.name = Utf8String("hub");
+hub.bounds = AxisAlignedBox::FromMinMax({-64, -8, -64}, {64, 32, 64});
+RegionAssetEntry entry{};
+entry.path = Utf8String("assets/models/HubProp.glb");
+entry.kind = CachedAssetKind::Gltf;
+entry.priority = AssetLoadPriority::High;
+hub.assets.PushBack(MoveTemp(entry));
+
+streamer.RegisterRegion(hub);
+streamer.LoadRegion(1);
+while (!streamer.IsRegionReady(1) && streamer.GetRegionState(1) != RegionStreamingState::Failed) {
+    streamer.Pump();  // also pumps WorldAssets
+}
+// ... gameplay ...
+streamer.UnloadRegion(1);  // CancelLoad for in-flight jobs + AssetHandle::Reset (CPU eviction when retain hits 0)
+```
+
+Descriptors also support `dependsOn` (must be Ready first) and `preloadHints` (start loading neighbor regions). Bounds queries: `RegionContainsPoint` / `CollectRegionsContaining`.
+
 ### C\#
 
 ```csharp

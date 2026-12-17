@@ -133,7 +133,7 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **No unload** | ~~cache forever~~ → **`AssetHandle`**, `AcquireMesh` / `ReleaseMesh` (+ texture/material/glTF), retain/evict | — |
 | **glTF surface** | Rigid + skinned mesh paths | Morph targets, multiple UV sets, animation events, sparse accessors |
 | **Material import** | Textures via separate `MaterialComponent` setup | `LoadGltfMaterial` or auto-apply from glTF to `MaterialComponent` |
-| **Streaming hooks** | None | `IAssetStreamer` interface for region-based load/unload |
+| **Streaming hooks** | ~~None~~ → **`IAssetStreamer` / `RegionAssetStreamer`** (`LoadRegion` / `UnloadRegion` on `AssetHandle`) | Scene-instance entity streaming + GPU-explicit eviction policy still open |
 
 ### 2.4 `Scene` query & culling API
 
@@ -333,7 +333,7 @@ Prioritized for **C++ game authors** (no editor dependency):
 | **1** | ~~Serialization handlers for lights, sprites, 3D physics, terrain~~; extend for `UiCanvas`, `Tilemap`, 2D physics, `AiAgent`, … | Save/load real gameplay scenes |
 | **2** | ~~`DirectionalLightComponent`; `Scene::RaycastPick`~~ | Less boilerplate in `OnRender` |
 | **3** | ~~Transparent draw list + sort on `SceneRenderParams`~~ | Glass, foliage, alpha meshes (opaque HDR copy + resume pass for transmission) |
-| **4** | ~~`AssetHandle` + async `RequestLoad*`~~ → **Done** (priority + cancel) | Streaming hooks / `IAssetStreamer` still open |
+| **4** | ~~`AssetHandle` + async `RequestLoad*`~~ → **Done**; ~~`IAssetStreamer` / region lifecycle~~ → **Done** (`RegionAssetStreamer`) | Staged collision-first load (B4), region overlay state (B5) |
 | **5** | `EntityId` + deferred destroy | Safer gameplay code |
 | **6** | ~~Instancing fields on submit path~~ (rigid opaque **partial**); foliage F1 done | Skinned/GPU-driven crowds, foliage LOD buckets |
 | **7** | `RenderTexture` / multi-view `SceneRenderParams` | Mirrors, split-screen, replay viewport (OPEN_WORLD D8) |
