@@ -155,7 +155,7 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Triggers** | 2D + 3D enter/stay/exit; **`LayerMask`** object-layer filter on both | — |
 | **Fixed timestep** | ~~substeps only~~ → **`PhysicsWorld3D::Step(fixedDt)`**, `PhysicsSubsystem::Step3D` / `StepAll3D`, `EnableFixedStep` + accumulator `Simulate` | — |
 | **Determinism** | ~~undocumented~~ → stable `EntityId` body/collider ordering (`stableSimulationOrdering`), **`SimulationRng`**, contract in [physics-3d-contract](programming-guide/5-physics/07-physics-3d-contract.md) (A4 / A4b / A5) | Bit-identical cross-platform floats still not claimed |
-| **Dynamic–dynamic CCD** | Swept CCD vs static colliders | Fast small dynamic vs moving dynamic (tunneling at high relative speed) |
+| **Dynamic–dynamic CCD** | ~~statics only~~ → relative-motion swept CCD vs other rigidbodies + optional character controllers (`Rigidbody3DComponent::continuousCollision`, `sweptDynamicCcdBinaryIterations`, `ccdAgainstCharacterControllers`) | Mesh/convex CCD; speculative contacts |
 | **Contact callbacks** | Restitution/friction on materials | Per-contact notify hooks (game implements spin/grip on top) |
 | **Kinematic authority** | Character controller + rigid bodies | Documented attach/release/handoff between kinematic motor and dynamic bodies |
 | **Simulation isolation** | Single global `PhysicsWorld3D` per `GameWorld` | Per-scene or paused sim domains; replay mode without advancing live world |

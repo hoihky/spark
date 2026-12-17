@@ -77,12 +77,16 @@ zone.get_or_add_default_component(ComponentKind.TriggerVolume3D)
 
 ## Swept CCD
 
-Fast bullets: configure `PhysicsWorld3DSettings::sweptStaticCcdBinaryIterations` and throw with velocity — showcase demo.
+Static + **relative-motion dynamic–dynamic** CCD (OPEN_WORLD E5). Fast bullets: raise `sweptStaticCcdBinaryIterations` / `sweptDynamicCcdBinaryIterations`, keep `Rigidbody3DComponent::continuousCollision` on, and optionally leave `ccdAgainstCharacterControllers` enabled so shots stop against movers.
 
 ### C++
 
 ```cpp
-physics.GetWorld3D().GetSettings().substeps = 2;
+auto& settings = physics.GetWorld3D().GetSettings();
+settings.substeps = 2;
+settings.sweptDynamicCcdBinaryIterations = 8;
+settings.ccdAgainstCharacterControllers = true;
+ballRb->SetContinuousCollision(true);
 ```
 
 ### C\#

@@ -1,12 +1,17 @@
 #include "spark/physics/3d/simulation/RigidbodyIntegrator3D.hpp"
 
 #include "spark/ecs/components/core/TransformComponent.hpp"
+#include "spark/ecs/GameObject.hpp"
 #include "spark/math/Quaternion.hpp"
 #include "spark/math/Vector3.hpp"
 #include "spark/physics/3d/colliders/Collider3D.hpp"
 #include "spark/physics/3d/colliders/DynamicBody3D.hpp"
+#include "spark/physics/3d/colliders/PhysicsCollider3DFilter.hpp"
+#include "spark/physics/3d/simulation/CcdObstacleCatalog3D.hpp"
 #include "spark/physics/3d/simulation/SweptCcd3D.hpp"
 #include "spark/physics/3d/SpatialHashGrid3D.hpp"
+#include "spark/physics/core/ColliderFilter.hpp"
+#include "spark/scene/core/GameWorld.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -61,13 +66,23 @@ void IntegrateLocalOrientation(TransformComponent& tr, const Vector3& w, const f
 }  // namespace
 
 void RigidbodyIntegrator3D::IntegrateSubstep(
+        GameWorld& world,
         Array<DynamicBody3D>& bodies,
         const float substepDt,
         const PhysicsWorld3DSettings& settings,
         const Array<Collider3D>& colliders,
         SpatialHashGrid3D& broadPhase,
         Array<std::uint32_t>& queryScratch) noexcept {
-    for (std::size_t bi = 0; bi < bodies.GetSize(); ++bi) {
+    const std::size_t bodyCount = bodies.GetSize();
+    Array<Vector3> plannedDeltas;
+    Array<ColliderFilter> filters;
+    Array<Vector3> angularVelocities;
+    plannedDeltas.Resize(bodyCount);
+    filters.Resize(bodyCount);
+    angularVelocities.Resize(bodyCount);
+
+    // Phase 1: integrate velocities and freeze start-of-substep collider / filter / planned delta.
+    for (std::size_t bi = 0; bi < bodyCount; ++bi) {
         DynamicBody3D& body = bodies[bi];
         Vector3 v = body.rb->GetVelocity();
         v.y += settings.gravityY * body.rb->GetGravityScale() * substepDt;
@@ -78,33 +93,53 @@ void RigidbodyIntegrator3D::IntegrateSubstep(
         Vector3 w = body.rb->GetAngularVelocity();
         ApplyAngularDamping(w, body.rb->GetAngularDamping(), substepDt);
         body.rb->SetAngularVelocity(w);
+        angularVelocities[bi] = w;
 
         RefreshDynamicBody3D(body);
+        plannedDeltas[bi] = {v.x * substepDt, v.y * substepDt, v.z * substepDt};
+        filters[bi] = body.obj != nullptr ? PhysicsCollider3DFilter::Resolve(*body.obj) : ColliderFilter{};
+    }
+
+    CcdObstacleCatalog3D obstacleCatalog{};
+    obstacleCatalog.RebuildFromDynamicBodies(bodies, plannedDeltas, filters);
+    if (settings.ccdAgainstCharacterControllers) {
+        obstacleCatalog.AppendCharacterControllers(world, substepDt);
+    }
+
+    // Phase 2: apply CCD-clamped translations using a consistent relative-motion obstacle set.
+    for (std::size_t bi = 0; bi < bodyCount; ++bi) {
+        DynamicBody3D& body = bodies[bi];
+        const Vector3& planned = plannedDeltas[bi];
         const Vector3 track0 = body.collider.GetTrackingPoint();
-        const Vector3 track1{track0.x + v.x * substepDt, track0.y + v.y * substepDt, track0.z + v.z * substepDt};
-        float lambda = SweptCcd3D::ComputeTranslationLambdaAgainstStatics(
-                body.collider,
-                track0,
-                track1,
-                settings.sweptStaticCcdBinaryIterations,
-                colliders,
-                broadPhase,
-                queryScratch);
-        const float lambdaDynamic = SweptCcd3D::ComputeTranslationLambdaAgainstDynamics(
-                body.collider,
-                track0,
-                track1,
-                settings.sweptDynamicCcdBinaryIterations,
-                bodies,
-                bi);
-        lambda = std::min(lambda, lambdaDynamic);
+        const Vector3 track1{track0.x + planned.x, track0.y + planned.y, track0.z + planned.z};
+
+        float lambda = 1.0F;
+        if (body.rb->GetContinuousCollision()) {
+            lambda = SweptCcd3D::ComputeTranslationLambdaAgainstStatics(
+                    body.collider,
+                    track0,
+                    track1,
+                    settings.sweptStaticCcdBinaryIterations,
+                    colliders,
+                    broadPhase,
+                    queryScratch);
+            const float lambdaDynamic = SweptCcd3D::ComputeTranslationLambdaAgainstObstacles(
+                    body.collider,
+                    track0,
+                    track1,
+                    settings.sweptDynamicCcdBinaryIterations,
+                    obstacleCatalog,
+                    body.obj,
+                    filters[bi]);
+            lambda = std::min(lambda, lambdaDynamic);
+        }
+
         const Vector3 trackSafe{
                 track0.x + (track1.x - track0.x) * lambda,
                 track0.y + (track1.y - track0.y) * lambda,
                 track0.z + (track1.z - track0.z) * lambda};
         ApplyTranslationDeltaToBody(body, {trackSafe.x - track0.x, trackSafe.y - track0.y, trackSafe.z - track0.z});
-
-        IntegrateLocalOrientation(*body.tr, w, substepDt);
+        IntegrateLocalOrientation(*body.tr, angularVelocities[bi], substepDt);
     }
 }
 

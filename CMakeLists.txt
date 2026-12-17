@@ -1086,6 +1086,8 @@ set(SPARK_ENGINE_SOURCES
         src/spark/physics/3d/colliders/ColliderBakePipeline3D.cpp
         src/spark/physics/3d/colliders/ColliderBakeStrategies3D.cpp
         src/spark/physics/3d/Collision3D.cpp
+        src/spark/physics/3d/simulation/CcdObstacle3D.cpp
+        src/spark/physics/3d/simulation/CcdObstacleCatalog3D.cpp
         src/spark/physics/3d/simulation/ContactResolver3D.cpp
         src/spark/physics/3d/colliders/DynamicBody3D.cpp
         src/spark/physics/3d/colliders/DynamicCollider3D.cpp

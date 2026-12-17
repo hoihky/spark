@@ -309,6 +309,134 @@ TEST(PhysicsWorld3DTest, DynamicCcdSlowsBallAgainstMovingObstacle) {
     EXPECT_GT(ballPos.z, -2.5F);
 }
 
+TEST(PhysicsWorld3DTest, DynamicCcdClampsRelativeMotionAgainstClosingPartner) {
+    // Partner moves toward the ball; stationary-partner CCD would miss the TOI.
+    Spark::GameWorld world{};
+    AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 1.0F, 0.5F},
+            0.6F,
+            Spark::Vector3{0.0F, 0.0F, -100.0F},
+            Spark::CollisionFilter3D::DefaultCategory());
+
+    Spark::GameObject* ball = AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 1.0F, -2.0F},
+            0.2F,
+            Spark::Vector3{0.0F, 0.0F, 50.0F},
+            Spark::CollisionFilter3D::DefaultCategory());
+
+    Spark::PhysicsWorld3D sim{};
+    sim.GetSettings().gravityY = 0.0F;
+    sim.GetSettings().sweptDynamicCcdBinaryIterations = 12;
+    sim.GetSettings().sweptStaticCcdBinaryIterations = 0;
+    sim.GetSettings().resolveIterations = 0;
+    sim.GetSettings().substeps = 1;
+
+    Spark::FrameTiming timing{};
+    timing.deltaTimeSeconds = 0.02F;
+    sim.Simulate(world, timing);
+
+    const float ballZ = ball->GetComponent<Spark::TransformComponent>()->GetLocalTransform().translation.z;
+    EXPECT_LT(ballZ, -1.05F);
+    EXPECT_GT(ballZ, -1.85F);
+}
+
+TEST(PhysicsWorld3DTest, DynamicCcdRespectsLayerFilter) {
+    Spark::GameWorld world{};
+    Spark::GameObject* obstacle = AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 1.0F, 0.0F},
+            0.6F,
+            Spark::Vector3::Zero,
+            Spark::CollisionFilter3D::LayerBit(Spark::PhysicsLayers3D::Enemy));
+    obstacle->GetComponent<Spark::SphereCollider3DComponent>()->SetMaskBits(
+            Spark::CollisionFilter3D::LayerBit(Spark::PhysicsLayers3D::Enemy));
+
+    Spark::GameObject* ball = AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 1.0F, -3.0F},
+            0.2F,
+            Spark::Vector3{0.0F, 0.0F, 120.0F},
+            Spark::CollisionFilter3D::LayerBit(Spark::PhysicsLayers3D::Projectile));
+    ball->GetComponent<Spark::SphereCollider3DComponent>()->SetMaskBits(
+            Spark::CollisionFilter3D::LayerBit(Spark::PhysicsLayers3D::Environment));
+
+    Spark::PhysicsWorld3D sim{};
+    sim.GetSettings().gravityY = 0.0F;
+    sim.GetSettings().sweptDynamicCcdBinaryIterations = 10;
+    sim.GetSettings().sweptStaticCcdBinaryIterations = 0;
+    sim.GetSettings().substeps = 1;
+
+    Spark::FrameTiming timing{};
+    timing.deltaTimeSeconds = 0.02F;
+    sim.Simulate(world, timing);
+
+    const float ballZ = ball->GetComponent<Spark::TransformComponent>()->GetLocalTransform().translation.z;
+    EXPECT_GT(ballZ, -1.0F);
+}
+
+TEST(PhysicsWorld3DTest, DynamicCcdHonorsContinuousCollisionFlag) {
+    Spark::GameWorld world{};
+    AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 1.0F, 0.0F},
+            0.6F,
+            Spark::Vector3::Zero,
+            Spark::CollisionFilter3D::DefaultCategory());
+
+    Spark::GameObject* ball = AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 1.0F, -3.0F},
+            0.2F,
+            Spark::Vector3{0.0F, 0.0F, 120.0F},
+            Spark::CollisionFilter3D::DefaultCategory());
+    ball->GetComponent<Spark::Rigidbody3DComponent>()->SetContinuousCollision(false);
+
+    Spark::PhysicsWorld3D sim{};
+    sim.GetSettings().gravityY = 0.0F;
+    sim.GetSettings().sweptDynamicCcdBinaryIterations = 10;
+    sim.GetSettings().sweptStaticCcdBinaryIterations = 0;
+    sim.GetSettings().substeps = 1;
+
+    Spark::FrameTiming timing{};
+    timing.deltaTimeSeconds = 0.02F;
+    sim.Simulate(world, timing);
+
+    const float ballZ = ball->GetComponent<Spark::TransformComponent>()->GetLocalTransform().translation.z;
+    EXPECT_GT(ballZ, -1.0F);
+}
+
+TEST(PhysicsWorld3DTest, DynamicCcdSlowsBallAgainstCharacterController) {
+    Spark::GameWorld world{};
+    Spark::GameObject* player = world.CreateGameObject();
+    player->AddComponent<Spark::TransformComponent>()->SetTranslation(Spark::Vector3{0.0F, 0.0F, 0.0F});
+    auto* cc = player->AddComponent<Spark::CharacterController3DComponent>(0.5F, Spark::Vector3{0.0F, 0.5F, 0.0F});
+    cc->SetCategoryBits(Spark::CollisionFilter3D::DefaultCategory());
+    cc->SetMaskBits(Spark::CollisionFilter3D::AllLayersMask());
+
+    Spark::GameObject* ball = AddDynamicSphere(
+            world,
+            Spark::Vector3{0.0F, 0.5F, -3.0F},
+            0.2F,
+            Spark::Vector3{0.0F, 0.0F, 120.0F},
+            Spark::CollisionFilter3D::DefaultCategory());
+
+    Spark::PhysicsWorld3D sim{};
+    sim.GetSettings().gravityY = 0.0F;
+    sim.GetSettings().sweptDynamicCcdBinaryIterations = 10;
+    sim.GetSettings().sweptStaticCcdBinaryIterations = 0;
+    sim.GetSettings().ccdAgainstCharacterControllers = true;
+    sim.GetSettings().substeps = 1;
+
+    Spark::FrameTiming timing{};
+    timing.deltaTimeSeconds = 0.02F;
+    sim.Simulate(world, timing);
+
+    const float ballZ = ball->GetComponent<Spark::TransformComponent>()->GetLocalTransform().translation.z;
+    EXPECT_GT(ballZ, -2.5F);
+}
+
 TEST(PhysicsSubsystemTest, Simulate3DSyncsQueryCellSize) {
     Spark::GameWorld world{};
     Spark::PhysicsSubsystem physics{};

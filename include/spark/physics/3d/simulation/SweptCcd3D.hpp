@@ -3,13 +3,19 @@
 #include "spark/core/Array.hpp"
 #include "spark/math/Vector3.hpp"
 #include "spark/physics/3d/colliders/Collider3D.hpp"
-#include "spark/physics/3d/colliders/DynamicBody3D.hpp"
 #include "spark/physics/3d/colliders/DynamicCollider3D.hpp"
+#include "spark/physics/3d/simulation/CcdObstacleCatalog3D.hpp"
 #include "spark/physics/3d/SpatialHashGrid3D.hpp"
+#include "spark/physics/core/ColliderFilter.hpp"
 
 namespace Spark {
 
-/** Swept broad-phase CCD along a translation segment against static colliders. */
+class GameObject;
+
+/**
+ * Swept translation CCD: binary-search the largest safe lambda along a motion segment
+ * against static geometry and relative-motion dynamic obstacles (OPEN_WORLD E5).
+ */
 class SweptCcd3D {
 public:
     [[nodiscard]] static bool AnyStaticOverlapForDynamic(
@@ -27,18 +33,26 @@ public:
             SpatialHashGrid3D& broadPhase,
             Array<std::uint32_t>& scratch) noexcept;
 
-    [[nodiscard]] static bool AnyDynamicOverlapForDynamic(
-            const DynamicCollider3D& collider,
-            Array<DynamicBody3D>& bodies,
-            std::size_t selfBodyIndex) noexcept;
+    /**
+     * Relative-motion dynamic–dynamic CCD against a frozen obstacle catalog.
+     * Self is skipped by owner pointer; layer masks use <c>ColliderFilter::ShouldCollideWith</c>.
+     */
+    [[nodiscard]] static bool AnyRelativeOverlapAgainstObstacles(
+            const DynamicCollider3D& moverAtStart,
+            const Vector3& moverDelta,
+            float t,
+            const CcdObstacleCatalog3D& catalog,
+            const GameObject* selfOwner,
+            const ColliderFilter& selfFilter) noexcept;
 
-    [[nodiscard]] static float ComputeTranslationLambdaAgainstDynamics(
+    [[nodiscard]] static float ComputeTranslationLambdaAgainstObstacles(
             const DynamicCollider3D& colliderAtStart,
             const Vector3& track0,
             const Vector3& track1,
             int binaryIterations,
-            Array<DynamicBody3D>& bodies,
-            std::size_t selfBodyIndex) noexcept;
+            const CcdObstacleCatalog3D& catalog,
+            const GameObject* selfOwner,
+            const ColliderFilter& selfFilter) noexcept;
 };
 
 }  // namespace Spark

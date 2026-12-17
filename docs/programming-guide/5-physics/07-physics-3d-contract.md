@@ -122,9 +122,16 @@ def on_signal(self, owner, signal_id, payload):
 - Motor resolves against static + dynamic colliders baked that frame.
 - Not a full rigidbody — use `Rigidbody3D` for throwing props.
 
-## CCD / fast movers
+## CCD / fast movers (OPEN_WORLD E5)
 
-Increase `sweptStaticCcdBinaryIterations` and cap velocity or use substep count > 1 for thrown balls — showcase **carry/throw** scene.
+| Setting / flag | Role |
+|----------------|------|
+| `sweptStaticCcdBinaryIterations` | Binary search vs baked statics (0 = off) |
+| `sweptDynamicCcdBinaryIterations` | Relative-motion search vs other dynamics (0 = off) |
+| `ccdAgainstCharacterControllers` | Include `CharacterController3D` as kinematic CCD obstacles |
+| `Rigidbody3DComponent::continuousCollision` | Per-body opt-out (default **true**) |
+
+Each substep freezes planned translations, then clamps movers against that catalog so closing partners are not treated as stationary. Raise static/dynamic iterations and/or `substeps` for thin thrown props — showcase **carry/throw** scene.
 
 ## Layering / filtering
 

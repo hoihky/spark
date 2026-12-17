@@ -32,9 +32,15 @@ struct PhysicsWorld3DSettings {
     int sweptStaticCcdBinaryIterations = 10;
     /**
      * Binary-search steps along translation vs other dynamic colliders (0 = disabled).
-     * Complements static swept CCD for fast small bodies (balls) vs moving capsules/players.
+     * Uses relative-motion swept CCD (OPEN_WORLD E5) against other rigidbodies and, when enabled,
+     * character controllers — complements static swept CCD for fast small bodies.
      */
     int sweptDynamicCcdBinaryIterations = 8;
+    /**
+     * When true, dynamic–dynamic CCD also treats <c>CharacterController3DComponent</c> entities as
+     * kinematic obstacles (planned delta from controller velocity / move input).
+     */
+    bool ccdAgainstCharacterControllers = true;
     /**
      * When &gt; 0, <c>Simulate</c> advances in fixed steps of this many seconds (accumulator).
      * When 0, each frame uses <c>FrameTiming::deltaTimeSeconds</c> directly (variable / non-fixed mode).

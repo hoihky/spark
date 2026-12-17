@@ -230,7 +230,7 @@ DIY LevelManager
 | Split-screen / replay view | — | — | Single `viewProjection` | OPEN_WORLD D8 |
 | Deterministic sim + replay | — | — | Float step | OPEN_WORLD A4, A4c |
 | Team-scale AI | Steering only | — | No navmesh/squad API | OPEN_WORLD Phase K |
-| Fast projectile vs movers | CCD vs statics | — | Dynamic–dynamic gaps | OPEN_WORLD E5 |
+| Fast projectile vs movers | Relative CCD vs RB + CC | — | Done (E5) | OPEN_WORLD E5 |
 
 ---
 

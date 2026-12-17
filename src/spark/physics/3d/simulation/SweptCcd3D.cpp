@@ -1,11 +1,12 @@
 #include "spark/physics/3d/simulation/SweptCcd3D.hpp"
 
-#include "spark/core/Array.hpp"
+#include "spark/ecs/GameObject.hpp"
 #include "spark/math/Vector3.hpp"
 #include "spark/physics/3d/colliders/Collider3D.hpp"
-#include "spark/physics/3d/colliders/DynamicBody3D.hpp"
 #include "spark/physics/3d/colliders/DynamicCollider3D.hpp"
+#include "spark/physics/3d/simulation/CcdObstacle3D.hpp"
 #include "spark/physics/3d/SpatialHashGrid3D.hpp"
+#include "spark/physics/core/ColliderFilter.hpp"
 
 #include <algorithm>
 
@@ -65,47 +66,55 @@ float SweptCcd3D::ComputeTranslationLambdaAgainstStatics(
     return 1.0F;
 }
 
-bool SweptCcd3D::AnyDynamicOverlapForDynamic(
-        const DynamicCollider3D& collider,
-        Array<DynamicBody3D>& bodies,
-        const std::size_t selfBodyIndex) noexcept {
-    for (std::size_t j = 0; j < bodies.GetSize(); ++j) {
-        if (j == selfBodyIndex) {
+bool SweptCcd3D::AnyRelativeOverlapAgainstObstacles(
+        const DynamicCollider3D& moverAtStart,
+        const Vector3& moverDelta,
+        const float t,
+        const CcdObstacleCatalog3D& catalog,
+        const GameObject* selfOwner,
+        const ColliderFilter& selfFilter) noexcept {
+    const Array<CcdObstacle3D>& obstacles = catalog.GetObstacles();
+    for (std::size_t i = 0; i < obstacles.GetSize(); ++i) {
+        const CcdObstacle3D& obstacle = obstacles[i];
+        if (obstacle.GetOwner() == selfOwner) {
             continue;
         }
-        RefreshDynamicBody3D(bodies[j]);
-        if (collider.Overlaps(bodies[j].collider)) {
+        if (obstacle.GetFilter().isTrigger) {
+            continue;
+        }
+        if (!selfFilter.ShouldCollideWith(obstacle.GetFilter())) {
+            continue;
+        }
+        if (obstacle.OverlapsMoverAtFraction(moverAtStart, moverDelta, t)) {
             return true;
         }
     }
     return false;
 }
 
-float SweptCcd3D::ComputeTranslationLambdaAgainstDynamics(
+float SweptCcd3D::ComputeTranslationLambdaAgainstObstacles(
         const DynamicCollider3D& colliderAtStart,
         const Vector3& track0,
         const Vector3& track1,
         const int binaryIterations,
-        Array<DynamicBody3D>& bodies,
-        const std::size_t selfBodyIndex) noexcept {
-    if (binaryIterations <= 0 || bodies.GetSize() <= 1) {
+        const CcdObstacleCatalog3D& catalog,
+        const GameObject* selfOwner,
+        const ColliderFilter& selfFilter) noexcept {
+    if (binaryIterations <= 0 || catalog.GetSize() == 0) {
         return 1.0F;
     }
 
-    DynamicCollider3D colliderEnd = DynamicCollider3D::FromLegacySnapshot(colliderAtStart.ToLegacySnapshot());
     const Vector3 endDelta{track1.x - track0.x, track1.y - track0.y, track1.z - track0.z};
-    colliderEnd.Translate(endDelta);
-    if (!AnyDynamicOverlapForDynamic(colliderEnd, bodies, selfBodyIndex)) {
+    if (!AnyRelativeOverlapAgainstObstacles(colliderAtStart, endDelta, 1.0F, catalog, selfOwner, selfFilter)) {
         return 1.0F;
     }
-    if (!AnyDynamicOverlapForDynamic(colliderAtStart, bodies, selfBodyIndex)) {
+    if (!AnyRelativeOverlapAgainstObstacles(colliderAtStart, endDelta, 0.0F, catalog, selfOwner, selfFilter)) {
         float lo = 0.0F;
         float hi = 1.0F;
         for (int k = 0; k < binaryIterations; ++k) {
             const float mid = 0.5F * (lo + hi);
-            DynamicCollider3D colliderMid = DynamicCollider3D::FromLegacySnapshot(colliderAtStart.ToLegacySnapshot());
-            colliderMid.Translate({endDelta.x * mid, endDelta.y * mid, endDelta.z * mid});
-            if (AnyDynamicOverlapForDynamic(colliderMid, bodies, selfBodyIndex)) {
+            if (AnyRelativeOverlapAgainstObstacles(
+                        colliderAtStart, endDelta, mid, catalog, selfOwner, selfFilter)) {
                 hi = mid;
             } else {
                 lo = mid;

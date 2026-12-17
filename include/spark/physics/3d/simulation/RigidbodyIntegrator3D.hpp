@@ -8,10 +8,16 @@
 
 namespace Spark {
 
-/** Gravity, damping, swept CCD translation, and orientation integration for one substep. */
+class GameWorld;
+
+/**
+ * Gravity, damping, two-phase translation CCD (static + relative dynamic), and orientation
+ * integration for one substep.
+ */
 class RigidbodyIntegrator3D {
 public:
     static void IntegrateSubstep(
+            GameWorld& world,
             Array<DynamicBody3D>& bodies,
             float substepDt,
             const PhysicsWorld3DSettings& settings,

@@ -65,6 +65,13 @@ public:
     [[nodiscard]] const Vector3& GetAngularVelocity() const noexcept { return angularVelocity; }
     void SetAngularVelocity(const Vector3& w) noexcept { angularVelocity = w; }
 
+    /**
+     * When true (default), translation CCD clamps this body against statics and relative-motion
+     * dynamic obstacles (OPEN_WORLD E5). Disable for large/slow bodies where discrete contacts suffice.
+     */
+    [[nodiscard]] bool GetContinuousCollision() const noexcept { return continuousCollision; }
+    void SetContinuousCollision(const bool enabled) noexcept { continuousCollision = enabled; }
+
 private:
     RigidbodyBodyType3D bodyType = RigidbodyBodyType3D::Dynamic;
     float gravityScale = 1.0F;
@@ -74,6 +81,7 @@ private:
     float inverseMass = 1.0F;
     /** When > 0, overrides auto solid-sphere inverse inertia scalar. */
     float inverseInertiaTensorScale = 0.0F;
+    bool continuousCollision = true;
     Vector3 velocity{Vector3::Zero};
     Vector3 angularVelocity{Vector3::Zero};
 };

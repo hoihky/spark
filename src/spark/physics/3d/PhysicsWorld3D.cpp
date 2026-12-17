@@ -104,7 +104,7 @@ void PhysicsWorld3D::Step(GameWorld& world, const float fixedDt) {
 
     for (int s = 0; s < substeps; ++s) {
         contactBroadcaster.BeginSubstep();
-        RigidbodyIntegrator3D::IntegrateSubstep(bodies, h, settings, colliders, broadPhase, queryScratch);
+        RigidbodyIntegrator3D::IntegrateSubstep(world, bodies, h, settings, colliders, broadPhase, queryScratch);
         ContactResolver3D::ApplyStaticNormalImpulses(
                 bodies, colliders, broadPhase, queryScratch, h, settings, &contactBroadcaster);
         ContactResolver3D::ResolvePenetrations(bodies, colliders, broadPhase, queryScratch, settings);

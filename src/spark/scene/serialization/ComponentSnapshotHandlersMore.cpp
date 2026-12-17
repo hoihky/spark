@@ -914,7 +914,7 @@ public:
         std::snprintf(
                 buf,
                 sizeof(buf),
-                "%u %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f",
+                "%u %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %d",
                 static_cast<unsigned>(rb->GetBodyType()),
                 rb->GetGravityScale(),
                 rb->GetRestitution(),
@@ -927,7 +927,8 @@ public:
                 vel.z,
                 angVel.x,
                 angVel.y,
-                angVel.z);
+                angVel.z,
+                rb->GetContinuousCollision() ? 1 : 0);
         out.kind = Utf8String(GetKindTag());
         out.payload = Utf8String(buf);
         return true;
@@ -950,23 +951,25 @@ public:
         float inverseInertia = 0.0F;
         Vector3 velocity{Vector3::Zero};
         Vector3 angularVelocity{Vector3::Zero};
-        if (std::sscanf(
-                    record.payload.CStr(),
-                    "%u %f %f %f %f %f %f %f %f %f %f %f %f",
-                    &bodyType,
-                    &gravityScale,
-                    &restitution,
-                    &linearDamping,
-                    &angularDamping,
-                    &inverseMass,
-                    &inverseInertia,
-                    &velocity.x,
-                    &velocity.y,
-                    &velocity.z,
-                    &angularVelocity.x,
-                    &angularVelocity.y,
-                    &angularVelocity.z)
-            < 7) {
+        int continuousCollision = 1;
+        const int parsed = std::sscanf(
+                record.payload.CStr(),
+                "%u %f %f %f %f %f %f %f %f %f %f %f %f %d",
+                &bodyType,
+                &gravityScale,
+                &restitution,
+                &linearDamping,
+                &angularDamping,
+                &inverseMass,
+                &inverseInertia,
+                &velocity.x,
+                &velocity.y,
+                &velocity.z,
+                &angularVelocity.x,
+                &angularVelocity.y,
+                &angularVelocity.z,
+                &continuousCollision);
+        if (parsed < 7) {
             return false;
         }
         Rigidbody3DComponent* rb = owner.GetComponent<Rigidbody3DComponent>();
@@ -983,6 +986,9 @@ public:
         rb->SetInverseInertiaTensorScale(inverseInertia);
         rb->SetVelocity(velocity);
         rb->SetAngularVelocity(angularVelocity);
+        if (parsed >= 14) {
+            rb->SetContinuousCollision(continuousCollision != 0);
+        }
         return true;
     }
 };
