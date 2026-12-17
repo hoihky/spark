@@ -6,8 +6,12 @@
 namespace Spark {
 
 GameObject* GameWorldEntityGraph::Create() {
-    const std::uint64_t oid = nextObjectId++;
-    objects.PushBack(UniquePtr<GameObject>(new GameObject(ownerWorld, oid)));
+    const EntityId oid = nextObjectId++;
+    EntityGeneration generation = nextGeneration++;
+    if (nextGeneration == kInvalidEntityGeneration) {
+        nextGeneration = 1;
+    }
+    objects.PushBack(UniquePtr<GameObject>(new GameObject(ownerWorld, oid, generation)));
     return objects.GetLast().Get();
 }
 
@@ -160,7 +164,7 @@ bool GameWorldEntityGraph::SetParent(GameObject* child, GameObject* newParent) {
 }
 
 GameObject* GameWorldEntityGraph::FindById(const std::uint64_t id) const noexcept {
-    if (id == 0) {
+    if (id == kInvalidEntityId) {
         return nullptr;
     }
     for (std::size_t i = 0; i < objects.GetSize(); ++i) {
@@ -170,6 +174,24 @@ GameObject* GameWorldEntityGraph::FindById(const std::uint64_t id) const noexcep
         }
     }
     return nullptr;
+}
+
+GameObject* GameWorldEntityGraph::TryResolve(const EntityHandle handle) const noexcept {
+    if (handle.IsNull()) {
+        return nullptr;
+    }
+    GameObject* object = FindById(handle.GetId());
+    if (object == nullptr || object->pendingDestroy) {
+        return nullptr;
+    }
+    if (object->GetGeneration() != handle.GetGeneration()) {
+        return nullptr;
+    }
+    return object;
+}
+
+bool GameWorldEntityGraph::IsAlive(const EntityHandle handle) const noexcept {
+    return TryResolve(handle) != nullptr;
 }
 
 GameObject* GameWorldEntityGraph::FindByName(const char* name, const GameObjectQueryFilter& filter) const {

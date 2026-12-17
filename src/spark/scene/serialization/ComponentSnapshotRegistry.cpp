@@ -1,4 +1,5 @@
 #include "spark/scene/serialization/ComponentSnapshotRegistry.hpp"
+#include "spark/scene/serialization/ComponentSnapshotRegistration.hpp"
 
 #include "spark/scene/serialization/ComponentSnapshotHandlersGameFlow.hpp"
 #include "spark/scene/serialization/ComponentSnapshotHandlersGameplay.hpp"
@@ -1067,8 +1068,12 @@ void RegisterBuiltInHandlers(ComponentSnapshotRegistry& registry) {
 
 }  // namespace
 
+void RegisterAllBuiltInSnapshotHandlers(ComponentSnapshotRegistry& registry) {
+    RegisterBuiltInHandlers(registry);
+}
+
 ComponentSnapshotRegistry::ComponentSnapshotRegistry() {
-    RegisterBuiltInHandlers(*this);
+    RegisterAllBuiltInSnapshotHandlers(*this);
 }
 
 ComponentSnapshotRegistry::~ComponentSnapshotRegistry() = default;

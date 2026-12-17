@@ -52,6 +52,7 @@ function(spark_add_physics_tests)
             tests/scene/GameplayComponentRoundTripTest.cpp
             tests/scene/SceneDocumentRoundTripTest.cpp
             tests/scene/GameWorldDestroyQueueTest.cpp
+            tests/scene/GameObjectEcsApiTest.cpp
             tests/scene/PlatformerLevelSceneRoundTripTest.cpp
             tests/scene/TilemapGameplayPlacementTest.cpp
             tests/scene/TileGameplayPropertiesTest.cpp
@@ -97,6 +98,8 @@ function(spark_add_physics_tests)
             tests/scene/SceneDrawListSorterTest.cpp
             tests/scene/LitSceneFrustumCullTest.cpp
             tests/scene/ComponentSnapshotRegistryBuiltInHandlersTest.cpp
+            tests/scene/FpsCampaignSceneComponentsTest.cpp
+            tests/scene/FpsGameplaySnapshotRoundTripTest.cpp
             tests/scene/LitSceneWaterFillTest.cpp
             tests/scene/SkinnedAnimationBudgetCountersTest.cpp
             tests/scene/FullFrameIntegrationGoldenTest.cpp

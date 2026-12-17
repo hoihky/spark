@@ -739,7 +739,7 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td><strong>Stable handles</strong></td>
 <td><code>EntityId</code> on <code>GameObject</code>, <code>TryGetGameObject</code> / <code>IsGameObjectAlive</code></td>
-<td>Weak handles or generational IDs so stale <code>GameObject*</code> cannot alias a new entity</td>
+<td>— Done: <code>EntityHandle</code> (<code>id</code> + generation), <code>GetHandle</code>, <code>TryResolve</code> / <code>IsAlive</code></td>
 </tr>
 <tr>
 <td><strong>Multi-scene</strong></td>
@@ -769,7 +769,7 @@ C &lt;kind&gt; &lt;payload&gt;
 <tr>
 <td><strong>Enable/disable</strong></td>
 <td>Per-component visibility flags vary</td>
-<td>Uniform <code>GameObject::SetEnabled</code> affecting update + render submit</td>
+<td>— Done: <code>GameObject::SetEnabled</code> / <code>IsEnabledInHierarchy</code> (aliases <code>SetActive</code>); update + active submit skip</td>
 </tr>
 </tbody>
 </table>

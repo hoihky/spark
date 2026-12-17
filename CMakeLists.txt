@@ -605,6 +605,8 @@ set(SPARK_ENGINE_EDITOR_SOURCES
         src/spark/editor/commands/SetVfxPlayerCommand.cpp
         src/spark/editor/commands/SetMeshAlbedoCommand.cpp
         src/spark/editor/commands/SetMaterialInspectorCommand.cpp
+        src/spark/editor/commands/SetLevelPortalCommand.cpp
+        src/spark/editor/commands/SetHitscanWeapon3DCommand.cpp
         src/spark/editor/commands/SetGameObjectNameCommand.cpp
         src/spark/editor/commands/CreateGameObjectCommand.cpp
         src/spark/editor/commands/DestroyGameObjectCommand.cpp
@@ -622,6 +624,8 @@ set(SPARK_ENGINE_EDITOR_SOURCES
         src/spark/editor/inspector/widgets/ParticleEmitterInspectorWidget.cpp
         src/spark/editor/inspector/widgets/VfxPlayerInspectorWidget.cpp
         src/spark/editor/inspector/widgets/MaterialInspectorWidget.cpp
+        src/spark/editor/inspector/widgets/LevelPortalInspectorWidget.cpp
+        src/spark/editor/inspector/widgets/HitscanWeapon3DInspectorWidget.cpp
         src/spark/editor/panels/HierarchyPanel.cpp
         src/spark/editor/panels/InspectorPanel.cpp
         src/spark/editor/panels/ProjectBrowserPanel.cpp

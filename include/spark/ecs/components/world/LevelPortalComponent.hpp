@@ -29,11 +29,19 @@ public:
     void SetEnabled(const bool value) noexcept { enabled = value; }
     [[nodiscard]] bool IsEnabled() const noexcept { return enabled; }
 
+    /**
+     * When true, overlap alone does not transition — gameplay must call interact
+     * (e.g. <c>InteractableComponent</c> + <c>world.Gameplay().InteractPress</c>).
+     */
+    void SetRequireInteract(const bool value) noexcept { requireInteract = value; }
+    [[nodiscard]] bool GetRequireInteract() const noexcept { return requireInteract; }
+
 private:
     Utf8String destinationScenePath{};
     Utf8String spawnName{"Player"};
     float proximityRadiusM = 2.8F;
     bool enabled = true;
+    bool requireInteract = false;
 };
 
 }  // namespace Spark

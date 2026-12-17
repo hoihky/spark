@@ -1,5 +1,7 @@
 #include "spark/editor/inspector/InspectorWidgetRegistry.hpp"
 
+#include "spark/editor/inspector/widgets/HitscanWeapon3DInspectorWidget.hpp"
+#include "spark/editor/inspector/widgets/LevelPortalInspectorWidget.hpp"
 #include "spark/editor/inspector/widgets/MaterialInspectorWidget.hpp"
 #include "spark/editor/inspector/widgets/MeshInspectorWidget.hpp"
 #include "spark/editor/inspector/widgets/ParticleEmitterInspectorWidget.hpp"
@@ -30,6 +32,8 @@ InspectorWidgetRegistry::InspectorWidgetRegistry() {
     RegisterWidgetType<MaterialInspectorWidget>(widgets);
     RegisterWidgetType<ParticleEmitterInspectorWidget>(widgets);
     RegisterWidgetType<VfxPlayerInspectorWidget>(widgets);
+    RegisterWidgetType<LevelPortalInspectorWidget>(widgets);
+    RegisterWidgetType<HitscanWeapon3DInspectorWidget>(widgets);
 }
 
 void InspectorWidgetRegistry::PrepareFrameContext(const InspectorWidgetContext& ctx) noexcept {

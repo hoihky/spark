@@ -4,6 +4,7 @@
 #include "spark/ecs/GameObjectQuery.hpp"
 #include "spark/engine/FrameTiming.hpp"
 #include "spark/core/SharedPtr.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
 #include "spark/scene/core/GameWorldAssetStore.hpp"
 #include "spark/scene/core/GameWorldEntityGraph.hpp"
@@ -55,7 +56,9 @@ public:
 
     [[nodiscard]] GameObject* FindGameObjectById(std::uint64_t id) const noexcept { return entityGraph.FindById(id); }
     [[nodiscard]] GameObject* TryGetGameObject(EntityId id) const noexcept { return entityGraph.TryGet(id); }
+    [[nodiscard]] GameObject* TryResolve(EntityHandle handle) const noexcept { return entityGraph.TryResolve(handle); }
     [[nodiscard]] bool IsGameObjectAlive(const GameObject* object) const noexcept { return entityGraph.IsAlive(object); }
+    [[nodiscard]] bool IsGameObjectAlive(EntityHandle handle) const noexcept { return entityGraph.IsAlive(handle); }
     [[nodiscard]] GameObject* FindGameObjectByName(const char* name, const GameObjectQueryFilter& filter = {}) const {
         return entityGraph.FindByName(name, filter);
     }

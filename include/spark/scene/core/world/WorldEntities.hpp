@@ -1,6 +1,7 @@
 #pragma once
 
 #include "spark/core/Utility.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
 #include "spark/scene/core/world/WorldQuery.hpp"
 #include "spark/scene/core/world/WorldView.hpp"
@@ -28,6 +29,7 @@ public:
     }
 
     [[nodiscard]] GameObject* TryGet(EntityId id) const noexcept { return hostWorld.TryGetGameObject(id); }
+    [[nodiscard]] GameObject* TryResolve(EntityHandle handle) const noexcept { return hostWorld.TryResolve(handle); }
 
     [[nodiscard]] WorldQuery Query() const noexcept { return WorldQuery{const_cast<GameWorld&>(hostWorld)}; }
 
@@ -42,6 +44,7 @@ public:
     }
 
     [[nodiscard]] bool IsAlive(const GameObject* object) const noexcept { return hostWorld.IsGameObjectAlive(object); }
+    [[nodiscard]] bool IsAlive(EntityHandle handle) const noexcept { return hostWorld.IsGameObjectAlive(handle); }
 
     [[nodiscard]] std::size_t Count() const noexcept { return hostWorld.GetGameObjectCount(); }
 

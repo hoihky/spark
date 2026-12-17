@@ -42,12 +42,18 @@ Tracks indoor/outdoor first-person gameplay: one `.sparkscene` per map, persiste
 | `DamageZone2DComponent` snapshot | Done | `damage_zone_2d` tag |
 | `FpsEncounterDirector` + `PerceptionSensor` in maps | Done | encounter HUD line |
 
-## P3 — polish (open)
+## P3 — polish
 
 | Item | Status | Notes |
 |------|--------|--------|
-| Objective markers on help HUD | Open | `ObjectiveMarkerComponent` authored in maps |
-| Door → portal gameplay callback | Open | `InteractableComponent::SetOnInteract` not wired for bunker door |
+| Objective markers on help HUD | Done | Active `ObjectiveMarkerComponent` lines in help detail |
+| Complete `reach_bunker` on bunker transition | Done | Persisted in session; reapplied on map reload |
+| Interact prompt UX | Done | `[E] <prompt>` prepended to control hints when in range |
+| Door → portal via interact | Done | `LevelPortalComponent::requireInteract` + `world.Gameplay().InteractPress` (E) |
+| Walk-in portals | Done | Auto transition when `requireInteract` is false |
+| Snapshot / scene load tests | Done | `FpsCampaignSceneComponentsTest`, `FpsGameplaySnapshotRoundTripTest` |
+| CI gameplay filter | Done | `.github/workflows/gameplay-tests.yml` (`Fps*` / portal / snapshot) |
+| Editor FPS inspector | Done | Level portal + hitscan weapon widgets |
 | C# / Python bindings for new kinds | Partial | C++ + `.sparkscene` path is reference |
 
 ## Architecture (object-oriented)

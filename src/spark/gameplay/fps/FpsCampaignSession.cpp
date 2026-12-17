@@ -10,14 +10,18 @@
 #include "spark/scene/assets/ScenePathResolver.hpp"
 #include "spark/scene/core/spawn/SceneSpawn.hpp"
 #include "spark/ecs/components/gameplay/HitscanWeapon3DComponent.hpp"
+#include "spark/ecs/components/gameplay/InteractableComponent.hpp"
+#include "spark/ecs/components/gameplay/Usable3DComponent.hpp"
 #include "spark/ecs/components/gameplay/WeaponLoadout3DComponent.hpp"
 #include "spark/ecs/components/world/LastCheckpoint3DComponent.hpp"
 #include "spark/ecs/components/world/LevelPortalComponent.hpp"
+#include "spark/ecs/components/world/ObjectiveMarkerComponent.hpp"
 #include "spark/scene/level/LevelPortal.hpp"
 #include "spark/scene/submit/LitSceneSubmitOptions.hpp"
 
 #include <GLFW/glfw3.h>
 #include <algorithm>
+#include <cstring>
 #include <format>
 
 namespace Spark {
@@ -25,8 +29,25 @@ namespace Spark {
 namespace {
 
 constexpr const char* kOutdoorMapPath = "scenes/fps_outdoor.sparkscene";
+constexpr const char* kReachBunkerObjectiveId = "reach_bunker";
 constexpr float kMuzzleFlashDecay = 14.0F;
 constexpr float kHitFlashDecay = 11.0F;
+
+bool Utf8Contains(const Utf8String& haystack, const char* needle) noexcept {
+    if (needle == nullptr || needle[0] == '\0') {
+        return false;
+    }
+    return std::strstr(haystack.CStr(), needle) != nullptr;
+}
+
+bool ArrayContainsVisitor(const Array<GameObject*>& visitors, const GameObject* object) noexcept {
+    for (std::size_t i = 0; i < visitors.GetSize(); ++i) {
+        if (visitors[i] == object) {
+            return true;
+        }
+    }
+    return false;
+}
 
 }  // namespace
 
@@ -45,6 +66,100 @@ void FpsCampaignSession::ConfigurePhysics() noexcept {
     physics.GetQueries3D().SetCellWorldSize(physics.GetWorld3D().GetBroadPhaseCellSize());
 }
 
+void FpsCampaignSession::BindRequireInteractPortals(
+        GameWorld& world,
+        const SceneInstanceId instanceId) noexcept {
+    world.Entities().ForEach([&](GameObject* object) {
+        if (object == nullptr || object->GetSceneInstanceId() != instanceId) {
+            return;
+        }
+        LevelPortalComponent* portalComponent = object->GetComponent<LevelPortalComponent>();
+        InteractableComponent* interactable = object->GetComponent<InteractableComponent>();
+        if (portalComponent == nullptr || interactable == nullptr || !portalComponent->GetRequireInteract()) {
+            return;
+        }
+        GameObject* portalOwner = object;
+        interactable->SetOnInteract([this, portalOwner](GameObject& /*instigator*/) {
+            if (!levelDirector.IsIdle() || portalOwner == nullptr) {
+                return;
+            }
+            const LevelPortal portal = LevelPortal::TryResolve(*portalOwner);
+            if (!portal.IsValid()) {
+                return;
+            }
+            RequestLevelTransition(portal.MakeTransitionSpec());
+            lastShotLabel = Utf8String("(door)");
+        });
+    });
+}
+
+bool FpsCampaignSession::IsObjectivePersistedComplete(const char* objectiveId) const noexcept {
+    if (objectiveId == nullptr || objectiveId[0] == '\0') {
+        return false;
+    }
+    for (std::size_t i = 0; i < completedObjectiveIds.GetSize(); ++i) {
+        if (std::strcmp(completedObjectiveIds[i].CStr(), objectiveId) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void FpsCampaignSession::CompleteObjectiveId(const char* objectiveId) noexcept {
+    if (objectiveId == nullptr || objectiveId[0] == '\0') {
+        return;
+    }
+    if (sceneManager != nullptr) {
+        const SceneInstanceId mapInstance = ActiveMapInstance();
+        sceneManager->GetWorld().Entities().ForEach([&](GameObject* object) {
+            if (object == nullptr || object->GetSceneInstanceId() != mapInstance) {
+                return;
+            }
+            ObjectiveMarkerComponent* marker = object->GetComponent<ObjectiveMarkerComponent>();
+            if (marker == nullptr || std::strcmp(marker->GetObjectiveId().CStr(), objectiveId) != 0) {
+                return;
+            }
+            marker->SetCompleted(true);
+            marker->SetCompletedCount(marker->GetRequiredCount());
+        });
+    }
+    if (!IsObjectivePersistedComplete(objectiveId)) {
+        completedObjectiveIds.PushBack(Utf8String(objectiveId));
+    }
+    lastShotLabel = Utf8String(std::format("(objective: {})", objectiveId).c_str());
+}
+
+void FpsCampaignSession::ApplyPersistedObjectives(GameWorld& world, const SceneInstanceId instanceId) noexcept {
+    if (instanceId == kInvalidSceneInstanceId || completedObjectiveIds.GetSize() == 0) {
+        return;
+    }
+    world.Entities().ForEach([&](GameObject* object) {
+        if (object == nullptr || object->GetSceneInstanceId() != instanceId) {
+            return;
+        }
+        ObjectiveMarkerComponent* marker = object->GetComponent<ObjectiveMarkerComponent>();
+        if (marker == nullptr) {
+            return;
+        }
+        if (IsObjectivePersistedComplete(marker->GetObjectiveId().CStr())) {
+            marker->SetCompleted(true);
+            marker->SetCompletedCount(marker->GetRequiredCount());
+        }
+    });
+}
+
+void FpsCampaignSession::MaybeCompleteObjectivesForDestination(const Utf8String& destinationScenePath) noexcept {
+    if (Utf8Contains(destinationScenePath, "fps_indoor_bunker")) {
+        CompleteObjectiveId(kReachBunkerObjectiveId);
+    }
+}
+
+void FpsCampaignSession::RequestLevelTransition(const LevelTransitionSpec& spec) noexcept {
+    MaybeCompleteObjectivesForDestination(spec.scenePath);
+    presentation = spec;
+    levelDirector.Request(presentation);
+}
+
 void FpsCampaignSession::FinalizeMapInstance(const SceneInstanceId instanceId) noexcept {
     if (sceneManager == nullptr || instanceId == kInvalidSceneInstanceId) {
         return;
@@ -52,7 +167,10 @@ void FpsCampaignSession::FinalizeMapInstance(const SceneInstanceId instanceId) n
     if (instanceId == physicsFinalizedInstance) {
         return;
     }
-    mapRuntime.FinalizeLoadedMap(sceneManager->GetWorld(), physics, instanceId, sceneManager.Get());
+    GameWorld& world = sceneManager->GetWorld();
+    mapRuntime.FinalizeLoadedMap(world, physics, instanceId, sceneManager.Get());
+    BindRequireInteractPortals(world, instanceId);
+    ApplyPersistedObjectives(world, instanceId);
     physicsFinalizedInstance = instanceId;
 }
 
@@ -213,8 +331,9 @@ void FpsCampaignSession::Start(GameWorld& world, IEngineContext& context) {
     }
 
     helpHud.Mount(world, "FPS campaign");
-    helpHud.SetControlHints(
+    baseControlHints = Utf8String(
             "WASD · V fly/char · LMB fire · R reload · Q swap · E use · F5 save · portals · F1 capture");
+    helpHud.SetControlHints(baseControlHints.CStr());
     MountUiFont(world);
     context.GetInput().SetCursorCaptured(true);
     UpdateHelpDetail();
@@ -256,6 +375,9 @@ void FpsCampaignSession::PollPortals(GameWorld& world) noexcept {
         }
         float proximityRadius = 2.8F;
         if (const auto* portalComponent = object->GetComponent<LevelPortalComponent>()) {
+            if (portalComponent->GetRequireInteract() || !portalComponent->IsEnabled()) {
+                return;
+            }
             proximityRadius = portalComponent->GetProximityRadiusM();
         }
         bool inside = false;
@@ -274,8 +396,7 @@ void FpsCampaignSession::PollPortals(GameWorld& world) noexcept {
         if (!inside) {
             return;
         }
-        presentation = portal.MakeTransitionSpec();
-        levelDirector.Request(presentation);
+        RequestLevelTransition(portal.MakeTransitionSpec());
     });
 }
 
@@ -309,8 +430,83 @@ void FpsCampaignSession::TryCheckpointSave(IInput& input, GameWorld& world) noex
         }
     }
     }
-    checkpoint.TrySaveToDisk();
-    lastShotLabel = Utf8String("(saved)");
+    if (checkpoint.TrySaveToDisk()) {
+        lastShotLabel = Utf8String("(saved)");
+    } else {
+        lastShotLabel = Utf8String("(save failed)");
+    }
+}
+
+void FpsCampaignSession::AppendActiveObjectiveLine(Utf8String& out) const noexcept {
+    if (sceneManager == nullptr) {
+        return;
+    }
+    const SceneInstanceId mapInstance = ActiveMapInstance();
+    if (mapInstance == kInvalidSceneInstanceId) {
+        return;
+    }
+    sceneManager->GetWorld().Entities().ForEach([&](GameObject* object) {
+        if (object == nullptr || object->GetSceneInstanceId() != mapInstance) {
+            return;
+        }
+        const ObjectiveMarkerComponent* marker = object->GetComponent<ObjectiveMarkerComponent>();
+        if (marker == nullptr || marker->IsCompleted()) {
+            return;
+        }
+        const char* label =
+                !marker->GetDisplayName().IsEmpty() ? marker->GetDisplayName().CStr() : marker->GetObjectiveId().CStr();
+        if (label == nullptr || label[0] == '\0') {
+            return;
+        }
+        if (!out.IsEmpty()) {
+            out.AppendUtf8(" · ");
+        } else {
+            out.AppendUtf8("obj ");
+        }
+        out.AppendUtf8(label);
+        if (marker->GetRequiredCount() > 1) {
+            out.AppendUtf8(std::format(" ({}/{})", marker->GetCompletedCount(), marker->GetRequiredCount()).c_str());
+        }
+    });
+}
+
+Utf8String FpsCampaignSession::FindNearbyInteractPrompt(GameWorld& world) const noexcept {
+    const GameObject* playerObject = player.GetObject();
+    if (playerObject == nullptr) {
+        return {};
+    }
+    const SceneInstanceId mapInstance = ActiveMapInstance();
+    Utf8String bestPrompt{};
+    float bestDist2 = 1.0e30F;
+    const Vector3 playerPos = playerObject->GetWorldMatrix().TranslationVector();
+
+    world.Entities().ForEachActive([&](GameObject* object) {
+        if (object == nullptr || object == playerObject) {
+            return;
+        }
+        if (mapInstance != kInvalidSceneInstanceId && object->GetSceneInstanceId() != mapInstance) {
+            return;
+        }
+        InteractableComponent* interactable = object->GetComponent<InteractableComponent>();
+        if (interactable == nullptr || !interactable->IsEnabled() || !interactable->CanInteract(*playerObject)) {
+            return;
+        }
+        const Usable3DComponent* usable = object->GetComponent<Usable3DComponent>();
+        if (usable != nullptr && usable->IsEnabled()) {
+            if (!ArrayContainsVisitor(usable->GetOverlappingVisitors(), playerObject)) {
+                return;
+            }
+        }
+        const Vector3 ownerPos = object->GetWorldMatrix().TranslationVector();
+        const Vector3 delta = ownerPos - playerPos;
+        const float dist2 = delta.LengthSquared();
+        if (dist2 >= bestDist2) {
+            return;
+        }
+        bestDist2 = dist2;
+        bestPrompt = Utf8String(interactable->GetPromptText());
+    });
+    return bestPrompt;
 }
 
 void FpsCampaignSession::UpdateHelpDetail() noexcept {
@@ -318,14 +514,35 @@ void FpsCampaignSession::UpdateHelpDetail() noexcept {
             player.GetLocomotion().GetMode() == FpsPlayerLocomotion::Mode::Fly ? "fly" : "character";
     const SceneLoadProgress progress = levelDirector.GetLoadProgress();
     const char* mapWarning = mapLoadFailed ? " | MAP LOAD FAILED" : "";
+    Utf8String objectiveLine{};
+    AppendActiveObjectiveLine(objectiveLine);
+    const char* objectivePart = objectiveLine.IsEmpty() ? "" : objectiveLine.CStr();
+    const char* objectiveSep = objectiveLine.IsEmpty() ? "" : " | ";
+
+    Utf8String interactPrompt{};
+    if (sceneManager != nullptr) {
+        interactPrompt = FindNearbyInteractPrompt(sceneManager->GetWorld());
+    }
+    if (!interactPrompt.IsEmpty()) {
+        Utf8String hints = Utf8String("[E] ");
+        hints.AppendUtf8(interactPrompt);
+        hints.AppendUtf8(" · ");
+        hints.AppendUtf8(baseControlHints);
+        helpHud.SetControlHints(hints.CStr());
+    } else {
+        helpHud.SetControlHints(baseControlHints.CStr());
+    }
+
     helpDetailLine = Utf8String(
             std::format(
-                    "{} | {} | ammo {}/{} | encounter {} | load {:.0f}% | {} {}",
+                    "{} | {} | ammo {}/{} | encounter {}{}{} | load {:.0f}% | {} {}",
                     mode,
                     presentation.scenePath.CStr(),
                     player.GetWeapon() != nullptr ? player.GetWeapon()->GetAmmoInMag() : 0,
                     player.GetWeapon() != nullptr ? player.GetWeapon()->GetAmmoReserve() : 0,
                     encounters.GetStatusLine().CStr(),
+                    objectiveSep,
+                    objectivePart,
                     progress.normalized * 100.0F,
                     lastShotLabel.CStr(),
                     mapWarning)
@@ -338,6 +555,7 @@ void FpsCampaignSession::TickSimulation(
         IEngineContext& context,
         GameWorld& world,
         Scene& scene) {
+    (void)scene;
     IInput& input = context.GetInput();
     sceneTimeSeconds += timing.deltaTimeSeconds;
     muzzleFlashAlpha = std::max(0.0F, muzzleFlashAlpha - timing.deltaTimeSeconds * kMuzzleFlashDecay);
@@ -356,17 +574,18 @@ void FpsCampaignSession::TickSimulation(
         } else {
             locomotion.SyncEyeFromFeet();
         }
-        if (input.IsKeyPressedThisFrame(GLFW_KEY_Q)) {
-            GameObject* playerObject = player.GetObject();
-            if (playerObject != nullptr) {
-                if (HitscanWeapon3DComponent* weapon = player.GetWeapon()) {
-                    if (WeaponLoadout3DComponent* loadout = playerObject->GetComponent<WeaponLoadout3DComponent>()) {
-                        loadout->TryCycleNext(*weapon);
-                    }
+        GameObject* playerObject = player.GetObject();
+        if (input.IsKeyPressedThisFrame(GLFW_KEY_Q) && playerObject != nullptr) {
+            if (HitscanWeapon3DComponent* weapon = player.GetWeapon()) {
+                if (WeaponLoadout3DComponent* loadout = playerObject->GetComponent<WeaponLoadout3DComponent>()) {
+                    loadout->TryCycleNext(*weapon);
                 }
             }
         }
-        GameObject* fireInstigator = player.GetObject();
+        if (input.IsKeyPressedThisFrame(GLFW_KEY_E) && playerObject != nullptr) {
+            (void)world.Gameplay().InteractPress(*playerObject);
+        }
+        GameObject* fireInstigator = playerObject;
         if (HitscanWeapon3DComponent* weapon = player.GetWeapon()) {
             weapon->TickReloadInput(input, moveDelta);
             if (fireInstigator != nullptr && input.IsMouseButtonPressedThisFrame(0)) {

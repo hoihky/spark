@@ -8,7 +8,9 @@ Spark ECS is **gameplay-oriented**: entities are `GameObject`, data and behavior
 
 | Field / API | Purpose |
 |-------------|---------|
-| `GetId()` | Stable `uint64_t` |
+| `GetId()` / `GetEntityId()` | Stable monotonic `EntityId` (not reused after destroy) |
+| `GetHandle()` | Weak `EntityHandle` (`id` + generation) — prefer over raw pointers across frames |
+| `SetEnabled` / `IsEnabledInHierarchy` | Disable update + active iteration / submit for this subtree (`SetActive` is an alias) |
 | `GetName()` | Debug `Utf8String` |
 | `GetParent()` / `SetParent()` | Hierarchy |
 | `GetWorldMatrix()` | Composed TRS from root |
@@ -16,6 +18,14 @@ Spark ECS is **gameplay-oriented**: entities are `GameObject`, data and behavior
 | `GetComponent<T>()` | Lookup by `T::TypeKind` |
 | `EmitSignal()` | Same-object component messaging |
 | `SetTag` / queries | Lightweight grouping |
+
+```cpp
+EntityHandle handle = enemy->GetHandle();
+// later / next frame:
+if (GameObject* live = world.Entities().TryResolve(handle)) {
+    live->SetEnabled(false);  // skips OnUpdate and ForEachActive / lit submit
+}
+```
 
 ```cpp
 template<typename T, typename... Args>
@@ -30,7 +40,7 @@ virtual void OnSignal(GameObject& owner, SignalId id, const SignalPayload& paylo
 virtual int UpdatePriority() const noexcept { return 0; }
 ```
 
-Each `GameObject` **stable-sorts** components by `UpdatePriority()` before `OnUpdate`.
+Each `GameObject` **stable-sorts** components by `UpdatePriority()` before `OnUpdate`. Disabled objects (`SetEnabled(false)`) skip the whole update.
 
 | Priority | Examples |
 |----------|----------|

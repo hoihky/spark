@@ -8,7 +8,8 @@
 
 namespace Spark {
 
-GameObject::GameObject(GameWorld& w, std::uint64_t objectId) : world(&w), id(objectId) {}
+GameObject::GameObject(GameWorld& w, const EntityId objectId, const EntityGeneration objectGeneration)
+    : world(&w), id(objectId), generation(objectGeneration) {}
 
 GameObject::~GameObject() {
     for (std::size_t i = 0; i < components.GetSize(); ++i) {
@@ -25,7 +26,7 @@ bool GameObject::SetParent(GameObject* newParent) {
     return world->SetParent(this, newParent);
 }
 
-bool GameObject::IsActiveInHierarchy() const noexcept {
+bool GameObject::IsEnabledInHierarchy() const noexcept {
     for (const GameObject* node = this; node != nullptr; node = node->parent) {
         if (!node->activeSelf) {
             return false;
@@ -54,7 +55,7 @@ void GameObject::EmitSignal(SignalId id, const SignalPayload& payload, GameCompo
 }
 
 void GameObject::UpdateComponents(const FrameTiming& timing, IEngineContext& context) {
-    if (!IsActiveInHierarchy()) {
+    if (!IsEnabledInHierarchy()) {
         return;
     }
     const std::size_t n = components.GetSize();

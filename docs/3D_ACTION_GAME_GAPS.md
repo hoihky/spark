@@ -21,7 +21,7 @@ Spark has a **solid prototype foundation**: skeletal playback, forward PBR, addi
 | **AI / many agents** | Per-agent `AiAgent` only | 3D navmesh, squad primitives, fixed-step AI — [`OPEN_WORLD_ACTION_ROADMAP.md`](OPEN_WORLD_ACTION_ROADMAP.md) Phase **K** |
 | **Presentation scale** | Single view, hero skinned draws | Multi-view, camera director, crowds/impostors — OPEN_WORLD **D8–D12**, **C7–C8**, [`FOLIAGE_ROADMAP.md`](FOLIAGE_ROADMAP.md) F4-08 |
 | **Textures / materials** | PBR pipeline exists | Mipmapped scene arrays; BC7/ASTC (KTX2 + runtime BC7); 32×1024² budget |
-| **Scene management** | Core load/save works | No prefabs, 3D spawn points, transitions, physics layers, or streaming |
+| **Scene management** | Core load/save + multi-map FPS path | Prefabs (`SceneManager::InstantiatePrefab`), portals/checkpoints/spawn markers exist; **world streaming** still open ([OPEN_WORLD](OPEN_WORLD_ACTION_ROADMAP.md)) |
 | **Gameplay conventions** | `GameplayKit.hpp` (teams, damage deal, interaction, inventory hooks) | No weapon data schema, status effects, or full inventory UI |
 
 ---
@@ -145,8 +145,8 @@ See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 64`), `inc
 
 | Priority | Gap | Why it matters |
 |----------|-----|----------------|
-| **P0** | **No prefabs** (`InstantiatePrefab`) | Enemies, doors, pickups cannot be reused as authored chunks |
-| **P0** | **No 3D spawn points / checkpoints** | 2D has tilemap markers; 3D has no `SpawnPoint3DComponent` |
+| **P0** | ~~**No prefabs**~~ | **Done** — `SceneManager::InstantiatePrefab` / `PrefabInstantiator` (FPS enemy spawns) |
+| **P0** | ~~**No 3D spawn / checkpoints / portals**~~ | **Done** — `SpawnPoint`, `CheckpointVolume3D`, `LevelPortalComponent`, FPS maps |
 | **P0** | **No scene transition API** | Hub → arena → respawn is DIY on top of `SceneManager` |
 | **P0** | **No physics layer masks** | Player vs enemy vs projectile filtering is tag-on-triggers only |
 | **P1** | **Tags not serialized** | `FindGameObjectWithTag("PlayerSpawn")` breaks after save/load |

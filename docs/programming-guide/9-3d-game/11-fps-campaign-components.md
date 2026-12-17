@@ -59,7 +59,7 @@ Handlers live in `ComponentSnapshotHandlersGameplay.cpp`. Payloads are space-sep
 
 | Tag | Component | Notes |
 |-----|-----------|--------|
-| `level_portal` | `LevelPortalComponent` | Target scene path, spawn name, fade seconds, flags |
+| `level_portal` | `LevelPortalComponent` | `"path" "spawn" radius enabled [requireInteract]` — interact-only doors set last field to `1` |
 | `level_presentation` | `LevelPresentationComponent` | Lighting profile enum, IBL, exposure scale |
 | `encounter_marker` | `EncounterMarkerComponent` | Encounter id string |
 | `hitscan_weapon_3d` | `HitscanWeapon3DComponent` | Damage, range, cooldown, reload, mag sizes, optional saved ammo |
@@ -96,7 +96,9 @@ if (pawn != nullptr && input.IsMouseButtonPressedThisFrame(0)) {
 
 ### Press **E** on a door
 
-Pair **`Usable3DComponent`** with **`InteractableComponent`**. Each frame, `Usable3DComponent` refreshes visitors from **`TriggerVolume3DComponent::GetOverlappingIds()`** (so overlap works even if enter signals were missed at load), then polls the use key. Hook gameplay with `InteractableComponent::SetOnInteract`.
+Preferred API: **`world.Gameplay().InteractPress(*player)`** (FPS session does this on **E**). Pair **`InteractableComponent`** + optional **`Usable3DComponent`** (overlap tracking for prompts) + **`TriggerVolume3DComponent`**.
+
+For doors that must not walk-through auto-load, set **`LevelPortalComponent::SetRequireInteract(true)`**. After map finalize, session binds `SetOnInteract` → `LevelTransitionDirector::Request`.
 
 `InteractableComponent::IsInstigatorInRange` uses a sibling **`TriggerVolume3DComponent`** when present, else 3D radius from the owner transform.
 
@@ -116,9 +118,10 @@ Resolve authored portals with `LevelPortal::TryResolve(object)` (component first
 
 | Item | Status |
 |------|--------|
-| `ObjectiveMarkerComponent` → help HUD | Data in maps; not fully surfaced in UI |
-| Bunker door `SetOnInteract` | E fires interact path; gameplay must open portal |
+| C# / Python bindings for FPS kinds | C++ + `.sparkscene` is the reference path |
 | Repeatable ammo without `grantOnce=false` | Intentionally one-shot by default |
+
+Entering the bunker (door **E** or walk-in portal) completes objective id `reach_bunker`. Nearby interactables surface as `[E] <prompt>` on the help control line.
 
 ## Related chapters
 

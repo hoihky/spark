@@ -6,6 +6,8 @@
 #include "spark/ecs/GameObject.hpp"
 #include "spark/ecs/GameObjectQuery.hpp"
 #include "spark/ecs/Signal.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
+#include "spark/scene/core/EntityId.hpp"
 
 // Core
 #include "spark/ecs/components/core/TransformComponent.hpp"

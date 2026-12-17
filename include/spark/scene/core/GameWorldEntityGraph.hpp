@@ -5,6 +5,7 @@
 #include "spark/core/Utility.hpp"
 #include "spark/ecs/GameObjectQuery.hpp"
 #include "spark/core/UniquePtr.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
 
 namespace Spark {
@@ -43,7 +44,9 @@ public:
 
     [[nodiscard]] GameObject* FindById(std::uint64_t id) const noexcept;
     [[nodiscard]] GameObject* TryGet(EntityId id) const noexcept { return FindById(id); }
+    [[nodiscard]] GameObject* TryResolve(EntityHandle handle) const noexcept;
     [[nodiscard]] bool IsAlive(const GameObject* object) const noexcept;
+    [[nodiscard]] bool IsAlive(EntityHandle handle) const noexcept;
     [[nodiscard]] GameObject* FindByName(const char* name, const GameObjectQueryFilter& filter = {}) const;
     [[nodiscard]] GameObject* FindWithTag(const char* tag, const GameObjectQueryFilter& filter = {}) const;
 
@@ -167,7 +170,8 @@ private:
     Array<UniquePtr<GameObject>> objects;
     Array<GameObject*> pendingDestroyRoots;
     int deferDestroyDepth = 0;
-    std::uint64_t nextObjectId = 1;
+    EntityId nextObjectId = 1;
+    EntityGeneration nextGeneration = 1;
 };
 
 }  // namespace Spark

@@ -21,6 +21,7 @@ public:
     void Teleport(const Vector3& feetPosition, const Quaternion& rotation) noexcept;
 
     [[nodiscard]] GameObject* GetObject() noexcept { return object; }
+    [[nodiscard]] const GameObject* GetObject() const noexcept { return object; }
     [[nodiscard]] FpsPlayerLocomotion& GetLocomotion() noexcept { return locomotion; }
     [[nodiscard]] const FpsPlayerLocomotion& GetLocomotion() const noexcept { return locomotion; }
 

@@ -8,7 +8,7 @@ bool GameObjectPassesQueryFilter(const GameObject* object, const GameObjectQuery
     if (object == nullptr) {
         return false;
     }
-    if (!filter.includeInactive && !object->IsActiveInHierarchy()) {
+    if (!filter.includeInactive && !object->IsEnabledInHierarchy()) {
         return false;
     }
     if (filter.rootsOnly && object->GetParent() != nullptr) {

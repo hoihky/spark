@@ -1,6 +1,8 @@
 #pragma once
 
+#include "spark/core/Array.hpp"
 #include "spark/core/UniquePtr.hpp"
+#include "spark/core/Utf8String.hpp"
 #include "spark/demo/DemoHelpHud.hpp"
 #include "spark/gameplay/fps/FpsCampaignSave.hpp"
 #include "spark/gameplay/fps/FpsEncounterDirector.hpp"
@@ -33,6 +35,7 @@ private:
     void LoadBootOrSavedMap(GameWorld& world);
     [[nodiscard]] SceneInstanceId LoadMapAbsolute(const char* absoluteScenePath, const Utf8String& logicalPath);
     void FinalizeMapInstance(const SceneInstanceId instanceId) noexcept;
+    void BindRequireInteractPortals(GameWorld& world, SceneInstanceId instanceId) noexcept;
     void SyncMapInstanceFromDirector() noexcept;
     void EnsureActiveMapLoaded(GameWorld& world);
     void SpawnWeaponFeedback(GameWorld& world, const Vector3& eye, const Vector3& forward, const Vector3& impactWorld);
@@ -41,6 +44,13 @@ private:
     void PollPortals(GameWorld& world) noexcept;
     void TryCheckpointSave(IInput& input, GameWorld& world) noexcept;
     void UpdateHelpDetail() noexcept;
+    void AppendActiveObjectiveLine(Utf8String& out) const noexcept;
+    void RequestLevelTransition(const LevelTransitionSpec& spec) noexcept;
+    void CompleteObjectiveId(const char* objectiveId) noexcept;
+    void ApplyPersistedObjectives(GameWorld& world, SceneInstanceId instanceId) noexcept;
+    void MaybeCompleteObjectivesForDestination(const Utf8String& destinationScenePath) noexcept;
+    [[nodiscard]] bool IsObjectivePersistedComplete(const char* objectiveId) const noexcept;
+    [[nodiscard]] Utf8String FindNearbyInteractPrompt(GameWorld& world) const noexcept;
 
     UniquePtr<SceneManager> sceneManager{};
     LevelTransitionDirector levelDirector{};
@@ -60,6 +70,8 @@ private:
     float muzzleFlashAlpha = 0.0F;
     float hitFlashAlpha = 0.0F;
     Utf8String helpDetailLine{};
+    Utf8String baseControlHints{};
+    Array<Utf8String> completedObjectiveIds{};
     bool mapLoadFailed = false;
 };
 

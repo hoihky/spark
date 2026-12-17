@@ -1,11 +1,8 @@
 #include "spark/ecs/components/gameplay/Usable3DComponent.hpp"
 
-#include "spark/ecs/components/gameplay/InteractableComponent.hpp"
 #include "spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
 #include "spark/ecs/GameObject.hpp"
 #include "spark/ecs/Signal.hpp"
-#include "spark/engine/IEngineContext.hpp"
-#include "spark/engine/IInput.hpp"
 #include "spark/scene/core/GameWorld.hpp"
 
 namespace Spark {
@@ -60,10 +57,8 @@ void Usable3DComponent::RefreshOverlappingVisitors(GameObject& owner) noexcept {
     const Array<std::uint64_t>& ids = trigger->GetOverlappingIds();
     for (std::size_t i = 0; i < ids.GetSize(); ++i) {
         GameObject* visitor = world.FindGameObjectById(ids[i]);
-        if (visitor == nullptr || !ArrayContainsGameObject(overlappingVisitors, visitor)) {
-            if (visitor != nullptr) {
-                overlappingVisitors.PushBack(visitor);
-            }
+        if (visitor != nullptr && !ArrayContainsGameObject(overlappingVisitors, visitor)) {
+            overlappingVisitors.PushBack(visitor);
         }
     }
     for (std::size_t i = 0; i < overlappingVisitors.GetSize();) {
@@ -76,47 +71,16 @@ void Usable3DComponent::RefreshOverlappingVisitors(GameObject& owner) noexcept {
     }
 }
 
-void Usable3DComponent::PollUseInput(IInput& input, GameObject& owner) noexcept {
-    if (!input.IsKeyPressedThisFrame(useKeyCode)) {
-        return;
-    }
-    InteractableComponent* interact = owner.GetComponent<InteractableComponent>();
-    if (interact == nullptr || !interact->IsEnabled()) {
-        return;
-    }
-    for (std::size_t i = 0; i < overlappingVisitors.GetSize(); ++i) {
-        GameObject* visitor = overlappingVisitors[i];
-        if (visitor == nullptr) {
-            continue;
-        }
-        if (interact->CanInteract(*visitor)) {
-            interact->TryInteract(*visitor);
-            return;
-        }
-    }
-
-    GameWorld& world = owner.GetWorld();
-    bool interacted = false;
-    world.Entities().ForEachActive([&](GameObject* candidate) {
-        if (interacted || candidate == nullptr || candidate == &owner) {
-            return;
-        }
-        if (interact->CanInteract(*candidate)) {
-            interact->TryInteract(*candidate);
-            interacted = true;
-        }
-    });
-}
-
 void Usable3DComponent::OnUpdate(
         const FrameTiming& /*timing*/,
         GameObject& owner,
-        IEngineContext& context) {
+        IEngineContext& /*context*/) {
     if (!enabled) {
         return;
     }
+    // Keep overlap list fresh for prompts / diagnostics. Interact press is owned by
+    // world.Gameplay().InteractPress (session / PlayerInput), not a second E poll here.
     RefreshOverlappingVisitors(owner);
-    PollUseInput(context.GetInput(), owner);
 }
 
 }  // namespace Spark

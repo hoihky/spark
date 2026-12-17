@@ -26,7 +26,7 @@ Scene                    GameWorld
 | `load/SceneInstanceTracker` | Editor, scene editor demo | Bookkeeping for unload |
 | `spawn/*` | `SceneManager`, platformer, 2D flow demo | 3D + 2D spawn pose structs |
 | `SceneEntityRole` | Editor content model, 3D scene demo | Not used in shipping game loop |
-| `EntityId` | `GameObject`, facets | Typed object id |
+| `EntityId` / `EntityHandle` | `GameObject`, facets | Stable id; weak handle (`TryResolve`) with generation stamp |
 | `ScenePartitionKind`, `SceneDrawableFrustumSink` | `Scene`, spatial cull submit | |
 
 Nothing in this tree is orphaned; overlap was **organizational** (spawn vs load vs world facets).

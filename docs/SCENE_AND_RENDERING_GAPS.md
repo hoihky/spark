@@ -102,13 +102,13 @@ C <kind> <payload>
 
 | Gap | Current API | Missing API / behavior |
 |-----|-------------|------------------------|
-| **Stable handles** | `EntityId` on `GameObject`, `TryGetGameObject` / `IsGameObjectAlive` | Weak handles or generational IDs so stale `GameObject*` cannot alias a new entity |
+| **Stable handles** | ~~`EntityId` only~~ → **`EntityHandle`** (`id` + generation), `GetHandle`, `TryResolve` / `IsAlive` on `GameWorld` + `WorldEntities` | — |
 | **Multi-scene** | `SceneManager` additive load/unload on one `GameWorld` | Named scene registry, cross-scene references, persistent “manager” world separate from gameplay |
 | **Prefab API** | `PrefabInstantiator::Instantiate`, `SceneManager::InstantiatePrefab` | Component override map on load; editor persists glTF overrides via `gltf_scene` v2 |
 | **Tags / layers** | Name string on `GameObject` | `Tag`, `LayerMask`, query by tag/layer on `Scene` |
 | **Deferred destroy** | Single queue: defer during `UpdateGameObjects`, `PhysicsSubsystem::Simulate*`, `AiSubsystem::RunFrame`; `DestroyGameObjectAtEndOfFrame` enqueues; `FlushPendingDestroyGameObjects` at slice end | — |
 | **Component queries** | Per-object `GetComponent<T>` | World queries: `ForEach<MeshComponent>`, archetype-style iteration |
-| **Enable/disable** | Per-component visibility flags vary | Uniform `GameObject::SetEnabled` affecting update + render submit |
+| **Enable/disable** | ~~Varying names~~ → **`GameObject::SetEnabled` / `IsEnabledInHierarchy`** (aliases `SetActive`); update + `ForEachActive` / lit submit skip disabled hierarchy | — |
 
 ### 2.2 `ComponentSnapshotRegistry` / serialization
 

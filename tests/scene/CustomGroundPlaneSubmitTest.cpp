@@ -43,7 +43,7 @@ TEST(CustomGroundPlaneSubmitTest, FlatCustomGroundMeshSubmitsDoubleSidedLikeGrou
     Spark::SceneRenderParams params{};
     NoOpEngineContext context{};
     Spark::LitSceneSubmitOptions options{};
-    world.Rendering().FillLit(context, Spark::Matrix4::Identity(), Spark::Vector3{}, options, params);
+    world.Rendering().FillLit(context, Spark::Matrix4::Identity, Spark::Vector3{}, options, params);
 
     ASSERT_EQ(params.draws.GetSize(), 1U);
     EXPECT_EQ(params.draws[0].mesh, Spark::SceneMeshSlot::Custom);

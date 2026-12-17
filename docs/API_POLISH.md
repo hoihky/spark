@@ -71,8 +71,11 @@ Documented in `docs/programming-guide/1-overview-architecture/04-engine-loop.md`
 - ~~`GameWorldEntityApi.inl`~~ — removed; use `world.Entities()` (canonical sample: `Platformer2DDemo`).
 - ~~Canonical frame order doc + two reference demos~~ — `04-engine-loop.md`, `Platformer2DDemo`, `GltfSamples3DDemo`.
 - ~~Demo `physics.Simulate*(world, …)`~~ — migrated; tests/docs may still show legacy `PhysicsSubsystem` call style.
-- `GameplaySnapshotRegistry` single registrar instead of many `Register*SnapshotHandlers`.
 - Editor / ImGui facades on `IEngineContext`.
+- ~~`RegisterAllBuiltInSnapshotHandlers`~~ — single public registrar (`ComponentSnapshotRegistration.hpp`); gameplay subset via `RegisterGameplaySnapshotHandlers` / `RegisterSparkGameplaySnapshotHandlers`.
+- ~~3D interact press path~~ — FPS session uses `world.Gameplay().InteractPress`; `Usable3DComponent` tracks overlap only (no duplicate E poll).
+- ~~`LevelPortalComponent::requireInteract`~~ — doors vs walk-in portals.
+- ~~FPS inspector widgets~~ — `LevelPortalInspectorWidget`, `HitscanWeapon3DInspectorWidget`.
 - ~~C#: `LitScene.Builder` + `LitSceneSubmitOptions` in **spark-sharp**~~ — shipped; see `docs/CSHARP_SCENE_SUBMIT_SYNC.md` and `docs/SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md`.
 
 ## C# regeneration

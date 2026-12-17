@@ -54,6 +54,10 @@ function(spark_attach_spirv_reflect target)
     endif ()
     if (_mirror_reflect)
         file(COPY "${_reflect_c}" "${_reflect_h}" DESTINATION "${_spark_spirv_reflect_dir}")
+        # spirv_reflect.h includes "./include/spirv/unified1/spirv.h" relative to its directory.
+        if (EXISTS "${_reflect_h_dir}/include")
+            file(COPY "${_reflect_h_dir}/include" DESTINATION "${_spark_spirv_reflect_dir}")
+        endif ()
         file(WRITE "${_mirror_stamp}" "${_reflect_upstream_ts}")
     endif ()
 

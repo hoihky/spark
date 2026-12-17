@@ -2,6 +2,7 @@
 
 #include "spark/core/Array.hpp"
 #include "spark/core/Utf8String.hpp"
+#include "spark/scene/core/EntityHandle.hpp"
 #include "spark/scene/core/EntityId.hpp"
 #include "spark/scene/core/load/SceneInstanceId.hpp"
 #include "spark/core/Utility.hpp"
@@ -32,6 +33,13 @@ public:
     [[nodiscard]] GameWorld& GetWorld() const noexcept { return *world; }
     [[nodiscard]] EntityId GetId() const noexcept { return id; }
     [[nodiscard]] EntityId GetEntityId() const noexcept { return id; }
+    [[nodiscard]] EntityGeneration GetGeneration() const noexcept { return generation; }
+
+    /**
+     * Weak handle for this object. Prefer storing <c>EntityHandle</c> over raw <c>GameObject*</c>
+     * across frames; resolve with <c>GetWorld().TryResolve(handle)</c>.
+     */
+    [[nodiscard]] EntityHandle GetHandle() const noexcept { return EntityHandle{id, generation}; }
 
     /** True after <c>DestroyGameObjectAtEndOfFrame</c> until the object is removed (still safe to use until flush). */
     [[nodiscard]] bool IsPendingDestroy() const noexcept { return pendingDestroy; }
@@ -45,14 +53,25 @@ public:
     void SetTag(const char* utf8) { tag = Utf8String(utf8 != nullptr ? utf8 : ""); }
 
     /**
-     * Local active flag on this object. When false, <c>IsActiveInHierarchy</c> is false and simulation /
-     * rendering iterators skip this subtree unless <c>GameObjectQueryFilter::includeInactive</c> is set.
+     * Local enable flag. When false, <c>IsEnabledInHierarchy</c> is false: <c>UpdateComponents</c>
+     * no-ops, and active iterators / lit submit skip this subtree unless
+     * <c>GameObjectQueryFilter::includeInactive</c> is set.
      */
-    [[nodiscard]] bool IsActiveSelf() const noexcept { return activeSelf; }
-    void SetActive(const bool value) noexcept { activeSelf = value; }
+    void SetEnabled(const bool value) noexcept { activeSelf = value; }
+    [[nodiscard]] bool IsEnabled() const noexcept { return activeSelf; }
 
-    /** False when this object or any ancestor has <c>IsActiveSelf() == false</c>. */
-    [[nodiscard]] bool IsActiveInHierarchy() const noexcept;
+    /** False when this object or any ancestor has <c>IsEnabled() == false</c>. */
+    [[nodiscard]] bool IsEnabledInHierarchy() const noexcept;
+
+    /**
+     * Alias of <c>SetEnabled</c> / <c>IsEnabled</c> (Unity-style naming). Prefer <c>SetEnabled</c>
+     * in new code for a uniform enable API across the engine.
+     */
+    void SetActive(const bool value) noexcept { SetEnabled(value); }
+    [[nodiscard]] bool IsActiveSelf() const noexcept { return IsEnabled(); }
+
+    /** Alias of <c>IsEnabledInHierarchy</c>. */
+    [[nodiscard]] bool IsActiveInHierarchy() const noexcept { return IsEnabledInHierarchy(); }
 
     [[nodiscard]] GameObject* GetParent() const noexcept { return parent; }
     [[nodiscard]] const Array<GameObject*>& GetChildren() const noexcept { return children; }
@@ -119,13 +138,14 @@ private:
     friend class GameWorld;
     friend class GameWorldEntityGraph;
 
-    explicit GameObject(GameWorld& w, std::uint64_t objectId);
+    explicit GameObject(GameWorld& w, EntityId objectId, EntityGeneration objectGeneration);
 
     void InternalRemoveChild(GameObject* child);
     void InternalAddChild(GameObject* child);
 
     GameWorld* world = nullptr;
-    std::uint64_t id = 0;
+    EntityId id = kInvalidEntityId;
+    EntityGeneration generation = kInvalidEntityGeneration;
     SceneInstanceId sceneInstanceId = kInvalidSceneInstanceId;
     Utf8String name;
     Utf8String tag;

@@ -1251,11 +1251,12 @@ public:
         std::snprintf(
                 buf,
                 sizeof(buf),
-                "\"%s\" \"%s\" %.6f %u",
+                "\"%s\" \"%s\" %.6f %u %u",
                 portal->GetDestinationScenePath().CStr(),
                 portal->GetSpawnName().CStr(),
                 portal->GetProximityRadiusM(),
-                portal->IsEnabled() ? 1u : 0u);
+                portal->IsEnabled() ? 1u : 0u,
+                portal->GetRequireInteract() ? 1u : 0u);
         out.kind = Utf8String(GetKindTag());
         out.payload = Utf8String(buf);
         return true;
@@ -1274,13 +1275,15 @@ public:
         char spawn[256]{};
         float radius = 2.8F;
         unsigned enabled = 1u;
+        unsigned requireInteract = 0u;
         if (!ParseLeadingQuotedString(cursor, path, sizeof(path))) {
             return false;
         }
         if (!ParseLeadingQuotedString(cursor, spawn, sizeof(spawn))) {
             return false;
         }
-        if (std::sscanf(cursor, "%f %u", &radius, &enabled) < 1) {
+        const int parsed = std::sscanf(cursor, "%f %u %u", &radius, &enabled, &requireInteract);
+        if (parsed < 1) {
             return false;
         }
         LevelPortalComponent* portal = owner.GetComponent<LevelPortalComponent>();
@@ -1291,6 +1294,9 @@ public:
         portal->SetSpawnName(spawn);
         portal->SetProximityRadiusM(radius);
         portal->SetEnabled(enabled != 0u);
+        if (parsed >= 3) {
+            portal->SetRequireInteract(requireInteract != 0u);
+        }
         return true;
     }
 };
