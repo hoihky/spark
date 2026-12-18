@@ -129,3 +129,4 @@ coverage/
 # assets/**/*.zip
 # third_party/
 .github/workflows/render-hardening.yml
+.github/workflows/gameplay-tests.yml

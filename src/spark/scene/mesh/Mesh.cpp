@@ -9,6 +9,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace Spark {
 
@@ -368,6 +369,140 @@ Mesh Mesh::CreateSkySphere(float radius, int latitudeSegments, int longitudeSegm
             m.indices.PushBack(d);
         }
     }
+    return m;
+}
+
+Mesh Mesh::CreateCylinder(const float radius, const float height, int radialSegments, const bool capped) {
+    Mesh m(Utf8String("Cylinder"));
+    if (radialSegments < 3) {
+        radialSegments = 3;
+    }
+    const float r = std::max(1.0e-4F, radius);
+    const float halfH = std::max(1.0e-4F, height) * 0.5F;
+    const int ring = radialSegments + 1;
+    for (int iy = 0; iy < 2; ++iy) {
+        const float y = (iy == 0) ? -halfH : halfH;
+        const float v = static_cast<float>(iy);
+        for (int ix = 0; ix < ring; ++ix) {
+            const float t = static_cast<float>(ix) / static_cast<float>(radialSegments);
+            const float ang = t * TwoPi;
+            const float x = r * std::cos(ang);
+            const float z = r * std::sin(ang);
+            Vertex vert{};
+            vert.position = {x, y, z};
+            vert.normal = Vector3{x, 0.0F, z}.Normalized();
+            vert.texCoord = {t, v};
+            m.vertices.PushBack(vert);
+        }
+    }
+    for (int ix = 0; ix < radialSegments; ++ix) {
+        const std::uint32_t a = static_cast<std::uint32_t>(ix);
+        const std::uint32_t b = a + 1U;
+        const std::uint32_t c = a + static_cast<std::uint32_t>(ring);
+        const std::uint32_t d = c + 1U;
+        m.AddTriangle(a, c, b);
+        m.AddTriangle(b, c, d);
+    }
+    if (capped) {
+        const std::uint32_t bottomCenter = static_cast<std::uint32_t>(m.vertices.GetSize());
+        m.vertices.PushBack({{-0.0F, -halfH, 0.0F}, {0.0F, -1.0F, 0.0F}, {0.5F, 0.5F}});
+        const std::uint32_t topCenter = static_cast<std::uint32_t>(m.vertices.GetSize());
+        m.vertices.PushBack({{0.0F, halfH, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.5F, 0.5F}});
+        for (int ix = 0; ix < radialSegments; ++ix) {
+            const std::uint32_t i0 = static_cast<std::uint32_t>(ix);
+            const std::uint32_t i1 = static_cast<std::uint32_t>(ix + 1);
+            m.AddTriangle(bottomCenter, i1, i0);
+            const std::uint32_t t0 = i0 + static_cast<std::uint32_t>(ring);
+            const std::uint32_t t1 = i1 + static_cast<std::uint32_t>(ring);
+            m.AddTriangle(topCenter, t0, t1);
+        }
+    }
+    MeshSubmesh sub{};
+    sub.indexOffset = 0;
+    sub.indexCount = static_cast<std::uint32_t>(m.indices.GetSize());
+    m.submeshes.PushBack(sub);
+    return m;
+}
+
+Mesh Mesh::CreateCapsule(const float radius, const float height, int latitudeSegments, int longitudeSegments) {
+    Mesh m(Utf8String("Capsule"));
+    if (latitudeSegments < 2) {
+        latitudeSegments = 2;
+    }
+    if (longitudeSegments < 3) {
+        longitudeSegments = 3;
+    }
+    const float r = std::max(1.0e-4F, radius);
+    const float totalH = std::max(2.0F * r, height);
+    const float cylinderHalf = std::max(0.0F, (totalH - 2.0F * r) * 0.5F);
+    const int lonCount = longitudeSegments + 1;
+    const int hemiLat = std::max(2, latitudeSegments);
+    const int cylStacks = std::max(1, latitudeSegments / 2);
+
+    auto addRing = [&](const float y, const float ringRadius, const float nyHint, const float vCoord) {
+        for (int ix = 0; ix < lonCount; ++ix) {
+            const float p = static_cast<float>(ix) / static_cast<float>(longitudeSegments);
+            const float ang = p * TwoPi;
+            const float x = ringRadius * std::cos(ang);
+            const float z = ringRadius * std::sin(ang);
+            Vertex vert{};
+            vert.position = {x, y, z};
+            if (ringRadius < 1.0e-6F) {
+                vert.normal = {0.0F, nyHint, 0.0F};
+            } else if (std::fabs(nyHint) < 1.0e-4F) {
+                vert.normal = Vector3{x, 0.0F, z}.Normalized();
+            } else {
+                const float capCenterY = (nyHint < 0.0F) ? -cylinderHalf : cylinderHalf;
+                vert.normal = Vector3{x, y - capCenterY, z}.Normalized();
+            }
+            vert.texCoord = {p, vCoord};
+            m.vertices.PushBack(vert);
+        }
+    };
+
+    std::vector<int> ringStarts;
+    ringStarts.push_back(static_cast<int>(m.vertices.GetSize()));
+    addRing(-cylinderHalf - r, 0.0F, -1.0F, 0.0F);
+
+    for (int i = 1; i <= hemiLat; ++i) {
+        const float t = static_cast<float>(i) / static_cast<float>(hemiLat);
+        const float th = Pi - t * HalfPi;
+        const float sinT = std::sin(th);
+        const float cosT = std::cos(th);
+        ringStarts.push_back(static_cast<int>(m.vertices.GetSize()));
+        addRing(-cylinderHalf + r * cosT, r * sinT, -1.0F, t * 0.25F);
+    }
+    for (int i = 1; i <= cylStacks; ++i) {
+        const float t = static_cast<float>(i) / static_cast<float>(cylStacks);
+        ringStarts.push_back(static_cast<int>(m.vertices.GetSize()));
+        addRing(-cylinderHalf + t * (2.0F * cylinderHalf), r, 0.0F, 0.25F + t * 0.5F);
+    }
+    for (int i = 1; i <= hemiLat; ++i) {
+        const float t = static_cast<float>(i) / static_cast<float>(hemiLat);
+        const float th = HalfPi * (1.0F - t);
+        const float sinT = std::sin(th);
+        const float cosT = std::cos(th);
+        ringStarts.push_back(static_cast<int>(m.vertices.GetSize()));
+        addRing(cylinderHalf + r * cosT, r * sinT, 1.0F, 0.75F + t * 0.25F);
+    }
+
+    for (std::size_t ri = 0; ri + 1 < ringStarts.size(); ++ri) {
+        const int a0 = ringStarts[ri];
+        const int b0 = ringStarts[ri + 1];
+        for (int ix = 0; ix < longitudeSegments; ++ix) {
+            const std::uint32_t a = static_cast<std::uint32_t>(a0 + ix);
+            const std::uint32_t b = static_cast<std::uint32_t>(a0 + ix + 1);
+            const std::uint32_t c = static_cast<std::uint32_t>(b0 + ix);
+            const std::uint32_t d = static_cast<std::uint32_t>(b0 + ix + 1);
+            m.AddTriangle(a, c, b);
+            m.AddTriangle(b, c, d);
+        }
+    }
+
+    MeshSubmesh sub{};
+    sub.indexOffset = 0;
+    sub.indexCount = static_cast<std::uint32_t>(m.indices.GetSize());
+    m.submeshes.PushBack(sub);
     return m;
 }
 

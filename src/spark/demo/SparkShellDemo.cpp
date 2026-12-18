@@ -30,6 +30,7 @@
 #include "spark/demo/Maze3DDemo.hpp"
 #include "spark/demo/PhysicsBallThrow3DDemo.hpp"
 #include "spark/demo/PhysicsShowcase3DDemo.hpp"
+#include "spark/demo/ForgeShowcase3DDemo.hpp"
 #include "spark/demo/FpsCampaign3DDemo.hpp"
 #include "spark/demo/SteeringShowcase3DDemo.hpp"
 #include "spark/demo/SceneEditor3DDemo.hpp"
@@ -242,6 +243,11 @@ public:
             if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
                 ReturnToMenu(context);
             }
+        } else if (mode == DemoMode::ForgeShowcase3D) {
+            forgeShowcase3D.Simulate(timing, context, GetWorld(), GetScene());
+            if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
+                ReturnToMenu(context);
+            }
         } else if (mode == DemoMode::SteeringShowcase3D) {
             steeringShowcase3D.Simulate(timing, context, GetWorld());
             if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_ESCAPE)) {
@@ -368,6 +374,8 @@ public:
             physicsBall3D.Render(GetScene(), GetWorld(), context);
         } else if (mode == DemoMode::PhysicsShowcase3D) {
             physicsShowcase3D.Render(GetScene(), GetWorld(), context);
+        } else if (mode == DemoMode::ForgeShowcase3D) {
+            forgeShowcase3D.Render(GetScene(), GetWorld(), context);
         } else if (mode == DemoMode::SteeringShowcase3D) {
             steeringShowcase3D.Render(GetScene(), GetWorld(), context);
         } else if (mode == DemoMode::SceneEditor3D) {
@@ -627,6 +635,14 @@ public:
         physicsShowcase3D.Load(GetWorld(), context);
         physicsShowcase3DLoaded = true;
         mode = DemoMode::PhysicsShowcase3D;
+    }
+
+    void EnterForgeShowcase3DDemo(IEngineContext& context) {
+        UnloadAllActiveDemos(context);
+        forgeShowcase3D.Load(GetWorld(), context);
+        forgeShowcase3DLoaded = true;
+        mode = DemoMode::ForgeShowcase3D;
+        context.GetInput().SetCursorCaptured(false);
     }
 
     void EnterFpsCampaign3DDemo(IEngineContext& context) {
@@ -905,6 +921,10 @@ private:
             physicsShowcase3D.Unload(GetWorld());
             physicsShowcase3DLoaded = false;
         }
+        if (forgeShowcase3DLoaded) {
+            forgeShowcase3D.Unload(GetWorld());
+            forgeShowcase3DLoaded = false;
+        }
         if (fpsCampaign3DDemoLoaded) {
             fpsCampaign3DDemo.Unload(GetWorld());
             fpsCampaign3DDemoLoaded = false;
@@ -1022,6 +1042,7 @@ private:
                 &ShellGame::EnterSparkPixShowcase2DDemo,
                 &ShellGame::EnterSkinnedMultiMaterial3DDemo,
                 &ShellGame::EnterFpsCampaign3DDemo,
+                &ShellGame::EnterForgeShowcase3DDemo,
 #if SPARK_HAS_EDITOR
                 &ShellGame::EnterSparkEditorDemo,
 #endif
@@ -1207,6 +1228,8 @@ private:
     bool physicsBall3DLoaded = false;
     PhysicsShowcase3DDemo physicsShowcase3D{};
     bool physicsShowcase3DLoaded = false;
+    ForgeShowcase3DDemo forgeShowcase3D{};
+    bool forgeShowcase3DLoaded = false;
     FpsCampaign3DDemo fpsCampaign3DDemo{};
     bool fpsCampaign3DDemoLoaded = false;
     SteeringShowcase3DDemo steeringShowcase3D{};

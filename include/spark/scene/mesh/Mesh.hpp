@@ -70,6 +70,15 @@ public:
     /** Full sphere; same conventions as CreateSkyDome — replaces a cube skybox to avoid face-edge flicker. */
     static Mesh CreateSkySphere(float radius, int latitudeSegments, int longitudeSegments);
 
+    /**
+     * Capsule along +Y, centered at origin: cylinder height <c>max(0, height - 2*radius)</c> plus hemispherical caps.
+     * <c>height</c> is total tip-to-tip length.
+     */
+    static Mesh CreateCapsule(float radius, float height, int latitudeSegments = 8, int longitudeSegments = 16);
+
+    /** Cylinder along +Y, centered at origin, with optional end caps. */
+    static Mesh CreateCylinder(float radius, float height, int radialSegments = 16, bool capped = true);
+
     /** Unit-ish XY quad in z=0 plane, normal +Z — scale/rotate with transform (e.g. camera-facing billboard). */
     static Mesh CreateSkyBillboardPlane(float halfWidth, float halfHeight);
 

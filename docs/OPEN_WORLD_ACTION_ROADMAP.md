@@ -132,6 +132,7 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 | E3 | **Extend in-house physics** *or* **integrate** Jolt/PhysX | P1 | One big decision; avoid doing both |
 | E4 | **Physics LOD** — sleep/distant simplified collision | P1 | |
 | E5 | **Dynamic–dynamic CCD** — fast small body vs moving characters | P0 | **Done** — relative-motion catalog CCD + ECS `continuousCollision` + CC obstacles |
+| E5b | **SparkForge** — ForgeLang → skinned glTF (AI-agent modeling) | P1 | **Done (v1)** — parse/eval/CSG/skin/clip + providers; see `docs/forge/` |
 | E6 | **Contact notify hooks** — per-pair callbacks (game implements material-specific response) | P1 | Spin, grip, slide beyond scalar friction |
 | E7 | **Kinematic attach API** — documented handoff between motor and rigidbody | P1 | Carry, throw, mount without ad-hoc parenting hacks |
 | E8 | **Unified scene + physics raycast** | P1 | Picking, pass targeting, AI line tests one pipeline |

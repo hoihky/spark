@@ -37,6 +37,8 @@ world.register_checkerboard_texture("game/tiles", c0, c1)
 
 When files are missing, demos often call `Texture2D::CreateCheckerboard`, `Mesh::CreateUnitCube`, or `ProceduralSoundPresets` — keep shipping paths and keys aligned before stripping procedural code.
 
+For **AI/agent-authored** meshes (ForgeLang → `.glb`), see [SparkForge](15-sparkforge.md) and [`docs/forge/forge-lang.md`](../../forge/forge-lang.md).
+
 ## Concept: mesh registration and lifetime
 
 ### C++

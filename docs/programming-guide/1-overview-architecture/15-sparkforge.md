@@ -1,0 +1,52 @@
+# SparkForge (ForgeLang procedural modeling)
+
+SparkForge lets AI agents and tools emit **ForgeLang** scripts. The engine evaluates them deterministically, writes glTF 2.0 `.glb` files, and loads them through `WorldAssets` / `GltfAssetBinder` as rigid or **skinned** assets (materials + skeleton + clips).
+
+Language reference: [`docs/forge/forge-lang.md`](../../forge/forge-lang.md) · AI prompt card: [`docs/forge/ai-system-prompt.md`](../../forge/ai-system-prompt.md).
+
+## Pipeline
+
+1. **Provider** (`IForgePromptProvider`) — text/image → ForgeLang (Passthrough, HttpCloud template, LocalLlm stub)
+2. **Parse / evaluate** — `ForgeCompile` → `ForgeScene`
+3. **Write** — `GltfBinaryWriter` / `ForgeCompileToGlb`
+4. **Load** — `TryLoadGltf` / `TryLoadSkinnedGltf` → `Register*` → optional spawn via `ForgeModelingSubsystem`
+
+## C++ API
+
+```cpp
+#include "spark/forge/Forge.hpp"
+
+// Sync: script → .glb
+Spark::ForgeCompileResult r = Spark::ForgeCompileToGlb(script, "out/prop.glb");
+
+// Subsystem: register + spawn
+Spark::ForgeModelingSubsystem forge;
+Spark::ForgeBuildResult built = forge.BuildFromScript(
+        world,
+        script,
+        "forge/prop",
+        Spark::ForgeBuildFlags::Spawn);
+
+// Prompt path (Passthrough by default; swap provider for cloud/local)
+Spark::ForgePrompt prompt;
+prompt.text = Spark::Utf8String("metal mounting plate with four holes");
+forge.SetPromptProvider(
+        Spark::UniquePtr<Spark::IForgePromptProvider>(
+                Spark::MakeUnique<Spark::HttpCloudForgeProvider>().Release()));
+built = forge.BuildFromPrompt(world, prompt, "forge/from_prompt", Spark::ForgeBuildFlags::Spawn);
+```
+
+## Async Pump
+
+```cpp
+Spark::ForgeBuildRequest req;
+req.script = Spark::Utf8String(script);
+req.cacheKey = Spark::Utf8String("forge/queued");
+req.flags = Spark::ForgeBuildFlags::Spawn;
+forge.RequestBuild(Spark::MoveTemp(req));
+forge.Pump(world);  // main thread: write, load, register, spawn
+```
+
+## Tests
+
+`tests/forge/ForgeLangTest.cpp` covers parse, CSG carve, rigid/skinned glb round-trip, skin weights, providers, and subsystem pump.

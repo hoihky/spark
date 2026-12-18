@@ -581,6 +581,7 @@ set(SPARK_ENGINE_DEMO_SOURCES
         src/spark/demo/TilemapShowcase2DDemo.cpp
         src/spark/demo/PhysicsBallThrow3DDemo.cpp
         src/spark/demo/PhysicsShowcase3DDemo.cpp
+        src/spark/demo/ForgeShowcase3DDemo.cpp
         src/spark/demo/Maze3DDemo.cpp
         src/spark/demo/SteeringShowcase3DDemo.cpp
         src/spark/demo/SceneEditor3DDemo.cpp
@@ -1113,6 +1114,16 @@ set(SPARK_ENGINE_SOURCES
         src/spark/physics/PhysicsSubsystem.cpp
         src/spark/physics/core/ColliderFilter.cpp
         src/spark/physics/core/ColliderMaterial.cpp
+        src/spark/forge/ForgeLexer.cpp
+        src/spark/forge/ForgeParser.cpp
+        src/spark/forge/ForgeSdf.cpp
+        src/spark/forge/ForgeEvaluator.cpp
+        src/spark/forge/ForgeLang.cpp
+        src/spark/forge/GltfBinaryWriter.cpp
+        src/spark/forge/ForgeModelingSubsystem.cpp
+        src/spark/forge/providers/PassthroughForgeProvider.cpp
+        src/spark/forge/providers/HttpCloudForgeProvider.cpp
+        src/spark/forge/providers/LocalLlmForgeProvider.cpp
         src/spark/ecs/components/physics/3d/PhysicsContactListener3DComponent.cpp
         src/spark/ecs/components/physics/3d/PhysicsAttachedBody3DComponent.cpp
         src/spark/animation/character/KinematicCharacterMotor.cpp

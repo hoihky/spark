@@ -215,7 +215,9 @@ void SkinnedDrawableSubmitCollector::OnSkinnedDrawable(
     baseItem.model = world;
     baseItem.mesh = SceneMeshSlot::Custom;
     baseItem.skinnedMesh = resolved.skinnedMesh;
-    baseItem.albedo = multiMat != nullptr ? Vector3::One : Vector3{0.9F, 0.88F, 0.82F};
+    // Factor-only PBR (Forge coat) multiplies this by MaterialComponent tint — use One
+    // so baseColorFactor is not washed toward the old clay default.
+    baseItem.albedo = (multiMat != nullptr || mat != nullptr) ? Vector3::One : Vector3{0.9F, 0.88F, 0.82F};
     baseItem.textureLayer = -1;
     baseItem.metallic = 0.0F;
     baseItem.roughness = 0.5F;

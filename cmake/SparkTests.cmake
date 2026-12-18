@@ -35,6 +35,7 @@ function(spark_add_physics_tests)
             tests/physics/PhysicsWorld3DIntegrationTest.cpp
             tests/physics/SimulationContractTest.cpp
             tests/physics/PhysicsWorld3DTier2Test.cpp
+            tests/forge/ForgeLangTest.cpp
             tests/animation/AnimationJointMaskTest.cpp
             tests/animation/CombatGraphRunnerTest.cpp
             tests/animation/CardinalDirectionMixerTest.cpp
