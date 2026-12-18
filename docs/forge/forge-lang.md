@@ -2,6 +2,8 @@
 
 Spark-owned procedural modeling language for **SparkForge**. AI agents and tools emit ForgeLang; the engine evaluates scripts deterministically and writes glTF 2.0 `.glb` files loadable via `WorldAssets::TryLoadGltf` / `TryLoadSkinnedGltf`.
 
+**Implementation status:** **v1.1** shipped (Manifold CSG + `paint()`). Roadmap / Next backlog: [`FORGE_ROADMAP.md`](../FORGE_ROADMAP.md).
+
 Units: **meters**. Space: **Y-up, right-handed** (glTF / Spark).
 
 ## Grammar (EBNF)

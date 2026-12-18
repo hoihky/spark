@@ -36,11 +36,14 @@ C++ groups world services behind **views** returned from `GameWorld` (`include/s
 | `world.Entities()` | `world.Entities` | Create, destroy, reparent, queries |
 | `world.Assets()` | `world.Assets` | **Load/register/pump glTF & textures** (replaces flat `GameWorld` asset methods) |
 | `world.Physics(physics)` | `world.Physics` | 2D/3D step, layers |
-| `world.Simulation()` | `world.Simulation` | `UpdateGameObjects`, VFX, audio, AI slice |
+| `world.Simulation()` | `world.Simulation` | Components, VFX, audio, AI, **`RunGameplaySlice`**, **`ProcessGridNav2D`** |
+| `world.Gameplay()` | `world.Gameplay` | **`InteractPress`** / `AfterPhysics2D` |
 | `world.Rendering()` | `world.Rendering` | Standard-lit submit |
 | `world.QueryObjects()` | `world.Query` | Tag/component collect |
 
-`Spark.Scripting.SparkGame` exposes `protected WorldAssets Assets` (obsolete alias `AssetCache`). Prefer **`world.Assets.LoadGltf`**, **`world.Assets.Pump`**, **`world.Assets.RegisterTextureFromFile`** over deprecated `GameWorld.LoadGltf`.
+Canonical **2D C# loop** (mirrors `Platformer2DDemo`): `Physics.Simulate2D` → `Simulation.RunGameplaySlice` → game rules / `Gameplay.InteractPress` → shell `OnUpdate` → `Simulation.RunDefaultSlice` → lit/2D submit. Use `Simulation.ProcessGridNav2D(dt)` when you need nav without a full `RunAi` frame.
+
+`Spark.Scripting.SparkGame` exposes `protected WorldAssets Assets` (obsolete alias `AssetCache`) and `protected WorldGameplay Gameplay`. Prefer **`world.Assets.LoadGltf`**, **`world.Assets.Pump`**, **`world.Assets.RegisterTextureFromFile`** over deprecated `GameWorld.LoadGltf`.
 
 ## Concept: C\# game entry
 
@@ -110,7 +113,10 @@ Patterns skipped by bindgen (see [BINDINGS_COVERAGE.md](../../BINDINGS_COVERAGE.
 | `std::function` callbacks on components | `SignalId` on managed `Game` |
 | Methods taking `GameObject& owner` for world queries | Use owner handle from your script |
 | `SharedPtr` constructors for assets | `world.Assets.RegisterMesh` / `AddMesh` mirrors in `CppMirrors.g.cs` |
-| Scene load / pool / some editor APIs | Keep in C++ `Game` or add SparkInterop exports |
+| SparkForge / editor / ImGui / save ABI | Deferred from C# Platformer milestone — see spark-sharp `C_SHARP_API.md` |
+| Async glTF ready callbacks | `world.Assets.Pump` + `Is*Ready` |
+
+**Reference sample:** spark-sharp `scripting/samples/PlatformerCsGame` (Platformer-scope loop on `SparkScriptHost`).
 
 ## Signals vs polling
 

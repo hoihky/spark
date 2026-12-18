@@ -87,3 +87,5 @@ From **spark-sharp** with `SPARK_ENGINE_ROOT` pointing at this repo:
 ```
 
 Companion files under `Spark.Bindings/World/` should stay aligned with the C++ facet names above. C# **`WorldAssets`** (`GameWorld.Assets`) replaces **`WorldAssetCache`** / flat `LoadGltf` on `GameWorld` (obsolete forwards remain in spark-sharp for one release).
+
+**C# gameplay parity (this milestone):** `world.Gameplay` (`InteractPress` / `AfterPhysics2D`), `Simulation.RunGameplaySlice`, `Simulation.ProcessGridNav2D`. Sample: spark-sharp `PlatformerCsGame`. Deferred: Forge/editor interop, async asset callbacks, full 3D queries, save ABI — see spark-sharp `docs/C_SHARP_API.md`.

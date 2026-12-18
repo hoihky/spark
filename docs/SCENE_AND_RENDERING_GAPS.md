@@ -160,7 +160,7 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Kinematic authority** | Character controller + rigid bodies | Documented attach/release/handoff between kinematic motor and dynamic bodies |
 | **Simulation isolation** | Single global `PhysicsWorld3D` per `GameWorld` | Per-scene or paused sim domains; replay mode without advancing live world |
 | **Unified queries** | ~~separate only~~ → **`Scene::Raycast` / `OverlapSphere`** + `SceneQuery3D` | Keep `PhysicsQueries*` for low-level filters |
-| **Procedural / AI modeling** | ~~none~~ → **SparkForge** (`ForgeLang`, Manifold carve/keep, `paint()` + embedded albedo, `GltfBinaryWriter`, `ForgeModelingSubsystem`, pluggable `IForgePromptProvider`) | Remote HTTP completion transport; editor Forge panel |
+| **Procedural / AI modeling** | ~~none~~ → **SparkForge v1.1** (`ForgeLang`, Manifold `carve`/`keep`, `paint()` + embedded albedo, `GltfBinaryWriter`, `ForgeModelingSubsystem`, Passthrough `IForgePromptProvider`; demo #33) | HTTPS cloud prompt transport; editor Forge panel; clip library; multi-material glTF export; local LLM provider — see [`FORGE_ROADMAP.md`](FORGE_ROADMAP.md) |
 
 ### 2.6 Animation API (`spark/animation/`, `AnimatorComponent`)
 

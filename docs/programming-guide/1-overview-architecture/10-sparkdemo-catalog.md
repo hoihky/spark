@@ -48,6 +48,7 @@
 | 30 | Z | Spark-pix atlas | 2D Gameplay | Custom sprite atlases |
 | 31 | B | Skinned multi-material | 3D Graphics | glTF submesh materials |
 | 32 * | U | FPS campaign P0 | 3D Gameplay | [FPS campaign](../9-3d-game/11-fps-campaign-components.md), [`FPS_CAMPAIGN_ROADMAP`](../../FPS_CAMPAIGN_ROADMAP.md) |
+| 33 | G | SparkForge showcase | 3D Graphics | [SparkForge](15-sparkforge.md), [`FORGE_ROADMAP`](../../FORGE_ROADMAP.md) |
 
 \* = recommended in launcher (`DemoCatalogEntry::recommended`).
 
@@ -95,5 +96,10 @@
 1. SparkDemo **#32 (U)**  
 2. [FPS campaign components](../9-3d-game/11-fps-campaign-components.md)  
 3. [Scenes and saves](11-scenes-and-saves.md) · [`FPS_CAMPAIGN_ROADMAP`](../../FPS_CAMPAIGN_ROADMAP.md)
+
+### SparkForge (procedural / AI modeling)
+
+1. SparkDemo **#33 (G)** — humanoid Idle + painted Manifold flange  
+2. [SparkForge](15-sparkforge.md) · [`FORGE_ROADMAP`](../../FORGE_ROADMAP.md) · [`forge-lang`](../../forge/forge-lang.md)
 
 Next: [Scenes and saves](11-scenes-and-saves.md).

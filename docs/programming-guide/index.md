@@ -39,6 +39,7 @@ A comprehensive developer guide for building **2D and 3D games** with Spark — 
 | [13](1-overview-architecture/13-scripting-and-bindings.md) | C\# / Python interop boundaries |
 | [14](1-overview-architecture/14-debugging-and-diagnostics.md) | Help HUD, validation, tick order, perf |
 | [15](1-overview-architecture/15-arcade-single-file-games.md) | Tetris / Match-3 / Space Invaders (#11–13) |
+| [15b](1-overview-architecture/15-sparkforge.md) | SparkForge / ForgeLang procedural modeling (#33) |
 | [16](1-overview-architecture/16-glossary-and-roadmap-hub.md) | Glossary + links to `docs/*.md` roadmaps |
 
 ## Repository Map

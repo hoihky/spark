@@ -2,11 +2,18 @@
 
 SparkForge lets AI agents and tools emit **ForgeLang** scripts. The engine evaluates them deterministically, writes glTF 2.0 `.glb` files, and loads them through `WorldAssets` / `GltfAssetBinder` as rigid or **skinned** assets (materials + skeleton + clips).
 
-Language reference: [`docs/forge/forge-lang.md`](../../forge/forge-lang.md) · AI prompt card: [`docs/forge/ai-system-prompt.md`](../../forge/ai-system-prompt.md).
+Language reference: [`docs/forge/forge-lang.md`](../../forge/forge-lang.md) · AI prompt card: [`docs/forge/ai-system-prompt.md`](../../forge/ai-system-prompt.md) · Roadmap: [`FORGE_ROADMAP.md`](../../FORGE_ROADMAP.md).
+
+## Status
+
+| | |
+|--|--|
+| **Done (v1.1)** | Manifold CSG (`carve`/`keep`), `paint()` + UV projectors, `coat`, rigid/skinned glTF, `ForgeCompileToGlb`, `ForgeModelingSubsystem` + `Pump`, **Passthrough** provider, tests in `tests/forge/ForgeLangTest.cpp`, demo **#33** |
+| **Next** | Real HTTPS cloud provider, editor Forge panel, clip library, multi-material exports, local LLM provider — see [`FORGE_ROADMAP.md`](../../FORGE_ROADMAP.md) |
 
 ## Pipeline
 
-1. **Provider** (`IForgePromptProvider`) — text/image → ForgeLang (Passthrough, HttpCloud template, LocalLlm stub)
+1. **Provider** (`IForgePromptProvider`) — text/image → ForgeLang (**Passthrough** shipped; **HttpCloud** = interface + offline template; **LocalLlm** stub unless `SPARK_ENABLE_FORGE_LOCAL_LLM`)
 2. **Parse / evaluate** — `ForgeCompile` → `ForgeScene`
 3. **Write** — `GltfBinaryWriter` / `ForgeCompileToGlb`
 4. **Load** — `TryLoadGltf` / `TryLoadSkinnedGltf` → `Register*` → optional spawn via `ForgeModelingSubsystem`

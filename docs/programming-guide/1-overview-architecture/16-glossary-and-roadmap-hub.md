@@ -33,6 +33,8 @@ Read these when the guide says “planned” or when you hit scale limits.
 | [`LIGHTING_AND_SHADOWS.md`](../../LIGHTING_AND_SHADOWS.md) | CSM, punctual caps, IBL detail |
 | [`GLTF_DISPLAY_ROADMAP.md`](../../GLTF_DISPLAY_ROADMAP.md) | glTF import/display evolution |
 | [`VFX_ROADMAP.md`](../../VFX_ROADMAP.md) | `.sparkvfx` editor + GPU effect backlog |
+| [`FORGE_ROADMAP.md`](../../FORGE_ROADMAP.md) | SparkForge / ForgeLang procedural modeling |
+| [`15-sparkforge.md`](15-sparkforge.md) | Forge programming-guide chapter (API + status) |
 | [`WATER_ROADMAP.md`](../../WATER_ROADMAP.md) | Ocean/lake feature depth |
 | [`FOLIAGE_ROADMAP.md`](../../FOLIAGE_ROADMAP.md) | Grass/instancing scale |
 

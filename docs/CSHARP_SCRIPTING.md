@@ -11,7 +11,8 @@ Spark exposes a stable **C ABI** (`SparkInterop`) for managed games, editors, an
 | `scripting/bindings/generated/Spark.Bindings/` | Generated + companion C# (`Native.g.cs`, `Components/FromInterop/*.g.cs`, `CppMirrors.g.cs`, …) |
 | `scripting/bindings/generator/` | `Spark.Bindings.Generator` (ClangSharp + mirror codegen) |
 | `scripting/Spark.Scripting/` | Thin SDK: `ScriptHostEntry`, `GameBootstrap`, `SparkGame` helpers |
-| `scripting/samples/HelloCsGame/` | Sample game DLL wired to `SparkScriptHost` |
+| `scripting/samples/HelloCsGame/` | Minimal sample DLL wired to `SparkScriptHost` |
+| `scripting/samples/PlatformerCsGame/` | Platformer-scope reference (physics → gameplay slice → interact → lit) |
 | `native/` | `SparkInterop`, optional `SparkScriptHost`, CoreCLR bridge sources |
 | `cmake/DotNetHost.cmake` | Locates SDK **nethost** when building the host |
 
@@ -47,6 +48,7 @@ flowchart LR
 | **Spark.Bindings.Generator** | ClangSharp → `Native.g.cs`; **ComponentMirrorCodegen** → `Components/FromInterop/*.g.cs` |
 | **Spark.Scripting** | `ScriptHostEntry.Initialize`, `GameBootstrap`, optional `SparkGame` base |
 | **HelloCsGame** | Minimal sample (`HelloGame` + `GameEntry`) — compile-check and host smoke test |
+| **PlatformerCsGame** | Platformer-scope C# reference — `RunGameplaySlice` / `Gameplay.InteractPress` / lit submit |
 
 ## One-to-one C++ ↔ C# mapping
 
@@ -169,21 +171,25 @@ public static int Initialize(IntPtr hostApiPtr) => ScriptHostEntry.InitializeCor
 
 **Coverage:** `python3 tools/scan-cpp-component-api.py` in **spark-sharp** → `scripting/bindings/binding-coverage.json`.
 
-**Manual interop** (not driven by the component catalog): creation helpers `spark_object_add_terrain`, `spark_object_add_directional_light`, `spark_object_add_sound_cue`, platformer texture registration, physics queries — in **spark-sharp** `native/include/spark/scripting/SparkInterop.h` and `SparkInterop*.cpp`.
+**Manual interop** (not driven by the component catalog): creation helpers `spark_object_add_terrain`, `spark_object_add_directional_light`, `spark_object_add_sound_cue`, platformer texture registration, physics queries, **`spark_world_run_gameplay_slice` / `spark_world_gameplay_*` / `spark_world_process_grid_nav_2d`** — in **spark-sharp** `native/include/spark/scripting/SparkInterop.h` and `SparkInterop*.cpp`.
 
 ## HelloCsGame (sample)
 
-Minimal loop to validate bindings + host wiring (not a full Kenney platformer clone):
+Minimal loop to validate bindings + host wiring:
 
 - `OnAttach`: creates `CsPlayer`, transform, `SoundCue`, `GameState` → Playing.
 - `OnUpdate`: **Space** queues `ProceduralSoundPreset.Jump`.
 
-For the full 2D platformer reference, use C++ **`Platformer2DDemo`** and optional Kenney assets ([`assets/sprites/kenney_simplified-platformer-pack/README.md`](../assets/sprites/kenney_simplified-platformer-pack/README.md)).
+## PlatformerCsGame (sample)
+
+Platformer-scope C# reference (≥ subset of C++ **`Platformer2DDemo`**): movement + grounding, gems, interact chest, canonical frame order. See spark-sharp `scripting/samples/PlatformerCsGame/README.md`. Full Kenney level / enemies / HUD remain on C++ **#6**.
+
+**Done bar / deferred:** spark-sharp `docs/C_SHARP_API.md` (Forge/editor, async glTF callbacks, full 3D queries, save ABI out of scope for this milestone).
 
 ## Roadmap
 
 - Hot reload / in-editor `dotnet build` (GUI roadmap E5).
 - Broader header-driven ClangSharp (beyond `SparkInterop.h`).
-- Remaining `binding-coverage.json` gaps — add catalog entries + regen.
+- Remaining `binding-coverage.json` gaps — add catalog entries + regen (watch false negatives; see [BINDINGS_COVERAGE.md](BINDINGS_COVERAGE.md)).
 
 Legacy **SparkNative** P/Invoke stack is removed; **`SparkInterop` + generated `Spark.Bindings`** replace it.

@@ -14,6 +14,18 @@ python3 tools/scan-cpp-component-api.py
 # Report: scripting/bindings/binding-coverage.json
 ```
 
+**Audit caveat:** `kindsWithoutInteropPrefix` in that JSON is produced by `scan-cpp-component-api.py`, which guesses `spark_<prefix>_` from the component class name (`PascalCase` → `snake_case`). It does **not** read `component-script-catalog.json` prefixes. Expect **false negatives** when the catalog uses an abbreviated or alternate prefix, for example:
+
+| `ComponentKind` | Scanner expects | Catalog / interop prefix |
+|-----------------|-----------------|---------------------------|
+| `AnimationEventReceiver` | `animation_event_receiver` | `anim_event_receiver` (+ manual mirror codegen) |
+| `ParallaxLayer` | `parallax_layer` | `parallax` |
+| `Character3DAnimFsm` | `character3_d_anim_fsm` | `char_3d_fsm` |
+| `Character3DBody` | `character3_d_body` | `character_3d_body` |
+| `Rigidbody3D` | `rigidbody3_d` | `rigidbody_3d` |
+
+Treat **`component-script-catalog.json` + generated `spark_*` symbols** as source of truth for script surface; use the scanner report only as a coarse header scan.
+
 After a full regen (Oct 2025 split work), expect **~1,000+** `spark_*` exports and **~115** `Components/FromInterop/*.g.cs` mirrors (plus handle-only types under `Components/Generated/`).
 
 ## What is exposed
@@ -30,13 +42,16 @@ These patterns are skipped by bindgen (`validate_component_script_catalog.py` / 
 
 | Pattern | Examples | Workaround in C# |
 |---------|----------|------------------|
-| `Function<>` / `std::function` callbacks | `PhysicsContactListener3DComponent::SetContactHandler`, `GameplayInventoryCollectorComponent::SetOnItemReceived` | Use **`SignalId`** (`Physics3DContact`, `ItemCollected`) on managed `Game` |
+| `Function<>` / `std::function` callbacks | `PhysicsContactListener3DComponent::SetContactHandler`, `GameplayInventoryCollectorComponent::SetOnItemReceived`, `PickupComponent::SetOnCollected` | Use **`SignalId`** (`Physics3DContact`, `ItemCollected`) or auto-collect pickups + trigger volumes |
 | Methods taking `GameObject& owner` | `Hurtbox3DComponent::GetWorldCenter(owner)` | Pass owner from your `GameObject` handle; use world-space helpers on related components |
 | `SharedPtr<>` / asset constructors | `Mesh`, `Animator`, `Terrain`, … | `spark_object_add_*` / `GameObject.Add*` in **`CppMirrors.g.cs`** |
 | Internal engine hooks | `FoliageInstancedMeshComponent::RebuildInstanceCache` | C++ editor / systems only |
 | Full `Transform` struct | `GetLocalTransform()` | Use existing `spark_transform_set_translation` / rotation / scale in **`SparkInterop.h`** |
+| String getters (`const char*`) | `PickupComponent::GetItemId` | Setters bind; read via game state / signals if needed |
 
-Non-component engine APIs (Vulkan, `IEngineContext`, editor, raw physics world) remain C++-only unless added manually to **`SparkInterop.h`**.
+**Manual world interop (non-catalog):** `spark_world_run_gameplay_slice`, `spark_world_gameplay_interact_press`, `spark_world_process_grid_nav_2d` — C# `world.Gameplay` / `Simulation.RunGameplaySlice` / `ProcessGridNav2D`. Reference sample: **spark-sharp** `scripting/samples/PlatformerCsGame`.
+
+Non-component engine APIs (Vulkan, editor, SparkForge, raw physics world, save ABI) remain C++-only unless added manually to **`SparkInterop.h`**.
 
 **Scene submit / spatial (2026):** C++ refactor (`LitSceneSubmitter`, `spark/scene/spatial`, `SceneDrawListSorter`) stays native-internal. Script surface: `LitSceneSubmitOptions`, `LitScene.Builder`, camera resolve, frustum flag — see **[CSHARP_SCENE_SUBMIT_SYNC.md](CSHARP_SCENE_SUBMIT_SYNC.md)** and **[SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md](SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md)**.
 
