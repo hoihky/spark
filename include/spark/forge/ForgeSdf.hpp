@@ -35,11 +35,14 @@ struct ForgeSdfNode {
 
 [[nodiscard]] float EvalForgeSdf(const ForgeSdfNode& node, const Vector3& p) noexcept;
 
-/** Rasterize SDF on a grid and extract a triangle mesh (surface nets). */
+/** Rasterize SDF on a grid and extract a triangle mesh (surface nets; legacy fallback). */
 [[nodiscard]] Mesh MeshFromForgeSdf(
         const ForgeSdfNode& root,
         float cellSize = 0.08F,
         int padCells = 2) noexcept;
+
+/** Analytical mesh for a primitive SDF leaf (box/sphere/cyl/capsule/cone). */
+[[nodiscard]] Mesh MeshFromAnalyticalSdfLeaf(const ForgeSdfNode& n);
 
 [[nodiscard]] SharedPtr<ForgeSdfNode> MakeSdfBox(float sx, float sy, float sz);
 [[nodiscard]] SharedPtr<ForgeSdfNode> MakeSdfCylinder(float r, float h);

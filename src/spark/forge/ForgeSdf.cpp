@@ -487,4 +487,55 @@ Mesh MeshFromForgeSdf(const ForgeSdfNode& root, const float cellSize, const int 
     return mesh;
 }
 
+namespace {
+
+void TransformAnalyticalMeshInPlace(Mesh& mesh, const Matrix4& xform) {
+    for (std::size_t i = 0; i < mesh.GetVertices().GetSize(); ++i) {
+        auto& v = mesh.GetVertices()[i];
+        const Vector4 wp = xform * Vector4(v.position.x, v.position.y, v.position.z, 1.0F);
+        v.position = {wp.x, wp.y, wp.z};
+        const Vector4 wn = xform * Vector4(v.normal.x, v.normal.y, v.normal.z, 0.0F);
+        Vector3 nn{wn.x, wn.y, wn.z};
+        v.normal = nn.LengthSquared() > 1.0e-10F ? nn.Normalized() : Vector3::UnitY;
+    }
+}
+
+}  // namespace
+
+Mesh MeshFromAnalyticalSdfLeaf(const ForgeSdfNode& n) {
+    Mesh mesh{};
+    switch (n.op) {
+        case ForgeSdfOp::Box: {
+            mesh = Mesh::CreateUnitCube();
+            for (std::size_t i = 0; i < mesh.GetVertices().GetSize(); ++i) {
+                auto& v = mesh.GetVertices()[i];
+                v.position.x *= n.size.x * 0.5F;
+                v.position.y *= n.size.y * 0.5F;
+                v.position.z *= n.size.z * 0.5F;
+            }
+            break;
+        }
+        case ForgeSdfOp::Sphere:
+            mesh = Mesh::CreateSkySphere(n.radius, 12, 20);
+            break;
+        case ForgeSdfOp::Cylinder:
+            mesh = Mesh::CreateCylinder(n.radius, n.height, 20, true);
+            break;
+        case ForgeSdfOp::Capsule:
+            mesh = Mesh::CreateCapsule(n.radius, n.height, 8, 20);
+            break;
+        case ForgeSdfOp::Cone:
+            // Approximate cone with capped cylinder until a dedicated cone mesh exists.
+            mesh = Mesh::CreateCylinder(n.radius, n.height, 20, true);
+            break;
+        case ForgeSdfOp::Prism:
+            mesh = Mesh::CreateCylinder(n.radius, n.height, std::max(3, n.sides), true);
+            break;
+        default:
+            return Mesh::CreateUnitCube();
+    }
+    TransformAnalyticalMeshInPlace(mesh, n.localToWorld);
+    return mesh;
+}
+
 }  // namespace Spark

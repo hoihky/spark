@@ -49,4 +49,10 @@ forge.Pump(world);  // main thread: write, load, register, spawn
 
 ## Tests
 
-`tests/forge/ForgeLangTest.cpp` covers parse, CSG carve, rigid/skinned glb round-trip, skin weights, providers, and subsystem pump.
+`tests/forge/ForgeLangTest.cpp` covers parse, Manifold CSG carve/flange, `paint()` albedo embed round-trip, rigid/skinned glb, skin weights, providers, and subsystem pump.
+
+### Materials and CSG notes
+
+- **`fuse`/`join`**: vertex concat (good for characters).
+- **`carve`/`keep`**: Manifold mesh booleans (watertight holes/intersections).
+- **`paint(path)`**: allowlisted texture under asset roots; albedo is embedded in the `.glb` as `baseColorTexture`. Pair with `uv_box` / `uv_cyl` / `uv_sphere`.

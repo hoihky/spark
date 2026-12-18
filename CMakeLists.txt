@@ -23,6 +23,23 @@ set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glfw)
 
+# Manifold mesh booleans for SparkForge carve/keep (CSG).
+set(MANIFOLD_TEST OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_CROSS_SECTION OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_PAR OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_EXPORT OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_PYBIND OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_CBIND OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_JSBIND OFF CACHE BOOL "" FORCE)
+set(MANIFOLD_FUZZ OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+        manifold
+        GIT_REPOSITORY https://github.com/elalish/manifold.git
+        GIT_TAG v3.0.1
+        GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(manifold)
+
 # Single-header stb_image (no git clone; avoids bad SHAs / shallow-fetch issues).
 set(SPARK_STB_DIR "${CMAKE_BINARY_DIR}/_deps/spark_stb")
 set(SPARK_STB_IMAGE_H "${SPARK_STB_DIR}/stb_image.h")
@@ -1117,6 +1134,9 @@ set(SPARK_ENGINE_SOURCES
         src/spark/forge/ForgeLexer.cpp
         src/spark/forge/ForgeParser.cpp
         src/spark/forge/ForgeSdf.cpp
+        src/spark/forge/ForgeManifold.cpp
+        src/spark/forge/ForgeTextureResolver.cpp
+        src/spark/forge/ForgeUv.cpp
         src/spark/forge/ForgeEvaluator.cpp
         src/spark/forge/ForgeLang.cpp
         src/spark/forge/GltfBinaryWriter.cpp
@@ -1216,6 +1236,7 @@ endif ()
 target_link_libraries(SparkEngine PUBLIC
         glfw
         Vulkan::Vulkan
+        manifold
 )
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SparkTextureCompression.cmake)

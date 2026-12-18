@@ -38,19 +38,21 @@ Comments: `#` to end of line. Identifiers: `[A-Za-z_][A-Za-z0-9_]*`.
 | `move(x,y,z)` / `move((x,y,z))` | Translate |
 | `turn(axis, deg)` | Rotate; `axis` is `X`/`Y`/`Z` or `(x,y,z)` |
 | `size(sx,sy,sz)` | Non-uniform scale |
-| `fuse(other)` / `join(other)` | Merge triangle meshes (preferred for characters) |
-| `carve(other)` / `carve(other, at=[...])` | CSG difference via SDF extract (coarser) |
-| `keep(other)` | CSG intersection via SDF extract |
-| `uv_box()` / `uv_cyl()` / `uv_sphere()` | Project UVs |
-| `coat(name, color=(r,g,b), metal=m, rough=r, emis=(r,g,b))` | PBR coat |
-| `paint(path)` | Albedo texture from allowlisted asset path |
+| `fuse(other)` / `join(other)` | Merge triangle meshes (preferred for characters; concat, not boolean) |
+| `carve(other)` / `carve(other, at=[...])` | CSG difference via **Manifold** mesh booleans |
+| `keep(other)` | CSG intersection via **Manifold** mesh booleans |
+| `uv_box()` / `uv_cyl()` / `uv_sphere()` | Project UVs (box / cylindrical / spherical) |
+| `coat(name, color=(r,g,b), metal=m, rough=r, emis=(r,g,b))` | PBR coat factors (tint multiplies paint albedo) |
+| `paint(path)` | Albedo from allowlisted asset path (`textures/…` png/jpg/jpeg/tga under asset roots); embedded in `.glb` |
 | `export(node, "cache/key")` | Emit rigid glb |
 
 ### Example
 
 ```text
 plate = box(4, 2, 0.4)
+  | uv_box()
   | coat("steel", color=(0.55, 0.68, 0.85), metal=0.9, rough=0.25)
+  | paint("textures/forest_texture.png")
   | carve(cyl(0.5, 1))
   | carve(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])
 export(plate, "props/flange")
@@ -90,4 +92,4 @@ Diagnostics are `{ line, column, code, message }` so agents can repair scripts. 
 
 ## Security
 
-ForgeLang has **no filesystem write** verbs. `paint(path)` resolves only through engine asset allowlists.
+ForgeLang has **no filesystem write** verbs. `paint(path)` resolves only under `SPARK_ASSETS_DIR` / `SPARK_BUILD_ASSETS_DIR` (image extensions png/jpg/jpeg/tga; `..` rejected). The albedo is **embedded** in the exported `.glb` as `baseColorTexture`.

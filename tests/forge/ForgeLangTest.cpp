@@ -39,6 +39,29 @@ TEST(ForgeCsgTest, CarveShrinksSolidVolumeHint) {
     ASSERT_TRUE(carved.ok) << (carved.diagnostics.items.IsEmpty() ? "" : carved.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(carved.scene.rigidMesh));
     EXPECT_GT(carved.scene.rigidMesh->GetIndices().GetSize(), 0u);
+    Spark::Vector3 bmin{};
+    Spark::Vector3 bmax{};
+    ASSERT_TRUE(carved.scene.rigidMesh->TryComputeAxisAlignedBounds(bmin, bmax));
+    // Manifold difference should keep the outer box extent (~2).
+    EXPECT_NEAR(bmax.x - bmin.x, 2.0F, 0.15F);
+    EXPECT_NEAR(bmax.y - bmin.y, 2.0F, 0.15F);
+    // Watertight-ish: more than a few quads, not surface-nets debris explosion.
+    EXPECT_GT(carved.scene.rigidMesh->GetIndices().GetSize(), 100u);
+    EXPECT_LT(carved.scene.rigidMesh->GetIndices().GetSize(), 50000u);
+}
+
+TEST(ForgeCsgTest, FlangeMultipleCarvesAtOffsets) {
+    const char* src =
+            "plate = box(4, 2, 0.4)\n"
+            "  | coat(\"steel\", color=(0.55, 0.68, 0.85), metal=0.9, rough=0.25)\n"
+            "  | carve(cyl(0.5, 1))\n"
+            "  | carve(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])\n"
+            "export(plate, \"props/flange\")\n";
+    Spark::ForgeCompileResult r = Spark::ForgeCompile(src);
+    ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
+    ASSERT_TRUE(static_cast<bool>(r.scene.rigidMesh));
+    EXPECT_GT(r.scene.rigidMesh->GetIndices().GetSize(), 200u);
+    EXPECT_NEAR(r.scene.material.color.x, 0.55F, 1.0e-3F);
 }
 
 TEST(ForgeGltfWriterRoundTripTest, RigidGlbLoads) {
@@ -301,6 +324,40 @@ TEST(ForgeCoatPipeArgsTest, NamedColorSurvivesCompileAndGlbRoundTrip) {
     EXPECT_NEAR(mat->GetTint().y, 0.74F, 2.0e-2F);
     EXPECT_NEAR(mat->GetTint().z, 0.62F, 2.0e-2F);
     std::remove(path);
+}
+
+TEST(ForgePaintTest, AllowlistedAlbedoEmbedsInGlb) {
+    const char* src =
+            "p = box(1, 0.2, 1)\n"
+            "  | uv_box()\n"
+            "  | coat(\"wood\", color=(1,1,1), metal=0.0, rough=0.7)\n"
+            "  | paint(\"textures/forest_texture.png\")\n"
+            "export(p, \"props/painted\")\n";
+    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(src);
+    ASSERT_TRUE(compiled.ok) << (compiled.diagnostics.items.IsEmpty() ? ""
+                                                                      : compiled.diagnostics.items[0].message.CStr());
+    ASSERT_TRUE(static_cast<bool>(compiled.scene.material.albedo));
+    EXPECT_GT(compiled.scene.material.albedo->GetWidth(), 0u);
+
+    char path[] = "forge_test_paint.glb";
+    ASSERT_TRUE(Spark::ForgeCompileToGlb(src, path).ok);
+
+    Spark::GameWorld world{};
+    auto outcome = world.Assets().TryLoadGltf(path);
+    ASSERT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
+    ASSERT_FALSE(outcome.value.materials.IsEmpty());
+    EXPECT_TRUE(static_cast<bool>(outcome.value.materials[0].baseColor));
+    EXPECT_TRUE(outcome.value.materials[0].HasPresentationContent());
+    std::remove(path);
+}
+
+TEST(ForgePaintTest, RejectsPathOutsideAllowlist) {
+    const char* src =
+            "p = box(1,1,1) | paint(\"/tmp/not_an_asset.png\")\n"
+            "export(p, \"props/bad\")\n";
+    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(src);
+    EXPECT_FALSE(compiled.ok);
+    EXPECT_FALSE(compiled.diagnostics.items.IsEmpty());
 }
 
 TEST(ForgeProviderPassthroughTest, ScriptUnchanged) {

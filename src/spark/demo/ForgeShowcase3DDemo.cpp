@@ -16,7 +16,7 @@ namespace {
  * Stick-figure humanoid: analytical capsules fused (not SDF extract).
  * Arms/legs offset so bind() has clear limb mass for distance skinning.
  */
-constexpr const char* kForgeScript =
+constexpr const char* kForgeHumanoidScript =
         "torso = capsule(0.18, 0.7)\n"
         "head = capsule(0.12, 0.28) | move(0, 0.55, 0)\n"
         "larm = capsule(0.07, 0.55) | turn(Z, 80) | move(-0.38, 0.25, 0)\n"
@@ -33,6 +33,16 @@ constexpr const char* kForgeScript =
         "  30: pose(arm, {})\n"
         "})\n"
         "export_skinned(skinned, arm, clips=[idle], \"forge/demo_humanoid\")\n";
+
+/** Painted flange: Manifold carve + allowlisted albedo embed. */
+constexpr const char* kForgeFlangeScript =
+        "plate = box(1.2, 0.15, 0.8)\n"
+        "  | uv_box()\n"
+        "  | coat(\"steel\", color=(0.85, 0.88, 0.92), metal=0.7, rough=0.35)\n"
+        "  | paint(\"textures/forest_texture.png\")\n"
+        "  | carve(cyl(0.18, 0.5))\n"
+        "  | carve(cyl(0.08, 0.5), at=[(-0.4,-0.2,0), (-0.4,0.2,0), (0.4,-0.2,0), (0.4,0.2,0)])\n"
+        "export(plate, \"forge/demo_flange\")\n";
 
 }  // namespace
 
@@ -58,19 +68,28 @@ void ForgeShowcase3DDemo::Load(GameWorld& world, IEngineContext& /*context*/) {
     ground->AddComponent<MeshComponent>(groundMesh, SceneMeshSlot::GroundPlane, Vector3{0.28F, 0.30F, 0.28F});
     roots.PushBack(ground);
 
-    ForgeBuildResult result = forge.BuildFromScript(
-            world, kForgeScript, "forge/demo_humanoid", ForgeBuildFlags::Spawn);
-    spawned = result.ok && result.spawned != nullptr;
-    if (result.spawned != nullptr) {
-        roots.PushBack(result.spawned);
-        if (auto* tr = result.spawned->GetComponent<TransformComponent>()) {
+    ForgeBuildResult humanoid = forge.BuildFromScript(
+            world, kForgeHumanoidScript, "forge/demo_humanoid", ForgeBuildFlags::Spawn);
+    spawned = humanoid.ok && humanoid.spawned != nullptr;
+    if (humanoid.spawned != nullptr) {
+        roots.PushBack(humanoid.spawned);
+        if (auto* tr = humanoid.spawned->GetComponent<TransformComponent>()) {
             tr->SetTranslation(Vector3{0.0F, 1.05F, 0.0F});
+        }
+    }
+
+    ForgeBuildResult flange = forge.BuildFromScript(
+            world, kForgeFlangeScript, "forge/demo_flange", ForgeBuildFlags::Spawn);
+    if (flange.ok && flange.spawned != nullptr) {
+        roots.PushBack(flange.spawned);
+        if (auto* tr = flange.spawned->GetComponent<TransformComponent>()) {
+            tr->SetTranslation(Vector3{1.6F, 0.35F, 0.0F});
         }
     }
 
     helpHud.Mount(world, "SparkForge");
     helpHud.SetDetail(
-            spawned ? "Analytical fused capsules + coat skin + Idle."
+            spawned ? "Humanoid Idle + painted Manifold flange."
                     : "Forge build failed — see diagnostics / tests/forge.");
     helpHud.SetControlHints(DemoHelpHud::Footer3D());
 }

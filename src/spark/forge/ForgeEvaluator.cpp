@@ -2,7 +2,10 @@
 
 #include "spark/animation/Skeleton.hpp"
 #include "spark/core/SharedPtr.hpp"
+#include "spark/forge/ForgeManifold.hpp"
 #include "spark/forge/ForgeSdf.hpp"
+#include "spark/forge/ForgeTextureResolver.hpp"
+#include "spark/forge/ForgeUv.hpp"
 #include "spark/math/Constants.hpp"
 #include "spark/math/Matrix4.hpp"
 #include "spark/math/Quaternion.hpp"
@@ -40,6 +43,7 @@ struct SolidValue {
     SharedPtr<Mesh> mesh;
     ForgeMaterialCoat coat{};
     bool hasCsg = false;
+    ForgeUvMode uvMode = ForgeUvMode::None;
 };
 
 struct EnvValue {
@@ -67,39 +71,6 @@ void TransformMeshInPlace(Mesh& mesh, const Matrix4& xform) {
     }
 }
 
-[[nodiscard]] Mesh MeshFromAnalyticalSdfLeaf(const ForgeSdfNode& n) {
-    Mesh mesh{};
-    switch (n.op) {
-        case ForgeSdfOp::Box: {
-            mesh = Mesh::CreateUnitCube();
-            for (std::size_t i = 0; i < mesh.GetVertices().GetSize(); ++i) {
-                auto& v = mesh.GetVertices()[i];
-                v.position.x *= n.size.x * 0.5F;
-                v.position.y *= n.size.y * 0.5F;
-                v.position.z *= n.size.z * 0.5F;
-            }
-            break;
-        }
-        case ForgeSdfOp::Sphere:
-            mesh = Mesh::CreateSkySphere(n.radius, 12, 20);
-            break;
-        case ForgeSdfOp::Cylinder:
-            mesh = Mesh::CreateCylinder(n.radius, n.height, 20, true);
-            break;
-        case ForgeSdfOp::Capsule:
-            mesh = Mesh::CreateCapsule(n.radius, n.height, 8, 20);
-            break;
-        case ForgeSdfOp::Cone:
-            // Approximate cone with capped cylinder scaled — prefer SDF only when needed.
-            mesh = Mesh::CreateCylinder(n.radius, n.height, 20, true);
-            break;
-        default:
-            return Mesh::CreateUnitCube();
-    }
-    TransformMeshInPlace(mesh, n.localToWorld);
-    return mesh;
-}
-
 [[nodiscard]] Mesh ConcatMeshes(const Mesh& a, const Mesh& b) {
     Mesh out{Utf8String("forge_fuse")};
     for (std::size_t i = 0; i < a.GetVertices().GetSize(); ++i) {
@@ -123,25 +94,34 @@ void TransformMeshInPlace(Mesh& mesh, const Matrix4& xform) {
 }
 
 [[nodiscard]] Mesh MeshFromSolid(const SolidValue& solid) {
+    Mesh mesh{};
     if (solid.mesh) {
-        return *solid.mesh;
-    }
-    if (!solid.sdf) {
-        return Mesh::CreateUnitCube();
-    }
-    if (!solid.hasCsg) {
+        mesh = *solid.mesh;
+    } else if (!solid.sdf) {
+        mesh = Mesh::CreateUnitCube();
+    } else if (!solid.hasCsg) {
         const ForgeSdfNode& n = *solid.sdf;
         if (n.op == ForgeSdfOp::Box || n.op == ForgeSdfOp::Sphere || n.op == ForgeSdfOp::Cylinder ||
-            n.op == ForgeSdfOp::Capsule || n.op == ForgeSdfOp::Cone) {
-            return MeshFromAnalyticalSdfLeaf(n);
+            n.op == ForgeSdfOp::Capsule || n.op == ForgeSdfOp::Cone || n.op == ForgeSdfOp::Prism) {
+            mesh = MeshFromAnalyticalSdfLeaf(n);
+        } else {
+            mesh = MeshFromSdfTreeManifold(*solid.sdf);
         }
+    } else {
+        // carve / keep: Manifold mesh booleans (not SDF surface-nets).
+        mesh = MeshFromSdfTreeManifold(*solid.sdf);
     }
-    // CSG / complex SDF path (coarser; prefer analytical + fuse for characters).
-    return MeshFromForgeSdf(*solid.sdf, solid.hasCsg ? 0.05F : 0.08F, 2);
+    if (solid.uvMode != ForgeUvMode::None) {
+        ApplyForgeUvProjection(mesh, solid.uvMode);
+    }
+    return mesh;
 }
 
 [[nodiscard]] SharedPtr<Mesh> EnsureSolidMesh(SolidValue& solid) {
     if (solid.mesh) {
+        if (solid.uvMode != ForgeUvMode::None) {
+            ApplyForgeUvProjection(*solid.mesh, solid.uvMode);
+        }
         return solid.mesh;
     }
     solid.mesh = MakeShared<Mesh>(MeshFromSolid(solid));
@@ -845,10 +825,49 @@ EnvValue EvalContext::EvalPipe(const ForgeAstNode& pipe) {
     }
     if (std::strcmp(verb, "uv_box") == 0 || std::strcmp(verb, "uv_cyl") == 0 ||
         std::strcmp(verb, "uv_sphere") == 0) {
-        return lhs;  // UVs applied at mesh extract time via box projection default
+        if (lhs.kind != ValueKind::Solid && lhs.kind != ValueKind::Skinned) {
+            Error(pipe, ForgeDiagCode::TypeError, "uv_* expects solid");
+            return lhs;
+        }
+        ForgeUvMode mode = ForgeUvMode::Box;
+        if (std::strcmp(verb, "uv_cyl") == 0) {
+            mode = ForgeUvMode::Cyl;
+        } else if (std::strcmp(verb, "uv_sphere") == 0) {
+            mode = ForgeUvMode::Sphere;
+        }
+        if (lhs.kind == ValueKind::Solid) {
+            lhs.solid.uvMode = mode;
+            if (lhs.solid.mesh) {
+                ApplyForgeUvProjection(*lhs.solid.mesh, mode);
+            }
+        } else {
+            lhs.solid.uvMode = mode;
+        }
+        return lhs;
     }
     if (std::strcmp(verb, "paint") == 0) {
-        return lhs;  // texture path reserved; factors-only materials in v1
+        if (lhs.kind != ValueKind::Solid && lhs.kind != ValueKind::Skinned) {
+            Error(pipe, ForgeDiagCode::TypeError, "paint expects solid");
+            return lhs;
+        }
+        EnvValue pathV = Arg(pipe, 0);
+        if (pathV.kind != ValueKind::String || pathV.text.IsEmpty()) {
+            Error(pipe, ForgeDiagCode::TypeError, "paint(\"textures/...\") requires a string path");
+            return lhs;
+        }
+        const ForgeTextureResolver::Result loaded = ForgeTextureResolver::TryLoadAllowlisted(pathV.text.CStr());
+        if (!loaded.ok) {
+            Error(pipe, ForgeDiagCode::EvalError, loaded.error.IsEmpty() ? "paint() failed" : loaded.error.CStr());
+            return lhs;
+        }
+        if (lhs.kind == ValueKind::Solid) {
+            lhs.solid.coat.albedo = loaded.texture;
+            lhs.solid.coat.albedoRelPath = loaded.relativePath;
+        } else {
+            lhs.solid.coat.albedo = loaded.texture;
+            lhs.solid.coat.albedoRelPath = loaded.relativePath;
+        }
+        return lhs;
     }
 
     Error(pipe, ForgeDiagCode::UnknownVerb, "Unknown pipe verb");

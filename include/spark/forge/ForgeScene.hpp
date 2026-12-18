@@ -21,6 +21,8 @@ struct ForgeMaterialCoat {
     float roughness = 0.5F;
     Vector3 emissive{0.0F, 0.0F, 0.0F};
     SharedPtr<Texture2D> albedo;
+    /** Assets-relative path used for paint() allowlist / glTF image name. */
+    Utf8String albedoRelPath;
 };
 
 struct ForgeBoneDesc {

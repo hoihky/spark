@@ -6,6 +6,9 @@
 #include "spark/math/Vector3.hpp"
 #include "spark/scene/mesh/Mesh.hpp"
 #include "spark/scene/mesh/SkinnedMesh.hpp"
+#include "spark/scene/texture/Texture2D.hpp"
+
+#include "stb_image_write.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -366,6 +369,34 @@ bool GltfBinaryWriter::Write(const ForgeScene& scene, const char* outPath, Forge
         }
     }
 
+    // Optional embedded albedo for paint().
+    int albedoImageView = -1;
+    if (scene.material.albedo) {
+        const Texture2D& tex = *scene.material.albedo;
+        const std::uint32_t tw = tex.GetWidth();
+        const std::uint32_t th = tex.GetHeight();
+        const Array<std::uint8_t>& rgba = tex.GetRgba();
+        if (tw > 0 && th > 0 && rgba.GetSize() >= static_cast<std::size_t>(tw) * static_cast<std::size_t>(th) * 4U) {
+            std::vector<std::uint8_t> pngBytes;
+            auto pngWrite = [](void* context, void* data, int size) {
+                auto* out = static_cast<std::vector<std::uint8_t>*>(context);
+                const auto* bytes = static_cast<const std::uint8_t*>(data);
+                out->insert(out->end(), bytes, bytes + size);
+            };
+            if (stbi_write_png_to_func(
+                        pngWrite,
+                        &pngBytes,
+                        static_cast<int>(tw),
+                        static_cast<int>(th),
+                        4,
+                        rgba.GetData(),
+                        static_cast<int>(tw * 4)) != 0 &&
+                !pngBytes.empty()) {
+                albedoImageView = addView(pngBytes.data(), static_cast<int>(pngBytes.size()), 0, 0);
+            }
+        }
+    }
+
     // Build JSON
     std::string json;
     json += "{\"asset\":{\"version\":\"2.0\",\"generator\":\"SparkForge\"},";
@@ -415,21 +446,41 @@ bool GltfBinaryWriter::Write(const ForgeScene& scene, const char* outPath, Forge
     }
     json += "],";
 
+    if (albedoImageView >= 0) {
+        json += "\"samplers\":[{\"magFilter\":9729,\"minFilter\":9729,\"wrapS\":10497,\"wrapT\":10497}],";
+        json += "\"images\":[{\"mimeType\":\"image/png\",\"bufferView\":" + std::to_string(albedoImageView) + "}],";
+        json += "\"textures\":[{\"sampler\":0,\"source\":0}],";
+    }
+
     // Materials (keep escaped name alive for snprintf — JsonEscape returns a temporary).
     const std::string matName =
             scene.material.name.IsEmpty() ? std::string("forge") : JsonEscape(scene.material.name.CStr());
-    char matBuf[256];
-    std::snprintf(
-            matBuf,
-            sizeof(matBuf),
-            "\"materials\":[{\"name\":\"%s\",\"pbrMetallicRoughness\":{\"baseColorFactor\":[%.4f,%.4f,%.4f,1],"
-            "\"metallicFactor\":%.4f,\"roughnessFactor\":%.4f}}]",
-            matName.c_str(),
-            scene.material.color.x,
-            scene.material.color.y,
-            scene.material.color.z,
-            scene.material.metallic,
-            scene.material.roughness);
+    char matBuf[384];
+    if (albedoImageView >= 0) {
+        std::snprintf(
+                matBuf,
+                sizeof(matBuf),
+                "\"materials\":[{\"name\":\"%s\",\"pbrMetallicRoughness\":{\"baseColorFactor\":[%.4f,%.4f,%.4f,1],"
+                "\"metallicFactor\":%.4f,\"roughnessFactor\":%.4f,\"baseColorTexture\":{\"index\":0}}}]",
+                matName.c_str(),
+                scene.material.color.x,
+                scene.material.color.y,
+                scene.material.color.z,
+                scene.material.metallic,
+                scene.material.roughness);
+    } else {
+        std::snprintf(
+                matBuf,
+                sizeof(matBuf),
+                "\"materials\":[{\"name\":\"%s\",\"pbrMetallicRoughness\":{\"baseColorFactor\":[%.4f,%.4f,%.4f,1],"
+                "\"metallicFactor\":%.4f,\"roughnessFactor\":%.4f}}]",
+                matName.c_str(),
+                scene.material.color.x,
+                scene.material.color.y,
+                scene.material.color.z,
+                scene.material.metallic,
+                scene.material.roughness);
+    }
     json += matBuf;
     json += ",";
 
