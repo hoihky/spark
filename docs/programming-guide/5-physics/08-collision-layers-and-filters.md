@@ -2,7 +2,7 @@
 
 2D and 3D physics share the same **16-bit category/mask** rules (`CollisionFilter2D` / `CollisionFilter3D`). Layer bits decide **who collides, queries, and triggers whom**.
 
-**Showcases:** SparkDemo **#7** (`BroadPhase2DDemo`) · **#29 / P** (`PhysicsShowcase3DDemo`) · [Physics 3D product path](../9-3d-game/08-physics-3d-product-path.md).
+**Showcases:** AfireDemo **#7** (`BroadPhase2DDemo`) · **#29 / P** (`PhysicsShowcase3DDemo`) · [Physics 3D product path](../9-3d-game/08-physics-3d-product-path.md).
 
 ## Named 3D layers
 
@@ -50,9 +50,9 @@ Pattern from `PhysicsShowcase3DDemo`:
 ### C++
 
 ```cpp
-#include "spark/physics/3d/CollisionFilter3D.hpp"
+#include "afire/physics/3d/CollisionFilter3D.hpp"
 
-using namespace Spark;
+using namespace Afire;
 using namespace CollisionFilter3D;
 using namespace PhysicsLayers3D;
 

@@ -1,30 +1,30 @@
-#include "spark/scene/tilemap/TileGameplayProperties.hpp"
-#include "spark/scene/tilemap/TileDefinition.hpp"
-#include "spark/scene/tilemap/Tileset.hpp"
+#include "afire/scene/tilemap/TileGameplayProperties.hpp"
+#include "afire/scene/tilemap/TileDefinition.hpp"
+#include "afire/scene/tilemap/Tileset.hpp"
 
 #include <gtest/gtest.h>
 
 TEST(TileGameplayPropertiesTest, WalkableSetsForceWalkableAndNoCollision) {
-    Spark::TileDefinition def{};
-    Spark::TilemapPropertyList props{};
-    Spark::TilemapObjectProperty walk{};
-    walk.key = Spark::Utf8String("spark_walkable");
-    walk.value = Spark::Utf8String("true");
+    Afire::TileDefinition def{};
+    Afire::TilemapPropertyList props{};
+    Afire::TilemapObjectProperty walk{};
+    walk.key = Afire::Utf8String("afire_walkable");
+    walk.value = Afire::Utf8String("true");
     props.PushBack(walk);
 
-    Spark::ApplyTileGameplayPropertiesToDefinition(def, props);
-    EXPECT_EQ(def.collisionShape, Spark::TileCollisionShape::None);
-    EXPECT_TRUE(def.HasFlag(Spark::TileDefinitionFlags::ForceWalkable));
+    Afire::ApplyTileGameplayPropertiesToDefinition(def, props);
+    EXPECT_EQ(def.collisionShape, Afire::TileCollisionShape::None);
+    EXPECT_TRUE(def.HasFlag(Afire::TileDefinitionFlags::ForceWalkable));
 }
 
 TEST(TileGameplayPropertiesTest, CollisionPropertyMapsShapes) {
-    Spark::TileDefinition def{};
-    Spark::TilemapPropertyList props{};
-    Spark::TilemapObjectProperty col{};
-    col.key = Spark::Utf8String("spark_collision");
-    col.value = Spark::Utf8String("bottom_half");
+    Afire::TileDefinition def{};
+    Afire::TilemapPropertyList props{};
+    Afire::TilemapObjectProperty col{};
+    col.key = Afire::Utf8String("afire_collision");
+    col.value = Afire::Utf8String("bottom_half");
     props.PushBack(col);
 
-    Spark::ApplyTileGameplayPropertiesToDefinition(def, props);
-    EXPECT_EQ(def.collisionShape, Spark::TileCollisionShape::BottomHalf);
+    Afire::ApplyTileGameplayPropertiesToDefinition(def, props);
+    EXPECT_EQ(def.collisionShape, Afire::TileCollisionShape::BottomHalf);
 }

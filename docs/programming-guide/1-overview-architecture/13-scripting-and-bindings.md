@@ -1,13 +1,13 @@
 # Scripting and bindings
 
-Spark gameplay is **native C++ ECS first**. Optional hosts run **C\#** (`spark-sharp` + CoreCLR) and **Python** (`spark-python`) against the same components via generated interop.
+Afire gameplay is **native C++ ECS first**. Optional hosts run **C\#** (`afire-sharp` + CoreCLR) and **Python** (`afire-python`) against the same components via generated interop.
 
 Deep docs (outside this part):
 
 | Document | Topic |
 |----------|--------|
-| [SPARK_SHARP.md](../../SPARK_SHARP.md) | Repo layout, CMake presets |
-| [CSHARP_SCRIPTING.md](../../CSHARP_SCRIPTING.md) | `SparkScriptHost`, `HelloCsGame` |
+| [AFIRE_SHARP.md](../../AFIRE_SHARP.md) | Repo layout, CMake presets |
+| [CSHARP_SCRIPTING.md](../../CSHARP_SCRIPTING.md) | `AfireScriptHost`, `HelloCsGame` |
 | [COMPONENT_SCRIPT_CODEGEN.md](../../COMPONENT_SCRIPT_CODEGEN.md) | `component-script-catalog.json` → C ABI |
 | [BINDINGS_COVERAGE.md](../../BINDINGS_COVERAGE.md) | What is / is not mirrored to C\# |
 
@@ -18,18 +18,18 @@ This chapter summarizes **how to work safely** in each language without duplicat
 ```mermaid
 flowchart LR
     HDR[C++ components] --> CAT[component-script-catalog.json]
-    CAT --> ABI[SparkInterop C API]
-    CAT --> CS[Spark.Bindings *.g.cs]
-    CAT --> PY[spark-python wrappers]
+    CAT --> ABI[AfireInterop C API]
+    CAT --> CS[Afire.Bindings *.g.cs]
+    CAT --> PY[afire-python wrappers]
 ```
 
 1. Add or change a scriptable method in the catalog.  
-2. Regenerate (`spark-sharp/tools/generate-csharp-bindings.sh`, python stubs as documented in repos).  
+2. Regenerate (`afire-sharp/tools/generate-csharp-bindings.sh`, python stubs as documented in repos).  
 3. Update [component reference](07-game-component-reference.md) and relevant [Part 7](../7-game-components-usage/00-introduction.md) chapter.
 
 ## `GameWorld` facets (C++ and C\#)
 
-C++ groups world services behind **views** returned from `GameWorld` (`include/spark/scene/core/world/*.hpp`). C# mirrors the same names on `Spark.Bindings.GameWorld` (see [API polish](../../API_POLISH.md)).
+C++ groups world services behind **views** returned from `GameWorld` (`include/afire/scene/core/world/*.hpp`). C# mirrors the same names on `Afire.Bindings.GameWorld` (see [API polish](../../API_POLISH.md)).
 
 | C++ | C# | Asset / gameplay notes |
 |-----|-----|------------------------|
@@ -43,7 +43,7 @@ C++ groups world services behind **views** returned from `GameWorld` (`include/s
 
 Canonical **2D C# loop** (mirrors `Platformer2DDemo`): `Physics.Simulate2D` → `Simulation.RunGameplaySlice` → game rules / `Gameplay.InteractPress` → shell `OnUpdate` → `Simulation.RunDefaultSlice` → lit/2D submit. Use `Simulation.ProcessGridNav2D(dt)` when you need nav without a full `RunAi` frame.
 
-`Spark.Scripting.SparkGame` exposes `protected WorldAssets Assets` (obsolete alias `AssetCache`) and `protected WorldGameplay Gameplay`. Prefer **`world.Assets.LoadGltf`**, **`world.Assets.Pump`**, **`world.Assets.RegisterTextureFromFile`** over deprecated `GameWorld.LoadGltf`.
+`Afire.Scripting.AfireGame` exposes `protected WorldAssets Assets` (obsolete alias `AssetCache`) and `protected WorldGameplay Gameplay`. Prefer **`world.Assets.LoadGltf`**, **`world.Assets.Pump`**, **`world.Assets.RegisterTextureFromFile`** over deprecated `GameWorld.LoadGltf`.
 
 ## Concept: C\# game entry
 
@@ -51,15 +51,15 @@ Canonical **2D C# loop** (mirrors `Platformer2DDemo`): `Physics.Simulate2D` → 
 
 ```cpp
 // Native bootstrap only — your game may be entirely managed:
-// SparkScriptHost loads assembly and calls managed Game::OnAttach.
+// AfireScriptHost loads assembly and calls managed Game::OnAttach.
 ```
 
 ### C\#
 
-Games are **class libraries** loaded by native **SparkScriptHost** (CoreCLR). There is no `SparkScriptHost.Run<T>()` — register a factory and export `GameEntry.Initialize`:
+Games are **class libraries** loaded by native **AfireScriptHost** (CoreCLR). There is no `AfireScriptHost.Run<T>()` — register a factory and export `GameEntry.Initialize`:
 
 ```csharp
-public sealed class MyGame : SparkGame  // or Game
+public sealed class MyGame : AfireGame  // or Game
 {
     public override void OnAttach(IEngineContext context)
     {
@@ -77,12 +77,12 @@ internal static void Register() => GameBootstrap.Factory = static () => new MyGa
 public static int Initialize(IntPtr hostApiPtr) => ScriptHostEntry.InitializeCore(hostApiPtr);
 ```
 
-Launch with `spark-sharp/tools/run-spark-script-host.sh` (cwd = `SPARK_ENGINE_ROOT`). Full demo catalog: sibling **spark-template** `C#/`. Details: [CSHARP_SCRIPTING.md](../../CSHARP_SCRIPTING.md).
+Launch with `afire-sharp/tools/run-afire-script-host.sh` (cwd = `AFIRE_ENGINE_ROOT`). Full demo catalog: sibling **afire-template** `C#/`. Details: [CSHARP_SCRIPTING.md](../../CSHARP_SCRIPTING.md).
 
 ### Python
 
 ```python
-from spark import Game
+from afire import Game
 
 class MyGame(Game):
     def on_attach(self, context):
@@ -106,7 +106,7 @@ player.AddCharacterController2D().SetMaxRunSpeed(7.5f);
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 player.get_or_add_default_component(ComponentKind.CharacterController2D)
 ```
 
@@ -119,10 +119,10 @@ Patterns skipped by bindgen (see [BINDINGS_COVERAGE.md](../../BINDINGS_COVERAGE.
 | `std::function` callbacks on components | `SignalId` on managed `Game` |
 | Methods taking `GameObject& owner` for world queries | Use owner handle from your script |
 | `SharedPtr` constructors for assets | `world.Assets.RegisterMesh` / `AddMesh` mirrors in `CppMirrors.g.cs` |
-| SparkForge / editor / ImGui / save ABI | Deferred from C# Platformer milestone — see spark-sharp `C_SHARP_API.md` |
+| AfireForge / editor / ImGui / save ABI | Deferred from C# Platformer milestone — see afire-sharp `C_SHARP_API.md` |
 | Async glTF ready callbacks | `world.Assets.Pump` + `Is*Ready` |
 
-**Reference sample:** spark-sharp `scripting/samples/PlatformerCsGame` (Platformer-scope loop on `SparkScriptHost`).
+**Reference sample:** afire-sharp `scripting/samples/PlatformerCsGame` (Platformer-scope loop on `AfireScriptHost`).
 
 ## Signals vs polling
 
@@ -145,12 +145,12 @@ if (input.WasActionPressedThisFrame("Jump"))
 ### Python
 
 ```python
-# Bindings for PlayerInput vary — check spark-python for generated methods.
+# Bindings for PlayerInput vary — check afire-python for generated methods.
 ```
 
 ## Python honesty
 
-`spark-python` exposes a **subset** of `add_*` helpers. For uncovered kinds, use `ComponentKind` + default component stubs, or host C++ demos for full P0/scene flows until bindings land.
+`afire-python` exposes a **subset** of `add_*` helpers. For uncovered kinds, use `ComponentKind` + default component stubs, or host C++ demos for full P0/scene flows until bindings land.
 
 ## Where examples live in this guide
 

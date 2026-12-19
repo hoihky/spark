@@ -1,6 +1,6 @@
 # Engine Capabilities
 
-This chapter is a **subsystem map** of Spark: what ships in the engine tree, how pieces connect at runtime, and where to drill down in later parts of the guide. Everything listed here has working coverage in **SparkDemo** or unit tests unless marked experimental.
+This chapter is a **subsystem map** of Afire: what ships in the engine tree, how pieces connect at runtime, and where to drill down in later parts of the guide. Everything listed here has working coverage in **AfireDemo** or unit tests unless marked experimental.
 
 ## Runtime architecture
 
@@ -31,8 +31,8 @@ Deep dives: [2D render pipeline](../2-2d-graphics/06-2d-render-pipeline.md), [Me
 
 | Stack | When to use | Key APIs |
 |-------|-------------|----------|
-| **Spark UI** (retained, `spark/ui/`) | Menus, editor chrome, themed HUD | `UiCanvasComponent`, `ProcessUiCanvasesInput`, `PaintUiCanvases` |
-| **Dear ImGui** (optional, `SPARK_ENABLE_IMGUI`) | Docking tools, debug panels | `IImGuiLayer`, `Ui::UiToolkitSettings` |
+| **Afire UI** (retained, `afire/ui/`) | Menus, editor chrome, themed HUD | `UiCanvasComponent`, `ProcessUiCanvasesInput`, `PaintUiCanvases` |
+| **Dear ImGui** (optional, `AFIRE_ENABLE_IMGUI`) | Docking tools, debug panels | `IImGuiLayer`, `Ui::UiToolkitSettings` |
 
 Full guide: [UI and Toolkits](08-ui-and-toolkits.md).
 
@@ -69,7 +69,7 @@ See [Sprites](../2-2d-graphics/01-sprites.md) through [2D Lighting](../2-2d-grap
 
 Platformer-ready ECS: `CharacterController2DComponent`, `InputActionMapComponent`, `GameStateComponent`, `GridNavAgent2DComponent`, `HealthComponent`, `PickupComponent`, and more — catalogued in [Game Component Reference](07-game-component-reference.md).
 
-## Gameplay kit (`spark/gameplay/`)
+## Gameplay kit (`afire/gameplay/`)
 
 Shared C++ helpers for teams, damage routing, interaction, and inventory — [Gameplay kit](09-gameplay-kit.md).
 
@@ -80,8 +80,8 @@ Physics is **explicit**: `Game::OnUpdate` does not call `Simulate2D` for you. AI
 ### C++
 
 ```cpp
-#include "spark/physics/PhysicsSubsystem.hpp"
-#include "spark/ai/GameAi.hpp"
+#include "afire/physics/PhysicsSubsystem.hpp"
+#include "afire/ai/GameAi.hpp"
 
 PhysicsSubsystem physics;
 
@@ -148,14 +148,14 @@ world.register_checkerboard_texture("debug/checker", c0, c1)
 | Language | Repo / package | Binding source |
 |----------|----------------|----------------|
 | C++ | This repo | Native headers |
-| C\# | **spark-sharp** | `component-script-catalog.json` → generated `Spark.Bindings` |
-| Python | **spark-python** | Same catalog → interop + `spark` package |
+| C\# | **afire-sharp** | `component-script-catalog.json` → generated `Afire.Bindings` |
+| Python | **afire-python** | Same catalog → interop + `afire` package |
 
 Roughly **141** built-in component kinds (`ComponentKind`, excluding `Unknown`) are candidates for scripting when listed in the catalog — see [Building and Running](03-building-and-running.md) and [COMPONENT_SCRIPT_CODEGEN.md](../../COMPONENT_SCRIPT_CODEGEN.md).
 
 ## Where capabilities are proven
 
-| Subsystem | SparkDemo anchor |
+| Subsystem | AfireDemo anchor |
 |-----------|------------------|
 | 2D platformer | #6 `Platformer2DDemo` |
 | Tilemaps + pathfinding | #19 `TilemapShowcase2DDemo` |

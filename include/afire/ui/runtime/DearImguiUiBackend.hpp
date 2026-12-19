@@ -1,0 +1,54 @@
+#pragma once
+
+#include "afire/core/UniquePtr.hpp"
+#include "afire/ui/core/UiInputRouter.hpp"
+#include "afire/ui/imgui/DearImguiControlsFactory.hpp"
+#include "afire/ui/runtime/IUiBackend.hpp"
+
+namespace Afire {
+
+class IImGuiLayer;
+
+namespace Ui {
+
+class ImguiUiRenderer;
+
+class DearImguiUiBackend final : public IUiBackend {
+public:
+    explicit DearImguiUiBackend(IImGuiLayer* layer) noexcept;
+    ~DearImguiUiBackend() override;
+
+    void BindImGuiLayer(IImGuiLayer* layer) noexcept;
+
+    [[nodiscard]] UiBackendKind GetKind() const noexcept override { return UiBackendKind::DearImGui; }
+    [[nodiscard]] IUiControlsFactory& GetControlsFactory() noexcept override { return controlsFactory; }
+
+    void ProcessInput(
+            GameWorld& world,
+            IInput& input,
+            int framebufferWidth,
+            int framebufferHeight,
+            float contentScaleX,
+            float contentScaleY) override;
+
+    void Paint(
+            const GameWorld& world,
+            SceneRenderParams& params,
+            int framebufferWidth,
+            int framebufferHeight) override;
+
+    [[nodiscard]] bool WantsCaptureMouse() const noexcept override;
+    [[nodiscard]] bool WantsCaptureKeyboard() const noexcept override;
+
+    void OnEnginePreRender(Window& window, IInput& input, float deltaTimeSeconds) override;
+    void OnEnginePostRender() override;
+
+private:
+    DearImguiControlsFactory controlsFactory{};
+    UiInputRouter inputRouter{};
+    IImGuiLayer* imguiLayer = nullptr;
+    UniquePtr<ImguiUiRenderer> imguiRenderer{};
+};
+
+}  // namespace Ui
+}  // namespace Afire

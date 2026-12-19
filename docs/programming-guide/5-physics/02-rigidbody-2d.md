@@ -17,8 +17,8 @@
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/2d/Rigidbody2DComponent.hpp"
-#include "spark/ecs/components/physics/2d/BoxCollider2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/Rigidbody2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/BoxCollider2DComponent.hpp"
 
 GameObject* crate = world.CreateGameObject();
 crate->AddComponent<TransformComponent>()->SetTranslation({2, 3, 0});

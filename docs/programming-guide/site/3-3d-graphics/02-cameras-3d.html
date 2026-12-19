@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>02 cameras 3d · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>02 cameras 3d · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>02 cameras 3d</h1>
           </header>
           <div class="doc-body"><h1 id="cameras-in-3d">Cameras in 3D</h1>
-<p>3D cameras determine <strong><code>viewProjection</code></strong>, <strong><code>cameraPositionWorld</code></strong>, and billboard bases passed into <code>world.Rendering().FillLit</code>. Spark supports <strong>ECS <code>CameraComponent</code></strong> (production), <strong>spring-arm third person</strong>, <strong><code>FlyCamera</code></strong> (demos/FPS), and <strong><code>CharacterCameraRig</code></strong> helpers.</p>
+<p>3D cameras determine <strong><code>viewProjection</code></strong>, <strong><code>cameraPositionWorld</code></strong>, and billboard bases passed into <code>world.Rendering().FillLit</code>. Afire supports <strong>ECS <code>CameraComponent</code></strong> (production), <strong>spring-arm third person</strong>, <strong><code>FlyCamera</code></strong> (demos/FPS), and <strong><code>CharacterCameraRig</code></strong> helpers.</p>
 <h2 id="resolution-order">Resolution order</h2>
 <pre class="mermaid">flowchart TB
   Cams[CameraComponent on active objects]
@@ -1178,7 +1178,7 @@ follow = cam_obj.add_camera_follow_3d()
 follow.set_target(player)
 </code></pre>
 <h2 id="concept-flycamera-fps-demos">Concept: <code>FlyCamera</code> (FPS demos)</h2>
-<p>Struct <code>spark/scene/camera/FlyCamera.hpp</code> — not a component; your <code>Game</code> owns it.</p>
+<p>Struct <code>afire/scene/camera/FlyCamera.hpp</code> — not a component; your <code>Game</code> owns it.</p>
 <h3 id="c_4">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnAttach</span><span class="hljs-params">(IEngineContext&amp; context)</span> <span class="hljs-keyword">override</span> </span>{
     context.<span class="hljs-built_in">GetInput</span>().<span class="hljs-built_in">SetCursorCaptured</span>(<span class="hljs-literal">true</span>);
@@ -1211,7 +1211,7 @@ follow.set_target(player)
 <h3 id="python_2">Python</h3>
 <p>Fly camera is typically native-driven in FPS samples; script games use ECS <code>CameraComponent</code> unless you expose fly helpers.</p>
 <h2 id="concept-perspective-matrix-convention">Concept: perspective matrix convention</h2>
-<p>Spark uses <strong><code>PerspectiveVulkan</code></strong> (Y flip compatible with framebuffer coordinates). Do not mix OpenGL projection helpers without conversion.</p>
+<p>Afire uses <strong><code>PerspectiveVulkan</code></strong> (Y flip compatible with framebuffer coordinates). Do not mix OpenGL projection helpers without conversion.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-type">const</span> Matrix4 proj = Matrix4::<span class="hljs-built_in">PerspectiveVulkan</span>(<span class="hljs-built_in">DegreesToRadians</span>(<span class="hljs-number">72.0F</span>), aspect, <span class="hljs-number">0.1F</span>, <span class="hljs-number">200.0F</span>);
 <span class="hljs-type">const</span> Matrix4 viewProj = proj * camera.<span class="hljs-built_in">ViewMatrix</span>();
 </code></pre>

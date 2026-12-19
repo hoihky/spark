@@ -1,5 +1,5 @@
-#ifndef SPARK_WATER_FOAM_GLSL
-#define SPARK_WATER_FOAM_GLSL
+#ifndef AFIRE_WATER_FOAM_GLSL
+#define AFIRE_WATER_FOAM_GLSL
 
 #include "gerstner_wave.glsl"
 
@@ -20,7 +20,7 @@ float waterCrestFoamMask(
         float strength,
         vec3 macroNormal,
         vec3 viewDir) {
-    float jacobian = sparkGerstnerJacobian(worldXZ, timeSeconds, waveCount, waves);
+    float jacobian = afireGerstnerJacobian(worldXZ, timeSeconds, waveCount, waves);
     // Foam when the surface compresses (J drops), not on broad gentle wave backs (J ~ 1).
     float breaking = 1.0 - smoothstep(WATER_FOAM_CREST_JACOBIAN_LO, WATER_FOAM_CREST_JACOBIAN_HI, jacobian);
 

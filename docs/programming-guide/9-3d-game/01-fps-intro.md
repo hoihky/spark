@@ -1,6 +1,6 @@
 # FPS Introduction
 
-Part 9 overview: [3D game systems map](00-3d-game-systems-map.md). SparkDemo ships several **first-person / third-person 3D** references — there is no separate `samples/` tree. Use these demos as templates for movement, shooting, physics, and AI:
+Part 9 overview: [3D game systems map](00-3d-game-systems-map.md). AfireDemo ships several **first-person / third-person 3D** references — there is no separate `samples/` tree. Use these demos as templates for movement, shooting, physics, and AI:
 
 | Demo | Launcher | Highlights |
 |------|----------|------------|

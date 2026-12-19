@@ -1,6 +1,6 @@
 # Open-World Action — Engine & Game Feature Roadmap
 
-This document is a **detailed plan** for evolving Spark toward **open-world action** games: large spaces, traversal, combat readability, streaming, and production discipline. It assumes Spark’s current architecture (ECS, `Scene` queries, `SceneRenderParams` → Vulkan forward path, lit meshes, skinning, terrain, sky, particles, UI) as described in `docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md`. For a focused gap analysis of animation, materials, and scene management for 3D action games, see [`3D_ACTION_GAME_GAPS.md`](3D_ACTION_GAME_GAPS.md).
+This document is a **detailed plan** for evolving Afire toward **open-world action** games: large spaces, traversal, combat readability, streaming, and production discipline. It assumes Afire’s current architecture (ECS, `Scene` queries, `SceneRenderParams` → Vulkan forward path, lit meshes, skinning, terrain, sky, particles, UI) as described in `docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md`. For a focused gap analysis of animation, materials, and scene management for 3D action games, see [`3D_ACTION_GAME_GAPS.md`](3D_ACTION_GAME_GAPS.md).
 
 Use this as a **living spec**: adjust phases when you lock decisions in §0.
 
@@ -132,7 +132,7 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 | E3 | **Extend in-house physics** *or* **integrate** Jolt/PhysX | P1 | One big decision; avoid doing both |
 | E4 | **Physics LOD** — sleep/distant simplified collision | P1 | |
 | E5 | **Dynamic–dynamic CCD** — fast small body vs moving characters | P0 | **Done** — relative-motion catalog CCD + ECS `continuousCollision` + CC obstacles |
-| E5b | **SparkForge** — ForgeLang → skinned glTF (AI-agent modeling) | P1 | **Done (v1.1)** — Manifold `carve`/`keep`, `paint()` + UV projectors, `coat`, rigid/skinned glTF, `ForgeModelingSubsystem`, Passthrough provider, demo **#33**. **Next:** HTTPS HttpCloud, editor Forge panel, clip library, multi-material export, local LLM — see [`FORGE_ROADMAP.md`](FORGE_ROADMAP.md) |
+| E5b | **AfireForge** — ForgeLang → skinned glTF (AI-agent modeling) | P1 | **Done (v1.1)** — Manifold `carve`/`keep`, `paint()` + UV projectors, `coat`, rigid/skinned glTF, `ForgeModelingSubsystem`, Passthrough provider, demo **#33**. **Next:** HTTPS HttpCloud, editor Forge panel, clip library, multi-material export, local LLM — see [`FORGE_ROADMAP.md`](FORGE_ROADMAP.md) |
 | E6 | **Contact notify hooks** — per-pair callbacks (game implements material-specific response) | P1 | Spin, grip, slide beyond scalar friction |
 | E7 | **Kinematic attach API** — documented handoff between motor and rigidbody | P1 | Carry, throw, mount without ad-hoc parenting hacks |
 | E8 | **Unified scene + physics raycast** | P1 | Picking, pass targeting, AI line tests one pipeline |
@@ -268,7 +268,7 @@ Each phase **unlocks** the next. Within a phase: **P0** (must) → **P1** → **
 
 ---
 
-## 5. Mapping to Spark today (honest anchors)
+## 5. Mapping to Afire today (honest anchors)
 
 - **Use:** ECS + `Scene` + `SceneRenderParams` snapshot model; existing lit path and skinning; terrain/sky/particles/UI.
 - **Expect large engine bets:** **streaming**, **shadows + scaled lighting**, and **physics/query breadth** are typical long poles for open-world action.
@@ -294,17 +294,17 @@ Adjust length if team size or scope changes.
 
 - `docs/ANIMATION_3D_ROADMAP.md` — tracked 3D animation milestones (M1–M7); maps to Phase F/G items below.
 - `docs/VFX_ROADMAP.md` — particles and motion trails (Phase D10).
-- `docs/FORGE_ROADMAP.md` — SparkForge / ForgeLang procedural modeling (Phase E5b).
+- `docs/FORGE_ROADMAP.md` — AfireForge / ForgeLang procedural modeling (Phase E5b).
 - `docs/forge/` — ForgeLang grammar + AI system prompt card.
 - `docs/FOLIAGE_ROADMAP.md` — grass, trees, wind, instancing, LOD (Phase C6 / D6 wind).
 - `docs/WATER_ROADMAP.md` — water surfaces, waves, buoyancy; shares wind field with foliage.
-- `docs/GUI_EDITOR_ROADMAP.md` — retained GUI inventory + Spark Editor milestones (E0–E6).
+- `docs/GUI_EDITOR_ROADMAP.md` — retained GUI inventory + Afire Editor milestones (E0–E6).
 - `docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md` — ECS, rendering, physics summary, `SceneRenderParams`, Vulkan overview.
-- `include/spark/engine/SceneRenderParams.hpp` — GPU snapshot contract.
-- `include/spark/scene/core/Scene.hpp` — world queries and optional spatial policies.
-- `include/spark/physics/PhysicsWorld3D.hpp` — 3D simulation entry point.
-- 3D demos under `include/spark/demo/` / `src/spark/demo/` (e.g. `ThreeDDemo`, `GltfSamples3DDemo`, `Maze3DDemo`, `PhysicsBallThrow3DDemo`, `SceneEditor3DDemo`).
+- `include/afire/engine/SceneRenderParams.hpp` — GPU snapshot contract.
+- `include/afire/scene/core/Scene.hpp` — world queries and optional spatial policies.
+- `include/afire/physics/PhysicsWorld3D.hpp` — 3D simulation entry point.
+- 3D demos under `include/afire/demo/` / `src/afire/demo/` (e.g. `ThreeDDemo`, `GltfSamples3DDemo`, `Maze3DDemo`, `PhysicsBallThrow3DDemo`, `SceneEditor3DDemo`).
 
 ---
 
-*Last updated: written for Spark open-world action planning; revise as product scope locks.*
+*Last updated: written for Afire open-world action planning; revise as product scope locks.*

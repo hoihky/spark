@@ -2,7 +2,7 @@
 
 The programming guide teaches **how to build games**. Sibling files under `docs/` track **engine plans**, binding detail, and contributor Vulkan notes. Use this page to pick the right doc without duplicating roadmaps inside the guide.
 
-**Contributor depth:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](../../ARCHITECTURE_AND_DEVELOPER_GUIDE.md) · **All demos:** [SparkDemo catalog](10-sparkdemo-catalog.md).
+**Contributor depth:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](../../ARCHITECTURE_AND_DEVELOPER_GUIDE.md) · **All demos:** [AfireDemo catalog](10-afiredemo-catalog.md).
 
 ## Glossary (in-guide terms)
 
@@ -14,10 +14,10 @@ The programming guide teaches **how to build games**. Sibling files under `docs/
 | `PhysicsSubsystem` | You must call `Simulate*` explicitly |
 | `SimulateGameAi` | AI/nav/perception batch — not automatic |
 | `ComponentKind` | Stable enum for every `GameComponent` |
-| `.sparkscene` | Serialized level snapshot (v4) |
-| `.sparkmap` / TMX | Tilemap document interchange |
-| `.sparkvfx` | Serialized VFX effect definition |
-| `UiCanvas` | Retained UI root (`spark/ui/`) |
+| `.afirescene` | Serialized level snapshot (v4) |
+| `.afiremap` / TMX | Tilemap document interchange |
+| `.afirevfx` | Serialized VFX effect definition |
+| `UiCanvas` | Retained UI root (`afire/ui/`) |
 | `FlyCamera` | Demo pattern; not an ECS component |
 
 ## Roadmap and gap documents
@@ -32,9 +32,9 @@ Read these when the guide says “planned” or when you hit scale limits.
 | [`MATERIALS_AND_LIGHTING.md`](../../MATERIALS_AND_LIGHTING.md) | PBR limits, texture array budget |
 | [`LIGHTING_AND_SHADOWS.md`](../../LIGHTING_AND_SHADOWS.md) | CSM, punctual caps, IBL detail |
 | [`GLTF_DISPLAY_ROADMAP.md`](../../GLTF_DISPLAY_ROADMAP.md) | glTF import/display evolution |
-| [`VFX_ROADMAP.md`](../../VFX_ROADMAP.md) | `.sparkvfx` editor + GPU effect backlog |
-| [`FORGE_ROADMAP.md`](../../FORGE_ROADMAP.md) | SparkForge / ForgeLang procedural modeling |
-| [`15-sparkforge.md`](15-sparkforge.md) | Forge programming-guide chapter (API + status) |
+| [`VFX_ROADMAP.md`](../../VFX_ROADMAP.md) | `.afirevfx` editor + GPU effect backlog |
+| [`FORGE_ROADMAP.md`](../../FORGE_ROADMAP.md) | AfireForge / ForgeLang procedural modeling |
+| [`15-afireforge.md`](15-afireforge.md) | Forge programming-guide chapter (API + status) |
 | [`WATER_ROADMAP.md`](../../WATER_ROADMAP.md) | Ocean/lake feature depth |
 | [`FOLIAGE_ROADMAP.md`](../../FOLIAGE_ROADMAP.md) | Grass/instancing scale |
 
@@ -53,7 +53,7 @@ Read these when the guide says “planned” or when you hit scale limits.
 
 | Document | When you need it |
 |----------|------------------|
-| [`SPARK_EDITOR_PLAN.md`](../../SPARK_EDITOR_PLAN.md) | In-engine editor product direction |
+| [`AFIRE_EDITOR_PLAN.md`](../../AFIRE_EDITOR_PLAN.md) | In-engine editor product direction |
 | [`GUI_EDITOR_ROADMAP.md`](../../GUI_EDITOR_ROADMAP.md) | Editor UI panels |
 | [`GUI_TOOLKIT_ARCHITECTURE.md`](../../GUI_TOOLKIT_ARCHITECTURE.md) | Retained vs ImGui |
 | [`2D_ARPG_FEATURES.md`](../../2D_ARPG_FEATURES.md) | 2D combat/layers feature checklist |
@@ -62,7 +62,7 @@ Read these when the guide says “planned” or when you hit scale limits.
 
 | Document | When you need it |
 |----------|------------------|
-| [`CSHARP_SCRIPTING.md`](../../CSHARP_SCRIPTING.md) · [`SPARK_SHARP.md`](../../SPARK_SHARP.md) | Managed host |
+| [`CSHARP_SCRIPTING.md`](../../CSHARP_SCRIPTING.md) · [`AFIRE_SHARP.md`](../../AFIRE_SHARP.md) | Managed host |
 | [`COMPONENT_SCRIPT_CODEGEN.md`](../../COMPONENT_SCRIPT_CODEGEN.md) | Regenerating bindings |
 | [`BINDINGS_COVERAGE.md`](../../BINDINGS_COVERAGE.md) | C\# / Python surface audit |
 | [`CLION.md`](../../CLION.md) | IDE setup for contributors |
@@ -77,7 +77,7 @@ Read these when the guide says “planned” or when you hit scale limits.
 | **5** Physics | `3D_ACTION_GAME_GAPS` physics rows |
 | **8** 2D game | `2D_ARPG_FEATURES`, P0 path chapters |
 | **9** 3D game | `ANIMATION_3D`, `FPS_CAMPAIGN`, `OPEN_WORLD_ACTION` |
-| **10** Tools | `SPARK_EDITOR_PLAN`, `GUI_EDITOR_ROADMAP` |
+| **10** Tools | `AFIRE_EDITOR_PLAN`, `GUI_EDITOR_ROADMAP` |
 
 ## Program index (quick)
 

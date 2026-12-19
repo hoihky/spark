@@ -1,14 +1,14 @@
 # FPS campaign roadmap (engine + demo)
 
-Tracks indoor/outdoor first-person gameplay: one `.sparkscene` per map, persistent player, class-based campaign session.
+Tracks indoor/outdoor first-person gameplay: one `.afirescene` per map, persistent player, class-based campaign session.
 
-**Programming guide:** [FPS campaign components](programming-guide/9-3d-game/11-fps-campaign-components.md) · **Demo:** SparkDemo **#32 / U**.
+**Programming guide:** [FPS campaign components](programming-guide/9-3d-game/11-fps-campaign-components.md) · **Demo:** AfireDemo **#32 / U**.
 
 ## P0 — indoor/outdoor FPS + transitions (done)
 
 | Item | Status | Type |
 |------|--------|------|
-| `LevelTransitionDirector` + `LevelTransitionSpec` | Done | `spark/scene/level/` |
+| `LevelTransitionDirector` + `LevelTransitionSpec` | Done | `afire/scene/level/` |
 | `LevelPortalComponent` / `LevelPortal` | Done | component + resolver (legacy portal names) |
 | `FpsPlayerLocomotion` / `FpsPlayerPawn` | Done | classes |
 | `FpsCampaignSession` | Done | orchestrator |
@@ -54,7 +54,7 @@ Tracks indoor/outdoor first-person gameplay: one `.sparkscene` per map, persiste
 | Snapshot / scene load tests | Done | `FpsCampaignSceneComponentsTest`, `FpsGameplaySnapshotRoundTripTest` |
 | CI gameplay filter | Done | `.github/workflows/gameplay-tests.yml` (`Fps*` / portal / snapshot) |
 | Editor FPS inspector | Done | Level portal + hitscan weapon widgets |
-| C# / Python bindings for new kinds | Partial | C++ + `.sparkscene` path is reference |
+| C# / Python bindings for new kinds | Partial | C++ + `.afirescene` path is reference |
 
 ## Architecture (object-oriented)
 
@@ -69,4 +69,4 @@ FpsCampaign3DDemo
         └── FpsCampaignSave
 ```
 
-Maps: `assets/scenes/fps_outdoor.sparkscene`, `assets/scenes/fps_indoor_bunker.sparkscene`.
+Maps: `assets/scenes/fps_outdoor.afirescene`, `assets/scenes/fps_indoor_bunker.afirescene`.

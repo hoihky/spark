@@ -1,5 +1,5 @@
-#ifndef SPARK_SCENE_PUSH_GLSL
-#define SPARK_SCENE_PUSH_GLSL
+#ifndef AFIRE_SCENE_PUSH_GLSL
+#define AFIRE_SCENE_PUSH_GLSL
 
 layout(push_constant) uniform Push {
     mat4 model;

@@ -1,6 +1,6 @@
 # ECS and Scene
 
-Spark ECS is **gameplay-oriented**: entities are `GameObject`, data and behavior are `GameComponent` derivatives looked up by `ComponentKind`. There is no archetype/query DSL — use **`world.Entities()`** (`WorldEntities`) for iteration and **`world.QueryObjects()`** (`WorldQuery`) for batched gathers.
+Afire ECS is **gameplay-oriented**: entities are `GameObject`, data and behavior are `GameComponent` derivatives looked up by `ComponentKind`. There is no archetype/query DSL — use **`world.Entities()`** (`WorldEntities`) for iteration and **`world.QueryObjects()`** (`WorldQuery`) for batched gathers.
 
 `Scene` is a **read/query façade** over the same `GameWorld` the game mutates; rendering uses `world.Rendering().FillLit(world, …)` rather than Scene iterators in most games.
 
@@ -64,7 +64,7 @@ Prefer **facets** over flat `GameWorld` helpers for entity and asset work (same 
 | Query | `world.QueryObjects()` | `CollectWithTag`, `CollectWithComponent`, filtered `Collect` |
 | Assets | `world.Assets()` | Load/register textures, glTF, pump async jobs |
 
-**Canonical C++ sample:** `Platformer2DDemo` and `src/spark/demo/platformer2d/*` use `world.Entities().Create()`, `world.Assets().RegisterTexture`, and `world.Entities().ForEach` for level teardown.
+**Canonical C++ sample:** `Platformer2DDemo` and `src/afire/demo/platformer2d/*` use `world.Entities().Create()`, `world.Assets().RegisterTexture`, and `world.Entities().ForEach` for level teardown.
 
 Low-level `GameWorld` lifecycle methods remain (`CreateGameObject`, `DestroyGameObject`, …) and are what `WorldEntities::Create()` delegates to.
 
@@ -210,7 +210,7 @@ def on_signal(self, owner, signal_id, payload):
         other = payload.ptr
 ```
 
-Payload tables: [Game Component Reference — Signals](07-game-component-reference.md#signals-sparkecssignalhpp).
+Payload tables: [Game Component Reference — Signals](07-game-component-reference.md#signals-afireecssignalhpp).
 
 ## `Scene` query layer
 

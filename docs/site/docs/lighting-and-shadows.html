@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lighting & Shadows · Spark Game Engine</title>
+  <title>Lighting & Shadows · Afire Game Engine</title>
   <meta name="description" content="Lighting & shadows — feature plan and implementation status">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,18 +484,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
         <h1 id="lighting-shadows-feature-plan-and-implementation-status">Lighting &amp; shadows — feature plan and implementation status</h1>
-<p>This document lists <strong>recommended features</strong> for open-world action lighting, and what is <strong>implemented in Spark</strong> today.</p>
+<p>This document lists <strong>recommended features</strong> for open-world action lighting, and what is <strong>implemented in Afire</strong> today.</p>
 <h2 id="forward-punctual-lights-no-extra-shadow-maps">Forward punctual lights (no extra shadow maps)</h2>
 <table>
 <thead>
@@ -566,11 +566,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Time-of-day demo</strong></td>
-<td>SparkDemo menu <strong>17</strong> / key <strong>N</strong> — <code>TimeOfDayDemo</code> animates <code>timeOfDay</code> 0→1 over 90s (sunshine → sunset → night → dawn). Props: Khronos <strong><code>Lantern.glb</code></strong> on a ground plane with HDR sky dome, fog/post volumes, and SSAO. Submit uses <code>world.Rendering().FillLit</code>.</td>
+<td>AfireDemo menu <strong>17</strong> / key <strong>N</strong> — <code>TimeOfDayDemo</code> animates <code>timeOfDay</code> 0→1 over 90s (sunshine → sunset → night → dawn). Props: Khronos <strong><code>Lantern.glb</code></strong> on a ground plane with HDR sky dome, fog/post volumes, and SSAO. Submit uses <code>world.Rendering().FillLit</code>.</td>
 </tr>
 <tr>
 <td><strong>HDR studio IBL demo</strong></td>
-<td>SparkDemo menu <strong>21</strong> / key <strong>Q</strong> — <code>GltfSamples3DDemo</code> loads Khronos <code>DamagedHelmet.glb</code> under a Poly Haven <code>studio_small_08_1k.hdr</code> sky dome (<code>iblEnvironmentLayer = -1</code>).</td>
+<td>AfireDemo menu <strong>21</strong> / key <strong>Q</strong> — <code>GltfSamples3DDemo</code> loads Khronos <code>DamagedHelmet.glb</code> under a Poly Haven <code>studio_small_08_1k.hdr</code> sky dome (<code>iblEnvironmentLayer = -1</code>).</td>
 </tr>
 <tr>
 <td><strong>Per-draw shadow flags</strong></td>
@@ -716,17 +716,17 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li><code>shaders/shadow_depth.vert</code> — depth-only pass from the light.</li>
 <li><code>shaders/post_process.frag</code>, <code>shaders/post_common.glsl</code> — SSAO composite (fullscreen).</li>
 <li><code>shaders/punctual_shadows.glsl</code> — spot/point shadow sampling in the lit pass.</li>
-<li><code>include/spark/engine/SceneRenderParams.hpp</code> — CPU → GPU scene parameters (<code>ssaoEnabled</code>, …).</li>
-<li><code>include/spark/render/post/VulkanScreenSpaceEffectsPass.hpp</code> — SSAO pass resources and recording.</li>
-<li><code>include/spark/render/ui/VulkanScreenUiPass.hpp</code> — screen-space UI (font atlas, solid/text batches).</li>
-<li><code>include/spark/render/core/VulkanRenderer.hpp</code> — composes passes; delegates device/swapchain to <code>VulkanDeviceContext</code>.</li>
-<li><code>include/spark/render/scene/VulkanSceneUniformGpu.hpp</code> — <code>SceneUniformGpu</code> must stay <strong>std140</strong>-compatible with the scene UBO in GLSL.</li>
-<li><code>include/spark/render/scene/VulkanSceneDescriptors.hpp</code> — scene descriptor pool, layout, per-frame sets (bindings <strong>0–14</strong>; <strong>13</strong> = opaque HDR color scratch, <strong>14</strong> = opaque depth scratch for water/refraction).</li>
-<li><code>include/spark/render/scene/VulkanWaterPass.hpp</code> — water surface slot between opaque and transparent.</li>
-<li><code>include/spark/render/scene/VulkanSceneOpaqueBackground.hpp</code> — per-flight HDR color + depth scratch images (bindings <strong>13</strong> / <strong>14</strong>).</li>
-<li><code>include/spark/render/scene/VulkanSceneOpaqueSnapshot.hpp</code> — ends HDR pass, triggers scratch copies, resumes pass for water / transmission.</li>
-<li><code>include/spark/render/lighting/SceneLightingResolver.hpp</code> — profile + time-of-day → resolved sun/ambient.</li>
-<li><code>src/spark/render/core/VulkanRenderer.cpp</code> — frame recording and swapchain presentation.</li>
+<li><code>include/afire/engine/SceneRenderParams.hpp</code> — CPU → GPU scene parameters (<code>ssaoEnabled</code>, …).</li>
+<li><code>include/afire/render/post/VulkanScreenSpaceEffectsPass.hpp</code> — SSAO pass resources and recording.</li>
+<li><code>include/afire/render/ui/VulkanScreenUiPass.hpp</code> — screen-space UI (font atlas, solid/text batches).</li>
+<li><code>include/afire/render/core/VulkanRenderer.hpp</code> — composes passes; delegates device/swapchain to <code>VulkanDeviceContext</code>.</li>
+<li><code>include/afire/render/scene/VulkanSceneUniformGpu.hpp</code> — <code>SceneUniformGpu</code> must stay <strong>std140</strong>-compatible with the scene UBO in GLSL.</li>
+<li><code>include/afire/render/scene/VulkanSceneDescriptors.hpp</code> — scene descriptor pool, layout, per-frame sets (bindings <strong>0–14</strong>; <strong>13</strong> = opaque HDR color scratch, <strong>14</strong> = opaque depth scratch for water/refraction).</li>
+<li><code>include/afire/render/scene/VulkanWaterPass.hpp</code> — water surface slot between opaque and transparent.</li>
+<li><code>include/afire/render/scene/VulkanSceneOpaqueBackground.hpp</code> — per-flight HDR color + depth scratch images (bindings <strong>13</strong> / <strong>14</strong>).</li>
+<li><code>include/afire/render/scene/VulkanSceneOpaqueSnapshot.hpp</code> — ends HDR pass, triggers scratch copies, resumes pass for water / transmission.</li>
+<li><code>include/afire/render/lighting/SceneLightingResolver.hpp</code> — profile + time-of-day → resolved sun/ambient.</li>
+<li><code>src/afire/render/core/VulkanRenderer.cpp</code> — frame recording and swapchain presentation.</li>
 </ul>
 <h2 id="ubo-size">UBO size</h2>
 <p><code>SceneUniformGpu</code> packs matrices, directional sun, <strong>hemisphere ambient</strong>, <strong>four CSM matrices</strong> + cascade splits/atlas UVs, shadow fade in <code>viewportSize.z</code> / <code>timeGlobal.y</code>, <strong>cluster grid metadata</strong> (<code>clusterGrid</code> / <code>clusterDepth</code>), <strong>IBL params</strong> (<code>iblParams</code>), and global time. Punctual lights live in <strong><code>ClusterLightsGpu</code></strong> + <strong><code>ClusterGridGpu</code></strong> SSBOs; punctual shadow metadata + atlases use bindings <strong>6</strong>–<strong>8</strong> (<code>PunctualShadowGpu</code>, spot atlas, point depth array). Uniform allocation is <strong>656 bytes</strong>. Shared GLSL: <code>shaders/scene_ubo.glsl</code>, <code>shaders/punctual_shadows.glsl</code>.</p>
@@ -770,8 +770,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

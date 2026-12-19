@@ -1,6 +1,6 @@
 # Cameras in 3D
 
-3D cameras determine **`viewProjection`**, **`cameraPositionWorld`**, and billboard bases passed into `world.Rendering().FillLit`. Spark supports **ECS `CameraComponent`** (production), **spring-arm third person**, **`FlyCamera`** (demos/FPS), and **`CharacterCameraRig`** helpers.
+3D cameras determine **`viewProjection`**, **`cameraPositionWorld`**, and billboard bases passed into `world.Rendering().FillLit`. Afire supports **ECS `CameraComponent`** (production), **spring-arm third person**, **`FlyCamera`** (demos/FPS), and **`CharacterCameraRig`** helpers.
 
 ## Resolution order
 
@@ -107,7 +107,7 @@ follow.set_target(player)
 
 ## Concept: `FlyCamera` (FPS demos)
 
-Struct `spark/scene/camera/FlyCamera.hpp` — not a component; your `Game` owns it.
+Struct `afire/scene/camera/FlyCamera.hpp` — not a component; your `Game` owns it.
 
 ### C++
 
@@ -149,7 +149,7 @@ Fly camera is typically native-driven in FPS samples; script games use ECS `Came
 
 ## Concept: perspective matrix convention
 
-Spark uses **`PerspectiveVulkan`** (Y flip compatible with framebuffer coordinates). Do not mix OpenGL projection helpers without conversion.
+Afire uses **`PerspectiveVulkan`** (Y flip compatible with framebuffer coordinates). Do not mix OpenGL projection helpers without conversion.
 
 ```cpp
 const Matrix4 proj = Matrix4::PerspectiveVulkan(DegreesToRadians(72.0F), aspect, 0.1F, 200.0F);

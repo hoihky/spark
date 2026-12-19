@@ -1,6 +1,6 @@
 # Spatial audio and listeners
 
-Spark mixes audio on the main thread. **Spatial cues** pan and attenuate by distance from the active **`AudioListener`** pose. Demos **#6**, **#7**, **#8**, and **#29** queue one-shots through `SoundCueComponent`.
+Afire mixes audio on the main thread. **Spatial cues** pan and attenuate by distance from the active **`AudioListener`** pose. Demos **#6**, **#7**, **#8**, and **#29** queue one-shots through `SoundCueComponent`.
 
 **Basics:** [Sound engine](01-sound-engine.md) · [Clips](02-clips.md) · **Part 7:** [Sound cue](../7-game-components-usage/10-ai-audio-world.md#soundcuecomponent).
 
@@ -29,7 +29,7 @@ Highest **`AudioListenerComponent::priority`** wins. Mount on the player camera 
 ### C++
 
 ```cpp
-#include "spark/ecs/components/audio/AudioListenerComponent.hpp"
+#include "afire/ecs/components/audio/AudioListenerComponent.hpp"
 
 camera->AddComponent<AudioListenerComponent>()->SetPriority(10);
 ```
@@ -57,7 +57,7 @@ Default `Queue` uses **spatialBlend = 0** — full-volume UI/jump sounds.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/audio/SoundCueComponent.hpp"
+#include "afire/ecs/components/audio/SoundCueComponent.hpp"
 
 player->GetComponent<SoundCueComponent>()->Queue(jumpClip, 0.95F);
 ```

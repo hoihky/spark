@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "spark/scene/submit/SkinnedAnimationBudget.hpp"
+#include "afire/scene/submit/SkinnedAnimationBudget.hpp"
 
 TEST(SkinnedAnimationBudgetCountersTest, PaletteUpdateCapResetsEachFrame) {
-    Spark::SkinnedAnimationBudget budget{};
+    Afire::SkinnedAnimationBudget budget{};
     budget.SetMaxPaletteUpdatesPerFrame(1);
     budget.BeginFrame();
     EXPECT_TRUE(budget.ConsumePaletteUpdate());
@@ -16,7 +16,7 @@ TEST(SkinnedAnimationBudgetCountersTest, PaletteUpdateCapResetsEachFrame) {
 }
 
 TEST(SkinnedAnimationBudgetCountersTest, SkinnedDrawCapIsEnforced) {
-    Spark::SkinnedAnimationBudget budget{};
+    Afire::SkinnedAnimationBudget budget{};
     budget.SetMaxSkinnedDrawsPerFrame(1);
     budget.BeginFrame();
     EXPECT_TRUE(budget.ConsumeSkinnedDraw());

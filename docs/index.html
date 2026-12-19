@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spark Game Engine — C++23, Vulkan, optional C#</title>
-  <meta name="description" content="Spark is a C++23 desktop game engine with Vulkan forward PBR, 140+ ECS components, custom 2D/3D physics, AI, and audio. SparkDemo ships 33 built-in modes; the ten-part programming guide covers 2D/3D games, tools, and optional C# scripting.">
+  <title>Afire Game Engine — C++23, Vulkan, optional C#</title>
+  <meta name="description" content="Afire is a C++23 desktop game engine with Vulkan forward PBR, 140+ ECS components, custom 2D/3D physics, AI, and audio. AfireDemo ships 33 built-in modes; the ten-part programming guide covers 2D/3D games, tools, and optional C# scripting.">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="alternate" hreflang="zh-Hans" href="index.zh-Hans.html">
   <link rel="alternate" hreflang="zh-Hant" href="index.zh-Hant.html">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="site/css/site.css">
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -499,14 +499,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="index.html" class="brand">Spark Game Engine</a>
+      <a href="index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="#overview">Overview</a>
         <a href="#architecture">Architecture</a>
         <a href="#features">Features</a>
         <a href="#programming-guide">Guide</a>
         <a href="#showcase">Showcase</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
       <div class="lang-switch" aria-label="Language">
           <a href="index.html" hreflang="en" lang="en" aria-current="page">EN</a>
@@ -520,28 +520,28 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
         <section class="hero" id="top">
           <img
             class="hero-logo"
-            src="media/spark-engine-logo.jpg"
-            alt="Spark game engine logo"
+            src="media/afire-engine-logo.jpg"
+            alt="Afire game engine logo"
             width="120"
             height="120"
           >
           <div class="hero-text">
-            <h1>Spark Game Engine</h1>
+            <h1>Afire Game Engine</h1>
             <p class="hero-tagline">
-              Spark is a desktop game engine built on <strong>C++23</strong> and <strong>Vulkan</strong>, with an
+              Afire is a desktop game engine built on <strong>C++23</strong> and <strong>Vulkan</strong>, with an
               explicit frame contract: simulation and rules in <code>OnUpdate</code>, an immutable
               <code>SceneRenderParams</code> snapshot for rendering. Gameplay is expressed through
               <strong>140+</strong> <code>GameComponent</code> types on lightweight <code>GameObject</code> entities—not
               renderer inheritance. You get 2D sprites and tilemaps, forward PBR and skinned glTF, terrain, water,
               foliage, custom 2D/3D physics, grid and patrol AI, spatial audio, retained UI, and optional
               <strong>Dear ImGui</strong> for tools.
-              <strong>SparkDemo</strong> is a launcher over 33 samples, each tied to chapters in the
+              <strong>AfireDemo</strong> is a launcher over 33 samples, each tied to chapters in the
               <a href="programming-guide/site/index.html">ten-part programming guide</a> (start from the
-              <a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">demo catalog</a>).
-              Optional <strong>C#</strong> gameplay uses generated bindings and a CoreCLR host (<code>spark-sharp</code>).
+              <a href="programming-guide/site/1-overview-architecture/10-afiredemo-catalog.html">demo catalog</a>).
+              Optional <strong>C#</strong> gameplay uses generated bindings and a CoreCLR host (<code>afire-sharp</code>).
             </p>
             <div class="hero-links">
-              <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub repository ↗</a>
+              <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub repository ↗</a>
               <a href="#quick-start">Quick start</a>
               <a href="programming-guide/site/index.html">Programming guide</a>
               <a href="site/docs/csharp-scripting.html">C# scripting</a>
@@ -550,12 +550,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
           </div>
         </section>
 
+        <blockquote>
+          <strong>Name change (19 Dec 2026):</strong> This game engine was renamed from
+          <strong>Spark</strong> to <strong>Afire</strong>. Companion repos are now
+          <code>afire-sharp</code> and <code>afire-template</code>.
+        </blockquote>
+
         <section id="overview">
           <h2 class="section-title">Overview</h2>
           <p>
-            Spark is an open, education-oriented engine intended to demonstrate modern C++ game architecture:
+            Afire is an open, education-oriented engine intended to demonstrate modern C++ game architecture:
             clear frame contracts, dependency inversion instead of tight coupling to Vulkan, and behavior expressed
-            through components rather than deep inheritance. The reference application <code>SparkDemo</code> provides
+            through components rather than deep inheritance. The reference application <code>AfireDemo</code> provides
             an interactive launcher with <strong>33 built-in modes</strong>—from 3D PBR, character camera, and physics
             showcases to 2D platformers, tilemap authoring, scene editor prototypes, glTF viewing, water/foliage slices,
             and single-file arcade games (Tetris, Match-3, Space Invaders). Each major subsystem has a demo and a guide
@@ -577,7 +583,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             </article>
             <article class="pillar-card">
               <h3>Demos as documentation</h3>
-              <p>Every major subsystem has a runnable demo under <code>src/spark/demo/</code> and a chapter in the programming guide.</p>
+              <p>Every major subsystem has a runnable demo under <code>src/afire/demo/</code> and a chapter in the programming guide.</p>
             </article>
           </div>
 
@@ -599,7 +605,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
         <section id="architecture">
           <h2 class="section-title">Engine architecture</h2>
           <p class="section-lead">
-            Spark separates application logic, simulation, and rendering through small interfaces and a
+            Afire separates application logic, simulation, and rendering through small interfaces and a
             per-frame data hand-off. This section summarizes the
             <a href="site/docs/architecture-and-developer-guide.html">Architecture &amp; Developer Guide</a>.
           </p>
@@ -701,14 +707,14 @@ flowchart LR
               <tr><th>Path</th><th>Contents</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>include/spark/</code></td><td>Public API — engine, ECS, scene, render, physics, UI, demos.</td></tr>
-              <tr><td><code>src/spark/</code></td><td>Implementations matching public headers.</td></tr>
-              <tr><td><code>src/Engine.cpp</code></td><td>Main engine loop (not under <code>spark/engine/</code>).</td></tr>
-              <tr><td><code>shaders/</code></td><td>GLSL sources compiled to SPIR-V via CMake <code>SparkShaders</code> target.</td></tr>
+              <tr><td><code>include/afire/</code></td><td>Public API — engine, ECS, scene, render, physics, UI, demos.</td></tr>
+              <tr><td><code>src/afire/</code></td><td>Implementations matching public headers.</td></tr>
+              <tr><td><code>src/Engine.cpp</code></td><td>Main engine loop (not under <code>afire/engine/</code>).</td></tr>
+              <tr><td><code>shaders/</code></td><td>GLSL sources compiled to SPIR-V via CMake <code>AfireShaders</code> target.</td></tr>
               <tr><td><code>assets/</code></td><td>Runtime fonts, models, textures for demos and samples.</td></tr>
               <tr><td><code>docs/</code></td><td>Architecture guide, programming guide, roadmaps, lighting notes.</td></tr>
-              <tr><td><code>spark_editor/</code></td><td><code>SparkEditor</code> — docked 3D editor shell.</td></tr>
-              <tr><td><code>samples/</code></td><td>Standalone game templates linking Spark as a library.</td></tr>
+              <tr><td><code>afire_editor/</code></td><td><code>AfireEditor</code> — docked 3D editor shell.</td></tr>
+              <tr><td><code>samples/</code></td><td>Standalone game templates linking Afire as a library.</td></tr>
             </tbody>
           </table>
         </section>
@@ -773,7 +779,7 @@ flowchart LR
               <tr><td><strong>Audio</strong></td><td>Mixer, spatial one-shots, <code>AudioListener</code>, ambient zones, BGM, procedural fallbacks.</td></tr>
               <tr><td><strong>UI (retained)</strong></td><td><code>UiCanvasComponent</code> tree, themed controls, input router, screen paint to params.</td></tr>
               <tr><td><strong>Dear ImGui</strong></td><td>Optional docking tools; <code>UiToolkitSettings</code> switches native vs ImGui backend.</td></tr>
-              <tr><td><strong>Scene authoring</strong></td><td><code>.sparkscene</code> v4, pools, scene editor demo (#10), Spark editor prototype (#24) — <a href="programming-guide/site/10-tools-and-workflows/00-tools-and-workflows-map.html">Part 10</a>.</td></tr>
+              <tr><td><strong>Scene authoring</strong></td><td><code>.afirescene</code> v4, pools, scene editor demo (#10), Afire editor prototype (#24) — <a href="programming-guide/site/10-tools-and-workflows/00-tools-and-workflows-map.html">Part 10</a>.</td></tr>
             </tbody>
           </table>
         </section>
@@ -781,9 +787,9 @@ flowchart LR
         <section id="programming-guide">
           <h2 class="section-title">Programming guide</h2>
           <p class="section-lead">
-            The <a href="programming-guide/site/index.html">Spark Programming Guide</a> is a
+            The <a href="programming-guide/site/index.html">Afire Programming Guide</a> is a
             <strong>ten-part</strong> course (~90 chapters) for building 2D and 3D games in C++, with C# and Python
-            examples where bindings exist. It includes a <strong>SparkDemo catalog</strong>, scene/asset pipelines,
+            examples where bindings exist. It includes a <strong>AfireDemo catalog</strong>, scene/asset pipelines,
             Tier-depth topics (tilemap levels, environment stack, perception, physics layers, spatial audio), arcade
             mini-games, debugging checklists, 2D/3D component handbooks, and in-engine tools workflows. Static HTML:
             <a href="programming-guide/site/index.html">docs/programming-guide/site/</a>.
@@ -842,32 +848,32 @@ flowchart LR
               <tr>
                 <td><strong>10</strong></td>
                 <td><code>10-tools-and-workflows/</code></td>
-                <td>Scene editor 3D, Dear ImGui showcase, Spark editor direction.</td>
+                <td>Scene editor 3D, Dear ImGui showcase, Afire editor direction.</td>
               </tr>
             </tbody>
           </table>
 
           <h3 class="subsection-title">Minimal bootstrap</h3>
-          <pre><code>#include "spark/engine/Engine.hpp"
-#include "spark/engine/Game.hpp"
+          <pre><code>#include "afire/engine/Engine.hpp"
+#include "afire/engine/Game.hpp"
 
-class HelloSpark final : public Spark::Game {
+class HelloAfire final : public Afire::Game {
 public:
-    void OnAttach(Spark::IEngineContext&amp; ctx) override {
+    void OnAttach(Afire::IEngineContext&amp; ctx) override {
         auto* go = GetWorld().CreateGameObject();
-        go-&gt;GetName() = Spark::Utf8String("Root");
-        go-&gt;AddComponent&lt;Spark::TransformComponent&gt;();
+        go-&gt;GetName() = Afire::Utf8String("Root");
+        go-&gt;AddComponent&lt;Afire::TransformComponent&gt;();
     }
 };
 
 int main() {
-    Spark::Engine engine(Spark::Engine::NewGame&lt;HelloSpark&gt;());
+    Afire::Engine engine(Afire::Engine::NewGame&lt;HelloAfire&gt;());
     engine.Run();
     return 0;
 }</code></pre>
 
           <h3 class="subsection-title">Standard lit scene submit</h3>
-          <pre><code>Spark::SubmitStandardLitSceneFromWorldWithCamera(
+          <pre><code>Afire::SubmitStandardLitSceneFromWorldWithCamera(
     world, context,
     lightDirection, lightColor, lightIntensity,
     ambientColor,
@@ -880,79 +886,79 @@ int main() {
         </section>
 
         <section id="showcase">
-          <h2 class="section-title">SparkDemo showcase</h2>
+          <h2 class="section-title">AfireDemo showcase</h2>
           <p class="section-lead">
-            In-engine captures from <strong>SparkDemo</strong> — the interactive launcher and built-in demo modes.
+            In-engine captures from <strong>AfireDemo</strong> — the interactive launcher and built-in demo modes.
             Press <kbd>F12</kbd> for screenshots and <kbd>F9</kbd> for video recording in-game.
             Use <kbd>TAB</kbd> to return to the launcher. Press <kbd>H</kbd> for demo help and <kbd>F3</kbd> for the FPS overlay (both hidden by default).
           </p>
 
           <div class="showcase-grid">
             <figure class="showcase-item">
-              <img src="media/showcase-01.png" alt="Spark demo screenshot 1" loading="lazy">
+              <img src="media/showcase-01.png" alt="Afire demo screenshot 1" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-02.png" alt="Spark demo screenshot 2" loading="lazy">
+              <img src="media/showcase-02.png" alt="Afire demo screenshot 2" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-03.png" alt="Spark demo screenshot 3" loading="lazy">
+              <img src="media/showcase-03.png" alt="Afire demo screenshot 3" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-04.png" alt="Spark demo screenshot 4" loading="lazy">
+              <img src="media/showcase-04.png" alt="Afire demo screenshot 4" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-05.png" alt="Spark demo screenshot 5" loading="lazy">
+              <img src="media/showcase-05.png" alt="Afire demo screenshot 5" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-06.png" alt="Spark demo screenshot 6" loading="lazy">
+              <img src="media/showcase-06.png" alt="Afire demo screenshot 6" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-07.png" alt="Spark demo screenshot 7" loading="lazy">
+              <img src="media/showcase-07.png" alt="Afire demo screenshot 7" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-08.png" alt="Spark demo screenshot 8" loading="lazy">
+              <img src="media/showcase-08.png" alt="Afire demo screenshot 8" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-09.png" alt="Spark demo screenshot 9" loading="lazy">
+              <img src="media/showcase-09.png" alt="Afire demo screenshot 9" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-10.png" alt="Spark demo screenshot 10" loading="lazy">
+              <img src="media/showcase-10.png" alt="Afire demo screenshot 10" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-11.png" alt="Spark demo screenshot 11" loading="lazy">
+              <img src="media/showcase-11.png" alt="Afire demo screenshot 11" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-12.png" alt="Spark demo screenshot 12" loading="lazy">
+              <img src="media/showcase-12.png" alt="Afire demo screenshot 12" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-13.png" alt="Spark demo screenshot 13" loading="lazy">
+              <img src="media/showcase-13.png" alt="Afire demo screenshot 13" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-14.png" alt="Spark demo screenshot 14" loading="lazy">
+              <img src="media/showcase-14.png" alt="Afire demo screenshot 14" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-15.png" alt="Spark demo screenshot 15" loading="lazy">
+              <img src="media/showcase-15.png" alt="Afire demo screenshot 15" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-16.png" alt="Spark demo screenshot 16" loading="lazy">
+              <img src="media/showcase-16.png" alt="Afire demo screenshot 16" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-17.png" alt="Spark demo screenshot 17" loading="lazy">
+              <img src="media/showcase-17.png" alt="Afire demo screenshot 17" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-18.png" alt="Spark demo screenshot 18" loading="lazy">
+              <img src="media/showcase-18.png" alt="Afire demo screenshot 18" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-19.png" alt="Spark demo screenshot 19" loading="lazy">
+              <img src="media/showcase-19.png" alt="Afire demo screenshot 19" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-20.png" alt="Spark demo screenshot 20" loading="lazy">
+              <img src="media/showcase-20.png" alt="Afire demo screenshot 20" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-21.png" alt="Spark demo screenshot 21" loading="lazy">
+              <img src="media/showcase-21.png" alt="Afire demo screenshot 21" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-22.png" alt="Spark demo screenshot 22" loading="lazy">
+              <img src="media/showcase-22.png" alt="Afire demo screenshot 22" loading="lazy">
             </figure>
           </div>
 
@@ -980,10 +986,10 @@ int main() {
             <li>3D model viewer — cycle bundled Khronos glTF samples (hotkey V)</li>
             <li>Water lake, foliage wind meadow, grass field terrain</li>
             <li>VFX showcase (3D and 2D), physics 3D showcase (hotkey P)</li>
-            <li>2D P0 product path (hotkey F), Spark editor prototype (hotkey E)</li>
+            <li>2D P0 product path (hotkey F), Afire editor prototype (hotkey E)</li>
           </ul>
           <p class="section-lead" style="margin-top: 1rem;">
-            Full list with hotkeys: <a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">SparkDemo catalog</a> (Part 1).
+            Full list with hotkeys: <a href="programming-guide/site/1-overview-architecture/10-afiredemo-catalog.html">AfireDemo catalog</a> (Part 1).
           </p>
         </section>
 
@@ -992,23 +998,23 @@ int main() {
           <p><strong>Requirements:</strong> CMake ≥ 3.28, C++23, <a href="https://vulkan.lunarg.com/">Vulkan SDK</a> (<code>glslangValidator</code> on <code>PATH</code>), network on first configure. C# host and bindings need the <a href="https://dotnet.microsoft.com/download">.NET 8 SDK</a>.</p>
           <pre><code>cmake --preset debug
 cmake --build cmake-build-debug -j
-./cmake-build-debug/SparkDemo</code></pre>
+./cmake-build-debug/AfireDemo</code></pre>
 
           <table>
             <thead>
               <tr><th>Target</th><th>Purpose</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>SparkDemo</code></td><td>Interactive launcher + 33 built-in demo modes (<kbd>TAB</kbd>, catalog in Part 1)</td></tr>
-              <tr><td><code>SparkEditor</code></td><td>3D editor shell with dock UI (<code>editor-debug</code> preset)</td></tr>
-              <tr><td><code>SparkGameplay</code></td><td>Optional gameplay kit (<code>SPARK_BUILD_GAMEPLAY=ON</code> in <code>debug</code> preset)</td></tr>
+              <tr><td><code>AfireDemo</code></td><td>Interactive launcher + 33 built-in demo modes (<kbd>TAB</kbd>, catalog in Part 1)</td></tr>
+              <tr><td><code>AfireEditor</code></td><td>3D editor shell with dock UI (<code>editor-debug</code> preset)</td></tr>
+              <tr><td><code>AfireGameplay</code></td><td>Optional gameplay kit (<code>AFIRE_BUILD_GAMEPLAY=ON</code> in <code>debug</code> preset)</td></tr>
             </tbody>
           </table>
 
           <p>
-            <strong>C# / interop</strong> lives in the sibling <a href="site/docs/spark-sharp.html">spark-sharp</a> repo
-            (<code>SparkInterop</code>, <code>Spark.Bindings</code>, <code>SparkScriptHost</code>, HelloCsGame).
-            See <a href="site/docs/spark-sharp.html">SPARK_SHARP</a> and <a href="site/docs/csharp-scripting.html">C# scripting</a>.
+            <strong>C# / interop</strong> lives in the sibling <a href="site/docs/afire-sharp.html">afire-sharp</a> repo
+            (<code>AfireInterop</code>, <code>Afire.Bindings</code>, <code>AfireScriptHost</code>, HelloCsGame).
+            See <a href="site/docs/afire-sharp.html">AFIRE_SHARP</a> and <a href="site/docs/csharp-scripting.html">C# scripting</a>.
           </p>
         </section>
 
@@ -1028,12 +1034,12 @@ cmake --build cmake-build-debug -j
                 <td>Engine loop, ECS, rendering data path, feature catalog</td>
               </tr>
               <tr>
-                <td><a href="site/docs/spark-sharp.html">spark-sharp (C# repo)</a></td>
+                <td><a href="site/docs/afire-sharp.html">afire-sharp (C# repo)</a></td>
                 <td>Sibling repo: build interop, bindings regen, HelloCsGame, CLion run configs</td>
               </tr>
               <tr>
                 <td><a href="site/docs/csharp-scripting.html">C# scripting</a></td>
-                <td>Interop architecture, <code>SparkScriptHost</code>, debugging managed games</td>
+                <td>Interop architecture, <code>AfireScriptHost</code>, debugging managed games</td>
               </tr>
               <tr>
                 <td><a href="site/docs/component-script-codegen.html">Component script bindings</a></td>
@@ -1045,7 +1051,7 @@ cmake --build cmake-build-debug -j
               </tr>
               <tr>
                 <td><a href="site/docs/clion.html">CLion</a></td>
-                <td>CMake presets, SparkEditor and SparkScriptHost run configurations</td>
+                <td>CMake presets, AfireEditor and AfireScriptHost run configurations</td>
               </tr>
               <tr>
                 <td><a href="site/docs/lighting-and-shadows.html">Lighting &amp; Shadows</a></td>
@@ -1056,7 +1062,7 @@ cmake --build cmake-build-debug -j
                 <td>PBR channels, IBL, texture array limits</td>
               </tr>
               <tr>
-                <td><a href="site/docs/spark-editor-plan.html">Spark Editor Plan</a></td>
+                <td><a href="site/docs/afire-editor-plan.html">Afire Editor Plan</a></td>
                 <td>Editor milestones and asset workflow</td>
               </tr>
               <tr>
@@ -1102,8 +1108,8 @@ cmake --build cmake-build-debug -j
 
         <footer class="site-footer">
           <p>
-            <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">Spark on GitHub</a>
-            · <a href="https://github.com/hoihky/spark-studio" target="_blank" rel="noopener">Spark Studio</a>
+            <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">Afire on GitHub</a>
+            · <a href="https://github.com/hoihky/afire-studio" target="_blank" rel="noopener">Afire Studio</a>
             · <a href="https://hoihky.github.io/" target="_blank" rel="noopener">Hoi Kwan Yeung</a>
           </p>
         </footer>

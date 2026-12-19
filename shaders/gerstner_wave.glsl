@@ -1,7 +1,7 @@
-#ifndef SPARK_GERSTNER_WAVE_GLSL
-#define SPARK_GERSTNER_WAVE_GLSL
+#ifndef AFIRE_GERSTNER_WAVE_GLSL
+#define AFIRE_GERSTNER_WAVE_GLSL
 
-const float SPARK_GERSTNER_TWO_PI = 6.28318530718;
+const float AFIRE_GERSTNER_TWO_PI = 6.28318530718;
 
 struct WaterGerstnerWaveGpu {
     vec2 direction;
@@ -12,7 +12,7 @@ struct WaterGerstnerWaveGpu {
     vec2 padding_;
 };
 
-void sparkGerstnerAccumulate(
+void afireGerstnerAccumulate(
         vec2 worldXZ,
         float timeSeconds,
         WaterGerstnerWaveGpu wave,
@@ -29,7 +29,7 @@ void sparkGerstnerAccumulate(
     } else {
         D = vec2(1.0, 0.0);
     }
-    float k = SPARK_GERSTNER_TWO_PI / wave.wavelength;
+    float k = AFIRE_GERSTNER_TWO_PI / wave.wavelength;
     float phase = k * dot(D, worldXZ) - wave.speed * timeSeconds;
     float s = sin(phase);
     float c = cos(phase);
@@ -48,33 +48,33 @@ void sparkGerstnerAccumulate(
     binormal.z += 1.0 - Q * wA * D.y * D.y * c;
 }
 
-vec3 sparkGerstnerDisplacement(vec2 worldXZ, float timeSeconds, int waveCount, WaterGerstnerWaveGpu waves[4]) {
+vec3 afireGerstnerDisplacement(vec2 worldXZ, float timeSeconds, int waveCount, WaterGerstnerWaveGpu waves[4]) {
     vec3 displacement = vec3(0.0);
     vec3 tangent = vec3(1.0, 0.0, 0.0);
     vec3 binormal = vec3(0.0, 0.0, 1.0);
     for (int i = 0; i < waveCount; ++i) {
-        sparkGerstnerAccumulate(worldXZ, timeSeconds, waves[i], displacement, tangent, binormal);
+        afireGerstnerAccumulate(worldXZ, timeSeconds, waves[i], displacement, tangent, binormal);
     }
     return displacement;
 }
 
-vec3 sparkGerstnerNormal(vec2 worldXZ, float timeSeconds, int waveCount, WaterGerstnerWaveGpu waves[4]) {
+vec3 afireGerstnerNormal(vec2 worldXZ, float timeSeconds, int waveCount, WaterGerstnerWaveGpu waves[4]) {
     vec3 displacement = vec3(0.0);
     vec3 tangent = vec3(1.0, 0.0, 0.0);
     vec3 binormal = vec3(0.0, 0.0, 1.0);
     for (int i = 0; i < waveCount; ++i) {
-        sparkGerstnerAccumulate(worldXZ, timeSeconds, waves[i], displacement, tangent, binormal);
+        afireGerstnerAccumulate(worldXZ, timeSeconds, waves[i], displacement, tangent, binormal);
     }
     return normalize(cross(binormal, tangent));
 }
 
 /** Horizontal deformation Jacobian (det < 1 => steep / breaking crests). */
-float sparkGerstnerJacobian(vec2 worldXZ, float timeSeconds, int waveCount, WaterGerstnerWaveGpu waves[4]) {
+float afireGerstnerJacobian(vec2 worldXZ, float timeSeconds, int waveCount, WaterGerstnerWaveGpu waves[4]) {
     vec3 displacement = vec3(0.0);
     vec3 tangent = vec3(1.0, 0.0, 0.0);
     vec3 binormal = vec3(0.0, 0.0, 1.0);
     for (int i = 0; i < waveCount; ++i) {
-        sparkGerstnerAccumulate(worldXZ, timeSeconds, waves[i], displacement, tangent, binormal);
+        afireGerstnerAccumulate(worldXZ, timeSeconds, waves[i], displacement, tangent, binormal);
     }
     return tangent.x * binormal.z - tangent.z * binormal.x;
 }

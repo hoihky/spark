@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>14 debugging and diagnostics · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>14 debugging and diagnostics · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,9 +1099,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Debugging and diagnostics</h1>
           </header>
           <div class="doc-body"><h1 id="debugging-and-diagnostics">Debugging and diagnostics</h1>
-<p>Spark keeps most debugging <strong>in-process</strong>: help overlays, FPS readout, validation layers, and subsystem ordering checks. This chapter consolidates patterns repeated across SparkDemo walkthroughs so you do not hunt every Part for the same checklist.</p>
+<p>Afire keeps most debugging <strong>in-process</strong>: help overlays, FPS readout, validation layers, and subsystem ordering checks. This chapter consolidates patterns repeated across AfireDemo walkthroughs so you do not hunt every Part for the same checklist.</p>
 <p><strong>Related:</strong> <a href="03-building-and-running.html">Building and running</a> · <a href="04-engine-loop.html">Engine loop</a> · <a href="../../ARCHITECTURE_AND_DEVELOPER_GUIDE.html"><code>ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code></a> (contributor depth).</p>
-<h2 id="sparkdemo-overlay-toolkit">SparkDemo overlay toolkit</h2>
+<h2 id="afiredemo-overlay-toolkit">AfireDemo overlay toolkit</h2>
 <table>
 <thead>
 <tr>
@@ -1124,7 +1124,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td>Launcher</td>
 <td><strong>TAB</strong></td>
-<td><code>SparkShellDemo</code> catalog</td>
+<td><code>AfireShellDemo</code> catalog</td>
 </tr>
 <tr>
 <td>Screenshot</td>
@@ -1141,7 +1141,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <p><code>DemoHelpHud</code> patches screen text instead of spawning transient <code>TextOverlayComponent</code> trees — avoids ECS lifetime issues when toggling visibility.</p>
 <h3 id="concept-mount-help-in-your-demo">Concept: mount help in your demo</h3>
 <h4 id="c">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/demo/DemoHelpHud.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/demo/DemoHelpHud.hpp&quot;</span></span>
 
 DemoHelpHud helpHud;
 
@@ -1194,7 +1194,7 @@ DemoHelpHud helpHud;
 <p><strong>Contributor note:</strong> validation messages route through <code>VulkanGpuInstance::CreateDebugUtilsMessenger</code> — read stderr while reproducing a single frame.</p>
 <h3 id="concept-reproduce-a-gpu-error">Concept: reproduce a GPU error</h3>
 <ol>
-<li><code>./build/SparkDemo</code> from <strong>Debug</strong> build.  </li>
+<li><code>./build/AfireDemo</code> from <strong>Debug</strong> build.  </li>
 <li>Press <strong>H</strong> if the demo documents extra keys.  </li>
 <li>Trigger one action (load scene, toggle SSAO, open water).  </li>
 <li>Capture the first validation error — often descriptor size, render pass layout, or forgotten barrier.</li>
@@ -1204,7 +1204,7 @@ DemoHelpHud helpHud;
 <h2 id="scene-submit-sanitization">Scene submit sanitization</h2>
 <p><code>SceneRenderParams::Sanitize()</code> clamps unsafe lighting, fog, SSAO, and budget fields before Vulkan records draws. Demos that push extreme exposure or particle counts should still call sanitize via <code>world.Rendering().SubmitLit*</code> (submit paths sanitize automatically after fill).</p>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/engine/SceneRenderParams.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/engine/SceneRenderParams.hpp&quot;</span></span>
 
 params.exposure = <span class="hljs-number">99.0F</span>;  <span class="hljs-comment">// debugging only</span>
 params.<span class="hljs-built_in">Sanitize</span>();          <span class="hljs-comment">// clamps to engine-safe range</span>
@@ -1284,7 +1284,7 @@ params.<span class="hljs-built_in">Sanitize</span>();          <span class="hljs
 <tbody>
 <tr>
 <td>Missing meshes/textures</td>
-<td><code>SPARK_BUILD_ASSETS_DIR</code>, cwd, <a href="12-assets-and-content-pipeline.html">Assets pipeline</a></td>
+<td><code>AFIRE_BUILD_ASSETS_DIR</code>, cwd, <a href="12-assets-and-content-pipeline.html">Assets pipeline</a></td>
 </tr>
 <tr>
 <td>glTF silent failures</td>
@@ -1296,7 +1296,7 @@ params.<span class="hljs-built_in">Sanitize</span>();          <span class="hljs
 </tr>
 <tr>
 <td>Scene load mismatch</td>
-<td><code>.sparkscene</code> version + component snapshot handlers</td>
+<td><code>.afirescene</code> version + component snapshot handlers</td>
 </tr>
 </tbody>
 </table>
@@ -1342,7 +1342,7 @@ params.<span class="hljs-built_in">Sanitize</span>();          <span class="hljs
 <h2 id="tests-as-diagnostics">Tests as diagnostics</h2>
 <pre><code class="hljs language-bash language-bash" data-highlighted="yes">cmake --build build -j &amp;&amp; ctest --test-dir build --output-on-failure
 </code></pre>
-<p>Physics query tests, tilemap round-trip, and scene snapshots catch regressions faster than manual SparkDemo sweeps. Run focused suites when touching <code>SceneSubmit</code>, <code>PhysicsWorld3D</code>, or <code>GameSave</code>.</p>
+<p>Physics query tests, tilemap round-trip, and scene snapshots catch regressions faster than manual AfireDemo sweeps. Run focused suites when touching <code>SceneSubmit</code>, <code>PhysicsWorld3D</code>, or <code>GameSave</code>.</p>
 <hr />
 <h2 id="when-to-escalate-to-architecture-docs">When to escalate to architecture docs</h2>
 <table>
@@ -1359,7 +1359,7 @@ params.<span class="hljs-built_in">Sanitize</span>();          <span class="hljs
 </tr>
 <tr>
 <td>Roadmap gaps (streaming, editor)</td>
-<td><code>SCENE_AND_RENDERING_GAPS.md</code>, <code>SPARK_EDITOR_PLAN.md</code></td>
+<td><code>SCENE_AND_RENDERING_GAPS.md</code>, <code>AFIRE_EDITOR_PLAN.md</code></td>
 </tr>
 <tr>
 <td>Binding/codegen</td>
@@ -1379,7 +1379,7 @@ params.<span class="hljs-built_in">Sanitize</span>();          <span class="hljs
                   <ul>
                     
                         <li class="toc-h1">
-                          <a href="#introduction-to-spark">Introduction to Spark</a>
+                          <a href="#introduction-to-afire">Introduction to Afire</a>
                         </li>
                         
                         <li class="toc-h2">

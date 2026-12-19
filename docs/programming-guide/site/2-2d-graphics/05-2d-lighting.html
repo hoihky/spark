@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>05 2d lighting · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>05 2d lighting · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1176,11 +1176,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p>Parametric helpers: <code>SpriteFx2D::ApplyOutline</code>, <code>ApplyHitFlashAtSceneTime</code>, <code>ApplyDissolveProgress</code> (<code>spark/render/sprites2d/SpriteFx2D.hpp</code>).</p>
+<p>Parametric helpers: <code>SpriteFx2D::ApplyOutline</code>, <code>ApplyHitFlashAtSceneTime</code>, <code>ApplyDissolveProgress</code> (<code>afire/render/sprites2d/SpriteFx2D.hpp</code>).</p>
 <h2 id="concept-normal-mapped-sprite">Concept: normal-mapped sprite</h2>
 <p>Use a <strong>second atlas</strong> aligned to the albedo grid; keep <code>SetSyncNormalUvWithSprite(true)</code> when using <code>SpriteAnimatorComponent</code>.</p>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/SpriteLighting2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/SpriteLighting2DComponent.hpp&quot;</span></span>
 
 go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(albedo, tint, uvRect, sortOrder);
 SpriteLighting2DComponent* lit = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteLighting2DComponent&gt;(
@@ -1206,7 +1206,7 @@ lit.set_sync_normal_uv_with_sprite(<span class="hljs-literal">True</span>)
 </code></pre>
 <h2 id="concept-gameplay-fx-outline-hit-flash-dissolve">Concept: gameplay FX (outline, hit flash, dissolve)</h2>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/render/sprites2d/SpriteFx2D.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/render/sprites2d/SpriteFx2D.hpp&quot;</span></span>
 
 SpriteFx2D::<span class="hljs-built_in">ApplyOutline</span>(lighting, outlineColor, widthTexels, softness);
 SpriteFx2D::<span class="hljs-built_in">ApplyHitFlashAtSceneTime</span>(lighting, flashColor, decaySeconds, sceneTimeSeconds);
@@ -1224,7 +1224,7 @@ lit.set_mode_hit_flash()
 <h2 id="concept-pointlight2dcomponent">Concept: <code>PointLight2DComponent</code></h2>
 <p>Punctual light in the XY plane; Z from <code>worldZ</code> + transform.</p>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/lighting/PointLight2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/lighting/PointLight2DComponent.hpp&quot;</span></span>
 
 PointLight2DComponent* lamp = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PointLight2DComponent&gt;(
     Vector3{<span class="hljs-number">1</span>, <span class="hljs-number">0.9f</span>, <span class="hljs-number">0.7f</span>}, <span class="hljs-number">2.2f</span>, <span class="hljs-number">8.0f</span>);
@@ -1257,7 +1257,7 @@ lamp.set_flicker(<span class="hljs-literal">True</span>, <span class="hljs-numbe
 <h3 id="python_3">Python</h3>
 <p>Sun/ambient usually come from the native game template; script games inherit lighting from the loaded scene's <code>OnRender</code> unless you add custom render hooks.</p>
 <h2 id="2d-particles-on-the-sprite-layer">2D particles on the sprite layer</h2>
-<p><code>ParticleEmitterComponent::SetRenderSpace(ParticleRenderSpace::SpriteLayer)</code> composites with sprites/tilemaps (same sort domain). Built-in keys include <code>footstep_puff_2d</code>, <code>coin_pop_2d</code>, <code>slash_arc_2d</code> under <code>assets/vfx/*.sparkvfx</code>.</p>
+<p><code>ParticleEmitterComponent::SetRenderSpace(ParticleRenderSpace::SpriteLayer)</code> composites with sprites/tilemaps (same sort domain). Built-in keys include <code>footstep_puff_2d</code>, <code>coin_pop_2d</code>, <code>slash_arc_2d</code> under <code>assets/vfx/*.afirevfx</code>.</p>
 <h3 id="c_8">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">emitter-&gt;<span class="hljs-built_in">SetRenderSpace</span>(ParticleRenderSpace::SpriteLayer);
 emitter-&gt;<span class="hljs-built_in">SetEffectKey</span>(<span class="hljs-string">&quot;footstep_puff_2d&quot;</span>);

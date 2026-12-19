@@ -55,7 +55,7 @@ def tick_weapon(w, dt, origin, direction):
 ### C++
 
 ```cpp
-#include "spark/ai/GameAiSubsystem.hpp"
+#include "afire/ai/GameAiSubsystem.hpp"
 
 GameObject* guard = SpawnPatrolGuard(world, patrolPathGo);
 
@@ -141,7 +141,7 @@ viewModel.AddSkinnedMesh(fox.Mesh);
 
 ## C\# scripting host
 
-Managed games use **`Spark.Bindings`** + optional **`SparkScriptHost`** ([C# scripting](../../CSHARP_SCRIPTING.md), [codegen](../../COMPONENT_SCRIPT_CODEGEN.md)). Regenerate mirrors after `component-script-catalog.json` changes.
+Managed games use **`Afire.Bindings`** + optional **`AfireScriptHost`** ([C# scripting](../../CSHARP_SCRIPTING.md), [codegen](../../COMPONENT_SCRIPT_CODEGEN.md)). Regenerate mirrors after `component-script-catalog.json` changes.
 
 ---
 

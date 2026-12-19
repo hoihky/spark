@@ -1,8 +1,8 @@
-# Gameplay kit (`spark/gameplay/`)
+# Gameplay kit (`afire/gameplay/`)
 
 The gameplay kit is **plain C++** helpers shared by demos — not a scripting VM. Components own state (`HealthComponent`, `PickupComponent`, …); the kit routes **damage**, **interaction**, and **inventory** with consistent team policy.
 
-**Umbrella include:** `#include "spark/gameplay/GameplayKit.hpp"`  
+**Umbrella include:** `#include "afire/gameplay/GameplayKit.hpp"`  
 **Tests:** `tests/gameplay/GameplayKitTest.cpp`
 
 C\# can call the same logic through component methods and signals; Python uses mirrored components where generated.
@@ -34,8 +34,8 @@ flowchart LR
 #### C++
 
 ```cpp
-#include "spark/ecs/components/gameplay/GameplayTeamComponent.hpp"
-#include "spark/gameplay/Combat3D.hpp"
+#include "afire/ecs/components/gameplay/GameplayTeamComponent.hpp"
+#include "afire/gameplay/Combat3D.hpp"
 
 player->AddComponent<GameplayTeamComponent>()->SetTeamId(1);
 enemy->AddComponent<GameplayTeamComponent>()->SetTeamId(2);
@@ -80,7 +80,7 @@ Components still emit **`SignalId::DamageApplied`** and **`SignalId::Died`**.
 #### C++
 
 ```cpp
-#include "spark/gameplay/GameplayDamageEvent.hpp"
+#include "afire/gameplay/GameplayDamageEvent.hpp"
 
 void OnSignal(GameObject& owner, SignalId id, const SignalPayload& payload) override {
     GameplayDamageEvent evt{};
@@ -138,7 +138,7 @@ Pair `InteractableComponent` with `TriggerVolume2DComponent` or `TriggerVolume3D
 #### C++
 
 ```cpp
-#include "spark/gameplay/GameplayInteractionProcessor.hpp"
+#include "afire/gameplay/GameplayInteractionProcessor.hpp"
 
 if (context.GetInput().IsKeyPressedThisFrame(GLFW_KEY_E)) {
     GameplayInteractionProcessor::ProcessInteractPress(world, player);

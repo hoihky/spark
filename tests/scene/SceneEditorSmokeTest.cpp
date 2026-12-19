@@ -1,26 +1,26 @@
 #include <gtest/gtest.h>
 
-#include "spark/config.hpp"
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/rendering/MaterialComponent.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/ecs/components/rendering/SkinnedMeshComponent.hpp"
-#include "spark/ecs/components/world/SpawnPointComponent.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/math/Quaternion.hpp"
-#include "spark/scene/assets/ScenePathResolver.hpp"
-#include "spark/scene/core/load/SceneInstanceTracker.hpp"
-#include "spark/scene/core/load/SceneLoadSession.hpp"
-#include "spark/scene/core/load/SceneManager.hpp"
-#include "spark/scene/core/spawn/SpawnPointService.hpp"
-#include "spark/scene/editor/SceneEditorContentModel.hpp"
-#include "spark/scene/mesh/Mesh.hpp"
-#include "spark/scene/prefab/PrefabCatalog.hpp"
-#include "spark/scene/prefab/PrefabInstantiator.hpp"
-#include "spark/scene/serialization/SceneDocument.hpp"
-#include "spark/scene/serialization/ComponentSnapshotRegistry.hpp"
-#include "spark/scene/serialization/IComponentSnapshotHandler.hpp"
-#include "spark/scene/serialization/SceneSerializer.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/rendering/MaterialComponent.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/ecs/components/rendering/SkinnedMeshComponent.hpp"
+#include "afire/ecs/components/world/SpawnPointComponent.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/math/Quaternion.hpp"
+#include "afire/scene/assets/ScenePathResolver.hpp"
+#include "afire/scene/core/load/SceneInstanceTracker.hpp"
+#include "afire/scene/core/load/SceneLoadSession.hpp"
+#include "afire/scene/core/load/SceneManager.hpp"
+#include "afire/scene/core/spawn/SpawnPointService.hpp"
+#include "afire/scene/editor/SceneEditorContentModel.hpp"
+#include "afire/scene/mesh/Mesh.hpp"
+#include "afire/scene/prefab/PrefabCatalog.hpp"
+#include "afire/scene/prefab/PrefabInstantiator.hpp"
+#include "afire/scene/serialization/SceneDocument.hpp"
+#include "afire/scene/serialization/ComponentSnapshotRegistry.hpp"
+#include "afire/scene/serialization/IComponentSnapshotHandler.hpp"
+#include "afire/scene/serialization/SceneSerializer.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -28,28 +28,28 @@
 
 namespace {
 
-constexpr const char* kSmokeSceneFile = "editor_smoke.sparkscene";
+constexpr const char* kSmokeSceneFile = "editor_smoke.afirescene";
 
-Spark::Utf8String SmokeScenePath() {
-    return Spark::ScenePathResolver::BuildRuntimePath("scenes", kSmokeSceneFile);
+Afire::Utf8String SmokeScenePath() {
+    return Afire::ScenePathResolver::BuildRuntimePath("scenes", kSmokeSceneFile);
 }
 
-Spark::GameObject* FindByName(Spark::GameWorld& world, const char* name) {
-    Spark::GameObject* found = nullptr;
-    world.Entities().ForEach([&](Spark::GameObject* object) {
-        if (object != nullptr && object->GetName() == Spark::Utf8String(name)) {
+Afire::GameObject* FindByName(Afire::GameWorld& world, const char* name) {
+    Afire::GameObject* found = nullptr;
+    world.Entities().ForEach([&](Afire::GameObject* object) {
+        if (object != nullptr && object->GetName() == Afire::Utf8String(name)) {
             found = object;
         }
     });
     return found;
 }
 
-std::size_t CountRenderableComponentsInSubtree(const Spark::GameObject& root) {
+std::size_t CountRenderableComponentsInSubtree(const Afire::GameObject& root) {
     std::size_t count = 0U;
-    if (root.GetComponent<Spark::MeshComponent>() != nullptr || root.GetComponent<Spark::SkinnedMeshComponent>() != nullptr) {
+    if (root.GetComponent<Afire::MeshComponent>() != nullptr || root.GetComponent<Afire::SkinnedMeshComponent>() != nullptr) {
         ++count;
     }
-    const Spark::Array<Spark::GameObject*>& children = root.GetChildren();
+    const Afire::Array<Afire::GameObject*>& children = root.GetChildren();
     for (std::size_t i = 0; i < children.GetSize(); ++i) {
         if (children[i] != nullptr) {
             count += CountRenderableComponentsInSubtree(*children[i]);
@@ -58,9 +58,9 @@ std::size_t CountRenderableComponentsInSubtree(const Spark::GameObject& root) {
     return count;
 }
 
-std::size_t CountSubtreeObjects(const Spark::GameObject& root) {
+std::size_t CountSubtreeObjects(const Afire::GameObject& root) {
     std::size_t count = 1U;
-    const Spark::Array<Spark::GameObject*>& children = root.GetChildren();
+    const Afire::Array<Afire::GameObject*>& children = root.GetChildren();
     for (std::size_t i = 0; i < children.GetSize(); ++i) {
         if (children[i] != nullptr) {
             count += CountSubtreeObjects(*children[i]);
@@ -69,17 +69,17 @@ std::size_t CountSubtreeObjects(const Spark::GameObject& root) {
     return count;
 }
 
-Spark::MaterialComponent* FindFirstMaterialDescendant(Spark::GameObject& root) {
-    Spark::MaterialComponent* found = root.GetComponent<Spark::MaterialComponent>();
+Afire::MaterialComponent* FindFirstMaterialDescendant(Afire::GameObject& root) {
+    Afire::MaterialComponent* found = root.GetComponent<Afire::MaterialComponent>();
     if (found != nullptr) {
         return found;
     }
-    const Spark::Array<Spark::GameObject*>& children = root.GetChildren();
+    const Afire::Array<Afire::GameObject*>& children = root.GetChildren();
     for (std::size_t i = 0; i < children.GetSize(); ++i) {
         if (children[i] == nullptr) {
             continue;
         }
-        if (Spark::MaterialComponent* material = FindFirstMaterialDescendant(*children[i])) {
+        if (Afire::MaterialComponent* material = FindFirstMaterialDescendant(*children[i])) {
             return material;
         }
     }
@@ -89,50 +89,50 @@ Spark::MaterialComponent* FindFirstMaterialDescendant(Spark::GameObject& root) {
 /** Mirrors the editor's save/load/play scene pipeline without GLFW UI. */
 class EditorSmokeHarness {
 public:
-    Spark::GameWorld world{};
-    Spark::SceneManager sceneManager{world};
-    Spark::SceneLoadSession loadSession{sceneManager};
-    Spark::SceneEditorContentModel contentModel{};
-    Spark::SceneInstanceTracker instanceTracker{};
-    Spark::SharedPtr<Spark::Mesh> unitCubeAsset{};
-    Spark::SceneInstanceId loadedSceneId = Spark::kInvalidSceneInstanceId;
-    Spark::SceneDocument pendingLoadDocument{};
+    Afire::GameWorld world{};
+    Afire::SceneManager sceneManager{world};
+    Afire::SceneLoadSession loadSession{sceneManager};
+    Afire::SceneEditorContentModel contentModel{};
+    Afire::SceneInstanceTracker instanceTracker{};
+    Afire::SharedPtr<Afire::Mesh> unitCubeAsset{};
+    Afire::SceneInstanceId loadedSceneId = Afire::kInvalidSceneInstanceId;
+    Afire::SceneDocument pendingLoadDocument{};
     bool sceneLoadInProgress = false;
 
     void SetupUnitCube() {
-        unitCubeAsset = Spark::MakeShared<Spark::Mesh>(Spark::Utf8String("SmokeUnitCube"));
-        *unitCubeAsset = Spark::Mesh::CreateUnitCube();
-        world.Assets().RegisterMesh(unitCubeAsset, "spark/scene_editor/unit_cube");
+        unitCubeAsset = Afire::MakeShared<Afire::Mesh>(Afire::Utf8String("SmokeUnitCube"));
+        *unitCubeAsset = Afire::Mesh::CreateUnitCube();
+        world.Assets().RegisterMesh(unitCubeAsset, "afire/scene_editor/unit_cube");
     }
 
     void UnloadEditorSceneContent() {
         instanceTracker.UnloadAll(sceneManager);
         instanceTracker.Clear();
-        loadedSceneId = Spark::kInvalidSceneInstanceId;
+        loadedSceneId = Afire::kInvalidSceneInstanceId;
         sceneLoadInProgress = false;
-        pendingLoadDocument = Spark::SceneDocument{};
+        pendingLoadDocument = Afire::SceneDocument{};
         contentModel.ClearManualObjects(world);
         contentModel.ClearLists();
     }
 
     bool LoadSceneFile(const char* fileName) {
-        const Spark::Utf8String path = Spark::ScenePathResolver::BuildRuntimePath("scenes", fileName);
-        if (!Spark::ScenePathResolver::FileExists(path.CStr())) {
+        const Afire::Utf8String path = Afire::ScenePathResolver::BuildRuntimePath("scenes", fileName);
+        if (!Afire::ScenePathResolver::FileExists(path.CStr())) {
             return false;
         }
-        Spark::SceneDeserializer deserializer{};
-        Spark::SceneDocument document{};
+        Afire::SceneDeserializer deserializer{};
+        Afire::SceneDocument document{};
         if (!deserializer.ReadFromFile(path.CStr(), document)) {
             return false;
         }
         UnloadEditorSceneContent();
         pendingLoadDocument = document;
-        Spark::SceneLoadOptions options{};
-        options.assetsRoot = Spark::ScenePathResolver::AssetsRoot();
+        Afire::SceneLoadOptions options{};
+        options.assetsRoot = Afire::ScenePathResolver::AssetsRoot();
         options.additive = true;
         loadedSceneId = sceneManager.BeginLoadSceneAsync(document, path.CStr(), options);
-        if (loadedSceneId == Spark::kInvalidSceneInstanceId) {
-            pendingLoadDocument = Spark::SceneDocument{};
+        if (loadedSceneId == Afire::kInvalidSceneInstanceId) {
+            pendingLoadDocument = Afire::SceneDocument{};
             return false;
         }
         sceneLoadInProgress = true;
@@ -143,7 +143,7 @@ public:
         constexpr int kMaxIterations = 100000;
         for (int i = 0; i < kMaxIterations; ++i) {
             sceneManager.Pump();
-            if (!sceneLoadInProgress || loadedSceneId == Spark::kInvalidSceneInstanceId) {
+            if (!sceneLoadInProgress || loadedSceneId == Afire::kInvalidSceneInstanceId) {
                 return true;
             }
             if (sceneManager.IsSceneReady(loadedSceneId)) {
@@ -153,9 +153,9 @@ public:
             }
             if (sceneManager.HasSceneFailed(loadedSceneId)) {
                 sceneManager.UnloadScene(loadedSceneId);
-                loadedSceneId = Spark::kInvalidSceneInstanceId;
+                loadedSceneId = Afire::kInvalidSceneInstanceId;
                 sceneLoadInProgress = false;
-                pendingLoadDocument = Spark::SceneDocument{};
+                pendingLoadDocument = Afire::SceneDocument{};
                 return false;
             }
         }
@@ -163,67 +163,67 @@ public:
     }
 
     void FinalizeAsyncSceneLoad() {
-        if (loadedSceneId == Spark::kInvalidSceneInstanceId) {
+        if (loadedSceneId == Afire::kInvalidSceneInstanceId) {
             return;
         }
-        Spark::SceneEditorContentBindingHooks hooks{};
+        Afire::SceneEditorContentBindingHooks hooks{};
         hooks.unitCubeAsset = &unitCubeAsset;
         contentModel.IntegrateLoadedInstance(world, loadedSceneId, pendingLoadDocument, hooks);
         instanceTracker.Register(loadedSceneId);
-        pendingLoadDocument = Spark::SceneDocument{};
+        pendingLoadDocument = Afire::SceneDocument{};
     }
 
-    bool PlaceUnitCube(const Spark::Vector3& position) {
-        Spark::GameObject* object = world.CreateGameObject();
-        object->GetName() = Spark::Utf8String("PlacedCube");
-        Spark::TransformComponent* transform = object->AddComponent<Spark::TransformComponent>();
+    bool PlaceUnitCube(const Afire::Vector3& position) {
+        Afire::GameObject* object = world.CreateGameObject();
+        object->GetName() = Afire::Utf8String("PlacedCube");
+        Afire::TransformComponent* transform = object->AddComponent<Afire::TransformComponent>();
         transform->SetTranslation(position);
-        object->AddComponent<Spark::MeshComponent>(
-                unitCubeAsset, Spark::SceneMeshSlot::UnitCube, Spark::Vector3{0.55F, 0.35F, 0.22F});
+        object->AddComponent<Afire::MeshComponent>(
+                unitCubeAsset, Afire::SceneMeshSlot::UnitCube, Afire::Vector3{0.55F, 0.35F, 0.22F});
         contentModel.TrackRoot(object);
-        contentModel.TrackPlaced(object, Spark::Utf8String("builtin:unit_cube"));
+        contentModel.TrackPlaced(object, Afire::Utf8String("builtin:unit_cube"));
         return true;
     }
 
-    bool PlaceCratePrefab(const Spark::Vector3& position) {
-        const Spark::Utf8String path = Spark::ScenePathResolver::BuildRuntimePath("prefabs", "crate.sparkscene");
-        Spark::PrefabInstantiateOptions options{};
-        options.assetsRoot = Spark::ScenePathResolver::AssetsRoot();
+    bool PlaceCratePrefab(const Afire::Vector3& position) {
+        const Afire::Utf8String path = Afire::ScenePathResolver::BuildRuntimePath("prefabs", "crate.afirescene");
+        Afire::PrefabInstantiateOptions options{};
+        options.assetsRoot = Afire::ScenePathResolver::AssetsRoot();
         options.position = position;
         options.additive = true;
         options.pumpUntilReady = true;
-        const Spark::PrefabInstantiateResult result = sceneManager.InstantiatePrefab(path.CStr(), options);
+        const Afire::PrefabInstantiateResult result = sceneManager.InstantiatePrefab(path.CStr(), options);
         if (!result.ready || result.rootObjects.IsEmpty()) {
             return false;
         }
         instanceTracker.Register(result.instanceId);
         for (std::size_t i = 0; i < result.rootObjects.GetSize(); ++i) {
-            Spark::GameObject* root = result.rootObjects[i];
+            Afire::GameObject* root = result.rootObjects[i];
             if (root == nullptr) {
                 continue;
             }
             contentModel.TrackRoot(root);
-            contentModel.TrackPlaced(root, Spark::Utf8String("prefabs/crate.sparkscene"));
+            contentModel.TrackPlaced(root, Afire::Utf8String("prefabs/crate.afirescene"));
         }
         return true;
     }
 
-    bool PlaceGltfPrefab(const char* prefabFileName, const Spark::Vector3& position) {
-        const Spark::Utf8String path = Spark::ScenePathResolver::BuildRuntimePath("prefabs", prefabFileName);
-        Spark::PrefabInstantiateOptions options{};
-        options.assetsRoot = Spark::ScenePathResolver::AssetsRoot();
+    bool PlaceGltfPrefab(const char* prefabFileName, const Afire::Vector3& position) {
+        const Afire::Utf8String path = Afire::ScenePathResolver::BuildRuntimePath("prefabs", prefabFileName);
+        Afire::PrefabInstantiateOptions options{};
+        options.assetsRoot = Afire::ScenePathResolver::AssetsRoot();
         options.position = position;
         options.additive = true;
         options.pumpUntilReady = true;
-        const Spark::PrefabInstantiateResult result = sceneManager.InstantiatePrefab(path.CStr(), options);
+        const Afire::PrefabInstantiateResult result = sceneManager.InstantiatePrefab(path.CStr(), options);
         if (!result.ready || result.rootObjects.IsEmpty()) {
             return false;
         }
         instanceTracker.Register(result.instanceId);
-        Spark::Utf8String relativePath = Spark::Utf8String("prefabs/");
+        Afire::Utf8String relativePath = Afire::Utf8String("prefabs/");
         relativePath.AppendUtf8(prefabFileName);
         for (std::size_t i = 0; i < result.rootObjects.GetSize(); ++i) {
-            Spark::GameObject* root = result.rootObjects[i];
+            Afire::GameObject* root = result.rootObjects[i];
             if (root == nullptr) {
                 continue;
             }
@@ -234,15 +234,15 @@ public:
     }
 
     [[nodiscard]] std::size_t SaveTrackedScene(const char* fileName) const {
-        Spark::SceneSerializer serializer{};
-        Spark::SceneCaptureContext captureCtx = contentModel.BuildCaptureContext();
-        const auto includeEntity = [this](const Spark::GameObject* object) -> bool {
+        Afire::SceneSerializer serializer{};
+        Afire::SceneCaptureContext captureCtx = contentModel.BuildCaptureContext();
+        const auto includeEntity = [this](const Afire::GameObject* object) -> bool {
             return contentModel.ShouldCapture(object);
         };
-        Spark::SceneDocument document = serializer.Capture(world, captureCtx, includeEntity);
-        document.header.name = Spark::Utf8String("EditorSmoke");
-        document.header.assetsRoot = Spark::Utf8String(Spark::ScenePathResolver::AssetsRoot());
-        const Spark::Utf8String path = Spark::ScenePathResolver::BuildRuntimePath("scenes", fileName);
+        Afire::SceneDocument document = serializer.Capture(world, captureCtx, includeEntity);
+        document.header.name = Afire::Utf8String("EditorSmoke");
+        document.header.assetsRoot = Afire::Utf8String(Afire::ScenePathResolver::AssetsRoot());
+        const Afire::Utf8String path = Afire::ScenePathResolver::BuildRuntimePath("scenes", fileName);
         EXPECT_TRUE(serializer.WriteToFile(document, path.CStr()));
         return document.entities.GetSize();
     }
@@ -261,7 +261,7 @@ bool FileContains(const char* path, const char* needle) {
     if (file == nullptr) {
         return false;
     }
-    Spark::Array<char> buffer{};
+    Afire::Array<char> buffer{};
     std::fseek(file, 0, SEEK_END);
     const long size = std::ftell(file);
     std::fseek(file, 0, SEEK_SET);
@@ -279,17 +279,17 @@ bool FileContains(const char* path, const char* needle) {
 }  // namespace
 
 TEST(SceneEditorSmokeTest, ArenaLoadPlacePrefabSaveReloadRoundTrip) {
-    const Spark::Utf8String arenaPath = Spark::ScenePathResolver::BuildRuntimePath("scenes", "arena.sparkscene");
+    const Afire::Utf8String arenaPath = Afire::ScenePathResolver::BuildRuntimePath("scenes", "arena.afirescene");
     struct stat arenaStat {};
     if (stat(arenaPath.CStr(), &arenaStat) != 0 || !S_ISREG(arenaStat.st_mode)) {
-        GTEST_SKIP() << "arena.sparkscene not available in build assets";
+        GTEST_SKIP() << "arena.afirescene not available in build assets";
     }
 
     std::remove(SmokeScenePath().CStr());
 
     EditorSmokeHarness harness{};
     harness.SetupUnitCube();
-    ASSERT_TRUE(harness.LoadSceneFile("arena.sparkscene"));
+    ASSERT_TRUE(harness.LoadSceneFile("arena.afirescene"));
 
     EXPECT_NE(FindByName(harness.world, "PlayerSpawn"), nullptr);
     EXPECT_NE(FindByName(harness.world, "CrateA"), nullptr);
@@ -310,15 +310,15 @@ TEST(SceneEditorSmokeTest, ArenaLoadPlacePrefabSaveReloadRoundTrip) {
     EXPECT_EQ(harness.contentModel.GetPlacedObjects().GetSize(), 5U);
     EXPECT_EQ(harness.contentModel.GetUserLights().GetSize(), 1U);
 
-    Spark::SpawnPointService spawnPoints{};
-    const Spark::SceneSpawnPose spawn = spawnPoints.Resolve(harness.world, "Player");
+    Afire::SpawnPointService spawnPoints{};
+    const Afire::SceneSpawnPose spawn = spawnPoints.Resolve(harness.world, "Player");
     EXPECT_TRUE(spawn.found);
     EXPECT_NE(spawn.object, nullptr);
     EXPECT_STREQ(spawn.component->GetSpawnName().CStr(), "Player");
 
-    const Spark::GameObject* placedCube = FindByName(harness.world, "PlacedCube");
+    const Afire::GameObject* placedCube = FindByName(harness.world, "PlacedCube");
     ASSERT_NE(placedCube, nullptr);
-    const Spark::MeshComponent* mesh = placedCube->GetComponent<Spark::MeshComponent>();
+    const Afire::MeshComponent* mesh = placedCube->GetComponent<Afire::MeshComponent>();
     ASSERT_NE(mesh, nullptr);
     EXPECT_FLOAT_EQ(mesh->GetAlbedo().x, 0.55F);
 
@@ -326,17 +326,17 @@ TEST(SceneEditorSmokeTest, ArenaLoadPlacePrefabSaveReloadRoundTrip) {
 }
 
 TEST(SceneEditorSmokeTest, PlayModeReloadPreservesEditorScene) {
-    const Spark::Utf8String arenaPath = Spark::ScenePathResolver::BuildRuntimePath("scenes", "arena.sparkscene");
+    const Afire::Utf8String arenaPath = Afire::ScenePathResolver::BuildRuntimePath("scenes", "arena.afirescene");
     struct stat arenaStat {};
     if (stat(arenaPath.CStr(), &arenaStat) != 0 || !S_ISREG(arenaStat.st_mode)) {
-        GTEST_SKIP() << "arena.sparkscene not available in build assets";
+        GTEST_SKIP() << "arena.afirescene not available in build assets";
     }
 
     std::remove(SmokeScenePath().CStr());
 
     EditorSmokeHarness harness{};
     harness.SetupUnitCube();
-    ASSERT_TRUE(harness.LoadSceneFile("arena.sparkscene"));
+    ASSERT_TRUE(harness.LoadSceneFile("arena.afirescene"));
     ASSERT_TRUE(harness.PlaceUnitCube({1.5F, 0.425F, -1.0F}));
     const std::size_t savedEntities = harness.SaveTrackedScene(kSmokeSceneFile);
     ASSERT_EQ(savedEntities, 6U);
@@ -347,7 +347,7 @@ TEST(SceneEditorSmokeTest, PlayModeReloadPreservesEditorScene) {
     (void)harness.SaveTrackedScene(kSmokeSceneFile);
     harness.ReloadLikePlayMode(kSmokeSceneFile);
 
-    Spark::SpawnPointService spawnPoints{};
+    Afire::SpawnPointService spawnPoints{};
     EXPECT_TRUE(spawnPoints.Resolve(harness.world, "Player").found);
     EXPECT_EQ(harness.contentModel.GetPlacedObjects().GetSize(), placedBeforePlay);
     EXPECT_EQ(harness.contentModel.GetUserLights().GetSize(), lightsBeforePlay);
@@ -361,26 +361,26 @@ TEST(SceneEditorSmokeTest, PlayModeReloadPreservesEditorScene) {
 }
 
 TEST(SceneEditorSmokeTest, PrefabSaveReloadRoundTrip) {
-    const Spark::Utf8String prefabPath = Spark::ScenePathResolver::BuildRuntimePath("prefabs", "crate.sparkscene");
+    const Afire::Utf8String prefabPath = Afire::ScenePathResolver::BuildRuntimePath("prefabs", "crate.afirescene");
     struct stat prefabStat {};
     if (stat(prefabPath.CStr(), &prefabStat) != 0 || !S_ISREG(prefabStat.st_mode)) {
-        GTEST_SKIP() << "crate.sparkscene prefab not available";
+        GTEST_SKIP() << "crate.afirescene prefab not available";
     }
 
     std::remove(SmokeScenePath().CStr());
 
     EditorSmokeHarness harness{};
     harness.SetupUnitCube();
-    ASSERT_TRUE(harness.LoadSceneFile("arena.sparkscene"));
+    ASSERT_TRUE(harness.LoadSceneFile("arena.afirescene"));
     ASSERT_TRUE(harness.PlaceCratePrefab({3.0F, 0.0F, 2.0F}));
     const std::size_t savedEntities = harness.SaveTrackedScene(kSmokeSceneFile);
     ASSERT_GE(savedEntities, 6U);
     EXPECT_TRUE(FileContains(SmokeScenePath().CStr(), "mesh unit_cube \"builtin:unit_cube\""));
 
     harness.ReloadLikePlayMode(kSmokeSceneFile);
-    const Spark::GameObject* crate = FindByName(harness.world, "Crate");
+    const Afire::GameObject* crate = FindByName(harness.world, "Crate");
     ASSERT_NE(crate, nullptr);
-    const Spark::MeshComponent* mesh = crate->GetComponent<Spark::MeshComponent>();
+    const Afire::MeshComponent* mesh = crate->GetComponent<Afire::MeshComponent>();
     ASSERT_NE(mesh, nullptr);
     EXPECT_FLOAT_EQ(mesh->GetAlbedo().x, 0.72F);
 
@@ -388,21 +388,21 @@ TEST(SceneEditorSmokeTest, PrefabSaveReloadRoundTrip) {
 }
 
 TEST(SceneEditorSmokeTest, GltfPrefabSaveReloadDoesNotDuplicateMeshes) {
-    const Spark::Utf8String prefabPath =
-            Spark::ScenePathResolver::BuildRuntimePath("prefabs", "imported_DamagedHelmet.sparkscene");
+    const Afire::Utf8String prefabPath =
+            Afire::ScenePathResolver::BuildRuntimePath("prefabs", "imported_DamagedHelmet.afirescene");
     struct stat prefabStat {};
     if (stat(prefabPath.CStr(), &prefabStat) != 0 || !S_ISREG(prefabStat.st_mode)) {
-        GTEST_SKIP() << "imported_DamagedHelmet.sparkscene prefab not available";
+        GTEST_SKIP() << "imported_DamagedHelmet.afirescene prefab not available";
     }
 
     std::remove(SmokeScenePath().CStr());
 
     EditorSmokeHarness harness{};
     harness.SetupUnitCube();
-    ASSERT_TRUE(harness.LoadSceneFile("arena.sparkscene"));
-    ASSERT_TRUE(harness.PlaceGltfPrefab("imported_DamagedHelmet.sparkscene", {0.0F, 0.0F, 4.0F}));
+    ASSERT_TRUE(harness.LoadSceneFile("arena.afirescene"));
+    ASSERT_TRUE(harness.PlaceGltfPrefab("imported_DamagedHelmet.afirescene", {0.0F, 0.0F, 4.0F}));
 
-    const Spark::GameObject* helmet = FindByName(harness.world, "DamagedHelmet");
+    const Afire::GameObject* helmet = FindByName(harness.world, "DamagedHelmet");
     ASSERT_NE(helmet, nullptr);
     const std::size_t objectsBefore = CountSubtreeObjects(*helmet);
     const std::size_t renderablesBefore = CountRenderableComponentsInSubtree(*helmet);
@@ -417,7 +417,7 @@ TEST(SceneEditorSmokeTest, GltfPrefabSaveReloadDoesNotDuplicateMeshes) {
 
     harness.ReloadLikePlayMode(kSmokeSceneFile);
 
-    const Spark::GameObject* helmetAfter = FindByName(harness.world, "DamagedHelmet");
+    const Afire::GameObject* helmetAfter = FindByName(harness.world, "DamagedHelmet");
     ASSERT_NE(helmetAfter, nullptr);
     EXPECT_EQ(CountSubtreeObjects(*helmetAfter), objectsBefore);
     EXPECT_EQ(CountRenderableComponentsInSubtree(*helmetAfter), renderablesBefore);
@@ -426,23 +426,23 @@ TEST(SceneEditorSmokeTest, GltfPrefabSaveReloadDoesNotDuplicateMeshes) {
 }
 
 TEST(SceneEditorSmokeTest, GltfPrefabMaterialOverridesSurviveSaveReload) {
-    const Spark::Utf8String prefabPath =
-            Spark::ScenePathResolver::BuildRuntimePath("prefabs", "imported_DamagedHelmet.sparkscene");
+    const Afire::Utf8String prefabPath =
+            Afire::ScenePathResolver::BuildRuntimePath("prefabs", "imported_DamagedHelmet.afirescene");
     struct stat prefabStat {};
     if (stat(prefabPath.CStr(), &prefabStat) != 0 || !S_ISREG(prefabStat.st_mode)) {
-        GTEST_SKIP() << "imported_DamagedHelmet.sparkscene prefab not available";
+        GTEST_SKIP() << "imported_DamagedHelmet.afirescene prefab not available";
     }
 
     std::remove(SmokeScenePath().CStr());
 
     EditorSmokeHarness harness{};
     harness.SetupUnitCube();
-    ASSERT_TRUE(harness.LoadSceneFile("arena.sparkscene"));
-    ASSERT_TRUE(harness.PlaceGltfPrefab("imported_DamagedHelmet.sparkscene", {1.0F, 0.0F, 4.0F}));
+    ASSERT_TRUE(harness.LoadSceneFile("arena.afirescene"));
+    ASSERT_TRUE(harness.PlaceGltfPrefab("imported_DamagedHelmet.afirescene", {1.0F, 0.0F, 4.0F}));
 
-    Spark::GameObject* helmet = FindByName(harness.world, "DamagedHelmet");
+    Afire::GameObject* helmet = FindByName(harness.world, "DamagedHelmet");
     ASSERT_NE(helmet, nullptr);
-    Spark::MaterialComponent* editedMaterial = FindFirstMaterialDescendant(*helmet);
+    Afire::MaterialComponent* editedMaterial = FindFirstMaterialDescendant(*helmet);
     ASSERT_NE(editedMaterial, nullptr);
     editedMaterial->SetMetallic(0.17F);
     editedMaterial->SetRoughness(0.83F);
@@ -454,10 +454,10 @@ TEST(SceneEditorSmokeTest, GltfPrefabMaterialOverridesSurviveSaveReload) {
 
     harness.ReloadLikePlayMode(kSmokeSceneFile);
 
-    const Spark::GameObject* helmetAfter = FindByName(harness.world, "DamagedHelmet");
+    const Afire::GameObject* helmetAfter = FindByName(harness.world, "DamagedHelmet");
     ASSERT_NE(helmetAfter, nullptr);
-    const Spark::MaterialComponent* restoredMaterial =
-            FindFirstMaterialDescendant(const_cast<Spark::GameObject&>(*helmetAfter));
+    const Afire::MaterialComponent* restoredMaterial =
+            FindFirstMaterialDescendant(const_cast<Afire::GameObject&>(*helmetAfter));
     ASSERT_NE(restoredMaterial, nullptr);
     EXPECT_FLOAT_EQ(restoredMaterial->GetMetallic(), 0.17F);
     EXPECT_FLOAT_EQ(restoredMaterial->GetRoughness(), 0.83F);
@@ -467,32 +467,32 @@ TEST(SceneEditorSmokeTest, GltfPrefabMaterialOverridesSurviveSaveReload) {
 }
 
 TEST(SceneEditorSmokeTest, LegacyPrefabMeshPathRestoresAsUnitCube) {
-    Spark::GameWorld world{};
-    Spark::GameObject* object = world.CreateGameObject();
-    Spark::SceneApplyContext applyCtx{};
-    applyCtx.assetsRoot = SPARK_ASSETS_DIR;
+    Afire::GameWorld world{};
+    Afire::GameObject* object = world.CreateGameObject();
+    Afire::SceneApplyContext applyCtx{};
+    applyCtx.assetsRoot = AFIRE_ASSETS_DIR;
     applyCtx.assetLoader = &world.Assets().Loader();
 
-    Spark::ComponentRecord record{};
-    record.kind = Spark::Utf8String("mesh");
-    record.payload = Spark::Utf8String("unit_cube \"prefabs/barrel.sparkscene\" 0.550000 0.350000 0.220000");
+    Afire::ComponentRecord record{};
+    record.kind = Afire::Utf8String("mesh");
+    record.payload = Afire::Utf8String("unit_cube \"prefabs/barrel.afirescene\" 0.550000 0.350000 0.220000");
 
-    const Spark::IComponentSnapshotHandler* handler =
-            Spark::ComponentSnapshotRegistry::Default().Find(Spark::ComponentKind::Mesh);
+    const Afire::IComponentSnapshotHandler* handler =
+            Afire::ComponentSnapshotRegistry::Default().Find(Afire::ComponentKind::Mesh);
     ASSERT_NE(handler, nullptr);
     ASSERT_TRUE(handler->TryRestore(*object, record, world, applyCtx));
 
-    const Spark::MeshComponent* mesh = object->GetComponent<Spark::MeshComponent>();
+    const Afire::MeshComponent* mesh = object->GetComponent<Afire::MeshComponent>();
     ASSERT_NE(mesh, nullptr);
     EXPECT_FLOAT_EQ(mesh->GetAlbedo().x, 0.55F);
     EXPECT_TRUE(mesh->GetMesh());
 }
 
 TEST(SceneEditorSmokeTest, PrefabInstantiateOnly) {
-    const Spark::Utf8String prefabPath = Spark::ScenePathResolver::BuildRuntimePath("prefabs", "crate.sparkscene");
+    const Afire::Utf8String prefabPath = Afire::ScenePathResolver::BuildRuntimePath("prefabs", "crate.afirescene");
     struct stat prefabStat {};
     if (stat(prefabPath.CStr(), &prefabStat) != 0 || !S_ISREG(prefabStat.st_mode)) {
-        GTEST_SKIP() << "crate.sparkscene prefab not available";
+        GTEST_SKIP() << "crate.afirescene prefab not available";
     }
 
     EditorSmokeHarness harness{};

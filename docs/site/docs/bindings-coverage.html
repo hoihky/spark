@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>C# Bindings Coverage · Spark Game Engine</title>
+  <title>C# Bindings Coverage · Afire Game Engine</title>
   <meta name="description" content="C# bindings coverage (vs C++ components)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,27 +484,27 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
         <h1 id="c-bindings-coverage-vs-c-components">C# bindings coverage (vs C++ components)</h1>
-<p>Interop and generated <strong><code>Spark.Bindings</code></strong> live in the sibling <strong><a href="spark-sharp.html">spark-sharp</a></strong> repo. Scriptable surface is declared in <strong>spark-sharp</strong> <code>component-script-catalog.json</code> and exported through a stable C ABI (<code>SparkInterop</code>).</p>
+<p>Interop and generated <strong><code>Afire.Bindings</code></strong> live in the sibling <strong><a href="afire-sharp.html">afire-sharp</a></strong> repo. Scriptable surface is declared in <strong>afire-sharp</strong> <code>component-script-catalog.json</code> and exported through a stable C ABI (<code>AfireInterop</code>).</p>
 <h2 id="regenerate-and-audit">Regenerate and audit</h2>
 <p>Use a placeholder engine path (see <a href="PATHS_AND_PRIVACY.md">PATHS_AND_PRIVACY.md</a>); do not commit machine-specific paths.</p>
-<pre><code class="language-bash">export SPARK_ENGINE_ROOT=/path/to/spark
-cd /path/to/spark-sharp
+<pre><code class="language-bash">export AFIRE_ENGINE_ROOT=/path/to/afire
+cd /path/to/afire-sharp
 ./tools/generate-csharp-bindings.sh
 python3 tools/scan-cpp-component-api.py
 # Report: scripting/bindings/binding-coverage.json
 </code></pre>
-<p><strong>Audit caveat:</strong> <code>kindsWithoutInteropPrefix</code> in that JSON is produced by <code>scan-cpp-component-api.py</code>, which guesses <code>spark_&lt;prefix&gt;_</code> from the component class name (<code>PascalCase</code> → <code>snake_case</code>). It does <strong>not</strong> read <code>component-script-catalog.json</code> prefixes. Expect <strong>false negatives</strong> when the catalog uses an abbreviated or alternate prefix, for example:</p>
+<p><strong>Audit caveat:</strong> <code>kindsWithoutInteropPrefix</code> in that JSON is produced by <code>scan-cpp-component-api.py</code>, which guesses <code>afire_&lt;prefix&gt;_</code> from the component class name (<code>PascalCase</code> → <code>snake_case</code>). It does <strong>not</strong> read <code>component-script-catalog.json</code> prefixes. Expect <strong>false negatives</strong> when the catalog uses an abbreviated or alternate prefix, for example:</p>
 <table>
 <thead>
 <tr>
@@ -541,8 +541,8 @@ python3 tools/scan-cpp-component-api.py
 </tr>
 </tbody>
 </table>
-<p>Treat <strong><code>component-script-catalog.json</code> + generated <code>spark_*</code> symbols</strong> as source of truth for script surface; use the scanner report only as a coarse header scan.</p>
-<p>After a full regen, expect <strong>~1,000+</strong> <code>spark_*</code> exports and <strong>~120+</strong> <code>Components/FromInterop/*.g.cs</code> mirrors (plus handle-only types under <code>Components/Generated/</code>). Keep <code>SparkInteropComponentKinds.h</code> aligned with C++ <code>ComponentKind</code> (<strong>142</strong> values incl. <code>Unknown</code>).</p>
+<p>Treat <strong><code>component-script-catalog.json</code> + generated <code>afire_*</code> symbols</strong> as source of truth for script surface; use the scanner report only as a coarse header scan.</p>
+<p>After a full regen, expect <strong>~1,000+</strong> <code>afire_*</code> exports and <strong>~120+</strong> <code>Components/FromInterop/*.g.cs</code> mirrors (plus handle-only types under <code>Components/Generated/</code>). Keep <code>AfireInteropComponentKinds.h</code> aligned with C++ <code>ComponentKind</code> (<strong>142</strong> values incl. <code>Unknown</code>).</p>
 <h2 id="what-is-exposed">What is exposed</h2>
 <table>
 <thead>
@@ -561,13 +561,13 @@ python3 tools/scan-cpp-component-api.py
 <td><code>Components/FromInterop/*Component.g.cs</code> properties and methods</td>
 </tr>
 <tr>
-<td>Manual <code>SparkInterop.h</code></td>
+<td>Manual <code>AfireInterop.h</code></td>
 <td><code>Native.g.cs</code> + <code>CppMirrors.g.cs</code> (<code>Game</code>, <code>GameWorld</code>, <code>AddTerrain</code>, animator, mesh-by-key, …)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="intentionally-not-mirrored-c-only-today">Intentionally not mirrored (C++-only today)</h2>
-<p>These patterns are skipped by bindgen (<code>validate_component_script_catalog.py</code> / <code>spark_script_bindgen.py</code>):</p>
+<p>These patterns are skipped by bindgen (<code>validate_component_script_catalog.py</code> / <code>afire_script_bindgen.py</code>):</p>
 <table>
 <thead>
 <tr>
@@ -590,7 +590,7 @@ python3 tools/scan-cpp-component-api.py
 <tr>
 <td><code>SharedPtr&lt;&gt;</code> / asset constructors</td>
 <td><code>Mesh</code>, <code>Animator</code>, <code>Terrain</code>, …</td>
-<td><code>spark_object_add_*</code> / <code>GameObject.Add*</code> in <strong><code>CppMirrors.g.cs</code></strong></td>
+<td><code>afire_object_add_*</code> / <code>GameObject.Add*</code> in <strong><code>CppMirrors.g.cs</code></strong></td>
 </tr>
 <tr>
 <td>Internal engine hooks</td>
@@ -600,7 +600,7 @@ python3 tools/scan-cpp-component-api.py
 <tr>
 <td>Full <code>Transform</code> struct</td>
 <td><code>GetLocalTransform()</code></td>
-<td>Use existing <code>spark_transform_set_translation</code> / rotation / scale in <strong><code>SparkInterop.h</code></strong></td>
+<td>Use existing <code>afire_transform_set_translation</code> / rotation / scale in <strong><code>AfireInterop.h</code></strong></td>
 </tr>
 <tr>
 <td>String getters (<code>const char*</code>)</td>
@@ -609,14 +609,14 @@ python3 tools/scan-cpp-component-api.py
 </tr>
 </tbody>
 </table>
-<p><strong>Manual world interop (non-catalog):</strong> <code>spark_world_run_gameplay_slice</code>, <code>spark_world_gameplay_interact_press</code>, <code>spark_world_process_grid_nav_2d</code> — C# <code>world.Gameplay</code> / <code>Simulation.RunGameplaySlice</code> / <code>ProcessGridNav2D</code>. Reference sample: <strong>spark-sharp</strong> <code>scripting/samples/PlatformerCsGame</code>.</p>
-<p>Non-component engine APIs (Vulkan, editor, SparkForge, raw physics world, save ABI) remain C++-only unless added manually to <strong><code>SparkInterop.h</code></strong>.</p>
-<p><strong>Scene submit / spatial (2026):</strong> C++ refactor (<code>LitSceneSubmitter</code>, <code>spark/scene/spatial</code>, <code>SceneDrawListSorter</code>) stays native-internal. Script surface: <code>LitSceneSubmitOptions</code>, <code>LitScene.Builder</code>, camera resolve, frustum flag — see <strong><a href="csharp-scene-submit-sync.html">CSHARP_SCENE_SUBMIT_SYNC.md</a></strong> and <strong><a href="scene-submit-and-spatial-refactor.html">SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md</a></strong>.</p>
+<p><strong>Manual world interop (non-catalog):</strong> <code>afire_world_run_gameplay_slice</code>, <code>afire_world_gameplay_interact_press</code>, <code>afire_world_process_grid_nav_2d</code> — C# <code>world.Gameplay</code> / <code>Simulation.RunGameplaySlice</code> / <code>ProcessGridNav2D</code>. Reference sample: <strong>afire-sharp</strong> <code>scripting/samples/PlatformerCsGame</code>.</p>
+<p>Non-component engine APIs (Vulkan, editor, AfireForge, raw physics world, save ABI) remain C++-only unless added manually to <strong><code>AfireInterop.h</code></strong>.</p>
+<p><strong>Scene submit / spatial (2026):</strong> C++ refactor (<code>LitSceneSubmitter</code>, <code>afire/scene/spatial</code>, <code>SceneDrawListSorter</code>) stays native-internal. Script surface: <code>LitSceneSubmitOptions</code>, <code>LitScene.Builder</code>, camera resolve, frustum flag — see <strong><a href="csharp-scene-submit-sync.html">CSHARP_SCENE_SUBMIT_SYNC.md</a></strong> and <strong><a href="scene-submit-and-spatial-refactor.html">SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md</a></strong>.</p>
 <h2 id="closing-a-gap">Closing a gap</h2>
 <ol>
-<li>Add <code>{ "suffix", "member" }</code> to <strong><code>component-script-catalog.json</code></strong> in <strong>spark-sharp</strong> and implement the C++ member in <strong><code>include/spark/ecs/components/...</code></strong> (this repo).</li>
-<li>Run <strong><code>./tools/generate-csharp-bindings.sh</code></strong> in <strong>spark-sharp</strong>.</li>
-<li>If the component needs constructor args, add <code>spark_object_add_*</code> in <strong><code>SparkInterop.h</code></strong> and mirror in <strong><code>CppMirrors.g.cs</code></strong>; add kind to <code>FACTORY_DENY</code> if needed.</li>
+<li>Add <code>{ "suffix", "member" }</code> to <strong><code>component-script-catalog.json</code></strong> in <strong>afire-sharp</strong> and implement the C++ member in <strong><code>include/afire/ecs/components/...</code></strong> (this repo).</li>
+<li>Run <strong><code>./tools/generate-csharp-bindings.sh</code></strong> in <strong>afire-sharp</strong>.</li>
+<li>If the component needs constructor args, add <code>afire_object_add_*</code> in <strong><code>AfireInterop.h</code></strong> and mirror in <strong><code>CppMirrors.g.cs</code></strong>; add kind to <code>FACTORY_DENY</code> if needed.</li>
 </ol>
 <p>See <strong><a href="component-script-codegen.html">COMPONENT_SCRIPT_CODEGEN.md</a></strong> for the full pipeline.</p>
       </article>
@@ -624,8 +624,8 @@ python3 tools/scan-cpp-component-api.py
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

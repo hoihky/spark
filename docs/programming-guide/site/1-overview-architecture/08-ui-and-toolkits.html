@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>08 ui and toolkits · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>08 ui and toolkits · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>08 ui and toolkits</h1>
           </header>
           <div class="doc-body"><h1 id="ui-and-toolkits">UI and Toolkits</h1>
-<p>Spark UI lives in <strong><code>spark/ui/</code></strong> (<code>#include "spark/ui/Ui.hpp"</code>). The stack is <strong>retained-mode</strong>: build an <strong><code>IUiElement</code></strong> tree on <strong><code>UiCanvasComponent</code></strong>, route input each frame, paint into <strong><code>SceneRenderParams</code></strong> for the Vulkan screen-UI pass.</p>
+<p>Afire UI lives in <strong><code>afire/ui/</code></strong> (<code>#include "afire/ui/Ui.hpp"</code>). The stack is <strong>retained-mode</strong>: build an <strong><code>IUiElement</code></strong> tree on <strong><code>UiCanvasComponent</code></strong>, route input each frame, paint into <strong><code>SceneRenderParams</code></strong> for the Vulkan screen-UI pass.</p>
 <p>Two <strong>backends</strong> share factory interfaces:</p>
 <table>
 <thead>
@@ -1112,9 +1112,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><strong>Spark native</strong></td>
-<td><code>SparkNative</code></td>
-<td><code>SparkUiControlsFactory</code></td>
+<td><strong>Afire native</strong></td>
+<td><code>AfireNative</code></td>
+<td><code>AfireUiControlsFactory</code></td>
 <td>Shipped menus, themed HUD</td>
 </tr>
 <tr>
@@ -1125,14 +1125,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p>Both compile when <strong><code>SPARK_ENABLE_IMGUI=ON</code></strong> (default). Use <strong><code>Ui::UiToolkitSettings</code></strong> to choose pointer/keyboard routing.</p>
+<p>Both compile when <strong><code>AFIRE_ENABLE_IMGUI=ON</code></strong> (default). Use <strong><code>Ui::UiToolkitSettings</code></strong> to choose pointer/keyboard routing.</p>
 <p>See also <a href="../../../GUI_TOOLKIT_ARCHITECTURE.html"><code>GUI_TOOLKIT_ARCHITECTURE.md</code></a>, <a href="../../../GUI_EDITOR_ROADMAP.html"><code>GUI_EDITOR_ROADMAP.md</code></a>.</p>
 <h2 id="architecture">Architecture</h2>
 <pre class="mermaid">flowchart TB
     ECS[UiCanvasComponent] --&gt; Tree[IUiElement tree]
     Factory[IUiControlsFactory] --&gt; Tree
     Router[UiInputRouter] --&gt; ECS
-    System[UiSystem] --&gt; Paint[&quot;SparkUiRenderer / ImguiUiRenderer&quot;]
+    System[UiSystem] --&gt; Paint[&quot;AfireUiRenderer / ImguiUiRenderer&quot;]
     Paint --&gt; SRP[&quot;screenRects / screenTexts&quot;]
 </pre>
 <table>
@@ -1163,8 +1163,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </table>
 <h2 id="concept-pause-menu-canvas">Concept: pause menu canvas</h2>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ui/Ui.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/ui/UiCanvasComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ui/Ui.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/ui/UiCanvasComponent.hpp&quot;</span></span>
 
 Ui::IUiControlsFactory&amp; factory =
     Ui::UiSystem::<span class="hljs-built_in">Get</span>().<span class="hljs-built_in">GetActiveBackendPtr</span>()-&gt;<span class="hljs-built_in">GetControlsFactory</span>();
@@ -1194,10 +1194,10 @@ canvas-&gt;<span class="hljs-built_in">SetTheme</span>(Ui::UiTheme::<span class=
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// Use generated UiCanvasComponent mirror when available; otherwise build from native bootstrap in template.</span>
 <span class="hljs-keyword">var</span> uiRoot = world.CreateGameObject(<span class="hljs-string">&quot;UI&quot;</span>);
 <span class="hljs-keyword">var</span> canvas = uiRoot.AddUiCanvas();
-<span class="hljs-comment">// Populate via UiSystem factory from Spark.Scripting helpers in spark-sharp samples.</span>
+<span class="hljs-comment">// Populate via UiSystem factory from Afire.Scripting helpers in afire-sharp samples.</span>
 </code></pre>
 <h3 id="python">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># UiCanvas often mounted from native demo; extend when spark-python exposes Ui bindings.</span>
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># UiCanvas often mounted from native demo; extend when afire-python exposes Ui bindings.</span>
 ui_root = world.create_game_object(<span class="hljs-string">&quot;UI&quot;</span>)
 </code></pre>
 <h2 id="concept-per-frame-input-paint">Concept: per-frame input + paint</h2>
@@ -1256,11 +1256,11 @@ PaintUiCanvases(World, p, fbW, fbH);
 </table>
 <h2 id="switching-backends-tool-mode">Switching backends (tool mode)</h2>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ui/runtime/UiToolkitSettings.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ui/runtime/UiToolkitSettings.hpp&quot;</span></span>
 
 Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(Ui::UiBackendKind::DearImGui);
 <span class="hljs-comment">// tool work…</span>
-Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(Ui::UiBackendKind::SparkNative);
+Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(Ui::UiBackendKind::AfireNative);
 </code></pre>
 <h3 id="c_5">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">UiToolkitSettings.SetPreferred(UiBackendKind.DearImGui);
@@ -1269,7 +1269,7 @@ Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(Ui::UiBac
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># Native-only today unless exposed by host.</span>
 </code></pre>
 <h2 id="dear-imgui-immediate-layer">Dear ImGui immediate layer</h2>
-<p>CMake <strong><code>SPARK_ENABLE_IMGUI</code></strong> links docking ImGui + Vulkan backend.</p>
+<p>CMake <strong><code>AFIRE_ENABLE_IMGUI</code></strong> links docking ImGui + Vulkan backend.</p>
 <h3 id="c_6">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnRender</span><span class="hljs-params">(IRenderFrame&amp;, IEngineContext&amp; context)</span> <span class="hljs-keyword">override</span> </span>{
     <span class="hljs-keyword">if</span> (IImGuiLayer* imgui = context.<span class="hljs-built_in">TryGetImGuiLayer</span>()) {
@@ -1321,9 +1321,9 @@ Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(Ui::UiBac
 <td><a href="../10-tools-and-workflows/02-dear-imgui-and-tool-ui.html">Part 10</a></td>
 </tr>
 <tr>
-<td>Spark editor</td>
+<td>Afire editor</td>
 <td><strong>#24</strong>, key <strong>E</strong></td>
-<td><a href="../10-tools-and-workflows/03-spark-editor-direction.html">Editor direction</a></td>
+<td><a href="../10-tools-and-workflows/03-afire-editor-direction.html">Editor direction</a></td>
 </tr>
 <tr>
 <td>Shell help HUD</td>
@@ -1332,12 +1332,12 @@ Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(Ui::UiBac
 </tr>
 </tbody>
 </table>
-<p>Disable ImGui: <code>cmake … -DSPARK_ENABLE_IMGUI=OFF</code> → <code>TryGetImGuiLayer()</code> is null.</p>
+<p>Disable ImGui: <code>cmake … -DAFIRE_ENABLE_IMGUI=OFF</code> → <code>TryGetImGuiLayer()</code> is null.</p>
 <h2 id="choosing-a-toolkit">Choosing a toolkit</h2>
 <table>
 <thead>
 <tr>
-<th>Spark native</th>
+<th>Afire native</th>
 <th>Dear ImGui</th>
 </tr>
 </thead>

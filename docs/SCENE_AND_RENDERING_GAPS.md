@@ -1,6 +1,6 @@
 # Engine C++ API — Gap Analysis (Scene & 3D Rendering)
 
-Gap analysis for Spark’s **public C++ API** under `include/spark/`. This document is for **gameplay and engine contributors** building with `IGame`, `GameWorld`, `Scene`, and `SceneRenderParams` — **not** editor tooling (`spark/editor/` is out of scope).
+Gap analysis for Afire’s **public C++ API** under `include/afire/`. This document is for **gameplay and engine contributors** building with `IGame`, `GameWorld`, `Scene`, and `SceneRenderParams` — **not** editor tooling (`afire/editor/` is out of scope).
 
 Complements [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) (feature catalog), material/lighting notes in [`MATERIALS_AND_LIGHTING.md`](MATERIALS_AND_LIGHTING.md), and the cross-system action-game view in [`3D_ACTION_GAME_GAPS.md`](3D_ACTION_GAME_GAPS.md).
 
@@ -44,7 +44,7 @@ Gameplay code should depend on these headers, not on `VulkanRenderer` internals.
 
 | API | Role |
 |-----|------|
-| `SceneSerializer` / `SceneDeserializer` | Text format **`spark_scene_v4`** (reads v3) |
+| `SceneSerializer` / `SceneDeserializer` | Text format **`afire_scene_v4`** (reads v3) |
 | `SceneDocument` / `SceneDocumentHeader` | Entity list + optional `name`, `assets_root`, `scene_uid` headers |
 | `ComponentSnapshotRegistry` | Pluggable handlers; **28+** kinds registered today |
 | `SceneManager` | Runtime load/unload of scene files on one `GameWorld` (additive by default) |
@@ -53,7 +53,7 @@ Gameplay code should depend on these headers, not on `VulkanRenderer` internals.
 **v4 file layout:**
 
 ```
-spark_scene_v4
+afire_scene_v4
 <entity_count>
 H name "My Level"
 H assets_root "assets"
@@ -145,7 +145,7 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Physics overlap from Scene** | ~~separate only~~ → **`Scene::OverlapSphere`**, **`SceneQuery3D`** (mesh AABB + physics) | 2D scene-level overlap parity |
 | **Picking** | `Scene::RaycastPick`; **`Scene::Raycast`** / `SceneQuery3D` / `ScenePhysicsRaycast3D` unify mesh + physics | Deformed skinned mesh picks |
 
-### 2.5 Physics API (`spark/physics/`)
+### 2.5 Physics API (`afire/physics/`)
 
 | Gap | Current API | Missing API / behavior |
 |-----|-------------|------------------------|
@@ -160,9 +160,9 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **Kinematic authority** | Character controller + rigid bodies | Documented attach/release/handoff between kinematic motor and dynamic bodies |
 | **Simulation isolation** | Single global `PhysicsWorld3D` per `GameWorld` | Per-scene or paused sim domains; replay mode without advancing live world |
 | **Unified queries** | ~~separate only~~ → **`Scene::Raycast` / `OverlapSphere`** + `SceneQuery3D` | Keep `PhysicsQueries*` for low-level filters |
-| **Procedural / AI modeling** | ~~none~~ → **SparkForge v1.1** (`ForgeLang`, Manifold `carve`/`keep`, `paint()` + embedded albedo, `GltfBinaryWriter`, `ForgeModelingSubsystem`, Passthrough `IForgePromptProvider`; demo #33) | HTTPS cloud prompt transport; editor Forge panel; clip library; multi-material glTF export; local LLM provider — see [`FORGE_ROADMAP.md`](FORGE_ROADMAP.md) |
+| **Procedural / AI modeling** | ~~none~~ → **AfireForge v1.1** (`ForgeLang`, Manifold `carve`/`keep`, `paint()` + embedded albedo, `GltfBinaryWriter`, `ForgeModelingSubsystem`, Passthrough `IForgePromptProvider`; demo #33) | HTTPS cloud prompt transport; editor Forge panel; clip library; multi-material glTF export; local LLM provider — see [`FORGE_ROADMAP.md`](FORGE_ROADMAP.md) |
 
-### 2.6 Animation API (`spark/animation/`, `AnimatorComponent`)
+### 2.6 Animation API (`afire/animation/`, `AnimatorComponent`)
 
 **Baseline (implemented):** 1D speed blend tree, crossfade, `Character3DAnimFsmComponent`, directional locomotion (`LocomotionController`), animation layers (`AnimationLayerStackComponent`), root motion (`RootMotionComponent`), clip events (`AnimationEventReceiverComponent`), attachments, foot IK + aim IK — see [`ANIMATION_3D_ROADMAP.md`](ANIMATION_3D_ROADMAP.md) M1–M5.
 
@@ -178,7 +178,7 @@ Registered today: Transform, Mesh, Material, **`GltfSceneSource`** (v2 instance 
 | **2D velocity blend** | `Sprite2DCharacterAnimFsmComponent` discrete states | Blend sprite clips by velocity vector (top-down / side-view) |
 | **Retargeting** | Single skeleton per asset | Cross-skeleton clip retarget (deferred spike in M5-11; tracked in M7) |
 
-### 2.8 AI API (`spark/ai/`, `SimulateGameAi`)
+### 2.8 AI API (`afire/ai/`, `SimulateGameAi`)
 
 | Gap | Current API | Missing API / behavior |
 |-----|-------------|------------------------|
@@ -197,7 +197,7 @@ Tracked in [`OPEN_WORLD_ACTION_ROADMAP.md`](OPEN_WORLD_ACTION_ROADMAP.md) **Phas
 
 | Area | Current API | Remaining gaps |
 |------|-------------|----------------|
-| **`spark/gameplay/` kit** | `GameplayKit.hpp` — teams (`GameplayTeamComponent`, `GameplayTeamPolicy`), damage (`GameplayDamageDeal`, `GameplayDamageApplier`, `GameplayDamageEvent`), interaction (`GameplayInteractionProcessor`, `ProcessInteractables2D`), inventory hooks (`GameplayInventoryCollectorComponent`, `GameplayPickupDelivery`, `SignalId::ItemCollected`) | No built-in **inventory UI**, item defs, equipment slots, or quest graph; damage **types**/armor/crit/status are game-specific; team/collector **serialization** not guaranteed in all snapshot handlers |
+| **`afire/gameplay/` kit** | `GameplayKit.hpp` — teams (`GameplayTeamComponent`, `GameplayTeamPolicy`), damage (`GameplayDamageDeal`, `GameplayDamageApplier`, `GameplayDamageEvent`), interaction (`GameplayInteractionProcessor`, `ProcessInteractables2D`), inventory hooks (`GameplayInventoryCollectorComponent`, `GameplayPickupDelivery`, `SignalId::ItemCollected`) | No built-in **inventory UI**, item defs, equipment slots, or quest graph; damage **types**/armor/crit/status are game-specific; team/collector **serialization** not guaranteed in all snapshot handlers |
 | **Combat targets** | `Combat2DTarget` / `Combat3DTarget` team-aware via default policy | Custom per-weapon friendly-fire rules need explicit `SetTeamPolicy()` or game-side checks |
 | **Vitals** | `HealthComponent`, `DamageableComponent`, signals | No shared **death/respawn** state machine beyond components |
 
@@ -350,7 +350,7 @@ Prioritized for **C++ game authors** (no editor dependency):
 - **`SceneRenderParams` snapshot** — simulation and GPU stay decoupled; easy to test fill logic.
 - **`Scene` iterators + `SceneSubmit`** — opt-in manual path or one-call submit.
 - **`ComponentSnapshotRegistry`** — extend serialization without changing `SceneSerializer` signature.
-- **Header modularization** — `spark/ecs/components/<domain>/`, `spark/scene/`, `spark/engine/` compose without monolithic include.
+- **Header modularization** — `afire/ecs/components/<domain>/`, `afire/scene/`, `afire/engine/` compose without monolithic include.
 
 ---
 

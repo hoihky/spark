@@ -1,6 +1,6 @@
-# Blender → glTF animation export (Spark)
+# Blender → glTF animation export (Afire)
 
-Spark reads **animation gameplay events**, **locomotion clips**, and **root-motion joints** from glTF plus optional sidecar JSON. This page is the artist/engine checklist for 3D character export.
+Afire reads **animation gameplay events**, **locomotion clips**, and **root-motion joints** from glTF plus optional sidecar JSON. This page is the artist/engine checklist for 3D character export.
 
 ## Quick checklist
 
@@ -15,10 +15,10 @@ Spark reads **animation gameplay events**, **locomotion clips**, and **root-moti
 
 ## glTF animation extras (reserved)
 
-When the bundled cgltf build exposes animation extras JSON, Spark will read:
+When the bundled cgltf build exposes animation extras JSON, Afire will read:
 
 ```json
-{ "sparkEvents": [ { "time": 0.18, "name": "active_start" } ] }
+{ "afireEvents": [ { "time": 0.18, "name": "active_start" } ] }
 ```
 
 Until then, use the **sidecar file** below (works today).
@@ -27,7 +27,7 @@ Until then, use the **sidecar file** below (works today).
 
 Place next to the model:
 
-`MyCharacter.glb` → `MyCharacter.spark-anim-events.json`
+`MyCharacter.glb` → `MyCharacter.afire-anim-events.json`
 
 ```json
 {
@@ -90,12 +90,12 @@ receiver.SetCallback((owner, payload) =>
 });
 ```
 
-See `AnimationEventReceiverComponent` in `Spark.Bindings`.
+See `AnimationEventReceiverComponent` in `Afire.Bindings`.
 
 ## Root motion notes
 
 - Export locomotion with motion on the **hips/root** joint (not only on a child mesh).
-- Spark extracts per-frame translation from the resolved motion joint and applies it to a target transform.
+- Afire extracts per-frame translation from the resolved motion joint and applies it to a target transform.
 - Use `SetInPlace(true)` when gameplay code (WASD / character controller) owns world movement.
 
 ## Attachment sockets
@@ -135,6 +135,6 @@ Fix these in Blender before shipping; the load still succeeds so you can inspect
 - **M** — switch Fox ↔ CesiumMan
 - Yellow cube on head/hip socket shows attachment follow
 
-Sample sidecars: `assets/models/Fox.spark-anim-events.json`, `CesiumMan.spark-anim-events.json`.
+Sample sidecars: `assets/models/Fox.afire-anim-events.json`, `CesiumMan.afire-anim-events.json`.
 
 **Sample asset catalog:** see [`ANIMATION_SAMPLE_ASSETS.md`](ANIMATION_SAMPLE_ASSETS.md) for Fox / CesiumMan clip tables and FSM resolve behavior.

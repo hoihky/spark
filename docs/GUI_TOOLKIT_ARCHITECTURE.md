@@ -1,25 +1,25 @@
 # GUI toolkit architecture
 
-Spark’s retained UI lives in **`spark/ui/`** — a retained tree with Abstract Factory backends (Spark native + Dear ImGui). Legacy `spark/gui/` was removed in Phase 6.
+Afire’s retained UI lives in **`afire/ui/`** — a retained tree with Abstract Factory backends (Afire native + Dear ImGui). Legacy `afire/gui/` was removed in Phase 6.
 
 ## Layers
 
 | Layer | Role |
 |-------|------|
 | **`IUiElement` / `UiCanvasComponent`** | Retained tree on ECS entities; measure, arrange, paint, hit-test. |
-| **`IUiControlsFactory`** | Abstract Factory: `SparkUiControlsFactory` vs `DearImguiControlsFactory`. |
+| **`IUiControlsFactory`** | Abstract Factory: `AfireUiControlsFactory` vs `DearImguiControlsFactory`. |
 | **`IUiBackend`** | Strategy: input routing + paint for one stack. |
 | **`UiSystem`** | Facade: active backend, `ProcessInput` / `Paint`, factory access via `GetContext`. |
-| **`SparkUiRenderer`** | Adapts `IUiRenderer` → `UiPaintContext` → `SceneRenderParams` (Vulkan screen UI pass over 2D/3D). |
+| **`AfireUiRenderer`** | Adapts `IUiRenderer` → `UiPaintContext` → `SceneRenderParams` (Vulkan screen UI pass over 2D/3D). |
 | **`ImguiUiRenderer`** | Dear ImGui adapter (Phase 3+ full control paint). |
 
 ## Phase 6 (current)
 
-- **Deleted `spark/gui/`** — legacy `GuiSystem`, `GuiCanvasComponent`, `Widget` tree removed
-- **Infrastructure moved to `spark/ui/`** — `UiPaintContext`, `UiSpriteSlice`, `UiThemeCatalog`, `EditorLayoutStore`, `UiContextMenu`
+- **Deleted `afire/gui/`** — legacy `GuiSystem`, `GuiCanvasComponent`, `Widget` tree removed
+- **Infrastructure moved to `afire/ui/`** — `UiPaintContext`, `UiSpriteSlice`, `UiThemeCatalog`, `EditorLayoutStore`, `UiContextMenu`
 - **All demos migrated** — shell launcher, editor, ImGui showcase, particle demo, scene editor 3D
 - **Input routing fix** — context menu works without an enabled canvas (Scene Editor RMB menu).
-- **`ShouldProcessSparkUiInput()`** — wired in `DearImguiUiBackend`; Spark-native router runs when preferred backend is `SparkNative`.
+- **`ShouldProcessAfireUiInput()`** — wired in `DearImguiUiBackend`; Afire-native router runs when preferred backend is `AfireNative`.
 - **Layout metrics** — `PrepareUiCanvasFrame()` shared by input and paint paths so hit-testing matches painted layout.
 - **`ComponentKind::GuiCanvas` removed** — use `UiCanvasComponent` (`ComponentKind::UiCanvas`)
 
@@ -28,19 +28,19 @@ Spark’s retained UI lives in **`spark/ui/`** — a retained tree with Abstract
 - **`UiTheme::SceneEditorDark()`** — editor chrome palette for `UiCanvasComponent`
 - **`UiConsumesGamePointer()` / `UiPointerOverUi()`** — replace `GuiConsumesGamePointer` in migrated apps
 - **`IDockWorkspace` layout API** — collapse toggles, `GetCenterBounds()`, width get/set
-- **`SparkDockWorkspace`** — collapsible left/right panes, passthrough center hit-test
-- **`SparkEditor` migration** — `EditorDockShell` + Hierarchy/Inspector/Project panels; ImGui file menu; scene save/load with glTF prefab instance overrides (`gltf_scene` v2)
+- **`AfireDockWorkspace`** — collapsible left/right panes, passthrough center hit-test
+- **`AfireEditor` migration** — `EditorDockShell` + Hierarchy/Inspector/Project panels; ImGui file menu; scene save/load with glTF prefab instance overrides (`gltf_scene` v2)
 - **`ImGuiShowcaseDemo` migration** — retained `ImguiDockWorkspace` via `UiSystem::Paint` (overlay demo/metrics windows remain raw ImGui)
 
 ## Phase 4
 
 - **`IList` / `IMultiSelectList` / `ITreeView`** — factory interfaces + `ListDesc`, `MultiSelectListDesc`, `TreeViewDesc`
-- **`SparkList`**, **`SparkMultiSelectList`**, **`SparkTreeView`** — ported from legacy `spark/gui/` with scrollbars, keyboard nav, multi-select modifiers, tree expand/collapse
+- **`AfireList`**, **`AfireMultiSelectList`**, **`AfireTreeView`** — ported from legacy `afire/gui/` with scrollbars, keyboard nav, multi-select modifiers, tree expand/collapse
 - **`ImguiList`**, **`ImguiMultiSelectList`**, **`ImguiTreeView`** — Dear ImGui `ListBox` / `Selectable` / `TreeNodeEx` paint path
 - **`UiIntCallback`** + **`UiFrameVoidCallback`** — list selection and frame-aware row clicks
-- **`SparkButton`** — `SetAccentSelected`, `SetOpaqueSurface`, `SetOnClickWithFrame` for list rows
+- **`AfireButton`** — `SetAccentSelected`, `SetOpaqueSurface`, `SetOnClickWithFrame` for list rows
 - **`PanelDesc::centerInParent`** — centered launcher panel layout
-- **Shell launcher migration** — `SparkShellDemo` menu uses retained `UiCanvasComponent` + `SparkList` instead of immediate-mode `Gui::Ui()` selectables
+- **Shell launcher migration** — `AfireShellDemo` menu uses retained `UiCanvasComponent` + `AfireList` instead of immediate-mode `Gui::Ui()` selectables
 
 ## Phase 3
 
@@ -48,7 +48,7 @@ Spark’s retained UI lives in **`spark/ui/`** — a retained tree with Abstract
 - **Dear ImGui retained controls** — `ImguiButton`, `ImguiPanel`, `ImguiLabel`, `ImguiSeparator`, `ImguiScrollPanel`, `ImguiSlider`, `ImguiCheckBox` emit ImGui widgets during `Paint`
 - **`ImguiDockWorkspace`** — `ImGui::DockSpace` + `DockBuilder` split for left / center / right panes
 - **`DearImguiUiBackend`** — owns `ImGui::NewFrame` / `Render` via `OnEnginePreRender` / `OnEnginePostRender`; paints canvases through `ImguiUiRenderer`
-- **`UiToolkitSettings`** — `SetPreferred(SparkNative | DearImGui)` swaps `UiSystem` backend (mirrors legacy `GuiToolkitSettings`)
+- **`UiToolkitSettings`** — `SetPreferred(AfireNative | DearImGui)` swaps `UiSystem` backend (mirrors legacy `GuiToolkitSettings`)
 - **`PaintUiCanvases(world, IUiRenderer&)`** — backend-neutral paint entry for Dear ImGui path
 
 Switch backend:
@@ -62,13 +62,13 @@ Ui::UiToolkitSettings::SetPreferred(Ui::UiBackendKind::DearImGui);
 - **`UiInputRouter` polish** — framebuffer cursor coords, scroll-wheel routing, modal canvas gating, cross-canvas focus clear, `keyCanvas` selection, `consumesGamePointer` during drag capture
 - **`UiScrollWheelConsumed()`** — gate 3D camera zoom when UI ate the wheel (mirrors `GuiScrollWheelConsumed`)
 - **Focus lifecycle** — parent-chain focus lookup, `OnFocusGained` / `OnFocusLost`, `ProcessKeyInput` on focused controls
-- **`SparkScrollPanel`** — vertical stack with clipped viewport, scrollbar thumb drag, mouse wheel
+- **`AfireScrollPanel`** — vertical stack with clipped viewport, scrollbar thumb drag, mouse wheel
 - **Keyboard** — sliders use arrow keys; checkboxes toggle with Space when focused
 
 ## Building a retained canvas
 
 ```cpp
-#include "spark/ui/Ui.hpp"
+#include "afire/ui/Ui.hpp"
 
 Ui::IUiControlsFactory& factory = Ui::UiSystem::Get().GetActiveBackendPtr()->GetControlsFactory();
 
@@ -101,9 +101,9 @@ PaintUiCanvases(world, params, fbW, fbH);
 | Phase | Scope |
 |-------|--------|
 | **0** | Skeleton |
-| **1** | Full Spark controls + PhysicsBallThrow3D demo |
+| **1** | Full Afire controls + PhysicsBallThrow3D demo |
 | **2** | Input router polish, focus, scroll |
 | **3** | ImGui control paint + `ImguiDockWorkspace` |
 | **4** | Lists + shell launcher migration |
 | **5** | Editor docking migration |
-| **6** | Delete `spark/gui/` (complete) |
+| **6** | Delete `afire/gui/` (complete) |

@@ -1,25 +1,25 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/GameObject.hpp"
-#include "spark/ecs/GameObjectQuery.hpp"
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/rendering/BillboardComponent.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/core/LayerMask.hpp"
-#include "spark/scene/core/Scene.hpp"
-#include "spark/scene/core/SceneEntityRef.hpp"
-#include "spark/scene/core/load/SceneManager.hpp"
-#include "spark/scene/prefab/PrefabOverrideMap.hpp"
-#include "spark/scene/serialization/SceneDocument.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/ecs/GameObjectQuery.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/rendering/BillboardComponent.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/core/LayerMask.hpp"
+#include "afire/scene/core/Scene.hpp"
+#include "afire/scene/core/SceneEntityRef.hpp"
+#include "afire/scene/core/load/SceneManager.hpp"
+#include "afire/scene/prefab/PrefabOverrideMap.hpp"
+#include "afire/scene/serialization/SceneDocument.hpp"
 
 namespace {
 
-[[nodiscard]] Spark::SceneDocument MakeNamedEmptyScene(const char* name) {
-    Spark::SceneDocument document{};
-    document.header.name = Spark::Utf8String(name);
-    Spark::EntityRecord entity{};
+[[nodiscard]] Afire::SceneDocument MakeNamedEmptyScene(const char* name) {
+    Afire::SceneDocument document{};
+    document.header.name = Afire::Utf8String(name);
+    Afire::EntityRecord entity{};
     entity.id = 1;
-    entity.name = Spark::Utf8String("Root");
+    entity.name = Afire::Utf8String("Root");
     document.entities.PushBack(entity);
     return document;
 }
@@ -27,78 +27,78 @@ namespace {
 }  // namespace
 
 TEST(GameWorldEcsApiP1Test, LayerMaskQueryAndSceneHelpers) {
-    Spark::Scene scene;
-    Spark::GameWorld& world = scene.GetWorld();
+    Afire::Scene scene;
+    Afire::GameWorld& world = scene.GetWorld();
 
-    Spark::GameObject* player = world.Entities().Create();
+    Afire::GameObject* player = world.Entities().Create();
     player->SetTag("player");
     player->SetLayer(1);
 
-    Spark::GameObject* enemy = world.Entities().Create();
+    Afire::GameObject* enemy = world.Entities().Create();
     enemy->SetTag("enemy");
     enemy->SetLayer(2);
 
-    Spark::GameObject* prop = world.Entities().Create();
+    Afire::GameObject* prop = world.Entities().Create();
     prop->SetLayer(3);
 
-    EXPECT_TRUE(player->IsOnLayerMask(Spark::LayerMask::FromLayer(1)));
-    EXPECT_FALSE(player->IsOnLayerMask(Spark::LayerMask::FromLayer(2)));
+    EXPECT_TRUE(player->IsOnLayerMask(Afire::LayerMask::FromLayer(1)));
+    EXPECT_FALSE(player->IsOnLayerMask(Afire::LayerMask::FromLayer(2)));
 
-    Spark::Array<Spark::GameObject*> layerTwo;
+    Afire::Array<Afire::GameObject*> layerTwo;
     EXPECT_EQ(world.QueryObjects().CollectWithLayer(2, layerTwo), 1u);
     EXPECT_EQ(layerTwo[0], enemy);
 
-    Spark::LayerMask combat = Spark::LayerMask::FromLayer(1) | Spark::LayerMask::FromLayer(2);
-    Spark::Array<Spark::GameObject*> combatObjects;
+    Afire::LayerMask combat = Afire::LayerMask::FromLayer(1) | Afire::LayerMask::FromLayer(2);
+    Afire::Array<Afire::GameObject*> combatObjects;
     EXPECT_EQ(scene.CollectWithLayerMask(combat, combatObjects), 2u);
     EXPECT_EQ(scene.FindWithTag("player"), player);
     EXPECT_EQ(scene.FindWithLayer(3), prop);
 
     int visited = 0;
     world.Entities().ForEach(
-            [&](Spark::GameObject*) { ++visited; }, Spark::QueryFilter::WithLayerMask(combat));
+            [&](Afire::GameObject*) { ++visited; }, Afire::QueryFilter::WithLayerMask(combat));
     EXPECT_EQ(visited, 2);
 }
 
 TEST(GameWorldEcsApiP1Test, EntityComponentViewIteratesMatchingArchetype) {
-    Spark::GameWorld world;
-    Spark::GameObject* withBoth = world.Entities().Create();
-    withBoth->AddComponent<Spark::TransformComponent>();
-    withBoth->AddComponent<Spark::BillboardComponent>();
+    Afire::GameWorld world;
+    Afire::GameObject* withBoth = world.Entities().Create();
+    withBoth->AddComponent<Afire::TransformComponent>();
+    withBoth->AddComponent<Afire::BillboardComponent>();
 
-    Spark::GameObject* transformOnly = world.Entities().Create();
-    transformOnly->AddComponent<Spark::TransformComponent>();
+    Afire::GameObject* transformOnly = world.Entities().Create();
+    transformOnly->AddComponent<Afire::TransformComponent>();
 
     int matches = 0;
-    world.Entities().View<Spark::TransformComponent, Spark::BillboardComponent>().Each(
-            [&](Spark::GameObject* object, Spark::TransformComponent&, Spark::BillboardComponent&) {
+    world.Entities().View<Afire::TransformComponent, Afire::BillboardComponent>().Each(
+            [&](Afire::GameObject* object, Afire::TransformComponent&, Afire::BillboardComponent&) {
                 ++matches;
                 EXPECT_EQ(object, withBoth);
             });
     EXPECT_EQ(matches, 1);
 
     int objects = 0;
-    world.Entities().View<Spark::TransformComponent>().EachObject([&](Spark::GameObject*) { ++objects; });
+    world.Entities().View<Afire::TransformComponent>().EachObject([&](Afire::GameObject*) { ++objects; });
     EXPECT_EQ(objects, 2);
 }
 
 TEST(GameWorldEcsApiP1Test, SceneEntityRefValidatesExpectedScene) {
-    Spark::GameWorld world;
-    Spark::GameObject* persistent = world.Entities().Create();
+    Afire::GameWorld world;
+    Afire::GameObject* persistent = world.Entities().Create();
     persistent->MarkPersistent();
     EXPECT_TRUE(persistent->IsPersistent());
 
-    Spark::GameObject* levelObject = world.Entities().Create();
+    Afire::GameObject* levelObject = world.Entities().Create();
     levelObject->SetSceneInstanceId(7);
 
-    const Spark::SceneEntityRef levelRef = Spark::SceneEntityRef::FromObject(*levelObject);
+    const Afire::SceneEntityRef levelRef = Afire::SceneEntityRef::FromObject(*levelObject);
     EXPECT_EQ(world.TryResolve(levelRef.GetHandle()), levelObject);
     EXPECT_EQ(levelRef.TryResolve(world), levelObject);
 
-    const Spark::SceneEntityRef wrongScene{levelObject->GetHandle(), 99};
+    const Afire::SceneEntityRef wrongScene{levelObject->GetHandle(), 99};
     EXPECT_EQ(wrongScene.TryResolve(world), nullptr);
 
-    const Spark::SceneEntityRef persistentFromLevel{persistent->GetHandle(), 7};
+    const Afire::SceneEntityRef persistentFromLevel{persistent->GetHandle(), 7};
     EXPECT_EQ(persistentFromLevel.TryResolve(world), persistent);
 
     world.DestroyGameObjectImmediate(levelObject);
@@ -106,62 +106,62 @@ TEST(GameWorldEcsApiP1Test, SceneEntityRefValidatesExpectedScene) {
 }
 
 TEST(GameWorldEcsApiP1Test, PrefabOverrideMapAppliesByNameAndRoots) {
-    Spark::GameWorld world;
-    const Spark::SceneInstanceId instanceId = 42;
+    Afire::GameWorld world;
+    const Afire::SceneInstanceId instanceId = 42;
 
-    Spark::GameObject* root = world.Entities().Create();
+    Afire::GameObject* root = world.Entities().Create();
     root->SetSceneInstanceId(instanceId);
-    root->GetName() = Spark::Utf8String("Root");
-    root->AddComponent<Spark::TransformComponent>();
+    root->GetName() = Afire::Utf8String("Root");
+    root->AddComponent<Afire::TransformComponent>();
 
-    Spark::GameObject* child = world.Entities().Create();
+    Afire::GameObject* child = world.Entities().Create();
     child->SetSceneInstanceId(instanceId);
-    child->GetName() = Spark::Utf8String("Turret");
+    child->GetName() = Afire::Utf8String("Turret");
     ASSERT_TRUE(world.Entities().SetParent(child, root));
 
-    Spark::PrefabOverrideMap overrides;
-    overrides.Object("").SetLocalPosition(Spark::Vector3{10.0F, 0.0F, 0.0F});
+    Afire::PrefabOverrideMap overrides;
+    overrides.Object("").SetLocalPosition(Afire::Vector3{10.0F, 0.0F, 0.0F});
     overrides.Object("Turret").SetTag("enemy").SetLayer(4).SetEnabled(false);
     overrides.Apply(world, instanceId);
 
-    EXPECT_FLOAT_EQ(root->GetComponent<Spark::TransformComponent>()->GetLocalTransform().translation.x, 10.0F);
-    EXPECT_EQ(child->GetTag(), Spark::Utf8String("enemy"));
+    EXPECT_FLOAT_EQ(root->GetComponent<Afire::TransformComponent>()->GetLocalTransform().translation.x, 10.0F);
+    EXPECT_EQ(child->GetTag(), Afire::Utf8String("enemy"));
     EXPECT_EQ(child->GetLayer(), 4u);
     EXPECT_FALSE(child->IsEnabled());
 }
 
 TEST(GameWorldEcsApiP1Test, SceneManagerNamedRegistry) {
-    Spark::GameWorld world;
-    Spark::SceneManager scenes{world};
+    Afire::GameWorld world;
+    Afire::SceneManager scenes{world};
 
-    const Spark::SceneDocument hub = MakeNamedEmptyScene("Hub");
-    const Spark::SceneDocument arena = MakeNamedEmptyScene("Arena");
+    const Afire::SceneDocument hub = MakeNamedEmptyScene("Hub");
+    const Afire::SceneDocument arena = MakeNamedEmptyScene("Arena");
 
-    Spark::SceneLoadOptions hubOpts{};
-    hubOpts.sceneName = Spark::Utf8String("Hub");
+    Afire::SceneLoadOptions hubOpts{};
+    hubOpts.sceneName = Afire::Utf8String("Hub");
     hubOpts.additive = true;
-    const Spark::SceneInstanceId hubId = scenes.BeginLoadSceneAsync(hub, "memory://hub", hubOpts);
-    ASSERT_NE(hubId, Spark::kInvalidSceneInstanceId);
+    const Afire::SceneInstanceId hubId = scenes.BeginLoadSceneAsync(hub, "memory://hub", hubOpts);
+    ASSERT_NE(hubId, Afire::kInvalidSceneInstanceId);
 
-    Spark::SceneLoadOptions arenaOpts{};
-    arenaOpts.sceneName = Spark::Utf8String("Arena");
+    Afire::SceneLoadOptions arenaOpts{};
+    arenaOpts.sceneName = Afire::Utf8String("Arena");
     arenaOpts.additive = true;
-    const Spark::SceneInstanceId arenaId = scenes.BeginLoadSceneAsync(arena, "memory://arena", arenaOpts);
-    ASSERT_NE(arenaId, Spark::kInvalidSceneInstanceId);
+    const Afire::SceneInstanceId arenaId = scenes.BeginLoadSceneAsync(arena, "memory://arena", arenaOpts);
+    ASSERT_NE(arenaId, Afire::kInvalidSceneInstanceId);
 
     EXPECT_EQ(scenes.FindSceneByName("Hub"), hubId);
     EXPECT_EQ(scenes.FindSceneByName("Arena"), arenaId);
-    EXPECT_EQ(scenes.FindSceneByName("Missing"), Spark::kInvalidSceneInstanceId);
+    EXPECT_EQ(scenes.FindSceneByName("Missing"), Afire::kInvalidSceneInstanceId);
 
     ASSERT_NE(scenes.TryGetSceneName(hubId), nullptr);
-    EXPECT_EQ(*scenes.TryGetSceneName(hubId), Spark::Utf8String("Hub"));
+    EXPECT_EQ(*scenes.TryGetSceneName(hubId), Afire::Utf8String("Hub"));
     ASSERT_NE(scenes.TryGetScenePath(arenaId), nullptr);
-    EXPECT_EQ(*scenes.TryGetScenePath(arenaId), Spark::Utf8String("memory://arena"));
+    EXPECT_EQ(*scenes.TryGetScenePath(arenaId), Afire::Utf8String("memory://arena"));
 
-    Spark::Array<Spark::SceneInstanceId> loaded;
+    Afire::Array<Afire::SceneInstanceId> loaded;
     scenes.CollectLoadedScenes(loaded);
     EXPECT_EQ(loaded.GetSize(), 2u);
 
-    Spark::Array<Spark::GameObject*> roots;
+    Afire::Array<Afire::GameObject*> roots;
     EXPECT_GE(scenes.CollectSceneRoots(hubId, roots), 1u);
 }

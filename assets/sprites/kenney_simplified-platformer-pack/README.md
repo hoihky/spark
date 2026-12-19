@@ -12,6 +12,6 @@ Expected layout (from [Kenney](https://kenney.nl/assets)):
 Paths tried at runtime (repo-relative):
 
 - `assets/sprites/kenney_simplified-platformer-pack/...`
-- CMake `SPARK_ASSETS_DIR` / `SPARK_BUILD_ASSETS_DIR` copies
+- CMake `AFIRE_ASSETS_DIR` / `AFIRE_BUILD_ASSETS_DIR` copies
 
 HUD text needs `assets/fonts/Roboto-Regular.ttf` (fetched by CMake when missing).

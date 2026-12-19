@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "spark/config.hpp"
-#include "spark/ecs/components/animation/AnimationEventReceiverComponent.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/animation/AnimationEventReceiverComponent.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 #include <sys/stat.h>
 
@@ -16,29 +16,29 @@ bool IsRegularFile(const char* path) {
 }  // namespace
 
 TEST(GltfAnimationEventsTest, FoxSidecarLoadsActiveWindowEvents) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
     const std::int32_t runIdx = asset.skeleton->FindClipIndexIfNameContains("run");
     ASSERT_GE(runIdx, 0);
-    const Spark::Array<Spark::AnimationClipEvent>& events = asset.skeleton->GetClipEvents(
+    const Afire::Array<Afire::AnimationClipEvent>& events = asset.skeleton->GetClipEvents(
             static_cast<std::uint32_t>(runIdx));
     ASSERT_GE(events.GetSize(), 2U);
 
     bool haveStart = false;
     bool haveEnd = false;
     for (std::size_t i = 0; i < events.GetSize(); ++i) {
-        if (events[i].name == Spark::Utf8String("active_start")) {
+        if (events[i].name == Afire::Utf8String("active_start")) {
             haveStart = true;
         }
-        if (events[i].name == Spark::Utf8String("active_end")) {
+        if (events[i].name == Afire::Utf8String("active_end")) {
             haveEnd = true;
         }
     }
@@ -47,17 +47,17 @@ TEST(GltfAnimationEventsTest, FoxSidecarLoadsActiveWindowEvents) {
 }
 
 TEST(GltfAnimationEventsTest, EventReceiverImportsLoadedFoxEvents) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
-    Spark::AnimationEventReceiverComponent receiver{};
+    Afire::AnimationEventReceiverComponent receiver{};
     receiver.ImportFromSkeleton(*asset.skeleton);
     EXPECT_GE(receiver.GetMarkers().GetSize(), 2U);
 }

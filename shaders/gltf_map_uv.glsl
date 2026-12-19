@@ -1,4 +1,4 @@
-vec2 sparkGltfMapUv(vec2 uv0, vec2 uv1, int setIndex, vec2 scale, vec2 offset, float rotation) {
+vec2 afireGltfMapUv(vec2 uv0, vec2 uv1, int setIndex, vec2 scale, vec2 offset, float rotation) {
     vec2 uv = (setIndex == 1) ? uv1 : uv0;
     float c = cos(rotation);
     float s = sin(rotation);

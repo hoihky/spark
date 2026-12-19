@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 
-#include "spark/animation/IRootMotionJointResolver.hpp"
-#include "spark/animation/RootMotionSampler.hpp"
-#include "spark/config.hpp"
-#include "spark/ecs/components/animation/AnimatorComponent.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/animation/IRootMotionJointResolver.hpp"
+#include "afire/animation/RootMotionSampler.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/animation/AnimatorComponent.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 #include <cmath>
 #include <sys/stat.h>
@@ -19,46 +19,46 @@ bool IsRegularFile(const char* path) {
 }  // namespace
 
 TEST(RootMotionJointResolverTest, PatternFindsFoxHipJoint) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
-    Spark::PatternRootMotionJointResolver resolver{};
+    Afire::PatternRootMotionJointResolver resolver{};
     const std::uint32_t joint = resolver.ResolveJointIndex(*asset.skeleton);
     EXPECT_LT(joint, asset.skeleton->GetJointCount());
     EXPECT_GE(asset.skeleton->FindJointIndexIfNameContains("hip"), 0);
 }
 
 TEST(RootMotionSamplerTest, WalkClipProducesNonZeroHorizontalDelta) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
     const std::int32_t walkIdx = asset.skeleton->FindClipIndexIfNameContains("walk");
     ASSERT_GE(walkIdx, 0);
 
-    Spark::PatternRootMotionJointResolver resolver{};
+    Afire::PatternRootMotionJointResolver resolver{};
     const std::uint32_t joint = resolver.ResolveJointIndex(*asset.skeleton);
 
-    Spark::AnimatorComponent animator(asset.skeleton, static_cast<std::uint32_t>(walkIdx), 1.0F);
-    animator.SetLoopMode(Spark::AnimLoopMode::Loop);
+    Afire::AnimatorComponent animator(asset.skeleton, static_cast<std::uint32_t>(walkIdx), 1.0F);
+    animator.SetLoopMode(Afire::AnimLoopMode::Loop);
 
-    Spark::RootMotionSampler sampler{};
-    Spark::Vector3 previous{};
+    Afire::RootMotionSampler sampler{};
+    Afire::Vector3 previous{};
     bool hasPrevious = false;
-    Spark::RootMotionDelta delta{};
+    Afire::RootMotionDelta delta{};
 
     EXPECT_TRUE(sampler.TryComputeDelta(animator, joint, 1.0F / 30.0F, previous, hasPrevious, delta));
     EXPECT_FALSE(delta.valid);

@@ -29,7 +29,7 @@ ground.AddMaterialLit(null).SetRoughness(0.85f).SetMetallic(0f);
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 ground = world.create_game_object("Ground")
 ground.get_or_add_default_component(ComponentKind.Mesh)
 ground.get_or_add_default_component(ComponentKind.Material)

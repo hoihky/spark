@@ -1,31 +1,31 @@
-#include "spark/ecs/components/gameplay/AmmoGrant3DComponent.hpp"
-#include "spark/ecs/components/gameplay/InteractableComponent.hpp"
-#include "spark/ecs/components/gameplay/Usable3DComponent.hpp"
-#include "spark/ecs/components/world/EncounterMarkerComponent.hpp"
-#include "spark/ecs/components/world/LevelPortalComponent.hpp"
-#include "spark/ecs/components/world/LevelPresentationComponent.hpp"
-#include "spark/ecs/components/world/ObjectiveMarkerComponent.hpp"
-#include "spark/render/lighting/SceneLightingProfile.hpp"
-#include "spark/scene/assets/ScenePathResolver.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/core/load/SceneManager.hpp"
-#include "spark/scene/level/LevelMapRuntime.hpp"
-#include "spark/scene/level/LevelPortal.hpp"
-#include "spark/scene/level/LevelTransitionSpec.hpp"
+#include "afire/ecs/components/gameplay/AmmoGrant3DComponent.hpp"
+#include "afire/ecs/components/gameplay/InteractableComponent.hpp"
+#include "afire/ecs/components/gameplay/Usable3DComponent.hpp"
+#include "afire/ecs/components/world/EncounterMarkerComponent.hpp"
+#include "afire/ecs/components/world/LevelPortalComponent.hpp"
+#include "afire/ecs/components/world/LevelPresentationComponent.hpp"
+#include "afire/ecs/components/world/ObjectiveMarkerComponent.hpp"
+#include "afire/render/lighting/SceneLightingProfile.hpp"
+#include "afire/scene/assets/ScenePathResolver.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/core/load/SceneManager.hpp"
+#include "afire/scene/level/LevelMapRuntime.hpp"
+#include "afire/scene/level/LevelPortal.hpp"
+#include "afire/scene/level/LevelTransitionSpec.hpp"
 
 #include <gtest/gtest.h>
 
 TEST(FpsCampaignSceneComponentsTest, OutdoorSceneLoadsAuthoredComponents) {
-    Spark::GameWorld world{};
-    Spark::SceneManager scenes{world};
-    const Spark::Utf8String path =
-            Spark::ScenePathResolver::ResolveReadablePath("scenes/fps_outdoor.sparkscene");
+    Afire::GameWorld world{};
+    Afire::SceneManager scenes{world};
+    const Afire::Utf8String path =
+            Afire::ScenePathResolver::ResolveReadablePath("scenes/fps_outdoor.afirescene");
     ASSERT_FALSE(path.IsEmpty());
 
-    Spark::SceneLoadOptions options{};
-    options.assetsRoot = Spark::ScenePathResolver::AssetsRoot();
-    const Spark::SceneInstanceId id = scenes.LoadSceneFromFile(path.CStr(), options);
-    ASSERT_NE(id, Spark::kInvalidSceneInstanceId);
+    Afire::SceneLoadOptions options{};
+    options.assetsRoot = Afire::ScenePathResolver::AssetsRoot();
+    const Afire::SceneInstanceId id = scenes.LoadSceneFromFile(path.CStr(), options);
+    ASSERT_NE(id, Afire::kInvalidSceneInstanceId);
 
     bool foundPortal = false;
     bool foundRequireInteractPortal = false;
@@ -34,33 +34,33 @@ TEST(FpsCampaignSceneComponentsTest, OutdoorSceneLoadsAuthoredComponents) {
     bool foundAmmo = false;
     bool foundObjective = false;
     bool foundDoorUsable = false;
-    world.Entities().ForEach([&](Spark::GameObject* object) {
+    world.Entities().ForEach([&](Afire::GameObject* object) {
         if (object == nullptr || object->GetSceneInstanceId() != id) {
             return;
         }
-        if (const auto* portal = object->GetComponent<Spark::LevelPortalComponent>()) {
+        if (const auto* portal = object->GetComponent<Afire::LevelPortalComponent>()) {
             foundPortal = true;
-            const Spark::LevelPortal resolved = Spark::LevelPortal::TryResolve(*object);
+            const Afire::LevelPortal resolved = Afire::LevelPortal::TryResolve(*object);
             EXPECT_TRUE(resolved.IsValid());
             if (portal->GetRequireInteract()) {
                 foundRequireInteractPortal = true;
-                EXPECT_NE(object->GetComponent<Spark::InteractableComponent>(), nullptr);
-                EXPECT_NE(object->GetComponent<Spark::Usable3DComponent>(), nullptr);
+                EXPECT_NE(object->GetComponent<Afire::InteractableComponent>(), nullptr);
+                EXPECT_NE(object->GetComponent<Afire::Usable3DComponent>(), nullptr);
                 foundDoorUsable = true;
             }
         }
-        if (const auto* presentation = object->GetComponent<Spark::LevelPresentationComponent>()) {
+        if (const auto* presentation = object->GetComponent<Afire::LevelPresentationComponent>()) {
             foundPresentation = true;
-            EXPECT_EQ(presentation->GetLightingProfile(), Spark::SceneLightingProfile::Outdoor);
+            EXPECT_EQ(presentation->GetLightingProfile(), Afire::SceneLightingProfile::Outdoor);
         }
-        if (const auto* encounter = object->GetComponent<Spark::EncounterMarkerComponent>()) {
+        if (const auto* encounter = object->GetComponent<Afire::EncounterMarkerComponent>()) {
             foundEncounter = true;
             EXPECT_STREQ(encounter->GetEncounterId().CStr(), "Sentry");
         }
-        if (object->GetComponent<Spark::AmmoGrant3DComponent>() != nullptr) {
+        if (object->GetComponent<Afire::AmmoGrant3DComponent>() != nullptr) {
             foundAmmo = true;
         }
-        if (const auto* objective = object->GetComponent<Spark::ObjectiveMarkerComponent>()) {
+        if (const auto* objective = object->GetComponent<Afire::ObjectiveMarkerComponent>()) {
             foundObjective = true;
             EXPECT_STREQ(objective->GetObjectiveId().CStr(), "reach_bunker");
         }
@@ -73,9 +73,9 @@ TEST(FpsCampaignSceneComponentsTest, OutdoorSceneLoadsAuthoredComponents) {
     EXPECT_TRUE(foundAmmo);
     EXPECT_TRUE(foundObjective);
 
-    Spark::LevelTransitionSpec spec = Spark::LevelTransitionSpec::FromSceneAssetPath(
-            Spark::Utf8String("scenes/fps_outdoor.sparkscene"));
-    Spark::LevelMapRuntime{}.ApplyPresentationFromMap(world, id, spec);
-    EXPECT_EQ(spec.lightingProfile, Spark::SceneLightingProfile::Outdoor);
+    Afire::LevelTransitionSpec spec = Afire::LevelTransitionSpec::FromSceneAssetPath(
+            Afire::Utf8String("scenes/fps_outdoor.afirescene"));
+    Afire::LevelMapRuntime{}.ApplyPresentationFromMap(world, id, spec);
+    EXPECT_EQ(spec.lightingProfile, Afire::SceneLightingProfile::Outdoor);
     EXPECT_TRUE(spec.enableIbl);
 }

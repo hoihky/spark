@@ -1,6 +1,6 @@
 # Shadows
 
-Spark implements **cascaded shadow maps (CSM)** for the directional sun and optional **cubemap / spotlight shadow atlases** for punctual lights. Shadow flags flow from `SceneRenderParams` defaults → per-material overrides → per-draw rules in `world.Rendering().FillLit`.
+Afire implements **cascaded shadow maps (CSM)** for the directional sun and optional **cubemap / spotlight shadow atlases** for punctual lights. Shadow flags flow from `SceneRenderParams` defaults → per-material overrides → per-draw rules in `world.Rendering().FillLit`.
 
 ## Shadow pipeline
 

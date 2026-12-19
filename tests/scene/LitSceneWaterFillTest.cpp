@@ -1,53 +1,53 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/core/SharedPtr.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/ecs/components/water/WaterBodyComponent.hpp"
-#include "spark/scene/mesh/Mesh.hpp"
-#include "spark/engine/IEngineContext.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/core/world/WorldRendering.hpp"
-#include "spark/scene/submit/LitSceneSubmitOptions.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/core/SharedPtr.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/ecs/components/water/WaterBodyComponent.hpp"
+#include "afire/scene/mesh/Mesh.hpp"
+#include "afire/engine/IEngineContext.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/core/world/WorldRendering.hpp"
+#include "afire/scene/submit/LitSceneSubmitOptions.hpp"
 
 namespace {
 
-class NoOpEngineContext final : public Spark::IEngineContext {
+class NoOpEngineContext final : public Afire::IEngineContext {
 public:
-    Spark::Window& GetWindow() override { std::terminate(); }
-    Spark::IFramePresenter& GetFramePresenter() override { std::terminate(); }
-    Spark::IInput& GetInput() override { std::terminate(); }
+    Afire::Window& GetWindow() override { std::terminate(); }
+    Afire::IFramePresenter& GetFramePresenter() override { std::terminate(); }
+    Afire::IInput& GetInput() override { std::terminate(); }
     void GetFramebufferSize(int& outWidth, int& outHeight) const override {
         outWidth = 1280;
         outHeight = 720;
     }
-    void SetSceneRenderParams(const Spark::SceneRenderParams& /*params*/) override {}
-    Spark::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
-    Spark::Scene* TryGetScene() noexcept override { return nullptr; }
-    Spark::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
+    void SetSceneRenderParams(const Afire::SceneRenderParams& /*params*/) override {}
+    Afire::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
+    Afire::Scene* TryGetScene() noexcept override { return nullptr; }
+    Afire::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
 };
 
 }  // namespace
 
 TEST(LitSceneWaterFillTest, FillLitRoutesWaterBodiesToWaterDrawsOnly) {
-    Spark::GameWorld world{};
-    Spark::GameObject* object = world.CreateGameObject();
+    Afire::GameWorld world{};
+    Afire::GameObject* object = world.CreateGameObject();
     ASSERT_NE(object, nullptr);
-    Spark::WaterBodyComponent* water = object->AddComponent<Spark::WaterBodyComponent>();
+    Afire::WaterBodyComponent* water = object->AddComponent<Afire::WaterBodyComponent>();
     water->OnAttach(*object);
-    object->AddComponent<Spark::MeshComponent>(
-            Spark::SharedPtr<Spark::Mesh>{},
-            Spark::SceneMeshSlot::GroundPlane,
-            Spark::Vector3{24.0F, 1.0F, 24.0F});
+    object->AddComponent<Afire::MeshComponent>(
+            Afire::SharedPtr<Afire::Mesh>{},
+            Afire::SceneMeshSlot::GroundPlane,
+            Afire::Vector3{24.0F, 1.0F, 24.0F});
 
-    Spark::SceneRenderParams params{};
+    Afire::SceneRenderParams params{};
     NoOpEngineContext context{};
-    Spark::LitSceneSubmitOptions options{};
+    Afire::LitSceneSubmitOptions options{};
     world.Rendering().FillLit(
             context,
-            Spark::Matrix4::Identity,
+            Afire::Matrix4::Identity,
             {0.0F, 0.0F, 10.0F},
             options,
             params);

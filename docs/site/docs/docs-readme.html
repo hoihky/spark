@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Documentation Index · Spark Game Engine</title>
-  <meta name="description" content="Spark documentation index">
+  <title>Documentation Index · Afire Game Engine</title>
+  <meta name="description" content="Afire documentation index">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,17 +484,17 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
-        <h1 id="spark-documentation-index">Spark documentation index</h1>
+        <h1 id="afire-documentation-index">Afire documentation index</h1>
 <p><strong>Privacy / paths:</strong> <a href="PATHS_AND_PRIVACY.md">PATHS_AND_PRIVACY.md</a> — run <code>./tools/check-paths-privacy.sh</code> before push.</p>
 <p><strong>Build / preview HTML:</strong> from repo root run <code>python3 docs/site/build-docs.py</code> and <code>python3 docs/programming-guide/rebuild-site.py</code> (optional: <code>python3 docs/ensure-html-theme.py</code> to inline CSS). Then <code>cd docs &amp;&amp; python3 -m http.server 8080</code> and open <code>http://127.0.0.1:8080/index.html</code>.</p>
 <table>
@@ -529,7 +529,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><a href="scene-and-rendering-gaps.html"><strong>SCENE_AND_RENDERING_GAPS.md</strong></a></td>
 <td>Gameplay devs</td>
-<td>C++ public API gaps — scene, ECS, rendering (<code>include/spark/</code>)</td>
+<td>C++ public API gaps — scene, ECS, rendering (<code>include/afire/</code>)</td>
 </tr>
 <tr>
 <td><a href="lit-render-api.html"><strong>LIT_RENDER_API.md</strong></a></td>
@@ -562,9 +562,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td>CMake presets, editor-debug profile</td>
 </tr>
 <tr>
-<td><a href="spark-editor-plan.html"><strong>SPARK_EDITOR_PLAN.md</strong></a></td>
+<td><a href="afire-editor-plan.html"><strong>AFIRE_EDITOR_PLAN.md</strong></a></td>
 <td>Editor contributors</td>
-<td>Godot-style editor milestones M0–M6; scene save/load, <code>project.spark</code>, glTF prefab overrides</td>
+<td>Godot-style editor milestones M0–M6; scene save/load, <code>project.afire</code>, glTF prefab overrides</td>
 </tr>
 <tr>
 <td><a href="vfx-roadmap.html"><strong>VFX_ROADMAP.md</strong></a></td>
@@ -574,7 +574,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><a href="gui-editor-roadmap.html"><strong>GUI_EDITOR_ROADMAP.md</strong></a></td>
 <td>UI / tools devs</td>
-<td><code>spark/ui</code> control inventory, editor UX tasks</td>
+<td><code>afire/ui</code> control inventory, editor UX tasks</td>
 </tr>
 <tr>
 <td><a href="lighting-and-shadows.html"><strong>LIGHTING_AND_SHADOWS.md</strong></a></td>
@@ -612,14 +612,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td>Blender export checklist for skinned glTF</td>
 </tr>
 <tr>
-<td><a href="spark-sharp.html"><strong>SPARK_SHARP.md</strong></a></td>
+<td><a href="afire-sharp.html"><strong>AFIRE_SHARP.md</strong></a></td>
 <td>Scripting</td>
-<td>Sibling <strong>spark-sharp</strong> repo: CMake, presets, HelloCsGame debug</td>
+<td>Sibling <strong>afire-sharp</strong> repo: CMake, presets, HelloCsGame debug</td>
 </tr>
 <tr>
 <td><a href="csharp-scripting.html"><strong>CSHARP_SCRIPTING.md</strong></a></td>
 <td>Scripting</td>
-<td>Interop architecture, <code>SparkScriptHost</code>, managed game workflow</td>
+<td>Interop architecture, <code>AfireScriptHost</code>, managed game workflow</td>
 </tr>
 <tr>
 <td><a href="component-script-codegen.html"><strong>COMPONENT_SCRIPT_CODEGEN.md</strong></a></td>
@@ -648,14 +648,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p><strong>Also:</strong> <a href="readme.html"><code>.run/README.md</code></a> (CLion run configs), <a href="clion.html"><code>spark_editor/CLION.md</code></a>, <a href="../assets/CREDITS.md"><code>assets/CREDITS.md</code></a>.</p>
+<p><strong>Also:</strong> <a href="readme.html"><code>.run/README.md</code></a> (CLion run configs), <a href="clion.html"><code>afire_editor/CLION.md</code></a>, <a href="../assets/CREDITS.md"><code>assets/CREDITS.md</code></a>.</p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

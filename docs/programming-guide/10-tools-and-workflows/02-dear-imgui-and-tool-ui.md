@@ -1,19 +1,19 @@
 # Dear ImGui and tool UI (demo #20)
 
-SparkDemo **#20 / hotkey G** (`ImGuiShowcaseDemo`) enables **docking**, multi-viewport-style panels, and rapid parameter tweakers. Dear ImGui complements — does not replace — retained **`UiCanvasComponent`** for shipping HUDs.
+AfireDemo **#20 / hotkey G** (`ImGuiShowcaseDemo`) enables **docking**, multi-viewport-style panels, and rapid parameter tweakers. Dear ImGui complements — does not replace — retained **`UiCanvasComponent`** for shipping HUDs.
 
 **Architecture:** [`GUI_TOOLKIT_ARCHITECTURE.md`](../../GUI_TOOLKIT_ARCHITECTURE.md) · **Retained UI:** [UI and toolkits](../1-overview-architecture/08-ui-and-toolkits.md).
 
 ## Decision matrix
 
-| Choose **Spark retained UI** | Choose **Dear ImGui** |
+| Choose **Afire retained UI** | Choose **Dear ImGui** |
 |------------------------------|----------------------|
 | Pause menus, settings, diegetic UI | Profilers, live tuners, content browsers |
 | Themed game fonts/colors | Docking tool chains, temporary debug |
 | Serialize canvases in scenes | Internal tools, demo **#20** |
 | `UiConsumesGamePointer()` contract | `#ifdef` editor builds only |
 
-SparkShell disables some global overlays while ImGui showcase runs (no help HUD clash) — see `SparkShellDemo` mode checks.
+AfireShell disables some global overlays while ImGui showcase runs (no help HUD clash) — see `AfireShellDemo` mode checks.
 
 ## Concept: ImGui only in `OnRender`
 
@@ -57,9 +57,9 @@ if (context.TryGetImGuiLayer() is { } layer && layer.IsEnabled)
 #### C++
 
 ```cpp
-#include "spark/ui/Ui.hpp"
+#include "afire/ui/Ui.hpp"
 
-Ui::UiToolkitSettings::SetPreferred(UiBackendKind::SparkNative);
+Ui::UiToolkitSettings::SetPreferred(UiBackendKind::AfireNative);
 // Tooling build may switch to DearImGui for specific canvases via UiSystem.
 ```
 
@@ -68,7 +68,7 @@ Gameplay pointer routing: if `UiConsumesGamePointer()` returns true, skip weapon
 #### C\#
 
 ```csharp
-UiToolkitSettings.SetPreferred(UiBackendKind.SparkNative);
+UiToolkitSettings.SetPreferred(UiBackendKind.AfireNative);
 ```
 
 #### Python
@@ -88,9 +88,9 @@ Use ImGui to prototype sliders for values you later bind to `MaterialComponent` 
 ## Build / ship
 
 ```bash
-cmake -S . -B build -DSPARK_ENABLE_IMGUI=OFF
+cmake -S . -B build -DAFIRE_ENABLE_IMGUI=OFF
 ```
 
-Strip tool code behind `#if SPARK_ENABLE_IMGUI` or separate CMake target so Release player builds stay lean.
+Strip tool code behind `#if AFIRE_ENABLE_IMGUI` or separate CMake target so Release player builds stay lean.
 
-Next: [Spark editor direction](03-spark-editor-direction.md).
+Next: [Afire editor direction](03-afire-editor-direction.md).

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CLion · Spark Game Engine</title>
+  <title>CLion · Afire Game Engine</title>
   <meta name="description" content="CLion — CMake profiles">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,11 +484,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -508,12 +508,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><strong>debug</strong></td>
 <td><code>cmake-build-debug/</code></td>
-<td>SparkDemo, SparkEditor (<code>SPARK_BUILD_GAMEPLAY=ON</code>)</td>
+<td>AfireDemo, AfireEditor (<code>AFIRE_BUILD_GAMEPLAY=ON</code>)</td>
 </tr>
 <tr>
 <td><strong>editor-debug</strong></td>
 <td><code>cmake-build-editor/</code></td>
-<td>SparkEditor only — shared <code>libSparkEngine.dylib</code>, no demos</td>
+<td>AfireEditor only — shared <code>libAfireEngine.dylib</code>, no demos</td>
 </tr>
 </tbody>
 </table>
@@ -523,28 +523,28 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li>Enable <strong>Load CMake presets from CMakePresets.json</strong> (if not already on)</li>
 <li>You should see <strong>editor-debug</strong> in the profile list (also seeded via <code>.idea/cmake.xml</code>)</li>
 <li><strong>Tools → CMake → Reload CMake Project</strong></li>
-<li>Select profile <strong>editor-debug</strong> in the CMake tool window, build <strong>SparkEditor</strong></li>
-<li>Run <strong>SparkEditor (editor-debug)</strong> from <code>.run/SparkEditor.editor-debug.run.xml</code></li>
+<li>Select profile <strong>editor-debug</strong> in the CMake tool window, build <strong>AfireEditor</strong></li>
+<li>Run <strong>AfireEditor (editor-debug)</strong> from <code>.run/AfireEditor.editor-debug.run.xml</code></li>
 </ol>
-<p>Executable: <code>cmake-build-editor/spark_editor/SparkEditor</code></p>
+<p>Executable: <code>cmake-build-editor/afire_editor/AfireEditor</code></p>
 <p><code>DYLD_LIBRARY_PATH</code> must include <code>cmake-build-editor/</code> (set in the run config).</p>
 <h2 id="manual-cmake-options-editor-debug">Manual CMake options (editor-debug)</h2>
 <p>If not using presets, create a profile with build directory <code>cmake-build-editor</code> and options:</p>
-<pre><code>-DSPARK_BUILD_ENGINE_SHARED=ON
--DSPARK_BUILD_ENGINE_DEMOS=OFF
--DSPARK_BUILD_EDITOR=ON
--DSPARK_BUILD_SPARK_EDITOR=ON
--DSPARK_BUILD_DEMO=OFF
+<pre><code>-DAFIRE_BUILD_ENGINE_SHARED=ON
+-DAFIRE_BUILD_ENGINE_DEMOS=OFF
+-DAFIRE_BUILD_EDITOR=ON
+-DAFIRE_BUILD_AFIRE_EDITOR=ON
+-DAFIRE_BUILD_DEMO=OFF
 </code></pre>
 <h2 id="c-scripting">C# scripting</h2>
-<p>Open the sibling <strong>spark-sharp</strong> project in CLion (or a second window). See <a href="spark-sharp.html"><code>SPARK_SHARP.md</code></a> and <a href="csharp-scripting.html"><code>CSHARP_SCRIPTING.md</code></a>.</p>
+<p>Open the sibling <strong>afire-sharp</strong> project in CLion (or a second window). See <a href="afire-sharp.html"><code>AFIRE_SHARP.md</code></a> and <a href="csharp-scripting.html"><code>CSHARP_SCRIPTING.md</code></a>.</p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

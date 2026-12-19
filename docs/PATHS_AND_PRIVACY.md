@@ -18,13 +18,13 @@ Interop and factoring notes use the same placeholder paths as build scripts: [SC
 ## Source and scripts (conventions)
 
 - **CMake / presets** use `${sourceDir}`, `CMAKE_BINARY_DIR`, and `$ENV{VULKAN_SDK}` — no hardcoded user paths in committed `CMakeLists.txt` / `cmake/*.cmake`.
-- **`configure_file` → `include/spark/config.hpp`** (under the build directory only) expands absolute paths for local runs (`SPARK_ASSETS_DIR`, fonts, HDRI). Those strings also appear in binaries — do not treat them as shareable artifacts.
-- **SPIRV-Reflect** (tests) copies `spirv_reflect.c` from the Vulkan SDK into `_deps/spark_spirv_reflect` under the build tree so Ninja/`compile_commands.json` do not reference `$HOME/VulkanSDK`.
-- **Python** resolves repo roots via `Path(__file__).resolve()` (e.g. `docs/site/build-docs.py`, spark-sharp `tools/spark_sharp_paths.py`).
-- **Shell** uses `$(dirname "$0")` and **`SPARK_ENGINE_ROOT`** / **`SPARK_SHARP_ROOT`** for sibling checkouts.
-- **Docs** use placeholders like `/path/to/spark`, not real home directories. Regenerate HTML with `python3 docs/site/build-docs.py` and `python3 docs/programming-guide/rebuild-site.py` — do not hand-edit paths inside `docs/site/` or `docs/programming-guide/site/`.
+- **`configure_file` → `include/afire/config.hpp`** (under the build directory only) expands absolute paths for local runs (`AFIRE_ASSETS_DIR`, fonts, HDRI). Those strings also appear in binaries — do not treat them as shareable artifacts.
+- **SPIRV-Reflect** (tests) copies `spirv_reflect.c` from the Vulkan SDK into `_deps/afire_spirv_reflect` under the build tree so Ninja/`compile_commands.json` do not reference `$HOME/VulkanSDK`.
+- **Python** resolves repo roots via `Path(__file__).resolve()` (e.g. `docs/site/build-docs.py`, afire-sharp `tools/afire_sharp_paths.py`).
+- **Shell** uses `$(dirname "$0")` and **`AFIRE_ENGINE_ROOT`** / **`AFIRE_SHARP_ROOT`** for sibling checkouts.
+- **Docs** use placeholders like `/path/to/afire`, not real home directories. Regenerate HTML with `python3 docs/site/build-docs.py` and `python3 docs/programming-guide/rebuild-site.py` — do not hand-edit paths inside `docs/site/` or `docs/programming-guide/site/`.
 - **`check-paths-privacy.sh`** scans tracked sources (not generated `docs/site/` or `docs/programming-guide/site/` trees) for `/Users/`, `/home/…/`, and naive secret patterns.
-- **C# interop** lives in **[spark-sharp](../docs/SPARK_SHARP.md)**; see also [spark-sharp `docs/PATHS_AND_PRIVACY.md`](https://github.com/hoihky/spark-sharp/blob/main/docs/PATHS_AND_PRIVACY.md) when working in that repo.
+- **C# interop** lives in **[afire-sharp](../docs/AFIRE_SHARP.md)**; see also [afire-sharp `docs/PATHS_AND_PRIVACY.md`](https://github.com/hoihky/afire-sharp/blob/main/docs/PATHS_AND_PRIVACY.md) when working in that repo.
 
 ## Before pushing
 

@@ -1,6 +1,6 @@
 # Platformer Introduction
 
-This part applies **Parts 2–7** to a shippable side-scroller. The reference implementation is **`Platformer2DDemo`** (SparkDemo **#6**) — sources under `src/spark/demo/Platformer2DDemo.cpp` and `platformer2d/`. It is the **canonical facet sample**: entity spawn via `world.Entities().Create()`, assets via `world.Assets().RegisterTexture`, level scans via `world.Entities().ForEach` (see [ECS and Scene](../1-overview-architecture/06-ecs-and-scene.md)).
+This part applies **Parts 2–7** to a shippable side-scroller. The reference implementation is **`Platformer2DDemo`** (AfireDemo **#6**) — sources under `src/afire/demo/Platformer2DDemo.cpp` and `platformer2d/`. It is the **canonical facet sample**: entity spawn via `world.Entities().Create()`, assets via `world.Assets().RegisterTexture`, level scans via `world.Entities().ForEach` (see [ECS and Scene](../1-overview-architecture/06-ecs-and-scene.md)).
 
 ## What the demo proves
 
@@ -34,7 +34,7 @@ Wrap in `Game` or call helpers from `OnAttach` / `OnUpdate` / `OnRender`.
 ### C\#
 
 ```csharp
-// Spark-sharp template: subclass Game, mirror Load/Simulate/Render from native sample.
+// Afire-sharp template: subclass Game, mirror Load/Simulate/Render from native sample.
 public sealed class PlatformerGame : Game { }
 ```
 
@@ -49,7 +49,7 @@ class PlatformerGame(Game):
 
 ## Simulate order (critical)
 
-SparkDemo runs **`Platformer2DDemo::Simulate`** then **`Game::OnUpdate` → `RunDefaultSlice`** (components, VFX, audio). Inside `Simulate`:
+AfireDemo runs **`Platformer2DDemo::Simulate`** then **`Game::OnUpdate` → `RunDefaultSlice`** (components, VFX, audio). Inside `Simulate`:
 
 1. `PlayerInputComponent::Refresh` → set `CharacterController2D` intent (before physics)
 2. `world.Physics(physics).Simulate2D(timing)`
@@ -66,7 +66,7 @@ See [Engine Loop](../1-overview-architecture/04-engine-loop.md) for the full fac
 ### C++
 
 ```cpp
-#include "spark/engine/Engine.hpp"
+#include "afire/engine/Engine.hpp"
 
 int main() {
     Engine engine(Engine::NewGame<Platformer2DGame>());
@@ -81,7 +81,7 @@ int main() {
 public static class Program
 {
     // Class library entry — see GameBootstrap.Factory + GameEntry.Initialize
-    // (SparkScriptHost loads the DLL; there is no SparkScriptHost.Run<T>().)
+    // (AfireScriptHost loads the DLL; there is no AfireScriptHost.Run<T>().)
 }
 ```
 
@@ -90,11 +90,11 @@ Managed `PlatformerGame` mirrors `Load` / `Simulate` / `OnRender` from the nativ
 ### Python
 
 ```python
-from spark.host import run_game
+from afire.host import run_game
 run_game(PlatformerGame())
 ```
 
-## SparkDemo keys
+## AfireDemo keys
 
 While in demo **#6**: same shell keys **TAB/H/F3**; in-level controls from `InputActionMap` (WASD, Space jump, J attack).
 

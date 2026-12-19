@@ -1,6 +1,6 @@
 # Lighting
 
-Lighting in Spark is **hybrid**: a directional sun + ambient hemisphere in `SceneRenderParams`, punctual lights from ECS components, emissive materials, IBL for specular, optional time-of-day drivers, and regional volumes. `world.Rendering().FillLit` calls `SceneLightingResolver::Resolve` then merges component lights.
+Lighting in Afire is **hybrid**: a directional sun + ambient hemisphere in `SceneRenderParams`, punctual lights from ECS components, emissive materials, IBL for specular, optional time-of-day drivers, and regional volumes. `world.Rendering().FillLit` calls `SceneLightingResolver::Resolve` then merges component lights.
 
 ## Light sources map
 
@@ -37,8 +37,8 @@ Spot local **−Z** is the beam axis.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/lighting/PointLightComponent.hpp"
-#include "spark/ecs/components/lighting/SpotLightComponent.hpp"
+#include "afire/ecs/components/lighting/PointLightComponent.hpp"
+#include "afire/ecs/components/lighting/SpotLightComponent.hpp"
 
 GameObject* lamp = world.CreateGameObject();
 lamp->AddComponent<TransformComponent>()->SetTranslation({3, 2, 0});

@@ -1,6 +1,6 @@
 # 2D runtime limits and composite views
 
-Spark submits 2D draws through `SceneRenderParams`. External editors should treat these as **hard per-frame budgets** unless a platform build explicitly raises them.
+Afire submits 2D draws through `SceneRenderParams`. External editors should treat these as **hard per-frame budgets** unless a platform build explicitly raises them.
 
 P0 minimap wiring lives on `Scene2DCompositeViewComponent` — attach via Part 7 [2D rendering](../7-game-components-usage/01-2d-rendering.md#scene2dcompositeviewcomponent) or the snippets in [Gameplay API §10](09-2d-gameplay-api-guide.md#10-minimap-and-composite-views).
 
@@ -18,7 +18,7 @@ P0 minimap wiring lives on `Scene2DCompositeViewComponent` — attach via Part 7
 
 ## Spill behavior
 
-When a cap is hit during `world.Rendering().FillLit` / UI paint, Spark **drops** the overflow for that frame and prints **one** `stderr` warning per cap for the process (`Scene2DSubmitCaps`). There is no automatic spill buffer.
+When a cap is hit during `world.Rendering().FillLit` / UI paint, Afire **drops** the overflow for that frame and prints **one** `stderr` warning per cap for the process (`Scene2DSubmitCaps`). There is no automatic spill buffer.
 
 | If you are approaching… | Do this first |
 |-------------------------|----------------|
@@ -26,7 +26,7 @@ When a cap is hit during `world.Rendering().FillLit` / UI paint, Spark **drops**
 | **64 tilemap draws** | Multiple map objects only when layers must sort independently |
 | **65k tile instances** | Smaller visible regions, fewer layers, chunked maps (roadmap) |
 
-Public headers for checks: `spark/scene/submit/Scene2DSubmitCaps.hpp` (same numbers as `Scene2DRuntimeLimits`).
+Public headers for checks: `afire/scene/submit/Scene2DSubmitCaps.hpp` (same numbers as `Scene2DRuntimeLimits`).
 
 ## Minimap / fog / outline
 
@@ -59,7 +59,7 @@ See [2D gameplay API — minimap](09-2d-gameplay-api-guide.md#10-minimap-and-com
 
 ## Parametric sprite FX
 
-Use `SpriteLighting2DMode::HitFlash`, `Outline`, or `Dissolve` (13–15) or helpers in `spark/render/sprites2d/SpriteFx2D.hpp`. Params map to `SpriteLighting2DComponent::param0/param1` and the instance buffer consumed by `sprite.frag`.
+Use `SpriteLighting2DMode::HitFlash`, `Outline`, or `Dissolve` (13–15) or helpers in `afire/render/sprites2d/SpriteFx2D.hpp`. Params map to `SpriteLighting2DComponent::param0/param1` and the instance buffer consumed by `sprite.frag`.
 
 | Mode | Helper | Notes |
 |------|--------|-------|

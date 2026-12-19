@@ -1,31 +1,31 @@
-# C# interop (ClangSharp + SparkInterop)
+# C# interop (ClangSharp + AfireInterop)
 
-> **Repository split:** Build interop, bindings, and `SparkScriptHost` from the **[spark-sharp](SPARK_SHARP.md)** sibling repo. This document describes the architecture; paths below refer to **spark-sharp** unless noted.
+> **Repository split:** Build interop, bindings, and `AfireScriptHost` from the **[afire-sharp](AFIRE_SHARP.md)** sibling repo. This document describes the architecture; paths below refer to **afire-sharp** unless noted.
 
-Spark exposes a stable **C ABI** (`SparkInterop`) for managed games, editors, and tools. C# P/Invoke and component mirrors are **generated** from `native/include/spark/scripting/SparkInterop.h` (and generated component bindings) via **ClangSharp** and **ComponentMirrorCodegen**. Component headers are read from the **spark** engine tree (`SPARK_ENGINE_ROOT`).
+Afire exposes a stable **C ABI** (`AfireInterop`) for managed games, editors, and tools. C# P/Invoke and component mirrors are **generated** from `native/include/afire/scripting/AfireInterop.h` (and generated component bindings) via **ClangSharp** and **ComponentMirrorCodegen**. Component headers are read from the **afire** engine tree (`AFIRE_ENGINE_ROOT`).
 
-## Repository layout (spark-sharp)
+## Repository layout (afire-sharp)
 
 | Path | Role |
 |------|------|
-| `scripting/bindings/generated/Spark.Bindings/` | Generated + companion C# (`Native.g.cs`, `Components/FromInterop/*.g.cs`, `CppMirrors.g.cs`, …) |
-| `scripting/bindings/generator/` | `Spark.Bindings.Generator` (ClangSharp + mirror codegen) |
-| `scripting/Spark.Scripting/` | Thin SDK: `ScriptHostEntry`, `GameBootstrap`, `SparkGame` helpers |
-| `scripting/samples/HelloCsGame/` | Minimal sample DLL wired to `SparkScriptHost` |
+| `scripting/bindings/generated/Afire.Bindings/` | Generated + companion C# (`Native.g.cs`, `Components/FromInterop/*.g.cs`, `CppMirrors.g.cs`, …) |
+| `scripting/bindings/generator/` | `Afire.Bindings.Generator` (ClangSharp + mirror codegen) |
+| `scripting/Afire.Scripting/` | Thin SDK: `ScriptHostEntry`, `GameBootstrap`, `AfireGame` helpers |
+| `scripting/samples/HelloCsGame/` | Minimal sample DLL wired to `AfireScriptHost` |
 | `scripting/samples/PlatformerCsGame/` | Platformer-scope reference (physics → gameplay slice → interact → lit) |
-| `native/` | `SparkInterop`, optional `SparkScriptHost`, CoreCLR bridge sources |
+| `native/` | `AfireInterop`, optional `AfireScriptHost`, CoreCLR bridge sources |
 | `cmake/DotNetHost.cmake` | Locates SDK **nethost** when building the host |
 
-Native implementation: `native/src/spark/scripting/SparkInterop*.cpp`, `SparkScriptHost.cpp`, `CoreClrHost.cpp`, `ManagedGameBridge.cpp` (paths may vary slightly by branch; see spark-sharp `CMakeLists.txt`).
+Native implementation: `native/src/afire/scripting/AfireInterop*.cpp`, `AfireScriptHost.cpp`, `CoreClrHost.cpp`, `ManagedGameBridge.cpp` (paths may vary slightly by branch; see afire-sharp `CMakeLists.txt`).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   subgraph native [Native C++]
-    Host[SparkScriptHost]
+    Host[AfireScriptHost]
     Engine[Engine + Vulkan]
-    Interop[SparkInterop C ABI]
+    Interop[AfireInterop C ABI]
     Host --> Engine
     Host --> Interop
     Engine --> Interop
@@ -33,7 +33,7 @@ flowchart LR
   subgraph managed [.NET 8]
     Entry[GameEntry / ScriptHostEntry]
     Game[YourGame : Game]
-    Bindings[Spark.Bindings]
+    Bindings[Afire.Bindings]
     Entry --> Game
     Game --> Bindings
   end
@@ -43,10 +43,10 @@ flowchart LR
 
 | Piece | Role |
 |-------|------|
-| **SparkScriptHost** | Executable: **nethost** → **hostfxr** → game `.dll` → `Engine::Run()` with `ManagedGameBridge` |
-| **SparkInterop** | Shared library: stable `spark_*` exports backed by C++ engine types |
-| **Spark.Bindings.Generator** | ClangSharp → `Native.g.cs`; **ComponentMirrorCodegen** → `Components/FromInterop/*.g.cs` |
-| **Spark.Scripting** | `ScriptHostEntry.Initialize`, `GameBootstrap`, optional `SparkGame` base |
+| **AfireScriptHost** | Executable: **nethost** → **hostfxr** → game `.dll` → `Engine::Run()` with `ManagedGameBridge` |
+| **AfireInterop** | Shared library: stable `afire_*` exports backed by C++ engine types |
+| **Afire.Bindings.Generator** | ClangSharp → `Native.g.cs`; **ComponentMirrorCodegen** → `Components/FromInterop/*.g.cs` |
+| **Afire.Scripting** | `ScriptHostEntry.Initialize`, `GameBootstrap`, optional `AfireGame` base |
 | **HelloCsGame** | Minimal sample (`HelloGame` + `GameEntry`) — compile-check and host smoke test |
 | **PlatformerCsGame** | Platformer-scope C# reference — `RunGameplaySlice` / `Gameplay.InteractPress` / lit submit |
 
@@ -54,98 +54,98 @@ flowchart LR
 
 | C++ | C# |
 |-----|-----|
-| `Spark::FrameTiming` | `Spark.Bindings.FrameTiming` |
-| `Spark::IGame` / `Spark::Game` | `Spark.Bindings.IGame` / `Game` |
-| `Spark::IEngineContext` / `IInput` | `Spark.Bindings.IEngineContext` / `IInput` |
-| `Spark::Scene` / `GameWorld` / `GameObject` | Same names under `Spark.Bindings` |
-| `Spark::WorldAssets` / `world.Assets()` | `Spark.Bindings.WorldAssets` / `GameWorld.Assets` (asset load, pump, register) |
-| `ComponentKind` | `SparkComponentKind` — must match `GameComponent.hpp` via `SparkInteropComponentKinds.h` |
+| `Afire::FrameTiming` | `Afire.Bindings.FrameTiming` |
+| `Afire::IGame` / `Afire::Game` | `Afire.Bindings.IGame` / `Game` |
+| `Afire::IEngineContext` / `IInput` | `Afire.Bindings.IEngineContext` / `IInput` |
+| `Afire::Scene` / `GameWorld` / `GameObject` | Same names under `Afire.Bindings` |
+| `Afire::WorldAssets` / `world.Assets()` | `Afire.Bindings.WorldAssets` / `GameWorld.Assets` (asset load, pump, register) |
+| `ComponentKind` | `AfireComponentKind` — must match `GameComponent.hpp` via `AfireInteropComponentKinds.h` |
 
-Virtual gameplay APIs are mirrored as C# types that call `spark_*`. Structs/enums in `SparkInteropTypes.h` are emitted by ClangSharp with sequential layout.
+Virtual gameplay APIs are mirrored as C# types that call `afire_*`. Structs/enums in `AfireInteropTypes.h` are emitted by ClangSharp with sequential layout.
 
 **Pipeline details:** **[COMPONENT_SCRIPT_CODEGEN.md](COMPONENT_SCRIPT_CODEGEN.md)** (component script catalog, manifest, registry, coverage).
 
 ### Regenerate bindings
 
 ```bash
-cd /path/to/spark-sharp
+cd /path/to/afire-sharp
 dotnet tool restore   # once, uses .config/dotnet-tools.json
-export SPARK_ENGINE_ROOT=/path/to/spark
+export AFIRE_ENGINE_ROOT=/path/to/afire
 ./tools/generate-csharp-bindings.sh
 ```
 
-Outputs (under **spark-sharp** `scripting/bindings/generated/Spark.Bindings/`):
+Outputs (under **afire-sharp** `scripting/bindings/generated/Afire.Bindings/`):
 
 | Artifact | Source |
 |----------|--------|
-| `Native.g.cs` | ClangSharp on `SparkInteropTypes.h` + `SparkInterop.h` |
+| `Native.g.cs` | ClangSharp on `AfireInteropTypes.h` + `AfireInterop.h` |
 | `Native.Interop.g.cs` | Companion P/Invoke for symbols ClangSharp misses |
 | `Components/FromInterop/*.g.cs` | `ComponentMirrorCodegen` from interop manifest |
 | `GameObject.ComponentAccess.g.cs` | `generate-csharp-component-registry.py` |
-| `SparkComponentKind.g.cs` | Synced from `SparkInteropComponentKinds.h` |
+| `AfireComponentKind.g.cs` | Synced from `AfireInteropComponentKinds.h` |
 
 Hand-maintained companions (not overwritten by ClangSharp): **`CppMirrors.g.cs`**, **`InteropPtr.cs`**, **`InteropUtf8.cs`**, occasional `*.Extensions.g.cs` (e.g. `ProceduralSoundPreset`, typed `QueuePreset`).
 
-**CI:** Prefer workflows in **spark-sharp** that set `SPARK_ENGINE_ROOT` to this engine tree.
+**CI:** Prefer workflows in **afire-sharp** that set `AFIRE_ENGINE_ROOT` to this engine tree.
 
-## CMake targets (spark-sharp)
+## CMake targets (afire-sharp)
 
-Configure and build from the **spark-sharp** repo root. See **[SPARK_SHARP.md](SPARK_SHARP.md)**.
+Configure and build from the **afire-sharp** repo root. See **[AFIRE_SHARP.md](AFIRE_SHARP.md)**.
 
 | Option | Role |
 |--------|------|
-| `SPARK_ENGINE_ROOT` | Path to this C++ engine checkout |
-| `SPARK_SHARP_BUILD_SCRIPT_HOST` | Build `SparkScriptHost` + CoreCLR bridge |
+| `AFIRE_ENGINE_ROOT` | Path to this C++ engine checkout |
+| `AFIRE_SHARP_BUILD_SCRIPT_HOST` | Build `AfireScriptHost` + CoreCLR bridge |
 
-Targets: `SparkInterop`, `SparkBindingsBuild`, optional `SparkScriptHost`.
+Targets: `AfireInterop`, `AfireBindingsBuild`, optional `AfireScriptHost`.
 
 ## Build & run
 
-Prerequisites: **.NET 8 SDK**, **CMake ≥ 3.28**, Vulkan/GLFW (same as engine), sibling **spark** checkout.
+Prerequisites: **.NET 8 SDK**, **CMake ≥ 3.28**, Vulkan/GLFW (same as engine), sibling **afire** checkout.
 
-### Command line (spark-sharp)
+### Command line (afire-sharp)
 
 ```bash
-cmake -S ../spark-sharp -B ../spark-sharp/build \
-  -DSPARK_ENGINE_ROOT="$(pwd)" \
-  -DSPARK_SHARP_BUILD_SCRIPT_HOST=ON
-cmake --build ../spark-sharp/build --target SparkScriptHost
+cmake -S ../afire-sharp -B ../afire-sharp/build \
+  -DAFIRE_ENGINE_ROOT="$(pwd)" \
+  -DAFIRE_SHARP_BUILD_SCRIPT_HOST=ON
+cmake --build ../afire-sharp/build --target AfireScriptHost
 ```
 
-Run from the **spark** repo root so `assets/` resolve; set `DYLD_LIBRARY_PATH` to `spark-sharp/build/native`:
+Run from the **afire** repo root so `assets/` resolve; set `DYLD_LIBRARY_PATH` to `afire-sharp/build/native`:
 
 ```bash
-DYLD_LIBRARY_PATH=../spark-sharp/build/native ../spark-sharp/build/native/SparkScriptHost
+DYLD_LIBRARY_PATH=../afire-sharp/build/native ../afire-sharp/build/native/AfireScriptHost
 ```
 
-Explicit paths (from **spark-sharp** after `cmake --build build --target SparkHelloCsGameDebug`):
+Explicit paths (from **afire-sharp** after `cmake --build build --target AfireHelloCsGameDebug`):
 
 ```bash
-../spark-sharp/build/native/SparkScriptHost \
-  ../spark-sharp/scripting/samples/HelloCsGame/bin/Debug/net8.0/HelloCsGame.runtimeconfig.json \
-  ../spark-sharp/scripting/samples/HelloCsGame/bin/Debug/net8.0/HelloCsGame.dll
+../afire-sharp/build/native/AfireScriptHost \
+  ../afire-sharp/scripting/samples/HelloCsGame/bin/Debug/net8.0/HelloCsGame.runtimeconfig.json \
+  ../afire-sharp/scripting/samples/HelloCsGame/bin/Debug/net8.0/HelloCsGame.dll
 ```
 
 Optional entry override (default type/method: `HelloCsGame.GameEntry.Initialize`):
 
 ```bash
-SparkScriptHost <runtimeconfig> <assembly.dll> <TypeName> <MethodName>
+AfireScriptHost <runtimeconfig> <assembly.dll> <TypeName> <MethodName>
 ```
 
 ### Managed-only compile check
 
 ```bash
-dotnet build /path/to/spark-sharp/scripting/samples/HelloCsGame/HelloCsGame.csproj -c Debug -p:NuGetAudit=false
+dotnet build /path/to/afire-sharp/scripting/samples/HelloCsGame/HelloCsGame.csproj -c Debug -p:NuGetAudit=false
 ```
 
 Game libraries need **`GenerateRuntimeConfigurationFiles`** (see `HelloCsGame.csproj`) so hostfxr can load them.
 
 ## Writing a game
 
-1. **Class library** `net8.0`, project reference **`Spark.Scripting`** (pulls in `Spark.Bindings`).
-2. Subclass **`SparkGame`** or **`Game`** (same hooks as C++ `Spark::Game`). `SparkGame` adds `PlayBundledSound` / `PlayPresetSound`.
+1. **Class library** `net8.0`, project reference **`Afire.Scripting`** (pulls in `Afire.Bindings`).
+2. Subclass **`AfireGame`** or **`Game`** (same hooks as C++ `Afire::Game`). `AfireGame` adds `PlayBundledSound` / `PlayPresetSound`.
 3. **Factory-only components** (terrain, directional light, sound cue, …): use `GameObject.AddTerrain()`, `AddDirectionalLight()`, `AddSoundCue()`, etc. in **`CppMirrors.g.cs`** — not `GetOrAdd*` (see registry `FACTORY_DENY`).
-4. **Audio:** BGM via `context.TrySetBackgroundMusic("assets/audio/….wav", volume, loop: true)` / `ClearBackgroundMusic` (no managed `SoundEngine`). One-shots: `soundCue.QueueBundledClip(...)` or `QueuePreset(ProceduralSoundPreset.…)`; call `world.ProcessSoundCues(context)` each frame. Template helpers: `DemoAudio` in spark-template `SparkDemoFoundation`.
+4. **Audio:** BGM via `context.TrySetBackgroundMusic("assets/audio/….wav", volume, loop: true)` / `ClearBackgroundMusic` (no managed `SoundEngine`). One-shots: `soundCue.QueueBundledClip(...)` or `QueuePreset(ProceduralSoundPreset.…)`; call `world.ProcessSoundCues(context)` each frame. Template helpers: `DemoAudio` in afire-template `AfireDemoFoundation`.
 5. **Host entry** in your game assembly:
 
 ```csharp
@@ -157,21 +157,21 @@ internal static void Register() => GameBootstrap.Factory = static () => new MyGa
 public static int Initialize(IntPtr hostApiPtr) => ScriptHostEntry.InitializeCore(hostApiPtr);
 ```
 
-6. Build Release; point `SparkScriptHost` at your `.runtimeconfig.json` + `.dll` (or pass custom `TypeName` / `MethodName`).
+6. Build Release; point `AfireScriptHost` at your `.runtimeconfig.json` + `.dll` (or pass custom `TypeName` / `MethodName`).
 
 ## Component surface (C#)
 
 | Layer | Location |
 |-------|----------|
-| Enum parity | `SparkComponentKind.g.cs` ↔ `SparkInteropComponentKinds.h` |
-| Full mirrors | `Components/FromInterop/*Component.g.cs` (from `spark_<prefix>_*`) |
+| Enum parity | `AfireComponentKind.g.cs` ↔ `AfireInteropComponentKinds.h` |
+| Full mirrors | `Components/FromInterop/*Component.g.cs` (from `afire_<prefix>_*`) |
 | Handle stubs | `Components/Generated/` — only kinds **without** interop prefix yet (often empty) |
 | `GameObject` accessors | `GameObject.ComponentAccess.g.cs` + `CppMirrors.g.cs` factories |
-| Default add | `spark_object_get_or_add_default_component` + `GetOrAdd*` for allowed kinds |
+| Default add | `afire_object_get_or_add_default_component` + `GetOrAdd*` for allowed kinds |
 
-**Coverage:** `python3 tools/scan-cpp-component-api.py` in **spark-sharp** → `scripting/bindings/binding-coverage.json`.
+**Coverage:** `python3 tools/scan-cpp-component-api.py` in **afire-sharp** → `scripting/bindings/binding-coverage.json`.
 
-**Manual interop** (not driven by the component catalog): creation helpers `spark_object_add_terrain`, `spark_object_add_directional_light`, `spark_object_add_sound_cue`, platformer texture registration, physics queries, **`spark_world_run_gameplay_slice` / `spark_world_gameplay_*` / `spark_world_process_grid_nav_2d`** — in **spark-sharp** `native/include/spark/scripting/SparkInterop.h` and `SparkInterop*.cpp`.
+**Manual interop** (not driven by the component catalog): creation helpers `afire_object_add_terrain`, `afire_object_add_directional_light`, `afire_object_add_sound_cue`, platformer texture registration, physics queries, **`afire_world_run_gameplay_slice` / `afire_world_gameplay_*` / `afire_world_process_grid_nav_2d`** — in **afire-sharp** `native/include/afire/scripting/AfireInterop.h` and `AfireInterop*.cpp`.
 
 ## HelloCsGame (sample)
 
@@ -182,18 +182,18 @@ Minimal loop to validate bindings + host wiring:
 
 ## PlatformerCsGame (sample)
 
-Platformer-scope C# reference (≥ subset of C++ **`Platformer2DDemo`**): movement + grounding, gems, interact chest, canonical frame order. See spark-sharp `scripting/samples/PlatformerCsGame/README.md`.
+Platformer-scope C# reference (≥ subset of C++ **`Platformer2DDemo`**): movement + grounding, gems, interact chest, canonical frame order. See afire-sharp `scripting/samples/PlatformerCsGame/README.md`.
 
-## Full C# demo catalog (spark-template)
+## Full C# demo catalog (afire-template)
 
-Sibling **[spark-template](https://github.com/hoihky/spark-template)** `C#/` ports most SparkDemo modes (platformer, arcade atlases, WaterBody, BGM, …) plus a full **`C#/arpg`** game template. Status: `C#/DEMO_CATALOG.md`. Run: `./C#/tools/run-cs-demo.sh <Name>` with `SPARK_ENGINE_ROOT` set.
+Sibling **[afire-template](https://github.com/hoihky/afire-template)** `C#/` ports most AfireDemo modes (platformer, arcade atlases, WaterBody, BGM, …) plus a full **`C#/arpg`** game template. Status: `C#/DEMO_CATALOG.md`. Run: `./C#/tools/run-cs-demo.sh <Name>` with `AFIRE_ENGINE_ROOT` set.
 
-**Done bar / deferred:** spark-sharp `docs/C_SHARP_API.md` (Forge/editor, async glTF callbacks, full 3D queries, save ABI out of scope for this milestone).
+**Done bar / deferred:** afire-sharp `docs/C_SHARP_API.md` (Forge/editor, async glTF callbacks, full 3D queries, save ABI out of scope for this milestone).
 
 ## Roadmap
 
 - Hot reload / in-editor `dotnet build` (GUI roadmap E5).
-- Broader header-driven ClangSharp (beyond `SparkInterop.h`).
+- Broader header-driven ClangSharp (beyond `AfireInterop.h`).
 - Remaining `binding-coverage.json` gaps — add catalog entries + regen (watch false negatives; see [BINDINGS_COVERAGE.md](BINDINGS_COVERAGE.md)).
 
-Legacy **SparkNative** P/Invoke stack is removed; **`SparkInterop` + generated `Spark.Bindings`** replace it.
+Legacy **AfireNative** P/Invoke stack is removed; **`AfireInterop` + generated `Afire.Bindings`** replace it.

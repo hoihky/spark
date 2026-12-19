@@ -1,0 +1,15 @@
+#pragma once
+
+#include "afire/physics/core/ColliderFilter.hpp"
+
+namespace Afire {
+
+class GameObject;
+
+/** Resolves collision filter for a 3D object (per-collider fields, else <c>PhysicsLayer3DComponent</c>). */
+class PhysicsCollider3DFilter final {
+public:
+    [[nodiscard]] static ColliderFilter Resolve(const GameObject& object) noexcept;
+};
+
+}  // namespace Afire

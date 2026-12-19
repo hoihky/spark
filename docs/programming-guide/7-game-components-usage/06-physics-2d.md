@@ -42,7 +42,7 @@ rb.SetLinearVelocity(new Vector2(2f, 0f));
 #### Python
 
 ```python
-from spark import native
+from afire import native
 rb = player.add_rigidbody_2d(native.RigidbodyBodyType2D.Dynamic, gravity_scale=1.0)
 ```
 

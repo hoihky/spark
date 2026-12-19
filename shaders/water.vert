@@ -17,7 +17,7 @@ layout(location = 3) out vec4 vBaseColor;
 void main() {
     vec2 worldXZ = waterPush.tileAnchorXZ + inPosition.xz;
     vec3 displacement =
-            sparkGerstnerDisplacement(worldXZ, waterPush.timeSeconds, waterPush.waveCount, waterPush.waves);
+            afireGerstnerDisplacement(worldXZ, waterPush.timeSeconds, waterPush.waveCount, waterPush.waves);
     vec3 worldPos = vec3(
             worldXZ.x + displacement.x,
             waterPush.waterLevelY + displacement.y,

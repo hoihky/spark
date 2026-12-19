@@ -1,11 +1,11 @@
-#ifndef SPARK_WATER_SUN_SHADOW_GLSL
-#define SPARK_WATER_SUN_SHADOW_GLSL
+#ifndef AFIRE_WATER_SUN_SHADOW_GLSL
+#define AFIRE_WATER_SUN_SHADOW_GLSL
 
 #include "scene_ubo.glsl"
 
 layout(set = 0, binding = 3) uniform sampler2D shadowMap;
 
-const float SPARK_WATER_PI = 3.14159265359;
+const float AFIRE_WATER_PI = 3.14159265359;
 const float kWaterShadowPcfW5[5] = float[](0.0625, 0.25, 0.375, 0.25, 0.0625);
 
 float waterShadowPcfRotation01(vec2 fragPx) {
@@ -45,8 +45,8 @@ float waterSampleSunShadowPcf(
         vec2 texel,
         float penumbraScale,
         float rot01) {
-    float c = cos(rot01 * SPARK_WATER_PI * 2.0);
-    float s = sin(rot01 * SPARK_WATER_PI * 2.0);
+    float c = cos(rot01 * AFIRE_WATER_PI * 2.0);
+    float s = sin(rot01 * AFIRE_WATER_PI * 2.0);
     mat2 rot = mat2(c, -s, s, c);
     float acc = 0.0;
     float wsum = 0.0;

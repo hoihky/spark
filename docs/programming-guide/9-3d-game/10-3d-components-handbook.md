@@ -4,7 +4,7 @@ One page **oriented at 3D action / FPS / open slices** — mirror of [2D compone
 
 **Field API:** [Game component reference](../1-overview-architecture/07-game-component-reference.md) · **Attach recipes:** [Part 7](../7-game-components-usage/02-3d-rendering.md).
 
-**Include:** `#include "spark/ecs/Ecs.hpp"` or per-header under `spark/ecs/components/`.
+**Include:** `#include "afire/ecs/Ecs.hpp"` or per-header under `afire/ecs/components/`.
 
 ### Quick jumps (3D stacks)
 
@@ -35,7 +35,7 @@ One page **oriented at 3D action / FPS / open slices** — mirror of [2D compone
 | `Terrain` | `TerrainComponent` | Heightfields |
 | `WaterBody` | `WaterBodyComponent` | Lakes/ocean |
 | `ParticleEmitter` | `ParticleEmitterComponent` | Optional FX |
-| `VfxPlayer` | `VfxPlayerComponent` | `.sparkvfx` bursts |
+| `VfxPlayer` | `VfxPlayerComponent` | `.afirevfx` bursts |
 | `DirectionalLight` | `DirectionalLightComponent` | Sun |
 | `PointLight` / `SpotLight` | punctual lights | Torches, lamps |
 | `Camera` | `CameraComponent` | 3D projection rig |
@@ -79,7 +79,7 @@ One page **oriented at 3D action / FPS / open slices** — mirror of [2D compone
 ### `TransformComponent` {#transform}
 
 | **Kind** | `ComponentKind::Transform` |
-| **Header** | `spark/ecs/components/core/TransformComponent.hpp` |
+| **Header** | `afire/ecs/components/core/TransformComponent.hpp` |
 
 ```cpp
 tr->SetTranslation({x, y, z});
@@ -90,7 +90,7 @@ tr->SetUniformScale(1.0F);
 ### `MeshComponent` {#mesh}
 
 | **Kind** | `ComponentKind::Mesh` |
-| **Header** | `spark/ecs/components/rendering/MeshComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/MeshComponent.hpp` |
 
 ```cpp
 go->AddComponent<MeshComponent>(meshAsset, SceneMeshSlot::Custom, tint);
@@ -101,7 +101,7 @@ Register assets: `world.Assets().RegisterMesh(sharedMesh, key)` (C#: `world.Asse
 ### `MaterialComponent` {#material}
 
 | **Kind** | `ComponentKind::Material` |
-| **Header** | `spark/ecs/components/rendering/MaterialComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/MaterialComponent.hpp` |
 
 ```cpp
 auto* mat = go->AddComponent<MaterialComponent>();
@@ -113,21 +113,21 @@ mat->SetEmissive({0.2F, 0.9F, 1.0F}, 2.0F);
 ### `SkinnedMeshComponent` {#skinnedmesh}
 
 | **Kind** | `ComponentKind::SkinnedMesh` |
-| **Header** | `spark/ecs/components/rendering/SkinnedMeshComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SkinnedMeshComponent.hpp` |
 
 Pair with `AnimatorComponent` + skeleton asset. See [Skinned characters](../3-3d-graphics/05-skinned-characters.md).
 
 ### `AnimatorComponent` {#animator}
 
 | **Kind** | `ComponentKind::Animator` |
-| **Header** | `spark/ecs/components/animation/AnimatorComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimatorComponent.hpp` |
 
 Priority **200** — runs after animation drivers (100). Locomotion blend: `SetLocomotionBlend`.
 
 ### `Character3DAnimFsmComponent` {#character3danimfsm}
 
 | **Kind** | `ComponentKind::Character3DAnimFsm` |
-| **Header** | `spark/ecs/components/animation/Character3DAnimFsmComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/Character3DAnimFsmComponent.hpp` |
 
 ```cpp
 auto* fsm = body->AddComponent<Character3DAnimFsmComponent>();
@@ -139,28 +139,28 @@ Blackboard slot: `kAiBlackboardIntCharacter3DCombatCommand`.
 ### `AnimationLayerStackComponent` {#animationlayerstack}
 
 | **Kind** | `ComponentKind::AnimationLayerStack` |
-| **Header** | `spark/ecs/components/animation/AnimationLayerStackComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimationLayerStackComponent.hpp` |
 
 Upper-body overlay while locomotion runs on base animator.
 
 ### `RootMotionComponent` {#rootmotion}
 
 | **Kind** | `ComponentKind::RootMotion` |
-| **Header** | `spark/ecs/components/animation/RootMotionComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/RootMotionComponent.hpp` |
 
 Feed into `Character3DBody` motor arbitration — demo **#5**.
 
 ### `TerrainComponent` {#terrain}
 
 | **Kind** | `ComponentKind::Terrain` |
-| **Header** | `spark/ecs/components/rendering/TerrainComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/TerrainComponent.hpp` |
 
 Sculpt + `RegenerateMesh` — [Terrain & sky](../3-3d-graphics/06-terrain-and-sky.md).
 
 ### `WaterBodyComponent` {#waterbody}
 
 | **Kind** | `ComponentKind::WaterBody` |
-| **Header** | `spark/ecs/components/water/WaterBodyComponent.hpp` |
+| **Header** | `afire/ecs/components/water/WaterBodyComponent.hpp` |
 
 ```cpp
 go->AddComponent<WaterBodyComponent>(
@@ -172,21 +172,21 @@ go->AddComponent<WaterBodyComponent>(
 ### `SkyComponent` {#sky}
 
 | **Kind** | `ComponentKind::Sky` |
-| **Header** | `spark/ecs/components/rendering/SkyComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SkyComponent.hpp` |
 
 `SceneSkyMode::Dome` + HDR texture optional.
 
 ### `DirectionalLightComponent` {#directionallight}
 
 | **Kind** | `ComponentKind::DirectionalLight` |
-| **Header** | `spark/ecs/components/lighting/DirectionalLightComponent.hpp` |
+| **Header** | `afire/ecs/components/lighting/DirectionalLightComponent.hpp` |
 
 Sun for CSM — [Lighting](../3-3d-graphics/03-lighting.md).
 
 ### `CharacterController3DComponent` {#charactercontroller3d}
 
 | **Kind** | `ComponentKind::CharacterController3D` |
-| **Header** | `spark/ecs/components/physics/3d/CharacterController3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/CharacterController3DComponent.hpp` |
 
 ```cpp
 auto* cc = player->AddComponent<CharacterController3DComponent>();
@@ -199,28 +199,28 @@ Motor via `PhysicsSubsystem::GetCharacterController3D()` — not a full `Rigidbo
 ### `Character3DBodyComponent` {#character3dbody}
 
 | **Kind** | `ComponentKind::Character3DBody` |
-| **Header** | `spark/ecs/components/character/Character3DBodyComponent.hpp` |
+| **Header** | `afire/ecs/components/character/Character3DBodyComponent.hpp` |
 
 Physics root + `MotionArbitrator` + motor. Child visual uses `Character3DVisualComponent`.
 
 ### `CameraFollow3DComponent` {#camerafollow3d}
 
 | **Kind** | `ComponentKind::CameraFollow3D` |
-| **Header** | `spark/ecs/components/camera/CameraFollow3DComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/CameraFollow3DComponent.hpp` |
 
 Follow target transform each frame — [Character camera](07-character-and-third-person.md).
 
 ### `SpringArm3DComponent` {#springarm3d}
 
 | **Kind** | `ComponentKind::SpringArm3D` |
-| **Header** | `spark/ecs/components/camera/SpringArm3DComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/SpringArm3DComponent.hpp` |
 
 Collision-aware camera offset; pairs with `CameraComponent` on child.
 
 ### `BoxCollider3DComponent` {#boxcollider3d}
 
 | **Kind** | `ComponentKind::BoxCollider3D` |
-| **Header** | `spark/ecs/components/physics/3d/BoxCollider3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/BoxCollider3DComponent.hpp` |
 
 ```cpp
 box->SetCategoryBits(CollisionFilter3D::LayerBit(PhysicsLayers3D::Environment));
@@ -232,35 +232,35 @@ box->SetMaskBits(CollisionFilter3D::AllLayersMask());
 ### `Rigidbody3DComponent` {#rigidbody3d}
 
 | **Kind** | `ComponentKind::Rigidbody3D` |
-| **Header** | `spark/ecs/components/physics/3d/Rigidbody3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/Rigidbody3DComponent.hpp` |
 
 Dynamic spheres/capsules — minimal solver; see [Physics 3D](../5-physics/05-physics-3d.md).
 
 ### `TriggerVolume3DComponent` {#triggervolume3d}
 
 | **Kind** | `ComponentKind::TriggerVolume3D` |
-| **Header** | `spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp` |
 
 Enter/stay/exit — [Triggers](../5-physics/09-triggers-contacts-and-showcase.md).
 
 ### `PhysicsLayer3DComponent` {#physicslayer3d}
 
 | **Kind** | `ComponentKind::PhysicsLayer3D` |
-| **Header** | `spark/ecs/components/physics/3d/PhysicsLayer3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/PhysicsLayer3DComponent.hpp` |
 
 Overrides category/mask for all colliders on object.
 
 ### `FogVolumeComponent` {#fogvolume}
 
 | **Kind** | `ComponentKind::FogVolume` |
-| **Header** | `spark/ecs/components/rendering/FogVolumeComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/FogVolumeComponent.hpp` |
 
 [Post-process & volumes](../3-3d-graphics/10-post-process-fog-volumes.md).
 
 ### `TimeOfDayDriverComponent` {#timeofdaydriver}
 
 | **Kind** | `ComponentKind::TimeOfDayDriver` |
-| **Header** | `spark/ecs/components/world/TimeOfDayDriverComponent.hpp` |
+| **Header** | `afire/ecs/components/world/TimeOfDayDriverComponent.hpp` |
 
 ```cpp
 driver->SetDayLengthSeconds(120.0F);
@@ -270,21 +270,21 @@ driver->SetTimeOfDay(0.35F);
 ### `GltfSceneSourceComponent` {#gltfscenesource}
 
 | **Kind** | `ComponentKind::GltfSceneSource` |
-| **Header** | `spark/ecs/components/rendering/GltfSceneSourceComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/GltfSceneSourceComponent.hpp` |
 
 Root for imported glTF hierarchy — pump assets before instantiate.
 
 ### `NavMeshAgentComponent` {#navmeshagent}
 
 | **Kind** | `ComponentKind::NavMeshAgent` |
-| **Header** | `spark/ecs/components/ai/NavMeshAgentComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/NavMeshAgentComponent.hpp` |
 
 Patrol polyline → `AiAgent` path — [Perception & nav](../4-ai/06-perception-nav-and-blackboard.md).
 
 ### `PerceptionSensorComponent` {#perceptionsensor}
 
 | **Kind** | `ComponentKind::PerceptionSensor` |
-| **Header** | `spark/ecs/components/ai/PerceptionSensorComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/PerceptionSensorComponent.hpp` |
 
 ```cpp
 sensor->SetSightRadius(10.0F);
@@ -294,7 +294,7 @@ sensor->SetSightFovDegrees(120.0F);
 ### `FoliageInstancedMeshComponent` {#foliageinstancedmesh}
 
 | **Kind** | `ComponentKind::FoliageInstancedMesh` |
-| **Header** | `spark/ecs/components/foliage/FoliageInstancedMeshComponent.hpp` |
+| **Header** | `afire/ecs/components/foliage/FoliageInstancedMeshComponent.hpp` |
 
 Wind-driven **foliage pass** instances (binding 15) — not the opaque `RigidMeshInstancedBatch` path.
 
@@ -310,7 +310,7 @@ Demo **#27** (`FoliageWindDemo`): dense near + sparse far rings under `MaxFoliag
 ### `GrassFieldComponent` {#grassfield}
 
 | **Kind** | `ComponentKind::GrassField` |
-| **Header** | `spark/ecs/components/foliage/GrassFieldComponent.hpp` |
+| **Header** | `afire/ecs/components/foliage/GrassFieldComponent.hpp` |
 
 ```cpp
 field->SetTerrainObject(terrainGo);
@@ -325,7 +325,7 @@ Demo **#28**: see constants in `GrassFieldTerrainDemo.cpp` (14k frame budget in 
 ### `RigidMeshInstancedBatchComponent` {#rigidmeshinstancedbatch}
 
 | **Kind** | `ComponentKind::RigidMeshInstancedBatch` |
-| **Header** | `spark/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp` |
 
 Same object needs `MeshComponent` (+ optional `MaterialComponent`). Collected on the **opaque lit** pass (`scene_instanced.vert`, SSBO binding **16**).
 
@@ -338,7 +338,7 @@ batch->ConfigureGrid(32, 32, 1.0F);
 ### `MeshLodComponent` {#meshlod}
 
 | **Kind** | `ComponentKind::MeshLod` |
-| **Header** | `spark/ecs/components/rendering/MeshLodComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/MeshLodComponent.hpp` |
 
 ```cpp
 auto* lod = go->AddComponent<MeshLodComponent>();
@@ -351,7 +351,7 @@ Submit calls `MeshLodResolveRigidDraw` / `MeshLodResolveSkinnedDraw`. Skinned ti
 
 ### `ParticleEmitterComponent` / `VfxPlayerComponent` {#vfx}
 
-Emitters for local FX; `VfxPlayer` plays `.sparkvfx` assets — [VFX chapter](../3-3d-graphics/08-vfx-and-sparkvfx.md).
+Emitters for local FX; `VfxPlayer` plays `.afirevfx` assets — [VFX chapter](../3-3d-graphics/08-vfx-and-afirevfx.md).
 
 ---
 
@@ -370,16 +370,16 @@ Walkthrough: [FPS intro](01-fps-intro.md). Authored multi-map path: [FPS campaig
 ### `HitscanWeapon3DComponent` {#hitscanweapon3d}
 
 | **Kind** | `ComponentKind::HitscanWeapon3D` |
-| **Header** | `spark/ecs/components/gameplay/HitscanWeapon3DComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/HitscanWeapon3DComponent.hpp` |
 
 On-player raycast weapon; pairs with `WeaponLoadout3DComponent` for **Q** swap. Scene tag `hitscan_weapon_3d`.
 
 ### `LevelPortalComponent` {#levelportal}
 
 | **Kind** | `ComponentKind::LevelPortal` |
-| **Header** | `spark/ecs/components/world/LevelPortalComponent.hpp` |
+| **Header** | `afire/ecs/components/world/LevelPortalComponent.hpp` |
 
-Target `.sparkscene` path + spawn name; use `LevelPortal::TryResolve` and `LevelTransitionDirector` in session code.
+Target `.afirescene` path + spawn name; use `LevelPortal::TryResolve` and `LevelTransitionDirector` in session code.
 
 ## Checklist: third-person character
 

@@ -26,7 +26,7 @@ float waterD_GGX(float NdotH, float roughness) {
     float a = roughness * roughness;
     float a2 = a * a;
     float denom = NdotH * NdotH * (a2 - 1.0) + 1.0;
-    return a2 / max(SPARK_PI * denom * denom, 1.0e-6);
+    return a2 / max(AFIRE_PI * denom * denom, 1.0e-6);
 }
 
 float waterG_SchlickGGX(float NdotX, float roughness) {
@@ -40,7 +40,7 @@ vec3 waterF_Schlick(float cosTheta, vec3 F0) {
 }
 
 void main() {
-    vec3 gerstnerN = sparkGerstnerNormal(vWorldXZ, waterPush.timeSeconds, waterPush.waveCount, waterPush.waves);
+    vec3 gerstnerN = afireGerstnerNormal(vWorldXZ, waterPush.timeSeconds, waterPush.waveCount, waterPush.waves);
     float detailStrength = clamp(waterPush.detailNormalStrength, 0.0, 1.0);
     vec3 detailN = waterDetailNormal(vWorldXZ, waterPush.timeSeconds, detailStrength);
     vec3 N = waterCombineNormals(gerstnerN, detailN, detailStrength);

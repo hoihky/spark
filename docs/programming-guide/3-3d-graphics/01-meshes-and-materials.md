@@ -1,6 +1,6 @@
 # Meshes and Materials
 
-3D rendering in Spark is **forward-clustered PBR** on Vulkan: opaque and transparent `MeshComponent` draws fill `SceneRenderParams::draws` / `transparentDraws`, skinned meshes use a separate path, and materials feed **push constants** + texture bindings consumed by `pbr.frag` / glTF extension variants.
+3D rendering in Afire is **forward-clustered PBR** on Vulkan: opaque and transparent `MeshComponent` draws fill `SceneRenderParams::draws` / `transparentDraws`, skinned meshes use a separate path, and materials feed **push constants** + texture bindings consumed by `pbr.frag` / glTF extension variants.
 
 **Demos:** launcher **#21** `GltfSamples3DDemo` (PBR + IBL), **#22** `ModelViewer3DDemo`, FPS sample procedural cubes.
 
@@ -18,7 +18,7 @@ flowchart LR
 
 ## Class design: `Mesh`
 
-CPU vertex/index buffers (`spark/scene/mesh/Mesh.hpp`):
+CPU vertex/index buffers (`afire/scene/mesh/Mesh.hpp`):
 
 ```cpp
 struct Vertex {
@@ -67,7 +67,7 @@ public:
 };
 ```
 
-`ApplyMaterialComponentToSceneDrawItem()` copies PBR fields into each `SceneDrawItem`. Library assets: `SetMaterialAsset(world, "materials/hero.sparkmat")`.
+`ApplyMaterialComponentToSceneDrawItem()` copies PBR fields into each `SceneDrawItem`. Library assets: `SetMaterialAsset(world, "materials/hero.afiremat")`.
 
 ## Concept: spawn a lit glTF prop
 
@@ -107,7 +107,7 @@ go.get_or_add_transform()
 go.bind_gltf_from_path("assets/models/DamagedHelmet.glb")
 ```
 
-(Use generated interop names from your `spark-python` build when `bind_gltf_from_path` differs.)
+(Use generated interop names from your `afire-python` build when `bind_gltf_from_path` differs.)
 
 ## Concept: procedural cube (FPS style)
 
@@ -146,27 +146,27 @@ target.add_material().set_roughness(0.35)
 
 Multiple material slots → `GltfAssetBinder` + library keys `path.glb#material/N`, or `MultiMaterialComponent` with `SetSlotMaterialAsset`. Variant extension `KHR_materials_variants` cycles via `MultiMaterialComponent` variant index (see demos calling `CycleVariantsOnObjectTree`).
 
-## Material library (`.sparkmat`)
+## Material library (`.afiremat`)
 
-Author under `assets/materials/*.sparkmat` (`sparkmat_v1`). glTF imports also expose `models/Foo.glb#material/0` keys.
+Author under `assets/materials/*.afiremat` (`afiremat_v1`). glTF imports also expose `models/Foo.glb#material/0` keys.
 
 ### C++
 
 ```cpp
-material->SetMaterialAsset(world, "materials/hero.sparkmat");
-multi->SetSlotMaterialAsset(world, 0, "materials/trim.sparkmat");
+material->SetMaterialAsset(world, "materials/hero.afiremat");
+multi->SetSlotMaterialAsset(world, 0, "materials/trim.afiremat");
 ```
 
 ### C\#
 
 ```csharp
-mat.SetMaterialAsset(world, "materials/hero.sparkmat");
+mat.SetMaterialAsset(world, "materials/hero.afiremat");
 ```
 
 ### Python
 
 ```python
-mat.set_material_asset("materials/hero.sparkmat")
+mat.set_material_asset("materials/hero.afiremat")
 ```
 
 ## glTF KHR material extensions

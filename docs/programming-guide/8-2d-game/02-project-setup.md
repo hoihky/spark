@@ -1,6 +1,6 @@
 # Project Setup
 
-Fork the **platformer pattern** from SparkDemo into your own `SparkEngine` target, or run from **spark-sharp** / **spark-python** hosts with the same frame contract.
+Fork the **platformer pattern** from AfireDemo into your own `AfireEngine` target, or run from **afire-sharp** / **afire-python** hosts with the same frame contract.
 
 ## Concept: CMake game target
 
@@ -8,25 +8,25 @@ Fork the **platformer pattern** from SparkDemo into your own `SparkEngine` targe
 
 ```cmake
 add_executable(MyPlatformer src/main.cpp src/Platformer2DGame.cpp)
-target_link_libraries(MyPlatformer PRIVATE SparkEngine SparkGameplay)
+target_link_libraries(MyPlatformer PRIVATE AfireEngine AfireGameplay)
 target_compile_features(MyPlatformer PRIVATE cxx_std_23)
 ```
 
-Link `SparkGameplay` when using `GameplayKit`, combat helpers, or inventory hooks.
+Link `AfireGameplay` when using `GameplayKit`, combat helpers, or inventory hooks.
 
-### Shell (spark-sharp)
+### Shell (afire-sharp)
 
 ```bash
-cd ../spark-sharp
-cmake --preset debug -DSPARK_ENGINE_ROOT=/path/to/spark
-cmake --build build --target SparkRunHelloCsGameDebug
+cd ../afire-sharp
+cmake --preset debug -DAFIRE_ENGINE_ROOT=/path/to/afire
+cmake --build build --target AfireRunHelloCsGameDebug
 ```
 
 ### Python (install)
 
 ```bash
-# spark-python README: install -e . with SPARK_ENGINE_ROOT
-python -m spark samples.hello_game
+# afire-python README: install -e . with AFIRE_ENGINE_ROOT
+python -m afire samples.hello_game
 ```
 
 ## Concept: bootstrap in `OnAttach`
@@ -94,13 +94,13 @@ Native host submits after `on_update` when using default script template.
 
 ## Asset roots
 
-Runtime content resolves via `SPARK_BUILD_ASSETS_DIR` — copy Kenney packs or use procedural textures like demo fallback.
+Runtime content resolves via `AFIRE_BUILD_ASSETS_DIR` — copy Kenney packs or use procedural textures like demo fallback.
 
 ### C++
 
 ```cpp
-#include "spark/config.hpp"
-Utf8String(SPARK_BUILD_ASSETS_DIR).AppendUtf8("/sprites/...");
+#include "afire/config.hpp"
+Utf8String(AFIRE_BUILD_ASSETS_DIR).AppendUtf8("/sprites/...");
 ```
 
 ### C\#

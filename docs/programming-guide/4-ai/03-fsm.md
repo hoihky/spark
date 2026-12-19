@@ -1,6 +1,6 @@
 # Finite State Machines
 
-FSM logic lives in `FsmStateMachine` (`spark/ai/fsm/`) attached to `AiAgentComponent` when `SetFsmEnabled(true)`.
+FSM logic lives in `FsmStateMachine` (`afire/ai/fsm/`) attached to `AiAgentComponent` when `SetFsmEnabled(true)`.
 
 **Also used for animation (non-AI):** `Sprite2DCharacterAnimFsmComponent`, `Character3DAnimFsmComponent` — separate from AI FSM but same priority rules ([Animation guide](../7-game-components-usage/08-animation.md)).
 
@@ -9,7 +9,7 @@ FSM logic lives in `FsmStateMachine` (`spark/ai/fsm/`) attached to `AiAgentCompo
 ### C++
 
 ```cpp
-#include "spark/ai/fsm/FsmStateMachine.hpp"
+#include "afire/ai/fsm/FsmStateMachine.hpp"
 
 auto fsm = MakeUnique<FsmStateMachine>();
 fsm->AddState("Idle", /* onEnter, onTick, onExit */);
@@ -70,6 +70,6 @@ if (bb.GetFloat(seenSlot) > 0.5f) { /* transition */ }
 
 - Disable GOAP when prototyping: `agent->SetGoapEnabled(false)`
 - Log state name each transition
-- SparkDemo **Steering** showcase visualizes velocity vectors
+- AfireDemo **Steering** showcase visualizes velocity vectors
 
 Next: [GOAP](04-goap.md).

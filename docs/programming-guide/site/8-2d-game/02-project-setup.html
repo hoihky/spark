@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>02 project setup · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>02 project setup · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,22 +1099,22 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>02 project setup</h1>
           </header>
           <div class="doc-body"><h1 id="project-setup">Project Setup</h1>
-<p>Fork the <strong>platformer pattern</strong> from SparkDemo into your own <code>SparkEngine</code> target, or run from <strong>spark-sharp</strong> / <strong>spark-python</strong> hosts with the same frame contract.</p>
+<p>Fork the <strong>platformer pattern</strong> from AfireDemo into your own <code>AfireEngine</code> target, or run from <strong>afire-sharp</strong> / <strong>afire-python</strong> hosts with the same frame contract.</p>
 <h2 id="concept-cmake-game-target">Concept: CMake game target</h2>
 <h3 id="c">C++</h3>
 <pre><code class="hljs language-cmake language-makefile" data-highlighted="yes">add_executable(MyPlatformer src/main.cpp src/Platformer2DGame.cpp)
-target_link_libraries(MyPlatformer PRIVATE SparkEngine SparkGameplay)
+target_link_libraries(MyPlatformer PRIVATE AfireEngine AfireGameplay)
 target_compile_features(MyPlatformer PRIVATE cxx_std_23)
 </code></pre>
-<p>Link <code>SparkGameplay</code> when using <code>GameplayKit</code>, combat helpers, or inventory hooks.</p>
-<h3 id="shell-spark-sharp">Shell (spark-sharp)</h3>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> ../spark-sharp
-cmake --preset debug -DSPARK_ENGINE_ROOT=/path/to/spark
-cmake --build build --target SparkRunHelloCsGameDebug
+<p>Link <code>AfireGameplay</code> when using <code>GameplayKit</code>, combat helpers, or inventory hooks.</p>
+<h3 id="shell-afire-sharp">Shell (afire-sharp)</h3>
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> ../afire-sharp
+cmake --preset debug -DAFIRE_ENGINE_ROOT=/path/to/afire
+cmake --build build --target AfireRunHelloCsGameDebug
 </code></pre>
 <h3 id="python-install">Python (install)</h3>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-comment"># spark-python README: install -e . with SPARK_ENGINE_ROOT</span>
-python -m spark samples.hello_game
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-comment"># afire-python README: install -e . with AFIRE_ENGINE_ROOT</span>
+python -m afire samples.hello_game
 </code></pre>
 <h2 id="concept-bootstrap-in-onattach">Concept: bootstrap in <code>OnAttach</code></h2>
 <h3 id="c_1">C++</h3>
@@ -1160,10 +1160,10 @@ python -m spark samples.hello_game
 <h3 id="python_1">Python</h3>
 <p>Native host submits after <code>on_update</code> when using default script template.</p>
 <h2 id="asset-roots">Asset roots</h2>
-<p>Runtime content resolves via <code>SPARK_BUILD_ASSETS_DIR</code> — copy Kenney packs or use procedural textures like demo fallback.</p>
+<p>Runtime content resolves via <code>AFIRE_BUILD_ASSETS_DIR</code> — copy Kenney packs or use procedural textures like demo fallback.</p>
 <h3 id="c_5">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/config.hpp&quot;</span></span>
-<span class="hljs-built_in">Utf8String</span>(SPARK_BUILD_ASSETS_DIR).<span class="hljs-built_in">AppendUtf8</span>(<span class="hljs-string">&quot;/sprites/...&quot;</span>);
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/config.hpp&quot;</span></span>
+<span class="hljs-built_in">Utf8String</span>(AFIRE_BUILD_ASSETS_DIR).<span class="hljs-built_in">AppendUtf8</span>(<span class="hljs-string">&quot;/sprites/...&quot;</span>);
 </code></pre>
 <h3 id="c_6">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// Relative keys under assets/ in interop loaders</span>
@@ -1187,7 +1187,7 @@ python -m spark samples.hello_game
                         </li>
                         
                         <li class="toc-h2">
-                          <a href="#start-from-sparkdemo-patterns">Start from SparkDemo Patterns</a>
+                          <a href="#start-from-afiredemo-patterns">Start from AfireDemo Patterns</a>
                         </li>
                         
                         <li class="toc-h2">

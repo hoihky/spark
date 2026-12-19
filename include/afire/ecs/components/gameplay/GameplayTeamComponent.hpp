@@ -1,0 +1,25 @@
+#pragma once
+
+#include "afire/ecs/GameComponent.hpp"
+#include "afire/gameplay/GameplayTeamId.hpp"
+
+namespace Afire {
+
+/** Assigns a <c>GameplayTeamId</c> to an object for combat and interaction rules. */
+class GameplayTeamComponent final : public GameComponent {
+public:
+    static constexpr ComponentKind TypeKind = ComponentKind::GameplayTeam;
+
+    [[nodiscard]] ComponentKind Kind() const noexcept override { return TypeKind; }
+
+    void SetTeamId(const std::int32_t id) noexcept { team = GameplayTeamId{id}; }
+    [[nodiscard]] std::int32_t GetTeamId() const noexcept { return team.GetValue(); }
+
+    void SetGameplayTeam(const GameplayTeamId id) noexcept { team = id; }
+    [[nodiscard]] GameplayTeamId GetGameplayTeam() const noexcept { return team; }
+
+private:
+    GameplayTeamId team{};
+};
+
+}  // namespace Afire

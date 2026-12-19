@@ -1,8 +1,8 @@
 # Tilemaps
 
-Spark tilemaps are **multi-layer grids** backed by a shared **`Tileset`** (atlas + per-tile `TileDefinition`). They render in the **tilemap Vulkan pass** with per-layer sort offsets, world-Y sort, flip/rotate, tint, and animated clips. Collision and pathfinding read the same definitions through companion components.
+Afire tilemaps are **multi-layer grids** backed by a shared **`Tileset`** (atlas + per-tile `TileDefinition`). They render in the **tilemap Vulkan pass** with per-layer sort offsets, world-Y sort, flip/rotate, tint, and animated clips. Collision and pathfinding read the same definitions through companion components.
 
-**Try it:** SparkDemo **#19 — Tilemap layers, animation & pathfinding** (`TilemapShowcase2DDemo`).
+**Try it:** AfireDemo **#19 — Tilemap layers, animation & pathfinding** (`TilemapShowcase2DDemo`).
 
 **Ship a full level:** step-by-step TMX → grid → collision → spawns — [Tilemap level authoring](08-tilemap-level-authoring.md).
 
@@ -24,9 +24,9 @@ Sprites and tilemaps share the **16-layer** `sceneTextures` table — pack tiles
 |-------|------------|
 | World | +X right, +Y up (`Camera2D`) |
 | Grid cell `(x, y)` | Origin **bottom-left** of the map |
-| TMX import | CSV rows flipped so Tiled's top row → high `y` in Spark |
+| TMX import | CSV rows flipped so Tiled's top row → high `y` in Afire |
 
-Object markers from TMX convert Tiled pixel `y` to Spark `cellY` when parsing `objectgroup` layers.
+Object markers from TMX convert Tiled pixel `y` to Afire `cellY` when parsing `objectgroup` layers.
 
 ## Core types
 
@@ -39,8 +39,8 @@ Object markers from TMX convert Tiled pixel `y` to Spark `cellY` when parsing `o
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/TilemapComponent.hpp"
-#include "spark/scene/tilemap/Tileset.hpp"
+#include "afire/ecs/components/rendering/TilemapComponent.hpp"
+#include "afire/scene/tilemap/Tileset.hpp"
 
 SharedPtr<Tileset> tileset = CreateTilesetFromAtlas(atlas, atlasCols, atlasRows);
 tileset->Definition(wallTileId).collisionShape = TileCollisionShape::FullCell;
@@ -74,7 +74,7 @@ tilemap.add_layer("Terrain")
 tilemap.set_paint_tile(0, x, y, grass_paint_id)
 ```
 
-(Exact Python method names follow generated `TilemapComponent` wrappers in `spark-python` for your engine build.)
+(Exact Python method names follow generated `TilemapComponent` wrappers in `afire-python` for your engine build.)
 
 ## Concept: stacked layers
 
@@ -121,7 +121,7 @@ Companion components:
 ### C++
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
 
 TilemapGameplayGridComponent* grid = mapGo->AddComponent<TilemapGameplayGridComponent>();
 grid->SetWalkRule(TilemapGameplayWalkRule::DefinitionAndFlags);
@@ -155,12 +155,12 @@ grid.request_rebake()
 
 See [Pathfinding](../4-ai/05-pathfinding.md) for `GridPathfinder::FindPath4`.
 
-## Concept: TMX / `.sparkmap` import
+## Concept: TMX / `.afiremap` import
 
 ### C++
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
 
 TilemapMapSourceComponent* source = mapGo->AddComponent<TilemapMapSourceComponent>();
 source->SetImportOnAttach(false);
@@ -226,7 +226,7 @@ objects.add_marker(layer, type_id="chest", cell_x=10, cell_y=6)
 
 ## Screen → cell picking (2D)
 
-Use **`TerrainScreenToWorldRay`** (`spark/demo/ShellDemoSceneUtil.hpp`) with `Camera2D::ViewProjection` — **no extra `1 - y` flip**.
+Use **`TerrainScreenToWorldRay`** (`afire/demo/ShellDemoSceneUtil.hpp`) with `Camera2D::ViewProjection` — **no extra `1 - y` flip**.
 
 ### C++
 
@@ -261,7 +261,7 @@ cell = grid.get_grid_frame().world_xy_to_cell(world_x, world_y)
 
 `TilemapCollider2DComponent` bakes per-tile shapes from `TileDefinition` (full cell, half cell, convex). Decor tiles should use `TileCollisionShape::None`.
 
-**Editor / tools:** `TilemapDocumentCapturer`, `TilemapPicker`, `TilemapEditSession` — `spark/scene/tilemap/TilemapServices.hpp`, [Tilemap editor roadmap](04-tilemap-editor-roadmap.md), and [level authoring](08-tilemap-level-authoring.md).
+**Editor / tools:** `TilemapDocumentCapturer`, `TilemapPicker`, `TilemapEditSession` — `afire/scene/tilemap/TilemapServices.hpp`, [Tilemap editor roadmap](04-tilemap-editor-roadmap.md), and [level authoring](08-tilemap-level-authoring.md).
 
 Gameplay walkthrough: [2D gameplay API guide](../8-2d-game/09-2d-gameplay-api-guide.md).
 

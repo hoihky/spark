@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>01 meshes and materials · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>01 meshes and materials · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>01 meshes and materials</h1>
           </header>
           <div class="doc-body"><h1 id="meshes-and-materials">Meshes and Materials</h1>
-<p>3D rendering in Spark is <strong>forward-clustered PBR</strong> on Vulkan: opaque and transparent <code>MeshComponent</code> draws fill <code>SceneRenderParams::draws</code> / <code>transparentDraws</code>, skinned meshes use a separate path, and materials feed <strong>push constants</strong> + texture bindings consumed by <code>pbr.frag</code> / glTF extension variants.</p>
+<p>3D rendering in Afire is <strong>forward-clustered PBR</strong> on Vulkan: opaque and transparent <code>MeshComponent</code> draws fill <code>SceneRenderParams::draws</code> / <code>transparentDraws</code>, skinned meshes use a separate path, and materials feed <strong>push constants</strong> + texture bindings consumed by <code>pbr.frag</code> / glTF extension variants.</p>
 <p><strong>Demos:</strong> launcher <strong>#21</strong> <code>GltfSamples3DDemo</code> (PBR + IBL), <strong>#22</strong> <code>ModelViewer3DDemo</code>, FPS sample procedural cubes.</p>
 <h2 id="data-flow">Data flow</h2>
 <pre class="mermaid">flowchart LR
@@ -1111,7 +1111,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   Vulkan --&gt; IBL[IBL + shadows + fog]
 </pre>
 <h2 id="class-design-mesh">Class design: <code>Mesh</code></h2>
-<p>CPU vertex/index buffers (<code>spark/scene/mesh/Mesh.hpp</code>):</p>
+<p>CPU vertex/index buffers (<code>afire/scene/mesh/Mesh.hpp</code>):</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">struct</span> <span class="hljs-title class_">Vertex</span> {
     Vector3 position;
     Vector3 normal;
@@ -1165,7 +1165,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
     <span class="hljs-function">SharedPtr&lt;Texture2D&gt; <span class="hljs-title">GetMetallicRoughnessTexture</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> <span class="hljs-keyword">noexcept</span></span>;
 };
 </code></pre>
-<p><code>ApplyMaterialComponentToSceneDrawItem()</code> copies PBR fields into each <code>SceneDrawItem</code>. Library assets: <code>SetMaterialAsset(world, "materials/hero.sparkmat")</code>.</p>
+<p><code>ApplyMaterialComponentToSceneDrawItem()</code> copies PBR fields into each <code>SceneDrawItem</code>. Library assets: <code>SetMaterialAsset(world, "materials/hero.afiremat")</code>.</p>
 <h2 id="concept-spawn-a-lit-gltf-prop">Concept: spawn a lit glTF prop</h2>
 <p>Prefer <code>GltfAssetBinder::BindFromPath</code> — mesh, materials, texture keys, skeleton when skinned.</p>
 <h3 id="c">C++</h3>
@@ -1190,7 +1190,7 @@ GltfAssetBinder.BindFromPath(go, <span class="hljs-string">&quot;assets/models/D
 go.get_or_add_transform()
 go.bind_gltf_from_path(<span class="hljs-string">&quot;assets/models/DamagedHelmet.glb&quot;</span>)
 </code></pre>
-<p>(Use generated interop names from your <code>spark-python</code> build when <code>bind_gltf_from_path</code> differs.)</p>
+<p>(Use generated interop names from your <code>afire-python</code> build when <code>bind_gltf_from_path</code> differs.)</p>
 <h2 id="concept-procedural-cube-fps-style">Concept: procedural cube (FPS style)</h2>
 <h3 id="c_2">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span> unitCube = <span class="hljs-built_in">MakeShared</span>&lt;Mesh&gt;(Mesh::<span class="hljs-built_in">CreateUnitCube</span>());
@@ -1216,17 +1216,17 @@ target.add_material().set_roughness(<span class="hljs-number">0.35</span>)
 </code></pre>
 <h2 id="multi-material-gltf">Multi-material glTF</h2>
 <p>Multiple material slots → <code>GltfAssetBinder</code> + library keys <code>path.glb#material/N</code>, or <code>MultiMaterialComponent</code> with <code>SetSlotMaterialAsset</code>. Variant extension <code>KHR_materials_variants</code> cycles via <code>MultiMaterialComponent</code> variant index (see demos calling <code>CycleVariantsOnObjectTree</code>).</p>
-<h2 id="material-library-sparkmat">Material library (<code>.sparkmat</code>)</h2>
-<p>Author under <code>assets/materials/*.sparkmat</code> (<code>sparkmat_v1</code>). glTF imports also expose <code>models/Foo.glb#material/0</code> keys.</p>
+<h2 id="material-library-afiremat">Material library (<code>.afiremat</code>)</h2>
+<p>Author under <code>assets/materials/*.afiremat</code> (<code>afiremat_v1</code>). glTF imports also expose <code>models/Foo.glb#material/0</code> keys.</p>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">material-&gt;<span class="hljs-built_in">SetMaterialAsset</span>(world, <span class="hljs-string">&quot;materials/hero.sparkmat&quot;</span>);
-multi-&gt;<span class="hljs-built_in">SetSlotMaterialAsset</span>(world, <span class="hljs-number">0</span>, <span class="hljs-string">&quot;materials/trim.sparkmat&quot;</span>);
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">material-&gt;<span class="hljs-built_in">SetMaterialAsset</span>(world, <span class="hljs-string">&quot;materials/hero.afiremat&quot;</span>);
+multi-&gt;<span class="hljs-built_in">SetSlotMaterialAsset</span>(world, <span class="hljs-number">0</span>, <span class="hljs-string">&quot;materials/trim.afiremat&quot;</span>);
 </code></pre>
 <h3 id="c_5">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">mat.SetMaterialAsset(world, <span class="hljs-string">&quot;materials/hero.sparkmat&quot;</span>);
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">mat.SetMaterialAsset(world, <span class="hljs-string">&quot;materials/hero.afiremat&quot;</span>);
 </code></pre>
 <h3 id="python_2">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes">mat.set_material_asset(<span class="hljs-string">&quot;materials/hero.sparkmat&quot;</span>)
+<pre><code class="hljs language-python language-python" data-highlighted="yes">mat.set_material_asset(<span class="hljs-string">&quot;materials/hero.afiremat&quot;</span>)
 </code></pre>
 <h2 id="gltf-khr-material-extensions">glTF KHR material extensions</h2>
 <p>Mapped into <code>MaterialGltfExtensions</code> and <code>ModelPushConstants</code> (<code>shaders/gltf_pbr_extensions.glsl</code>):</p>

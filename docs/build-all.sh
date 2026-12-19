@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate all Spark documentation HTML and embed theme CSS.
+# Regenerate all Afire documentation HTML and embed theme CSS.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

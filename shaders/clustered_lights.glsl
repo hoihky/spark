@@ -1,6 +1,6 @@
 // Shared clustered forward lighting (included by scene.frag / sprite.frag).
-#ifndef SPARK_CLUSTERED_LIGHTS_GLSL
-#define SPARK_CLUSTERED_LIGHTS_GLSL
+#ifndef AFIRE_CLUSTERED_LIGHTS_GLSL
+#define AFIRE_CLUSTERED_LIGHTS_GLSL
 
 const uint kMaxClusteredPointLights = 256u;
 const uint kMaxClusteredSpotLights = 128u;
@@ -25,13 +25,13 @@ layout(std430, set = 0, binding = 5) readonly buffer ClusterGridSSBO {
     uint clusterIndices[16384];
 } clusterGrid;
 
-float sparkPointAttenuation(float dist, float range) {
+float afirePointAttenuation(float dist, float range) {
     float att = max(1.0 - dist / max(range, 1e-3), 0.0);
     return att * att;
 }
 
 /** @p toLightDir fragment → light; @p spotEmissionDir world direction the spot shines (away from the fixture). */
-float sparkSpotAngularAttenuation(vec3 toLightDir, vec3 spotEmissionDir, float cosOuter, float cosInner) {
+float afireSpotAngularAttenuation(vec3 toLightDir, vec3 spotEmissionDir, float cosOuter, float cosInner) {
     float cosTheta = dot(normalize(toLightDir), normalize(-spotEmissionDir));
     return smoothstep(cosOuter, cosInner, cosTheta);
 }

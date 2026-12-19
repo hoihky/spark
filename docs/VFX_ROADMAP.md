@@ -1,8 +1,8 @@
 # VFX & Particles — Roadmap
 
-Plan for evolving Spark’s **CPU particle pipeline** into a flexible, extensible VFX system with built-in effects (explosion, fireworks, impact, …) and asset-driven authoring.
+Plan for evolving Afire’s **CPU particle pipeline** into a flexible, extensible VFX system with built-in effects (explosion, fireworks, impact, …) and asset-driven authoring.
 
-**Related:** [`programming-guide/3-3d-graphics/07-particles.md`](programming-guide/3-3d-graphics/07-particles.md), [`MATERIALS_AND_LIGHTING.md`](MATERIALS_AND_LIGHTING.md) (material assets), [`SPARK_EDITOR_PLAN.md`](SPARK_EDITOR_PLAN.md), demo **#3** `ParticleDemo`.
+**Related:** [`programming-guide/3-3d-graphics/07-particles.md`](programming-guide/3-3d-graphics/07-particles.md), [`MATERIALS_AND_LIGHTING.md`](MATERIALS_AND_LIGHTING.md) (material assets), [`AFIRE_EDITOR_PLAN.md`](AFIRE_EDITOR_PLAN.md), demo **#3** `ParticleDemo`.
 
 ---
 
@@ -30,7 +30,7 @@ flowchart TB
     end
 
     subgraph assets [Assets]
-        VA[VfxAsset .sparkvfx]
+        VA[VfxAsset .afirevfx]
         VL[VfxLibrary built-ins]
     end
 
@@ -67,7 +67,7 @@ Extensions (phased):
 
 **`VfxEffectDefinition`** — ordered `EmitterSpec` list with start time, duration, module params.
 
-**`VfxAsset`** (`.sparkvfx`) — serializable effect; mirrors `MaterialAsset` / `.sparkmat`.
+**`VfxAsset`** (`.afirevfx`) — serializable effect; mirrors `MaterialAsset` / `.afiremat`.
 
 **`VfxLibrary`** — built-in registry (`explosion`, `fire`, `fireworks`, …).
 
@@ -120,7 +120,7 @@ Extensions (phased):
 
 ### P2 — Assets + player ✓
 
-- [x] `VfxAsset` + `.sparkvfx` file format
+- [x] `VfxAsset` + `.afirevfx` file format
 - [x] `VfxAssetLoader` (mirror `MaterialAssetLoader`)
 - [x] `VfxPlayerComponent` + snapshot handler
 - [x] `VfxSubsystem` pool + `VfxPlayRequest` queue
@@ -130,7 +130,7 @@ Extensions (phased):
 - [x] Multi-emitter `VfxEffectDefinition`
 - [x] Fireworks preset (trail → burst → sparkle)
 - [x] Confetti composite preset
-- [x] Optional `.sparkscene` prefab path on asset (`prefab` line + `VfxPlayerComponent` spawn)
+- [x] Optional `.afirescene` prefab path on asset (`prefab` line + `VfxPlayerComponent` spawn)
 
 ### P4 — Modules + editor ✓
 
@@ -142,7 +142,7 @@ Extensions (phased):
 ### P5 — Integration ✓
 
 - [x] Animation event → `VfxPlayRequest` (`AnimationEventVfxComponent`)
-- [x] C# bindings `spark_vfx_play`, `spark_world_process_vfx`, `spark_vfx_player_*`
+- [x] C# bindings `afire_vfx_play`, `afire_world_process_vfx`, `afire_vfx_player_*`
 - [x] Platformer `ExplosionFx` delegates to `VfxSubsystem`
 
 ### P6 — Motion trails & ribbons (planned)
@@ -182,21 +182,21 @@ player->PlayOnce(*fxGo);
 ## 7. Suggested package layout
 
 ```text
-include/spark/scene/vfx/
+include/afire/scene/vfx/
   VfxLibrary.hpp          # P1
   VfxAsset.hpp              # P2
   VfxAssetLoader.hpp        # P2
   modules/IParticleModule.hpp  # P4
 
-include/spark/ecs/components/rendering/
+include/afire/ecs/components/rendering/
   VfxPlayerComponent.hpp    # P2
 
-src/spark/scene/vfx/
+src/afire/scene/vfx/
   VfxLibrary.cpp
   VfxSubsystem.cpp          # P2
 
 assets/vfx/
-  explosion.sparkvfx        # P2
+  explosion.afirevfx        # P2
 ```
 
 ---

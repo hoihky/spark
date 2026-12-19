@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>12 assets and content pipeline · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>12 assets and content pipeline · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Assets and content pipeline</h1>
           </header>
           <div class="doc-body"><h1 id="assets-and-content-pipeline">Assets and content pipeline</h1>
-<p>Games resolve <strong>meshes, textures, sounds, and glTF</strong> through <strong><code>world.Assets()</code></strong> (<code>WorldAssets</code>) — registration, synchronous load, and async pump on the main thread. Built assets land under the CMake <code>SPARK_BUILD_ASSETS_DIR</code> at build time; keys are logical strings (not always absolute paths).</p>
+<p>Games resolve <strong>meshes, textures, sounds, and glTF</strong> through <strong><code>world.Assets()</code></strong> (<code>WorldAssets</code>) — registration, synchronous load, and async pump on the main thread. Built assets land under the CMake <code>AFIRE_BUILD_ASSETS_DIR</code> at build time; keys are logical strings (not always absolute paths).</p>
 <p>See also: <a href="03-building-and-running.html">Building and running</a> · <a href="../../BLENDER_GLTF_ANIMATION_EXPORT.html">Blender glTF export</a> · external <a href="../../MATERIALS_AND_LIGHTING.html">Materials and lighting</a>.</p>
 <h2 id="path-roots">Path roots</h2>
 <table>
@@ -1111,7 +1111,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><code>SPARK_BUILD_ASSETS_DIR</code></td>
+<td><code>AFIRE_BUILD_ASSETS_DIR</code></td>
 <td>Runtime root for bundled <code>assets/</code></td>
 </tr>
 <tr>
@@ -1119,17 +1119,17 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td><code>"sprites/foo.png"</code>, <code>"assets/models/Fox.glb"</code> in registrars</td>
 </tr>
 <tr>
-<td><code>Utf8String(SPARK_BUILD_ASSETS_DIR).AppendUtf8(...)</code></td>
+<td><code>Utf8String(AFIRE_BUILD_ASSETS_DIR).AppendUtf8(...)</code></td>
 <td>C++ absolute fallback</td>
 </tr>
 </tbody>
 </table>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/config.hpp&quot;</span></span>
-Utf8String path = <span class="hljs-built_in">Utf8String</span>(SPARK_BUILD_ASSETS_DIR).<span class="hljs-built_in">AppendUtf8</span>(<span class="hljs-string">&quot;/sprites/hero.png&quot;</span>);
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/config.hpp&quot;</span></span>
+Utf8String path = <span class="hljs-built_in">Utf8String</span>(AFIRE_BUILD_ASSETS_DIR).<span class="hljs-built_in">AppendUtf8</span>(<span class="hljs-string">&quot;/sprites/hero.png&quot;</span>);
 </code></pre>
 <h3 id="c_1">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// SparkScriptHost resolves asset roots from native bootstrap; use keys under assets/.</span>
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// AfireScriptHost resolves asset roots from native bootstrap; use keys under assets/.</span>
 world.Assets.RegisterTextureFromFile(<span class="hljs-string">&quot;game/hero&quot;</span>, <span class="hljs-string">&quot;assets/sprites/hero.png&quot;</span>);
 </code></pre>
 <h3 id="python">Python</h3>
@@ -1138,7 +1138,7 @@ world.register_checkerboard_texture(<span class="hljs-string">&quot;game/tiles&q
 </code></pre>
 <h2 id="concept-procedural-fallbacks-demos">Concept: procedural fallbacks (demos)</h2>
 <p>When files are missing, demos often call <code>Texture2D::CreateCheckerboard</code>, <code>Mesh::CreateUnitCube</code>, or <code>ProceduralSoundPresets</code> — keep shipping paths and keys aligned before stripping procedural code.</p>
-<p>For <strong>AI/agent-authored</strong> meshes (ForgeLang → <code>.glb</code>), see <a href="15-sparkforge.html">SparkForge</a> and <a href="../../forge/forge-lang.html"><code>docs/forge/forge-lang.md</code></a>.</p>
+<p>For <strong>AI/agent-authored</strong> meshes (ForgeLang → <code>.glb</code>), see <a href="15-afireforge.html">AfireForge</a> and <a href="../../forge/forge-lang.html"><code>docs/forge/forge-lang.md</code></a>.</p>
 <h2 id="concept-mesh-registration-and-lifetime">Concept: mesh registration and lifetime</h2>
 <h3 id="c_2">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">SharedPtr&lt;Mesh&gt; cube = <span class="hljs-built_in">MakeShared</span>&lt;Mesh&gt;(Mesh::<span class="hljs-built_in">CreateUnitCube</span>());
@@ -1180,7 +1180,7 @@ world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">Re
 <p>Always <strong>pump</strong> on the main thread while loads are in flight (<code>ThreeDDemo</code>, <code>CharacterCameraDemo</code>, <strong>#21</strong>).</p>
 <h2 id="concept-region-streaming-open_world-a1-b3">Concept: region streaming (OPEN_WORLD A1 / B3)</h2>
 <p><code>IAssetStreamer</code> / <code>RegionAssetStreamer</code> load and unload <strong>asset manifests per world region</strong> on top of <code>AssetHandle</code> (no second cache).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/assets/streaming/RegionAssetStreamer.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/assets/streaming/RegionAssetStreamer.hpp&quot;</span></span>
 
 RegionAssetStreamer streamer{world};
 
@@ -1211,7 +1211,7 @@ World.Assets.Pump();
 <span class="hljs-keyword">var</span> fox = World.Assets.LoadSkinnedGltf(foxPath);
 </code></pre>
 <blockquote>
-<p>C# does not mirror <code>RequestGltf</code> yet — kick loads with <code>Assets.LoadGltf</code> / <code>LoadSkinnedGltf</code>, then <strong><code>Assets.Pump</code></strong> until <code>IsGltfReady</code> (see <a href="https://github.com/hoihky/spark-sharp/blob/main/docs/C_SHARP_API.html">spark-sharp <code>C_SHARP_API.md</code></a>).</p>
+<p>C# does not mirror <code>RequestGltf</code> yet — kick loads with <code>Assets.LoadGltf</code> / <code>LoadSkinnedGltf</code>, then <strong><code>Assets.Pump</code></strong> until <code>IsGltfReady</code> (see <a href="https://github.com/hoihky/afire-sharp/blob/main/docs/C_SHARP_API.html">afire-sharp <code>C_SHARP_API.md</code></a>).</p>
 </blockquote>
 <h3 id="python_2">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># glTF pump/bindings partial — use C++ host or extend catalog when adding gameplay.</span>
@@ -1234,14 +1234,14 @@ World.Assets.Pump();
 <td><code>SoundClip::TryLoadFromBundledAsset</code> — <a href="../6-sound/02-clips.html">Clips</a></td>
 </tr>
 <tr>
-<td><code>.sparkvfx</code></td>
-<td><code>VfxPlayerComponent</code> — <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html">VFX</a></td>
+<td><code>.afirevfx</code></td>
+<td><code>VfxPlayerComponent</code> — <a href="../3-3d-graphics/08-vfx-and-afirevfx.html">VFX</a></td>
 </tr>
 </tbody>
 </table>
 <h2 id="shipping-checklist">Shipping checklist</h2>
 <ul>
-<li>[ ] Copy or install <code>assets/</code> next to the executable (CMake install rules / <code>SPARK_BUILD_ASSETS_DIR</code>).  </li>
+<li>[ ] Copy or install <code>assets/</code> next to the executable (CMake install rules / <code>AFIRE_BUILD_ASSETS_DIR</code>).  </li>
 <li>[ ] Register meshes/textures in <code>OnAttach</code> before entities reference keys.  </li>
 <li>[ ] Pump (<code>Assets().Pump</code> / <code>Assets.Pump</code>) until <code>IsGltfReady</code> before attaching skinned meshes.  </li>
 <li>[ ] Verify Release build paths (no debug-only relative <code>../</code> assumptions).  </li>
@@ -1259,7 +1259,7 @@ World.Assets.Pump();
                   <ul>
                     
                         <li class="toc-h1">
-                          <a href="#introduction-to-spark">Introduction to Spark</a>
+                          <a href="#introduction-to-afire">Introduction to Afire</a>
                         </li>
                         
                         <li class="toc-h2">

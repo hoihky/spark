@@ -33,8 +33,8 @@ Terrain **always casts** directional shadows unless material overrides block it.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/TerrainComponent.hpp"
-#include "spark/scene/mesh/TerrainGeneratorSettings.hpp"
+#include "afire/ecs/components/rendering/TerrainComponent.hpp"
+#include "afire/scene/mesh/TerrainGeneratorSettings.hpp"
 
 TerrainGeneratorSettings ts{};
 ts.subdivX = 288;
@@ -109,7 +109,7 @@ terrain.apply_height_brush_world(terrain_go, center, radius, delta_y)
 terrain.regenerate_mesh(terrain_go)
 ```
 
-Scripting may expose sculpt via `TerrainSculptController` in spark-sharp templates.
+Scripting may expose sculpt via `TerrainSculptController` in afire-sharp templates.
 
 ## Sky options
 

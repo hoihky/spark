@@ -1,37 +1,37 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/rendering/MaterialComponent.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/render/lighting/SceneLightingSetup.hpp"
-#include "spark/render/lighting/SceneShadowParticipation.hpp"
-#include "spark/scene/submit/LitSceneSubmitOptions.hpp"
+#include "afire/ecs/components/rendering/MaterialComponent.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/render/lighting/SceneLightingSetup.hpp"
+#include "afire/render/lighting/SceneShadowParticipation.hpp"
+#include "afire/scene/submit/LitSceneSubmitOptions.hpp"
 
 namespace {
 
 TEST(EngineApiFacadeTest, SceneShadowParticipationResolvesAgainstDefault) {
-    const Spark::SceneShadowParticipation receiveOnly = Spark::SceneShadowParticipation::ReceiveOnly();
-    const std::int32_t flags = receiveOnly.ResolveAgainstDefault(Spark::kSceneShadowCastAndReceive);
-    EXPECT_EQ(flags & Spark::kSceneShadowCast, 0);
-    EXPECT_EQ(flags & Spark::kSceneShadowReceive, Spark::kSceneShadowReceive);
+    const Afire::SceneShadowParticipation receiveOnly = Afire::SceneShadowParticipation::ReceiveOnly();
+    const std::int32_t flags = receiveOnly.ResolveAgainstDefault(Afire::kSceneShadowCastAndReceive);
+    EXPECT_EQ(flags & Afire::kSceneShadowCast, 0);
+    EXPECT_EQ(flags & Afire::kSceneShadowReceive, Afire::kSceneShadowReceive);
 }
 
 TEST(EngineApiFacadeTest, MaterialShadowParticipationRoundTrip) {
-    Spark::MaterialComponent material{};
-    Spark::SceneShadowParticipation::CastOnly().ApplyTo(material);
-    const Spark::SceneShadowParticipation read = material.GetShadowParticipation();
+    Afire::MaterialComponent material{};
+    Afire::SceneShadowParticipation::CastOnly().ApplyTo(material);
+    const Afire::SceneShadowParticipation read = material.GetShadowParticipation();
     EXPECT_EQ(read.GetCastOverride(), true);
     EXPECT_EQ(read.GetReceiveOverride(), false);
 }
 
 TEST(EngineApiFacadeTest, SceneLightingSetupAppliesProfileOverrides) {
-    Spark::SceneRenderParams params{};
-    Spark::SceneLightingSetup::FromProfile(Spark::SceneLightingProfile::Outdoor)
+    Afire::SceneRenderParams params{};
+    Afire::SceneLightingSetup::FromProfile(Afire::SceneLightingProfile::Outdoor)
             .WithShadowCascades(0.2F, 900.0F)
             .WithShadowDistanceFade(180.0F)
             .WithDirectionalShadows(true)
             .ApplyTo(params);
 
-    EXPECT_EQ(params.lightingProfile, Spark::SceneLightingProfile::Outdoor);
+    EXPECT_EQ(params.lightingProfile, Afire::SceneLightingProfile::Outdoor);
     EXPECT_FLOAT_EQ(params.shadowCascadeNear, 0.2F);
     EXPECT_FLOAT_EQ(params.shadowCascadeFar, 900.0F);
     EXPECT_FLOAT_EQ(params.shadowDistanceMax, 180.0F);
@@ -39,7 +39,7 @@ TEST(EngineApiFacadeTest, SceneLightingSetupAppliesProfileOverrides) {
 }
 
 TEST(EngineApiFacadeTest, SceneRenderParamsSanitizeClampsInvalidValues) {
-    Spark::SceneRenderParams params{};
+    Afire::SceneRenderParams params{};
     params.lightIntensity = -2.0F;
     params.shadowBias = 1.0F;
     params.timeOfDay = 1.75F;
@@ -54,7 +54,7 @@ TEST(EngineApiFacadeTest, SceneRenderParamsSanitizeClampsInvalidValues) {
 }
 
 TEST(EngineApiFacadeTest, LitSceneSubmitOptionsFluentApi) {
-    Spark::LitSceneSubmitOptions options{};
+    Afire::LitSceneSubmitOptions options{};
     options.WithDirectionalLight({0.0F, -1.0F, 0.0F}, {1.0F, 0.9F, 0.8F}, 1.2F).WithAmbient({0.1F, 0.1F, 0.12F});
 
     EXPECT_FLOAT_EQ(options.lightIntensity, 1.2F);

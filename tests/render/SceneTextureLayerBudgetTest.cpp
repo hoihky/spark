@@ -1,15 +1,15 @@
 #include <gtest/gtest.h>
 
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/render/scene/SceneTextureLayerBudget.hpp"
-#include "spark/render/scene/VulkanSceneHdrTextureUploader.hpp"
-#include "spark/render/scene/VulkanSceneTextureUploader.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/render/scene/SceneTextureLayerBudget.hpp"
+#include "afire/render/scene/VulkanSceneHdrTextureUploader.hpp"
+#include "afire/render/scene/VulkanSceneTextureUploader.hpp"
 
 TEST(SceneTextureLayerBudgetTest, EngineUploadersMatchShaderClampConstants) {
-    EXPECT_EQ(Spark::SceneRenderParams::MaxSceneTextures, Spark::SceneTextureLayerBudget::kMaxLdrLayers);
-    EXPECT_EQ(Spark::SceneRenderParams::MaxSceneHdrTextures, Spark::SceneTextureLayerBudget::kMaxHdrLayers);
-    EXPECT_EQ(Spark::VulkanSceneTextureUploader::kLayerCount, Spark::SceneTextureLayerBudget::kMaxLdrLayers);
-    EXPECT_EQ(Spark::VulkanSceneHdrTextureUploader::kLayerCount, Spark::SceneTextureLayerBudget::kMaxHdrLayers);
-    EXPECT_EQ(63U, Spark::SceneTextureLayerBudget::kMaxLdrLayerIndex);
-    EXPECT_EQ(7U, Spark::SceneTextureLayerBudget::kMaxHdrLayerIndex);
+    EXPECT_EQ(Afire::SceneRenderParams::MaxSceneTextures, Afire::SceneTextureLayerBudget::kMaxLdrLayers);
+    EXPECT_EQ(Afire::SceneRenderParams::MaxSceneHdrTextures, Afire::SceneTextureLayerBudget::kMaxHdrLayers);
+    EXPECT_EQ(Afire::VulkanSceneTextureUploader::kLayerCount, Afire::SceneTextureLayerBudget::kMaxLdrLayers);
+    EXPECT_EQ(Afire::VulkanSceneHdrTextureUploader::kLayerCount, Afire::SceneTextureLayerBudget::kMaxHdrLayers);
+    EXPECT_EQ(63U, Afire::SceneTextureLayerBudget::kMaxLdrLayerIndex);
+    EXPECT_EQ(7U, Afire::SceneTextureLayerBudget::kMaxHdrLayerIndex);
 }

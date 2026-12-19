@@ -1,6 +1,6 @@
 # The Engine Loop
 
-The loop in `Spark::Engine::Run()` (`src/Engine.cpp`) is fixed: **poll input → simulate → audio pump → render → present**. Games plug in through `IGame`; they must not call Vulkan directly.
+The loop in `Afire::Engine::Run()` (`src/Engine.cpp`) is fixed: **poll input → simulate → audio pump → render → present**. Games plug in through `IGame`; they must not call Vulkan directly.
 
 ## Startup order
 
@@ -10,7 +10,7 @@ Before the first frame:
 2. **`IGame::OnAttach`** — demos and ScriptHost games load scenes and start BGM here.
 3. Frame loop (below).
 
-Shell demos that `Load()` after the menu already see a running engine; **SparkScriptHost** games attach once at startup, so Startup-before-OnAttach is required for their BGM.
+Shell demos that `Load()` after the menu already see a running engine; **AfireScriptHost** games attach once at startup, so Startup-before-OnAttach is required for their BGM.
 
 ## Class design: `Engine`
 
@@ -56,7 +56,7 @@ sequenceDiagram
     E->>V: PresentFrame
 ```
 
-**ImGui rule:** build all `ImGui::Begin` / widget code inside **`OnRender`**, not `OnUpdate`. Retained Spark UI uses `ProcessUiCanvasesInput` during update and `PaintUiCanvases` when assembling `SceneRenderParams` — see [UI and Toolkits](08-ui-and-toolkits.md).
+**ImGui rule:** build all `ImGui::Begin` / widget code inside **`OnRender`**, not `OnUpdate`. Retained Afire UI uses `ProcessUiCanvasesInput` during update and `PaintUiCanvases` when assembling `SceneRenderParams` — see [UI and Toolkits](08-ui-and-toolkits.md).
 
 ## Canonical frame order (facets)
 
@@ -84,7 +84,7 @@ void MyGame::OnUpdate(const FrameTiming& timing, IEngineContext& context) overri
     GetWorld().Physics(physics).Simulate2D(timing);  // or Simulate3D / SimulateAll3D
     // Fixed-step 3D alternative (OPEN_WORLD A4b): GetWorld().Physics(physics).StepAll3D(1.0F / 60.0F);
 
-    // 4) Post-physics gameplay (2D pickups / interactables when SPARK_HAS_GAMEPLAY).
+    // 4) Post-physics gameplay (2D pickups / interactables when AFIRE_HAS_GAMEPLAY).
     GetWorld().Simulation().RunGameplaySlice();
 
     // 5) Optional AI (not in RunDefaultSlice).
@@ -92,9 +92,9 @@ void MyGame::OnUpdate(const FrameTiming& timing, IEngineContext& context) overri
 }
 ```
 
-Order varies by genre — **platformer** refreshes input *before* physics and calls `RunDefaultSlice` *after* `Simulate` via the shell (see SparkDemo below).
+Order varies by genre — **platformer** refreshes input *before* physics and calls `RunDefaultSlice` *after* `Simulate` via the shell (see AfireDemo below).
 
-### SparkDemo shell (`Game` + `Simulate` hook)
+### AfireDemo shell (`Game` + `Simulate` hook)
 
 Launcher games implement `Simulate` **then** the shell calls `Game::OnUpdate` → `RunDefaultSlice`:
 
@@ -218,7 +218,7 @@ Custom fly-camera games must build `viewProjection` manually (see [IGame and Gam
 
 ## Screenshots and recording
 
-- **F12** — async PNG to `SPARK_BUILD_ASSETS_DIR/screenshots/spark_YYYYMMDD_HHMMSS.png` (engine-internal binding).
+- **F12** — async PNG to `AFIRE_BUILD_ASSETS_DIR/screenshots/afire_YYYYMMDD_HHMMSS.png` (engine-internal binding).
 - **F9** — MP4 recording toggle (see root `README.md`).
 
 On macOS, prefer in-engine **F12** over system capture (MoltenVK windows often record black externally).
@@ -236,6 +236,6 @@ See also `docs/API_POLISH.md`.
 
 ## Demo shell shortcuts
 
-When running **SparkDemo**: **TAB** menu, **H** help, **F3** FPS. These are implemented in the shell, not in individual demos.
+When running **AfireDemo**: **TAB** menu, **H** help, **F3** FPS. These are implemented in the shell, not in individual demos.
 
 Next: [IGame and Game](05-igame-contract.md).

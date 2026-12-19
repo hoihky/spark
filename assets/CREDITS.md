@@ -1,6 +1,6 @@
-# Spark demo assets — credits
+# Afire demo assets — credits
 
-Spark ships third-party art for demos and sample games. All listed assets below are **CC0 1.0** (public domain) unless noted.
+Afire ships third-party art for demos and sample games. All listed assets below are **CC0 1.0** (public domain) unless noted.
 
 | Asset | Author | License | Used in |
 |-------|--------|---------|---------|

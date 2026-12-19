@@ -1,6 +1,6 @@
 # Lighting & shadows — feature plan and implementation status
 
-This document lists **recommended features** for open-world action lighting, and what is **implemented in Spark** today.
+This document lists **recommended features** for open-world action lighting, and what is **implemented in Afire** today.
 
 ## Forward punctual lights (no extra shadow maps)
 
@@ -23,8 +23,8 @@ This document lists **recommended features** for open-world action lighting, and
 | **HDR + tonemap** | Scene renders to **R16G16B16A16**, optional **SSAO** composite, then **ACES tonemap** to swapchain; UI drawn after tonemap (LDR). |
 | **Screen-space ambient occlusion (SSAO)** | Optional post pass (`VulkanScreenSpaceEffectsPass`) after the HDR scene pass: copies scene depth to a sampled image, applies 16-tap hemisphere AO in `post_process.frag`, writes to a scratch HDR target consumed by tonemap. Toggles: `ssaoEnabled`, `ssaoRadius`, `ssaoBias`, `ssaoStrength`. |
 | **`SceneLightingProfile`** | `Outdoor` / `Interior` / `NightInterior` / `Default` — shared preset struct: cascades, exposure, **shadow fade** (end + start ratio), **cast/receive defaults**, **hemisphere + probe** ambient, optional **time-of-day**. |
-| **Time-of-day demo** | SparkDemo menu **17** / key **N** — `TimeOfDayDemo` animates `timeOfDay` 0→1 over 90s (sunshine → sunset → night → dawn). Props: Khronos **`Lantern.glb`** on a ground plane with HDR sky dome, fog/post volumes, and SSAO. Submit uses `world.Rendering().FillLit`. |
-| **HDR studio IBL demo** | SparkDemo menu **21** / key **Q** — `GltfSamples3DDemo` loads Khronos `DamagedHelmet.glb` under a Poly Haven `studio_small_08_1k.hdr` sky dome (`iblEnvironmentLayer = -1`). |
+| **Time-of-day demo** | AfireDemo menu **17** / key **N** — `TimeOfDayDemo` animates `timeOfDay` 0→1 over 90s (sunshine → sunset → night → dawn). Props: Khronos **`Lantern.glb`** on a ground plane with HDR sky dome, fog/post volumes, and SSAO. Submit uses `world.Rendering().FillLit`. |
+| **HDR studio IBL demo** | AfireDemo menu **21** / key **Q** — `GltfSamples3DDemo` loads Khronos `DamagedHelmet.glb` under a Poly Haven `studio_small_08_1k.hdr` sky dome (`iblEnvironmentLayer = -1`). |
 | **Per-draw shadow flags** | `SceneDrawItem::shadowFlags` (`kSceneShadowCast` / `kSceneShadowReceive`) — shadow pass skips non-casters; lit pass skips receivers. Resolved in scene submit via `ResolveDrawableShadowFlags` (terrain always casts unless overridden; submerged `GroundPlane` / low `UnitCube` props do not cast). |
 | **`MaterialComponent` shadow overrides** | `SetShadowCastOverride` / `SetShadowReceiveOverride` — per-draw opt-out without changing global `shadowsCastByDefault`. |
 | **Time of day** | `SceneRenderParams::useTimeOfDay` + `timeOfDay` (0–1) — analytic sun direction/color/intensity and sky/ground/probe fill. |
@@ -84,17 +84,17 @@ Per frame, `VulkanRenderer::RecordSceneCommandBuffer` records (in order):
 - `shaders/shadow_depth.vert` — depth-only pass from the light.
 - `shaders/post_process.frag`, `shaders/post_common.glsl` — SSAO composite (fullscreen).
 - `shaders/punctual_shadows.glsl` — spot/point shadow sampling in the lit pass.
-- `include/spark/engine/SceneRenderParams.hpp` — CPU → GPU scene parameters (`ssaoEnabled`, …).
-- `include/spark/render/post/VulkanScreenSpaceEffectsPass.hpp` — SSAO pass resources and recording.
-- `include/spark/render/ui/VulkanScreenUiPass.hpp` — screen-space UI (font atlas, solid/text batches).
-- `include/spark/render/core/VulkanRenderer.hpp` — composes passes; delegates device/swapchain to `VulkanDeviceContext`.
-- `include/spark/render/scene/VulkanSceneUniformGpu.hpp` — `SceneUniformGpu` must stay **std140**-compatible with the scene UBO in GLSL.
-- `include/spark/render/scene/VulkanSceneDescriptors.hpp` — scene descriptor pool, layout, per-frame sets (bindings **0–14**; **13** = opaque HDR color scratch, **14** = opaque depth scratch for water/refraction).
-- `include/spark/render/scene/VulkanWaterPass.hpp` — water surface slot between opaque and transparent.
-- `include/spark/render/scene/VulkanSceneOpaqueBackground.hpp` — per-flight HDR color + depth scratch images (bindings **13** / **14**).
-- `include/spark/render/scene/VulkanSceneOpaqueSnapshot.hpp` — ends HDR pass, triggers scratch copies, resumes pass for water / transmission.
-- `include/spark/render/lighting/SceneLightingResolver.hpp` — profile + time-of-day → resolved sun/ambient.
-- `src/spark/render/core/VulkanRenderer.cpp` — frame recording and swapchain presentation.
+- `include/afire/engine/SceneRenderParams.hpp` — CPU → GPU scene parameters (`ssaoEnabled`, …).
+- `include/afire/render/post/VulkanScreenSpaceEffectsPass.hpp` — SSAO pass resources and recording.
+- `include/afire/render/ui/VulkanScreenUiPass.hpp` — screen-space UI (font atlas, solid/text batches).
+- `include/afire/render/core/VulkanRenderer.hpp` — composes passes; delegates device/swapchain to `VulkanDeviceContext`.
+- `include/afire/render/scene/VulkanSceneUniformGpu.hpp` — `SceneUniformGpu` must stay **std140**-compatible with the scene UBO in GLSL.
+- `include/afire/render/scene/VulkanSceneDescriptors.hpp` — scene descriptor pool, layout, per-frame sets (bindings **0–14**; **13** = opaque HDR color scratch, **14** = opaque depth scratch for water/refraction).
+- `include/afire/render/scene/VulkanWaterPass.hpp` — water surface slot between opaque and transparent.
+- `include/afire/render/scene/VulkanSceneOpaqueBackground.hpp` — per-flight HDR color + depth scratch images (bindings **13** / **14**).
+- `include/afire/render/scene/VulkanSceneOpaqueSnapshot.hpp` — ends HDR pass, triggers scratch copies, resumes pass for water / transmission.
+- `include/afire/render/lighting/SceneLightingResolver.hpp` — profile + time-of-day → resolved sun/ambient.
+- `src/afire/render/core/VulkanRenderer.cpp` — frame recording and swapchain presentation.
 
 ## UBO size
 

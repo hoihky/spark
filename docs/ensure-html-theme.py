@@ -16,7 +16,7 @@ GUIDE_JS = DOCS_ROOT / "programming-guide/site/assets/js/site.js"
 GUIDE_HLJS = DOCS_ROOT / "programming-guide/site/assets/vendor/highlight.min.js"
 GUIDE_MERMAID = DOCS_ROOT / "programming-guide/site/assets/vendor/mermaid.min.js"
 
-INLINE_STYLE_RE = re.compile(r"\s*<style id=\"spark-inline-theme\">.*?</style>", re.DOTALL)
+INLINE_STYLE_RE = re.compile(r"\s*<style id=\"afire-inline-theme\">.*?</style>", re.DOTALL)
 STYLESHEET_LINK_RE = re.compile(
     r'<link rel="stylesheet" href="(?P<href>[^"]+)"(\s*/)?>',
     re.IGNORECASE,
@@ -37,7 +37,7 @@ def css_bundle(paths: list[Path]) -> str:
 
 
 def inject_inline_style(html: str, css_paths: list[Path]) -> str:
-    block = f'<style id="spark-inline-theme">\n{css_bundle(css_paths)}\n</style>'
+    block = f'<style id="afire-inline-theme">\n{css_bundle(css_paths)}\n</style>'
     if INLINE_STYLE_RE.search(html):
         return INLINE_STYLE_RE.sub(f"\n  {block}", html, count=1)
     return html.replace("</head>", f"  {block}\n</head>", 1)

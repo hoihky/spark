@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "spark/config.hpp"
-#include "spark/scene/assets/gltf/GltfPrimitiveDecoder.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/config.hpp"
+#include "afire/scene/assets/gltf/GltfPrimitiveDecoder.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 #include <sys/stat.h>
 
@@ -16,14 +16,14 @@ bool IsRegularFile(const char* path) {
 }  // namespace
 
 TEST(GltfSkinnedCompressionTest, FoxSkinnedMeshStillLoads) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.mesh));
     EXPECT_GT(asset.mesh->GetVertices().GetSize(), 0U);
     EXPECT_TRUE(static_cast<bool>(asset.skeleton));
@@ -31,16 +31,16 @@ TEST(GltfSkinnedCompressionTest, FoxSkinnedMeshStillLoads) {
 }
 
 TEST(GltfSkinnedCompressionTest, DecoderRegistryReadsSkinnedAttributes) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.mesh));
-    const Spark::SkinnedMesh::Vertex& vertex = asset.mesh->GetVertices()[0];
+    const Afire::SkinnedMesh::Vertex& vertex = asset.mesh->GetVertices()[0];
     const float weightSum = vertex.weights[0] + vertex.weights[1] + vertex.weights[2] + vertex.weights[3];
     EXPECT_GT(weightSum, 0.99F);
     EXPECT_LT(weightSum, 1.01F);

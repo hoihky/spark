@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>10 post process fog volumes · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>10 post process fog volumes · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Post-process, fog, and volumes</h1>
           </header>
           <div class="doc-body"><h1 id="post-process-fog-and-volumes">Post-process, fog, and volumes</h1>
-<p>Regional <strong>fog</strong> and <strong>post-process</strong> overrides blend into <code>SceneRenderParams</code> based on camera position. SparkDemo <strong>#17 — Time of day</strong> (<code>TimeOfDayDemo</code>) is the reference: animated sun, <code>FogVolumeComponent</code>, <code>PostProcessVolumeComponent</code>, CSM shadows, and fly camera.</p>
+<p>Regional <strong>fog</strong> and <strong>post-process</strong> overrides blend into <code>SceneRenderParams</code> based on camera position. AfireDemo <strong>#17 — Time of day</strong> (<code>TimeOfDayDemo</code>) is the reference: animated sun, <code>FogVolumeComponent</code>, <code>PostProcessVolumeComponent</code>, CSM shadows, and fly camera.</p>
 <p>Also used in <strong><code>WaterLakeDemo</code> (#23)</strong> for exposure/SSAO toggles.</p>
 <p>Related: <a href="03-lighting.html#regional-volumes">Lighting — regional volumes</a> · <a href="09-environment-stack.html">Environment stack</a> · <a href="04-shadows.html">Shadows</a>.</p>
 <h2 id="how-volumes-apply">How volumes apply</h2>
@@ -1123,7 +1123,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <hr />
 <h2 id="concept-time-of-day-cycle-timeofdaydemo">Concept: time-of-day cycle (<code>TimeOfDayDemo</code>)</h2>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/world/TimeOfDayDriverComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/world/TimeOfDayDriverComponent.hpp&quot;</span></span>
 
 GameObject* driverGo = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;TodDriver&quot;</span>);
 TimeOfDayDriverComponent* timeDriver = driverGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TimeOfDayDriverComponent&gt;();
@@ -1150,7 +1150,7 @@ driver.AddTimeOfDayDriver()
 <hr />
 <h2 id="concept-fog-volume">Concept: fog volume</h2>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/FogVolumeComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/FogVolumeComponent.hpp&quot;</span></span>
 
 GameObject* fogGo = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;ValleyFog&quot;</span>);
 fogGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;()-&gt;<span class="hljs-built_in">SetTranslation</span>({<span class="hljs-number">0.0F</span>, <span class="hljs-number">2.0F</span>, <span class="hljs-number">0.0F</span>});
@@ -1177,7 +1177,7 @@ fog-&gt;<span class="hljs-built_in">SetPriority</span>(<span class="hljs-number"
 <h2 id="concept-post-process-volume">Concept: post-process volume</h2>
 <p>Overrides <strong>SSAO</strong>, <strong>exposure</strong>, and optional <strong>ambient scale</strong> when the camera is inside the box.</p>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/PostProcessVolumeComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/PostProcessVolumeComponent.hpp&quot;</span></span>
 
 GameObject* postGo = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;CavePost&quot;</span>);
 postGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;()-&gt;<span class="hljs-built_in">SetTranslation</span>({<span class="hljs-number">0.0F</span>, <span class="hljs-number">2.0F</span>, <span class="hljs-number">0.0F</span>});

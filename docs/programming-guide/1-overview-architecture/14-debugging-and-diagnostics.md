@@ -1,16 +1,16 @@
 # Debugging and diagnostics
 
-Spark keeps most debugging **in-process**: help overlays, FPS readout, validation layers, and subsystem ordering checks. This chapter consolidates patterns repeated across SparkDemo walkthroughs so you do not hunt every Part for the same checklist.
+Afire keeps most debugging **in-process**: help overlays, FPS readout, validation layers, and subsystem ordering checks. This chapter consolidates patterns repeated across AfireDemo walkthroughs so you do not hunt every Part for the same checklist.
 
 **Related:** [Building and running](03-building-and-running.md) · [Engine loop](04-engine-loop.md) · [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](../../ARCHITECTURE_AND_DEVELOPER_GUIDE.md) (contributor depth).
 
-## SparkDemo overlay toolkit
+## AfireDemo overlay toolkit
 
 | Tool | Key | Implementation |
 |------|-----|----------------|
 | Help HUD | **H** | `DemoHelpHud` → `SceneRenderParams::screenTexts` |
 | FPS overlay | **F3** | `DemoFpsToggleOverlay` (shell + `ToggleDemoFpsOverlayVisible`) |
-| Launcher | **TAB** | `SparkShellDemo` catalog |
+| Launcher | **TAB** | `AfireShellDemo` catalog |
 | Screenshot | **F12** | `assets/screenshots/` (see [Building](03-building-and-running.md)) |
 | Video | **F9** | In-engine recorder (when enabled in build) |
 
@@ -21,7 +21,7 @@ Spark keeps most debugging **in-process**: help overlays, FPS readout, validatio
 #### C++
 
 ```cpp
-#include "spark/demo/DemoHelpHud.hpp"
+#include "afire/demo/DemoHelpHud.hpp"
 
 DemoHelpHud helpHud;
 
@@ -74,7 +74,7 @@ If instance creation fails with “validation layers requested but not available
 
 ### Concept: reproduce a GPU error
 
-1. `./build/SparkDemo` from **Debug** build.  
+1. `./build/AfireDemo` from **Debug** build.  
 2. Press **H** if the demo documents extra keys.  
 3. Trigger one action (load scene, toggle SSAO, open water).  
 4. Capture the first validation error — often descriptor size, render pass layout, or forgotten barrier.
@@ -90,7 +90,7 @@ Do not disable validation to “fix” errors; adjust submit/sanitize paths inst
 ### C++
 
 ```cpp
-#include "spark/engine/SceneRenderParams.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
 
 params.exposure = 99.0F;  // debugging only
 params.Sanitize();          // clamps to engine-safe range
@@ -136,10 +136,10 @@ Deep dives: [Physics overview](../5-physics/01-physics-overview.md) · [AI overv
 
 | Issue | Where to look |
 |-------|----------------|
-| Missing meshes/textures | `SPARK_BUILD_ASSETS_DIR`, cwd, [Assets pipeline](12-assets-and-content-pipeline.md) |
+| Missing meshes/textures | `AFIRE_BUILD_ASSETS_DIR`, cwd, [Assets pipeline](12-assets-and-content-pipeline.md) |
 | glTF silent failures | Load validation logs; `GltfPrefabImporter` warnings |
 | Tilemap invalid export | `TilemapEditValidator` summary on `TilemapMapSourceComponent` |
-| Scene load mismatch | `.sparkscene` version + component snapshot handlers |
+| Scene load mismatch | `.afirescene` version + component snapshot handlers |
 
 **Tilemap:** demo **#19** shows TMX validation notes in the HUD when import reports issues.
 
@@ -173,7 +173,7 @@ See [Layers & filters](../5-physics/08-collision-layers-and-filters.md) · [Trig
 cmake --build build -j && ctest --test-dir build --output-on-failure
 ```
 
-Physics query tests, tilemap round-trip, and scene snapshots catch regressions faster than manual SparkDemo sweeps. Run focused suites when touching `SceneSubmit`, `PhysicsWorld3D`, or `GameSave`.
+Physics query tests, tilemap round-trip, and scene snapshots catch regressions faster than manual AfireDemo sweeps. Run focused suites when touching `SceneSubmit`, `PhysicsWorld3D`, or `GameSave`.
 
 ---
 
@@ -182,7 +182,7 @@ Physics query tests, tilemap round-trip, and scene snapshots catch regressions f
 | You need… | Read |
 |-----------|------|
 | Vulkan pass order, descriptor pools | `ARCHITECTURE_AND_DEVELOPER_GUIDE.md` |
-| Roadmap gaps (streaming, editor) | `SCENE_AND_RENDERING_GAPS.md`, `SPARK_EDITOR_PLAN.md` |
+| Roadmap gaps (streaming, editor) | `SCENE_AND_RENDERING_GAPS.md`, `AFIRE_EDITOR_PLAN.md` |
 | Binding/codegen | [Scripting](13-scripting-and-bindings.md), `BINDINGS_COVERAGE.md` |
 
 Next: [Arcade single-file games](15-arcade-single-file-games.md) · [Glossary & roadmaps](16-glossary-and-roadmap-hub.md).

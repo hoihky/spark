@@ -20,11 +20,11 @@ This part is the **task-oriented companion** to [Part 1 — Game Component Refer
 ## Prerequisites
 
 - [ECS and Scene](../1-overview-architecture/06-ecs-and-scene.md) — entities, signals, update order  
-- [Building and Running](../1-overview-architecture/03-building-and-running.md) — CMake, SparkDemo  
+- [Building and Running](../1-overview-architecture/03-building-and-running.md) — CMake, AfireDemo  
 - [Scripting and bindings](../1-overview-architecture/13-scripting-and-bindings.md) — C\# / Python limits and regen  
 
 ## Python note
 
-Use `GameObject.add_*` shorthands when spark-python exposes them; otherwise `get_or_add_default_component(ComponentKind.…)` and typed wrappers under `spark/components/` (see [01-2d-rendering](01-2d-rendering.md)).
+Use `GameObject.add_*` shorthands when afire-python exposes them; otherwise `get_or_add_default_component(ComponentKind.…)` and typed wrappers under `afire/components/` (see [01-2d-rendering](01-2d-rendering.md)).
 
 Next: [2D rendering components](01-2d-rendering.md).

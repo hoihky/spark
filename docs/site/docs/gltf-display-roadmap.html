@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>glTF Display Roadmap · Spark Game Engine</title>
+  <title>glTF Display Roadmap · Afire Game Engine</title>
   <meta name="description" content="glTF display compatibility roadmap">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,11 +484,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -574,11 +574,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><code>GltfDracoPrimitiveDecoder</code></td>
-<td><code>KHR_draco_mesh_compression</code> via Google Draco (<code>SPARK_ENABLE_GLTF_DRACO</code>, default ON)</td>
+<td><code>KHR_draco_mesh_compression</code> via Google Draco (<code>AFIRE_ENABLE_GLTF_DRACO</code>, default ON)</td>
 </tr>
 <tr>
 <td><code>GltfMeshoptBuffers</code></td>
-<td><code>EXT/KHR_meshopt_compression</code> buffer-view decode via meshoptimizer (<code>SPARK_ENABLE_GLTF_MESHOPT</code>, default ON)</td>
+<td><code>EXT/KHR_meshopt_compression</code> buffer-view decode via meshoptimizer (<code>AFIRE_ENABLE_GLTF_MESHOPT</code>, default ON)</td>
 </tr>
 <tr>
 <td><code>LoadParsedGltfFile</code></td>
@@ -659,7 +659,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><code>KHR_materials_sheen</code></td>
-<td>Loader → <code>MaterialGltfExtensions</code>; <code>sparkAccumulateSheen</code> in <code>gltf_pbr_extensions.glsl</code></td>
+<td>Loader → <code>MaterialGltfExtensions</code>; <code>afireAccumulateSheen</code> in <code>gltf_pbr_extensions.glsl</code></td>
 </tr>
 <tr>
 <td><code>KHR_materials_variants</code></td>
@@ -682,12 +682,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li>Rigid node animation</li>
 <li>Scene snapshot serialization</li>
 </ul>
-<h2 id="sparkdemo-reference-gltfsamples3ddemo">SparkDemo reference (<code>GltfSamples3DDemo</code>)</h2>
+<h2 id="afiredemo-reference-gltfsamples3ddemo">AfireDemo reference (<code>GltfSamples3DDemo</code>)</h2>
 <p>Launcher item <strong>#21</strong> (hotkey <strong>Q</strong>) demonstrates end-to-end glTF PBR display:</p>
 <ul>
 <li>Khronos <strong><code>DamagedHelmet.glb</code></strong> via <code>GltfAssetBinder::BindRigidMesh</code> + <code>ApplyGltfMaterialDesc</code> (normal, ORM, emissive maps)</li>
 <li>Poly Haven <strong><code>studio_small_08_1k.hdr</code></strong> sky dome for image-based lighting (<code>iblEnvironmentLayer = -1</code>, <code>SkyComponent</code> + equirect texture)</li>
-<li>CMake downloads the HDR to <code>assets/textures/sky/</code> on first configure (<code>SPARK_STUDIO_HDR_PATH</code>)</li>
+<li>CMake downloads the HDR to <code>assets/textures/sky/</code> on first configure (<code>AFIRE_STUDIO_HDR_PATH</code>)</li>
 </ul>
 <p>See <a href="gltf-display-roadmap.html"><code>GLTF_DISPLAY_ROADMAP.md</code></a> for the full compatibility matrix and <a href="materials-and-lighting.html"><code>MATERIALS_AND_LIGHTING.md</code></a> for PBR channel details.</p>
 <h2 id="test-matrix">Test matrix</h2>
@@ -708,8 +708,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

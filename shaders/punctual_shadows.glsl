@@ -1,5 +1,5 @@
-#ifndef SPARK_PUNCTUAL_SHADOWS_GLSL
-#define SPARK_PUNCTUAL_SHADOWS_GLSL
+#ifndef AFIRE_PUNCTUAL_SHADOWS_GLSL
+#define AFIRE_PUNCTUAL_SHADOWS_GLSL
 
 #include "clustered_lights.glsl"
 

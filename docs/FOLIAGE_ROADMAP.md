@@ -2,7 +2,7 @@
 
 Living plan for **grass fields**, **wind-reactive tree foliage**, **GPU instancing**, and **LOD/impostors** at open-world scale without melting the forward renderer. Complements [`OPEN_WORLD_ACTION_ROADMAP.md`](OPEN_WORLD_ACTION_ROADMAP.md) Phase C (LOD/visibility) and Phase D (weather/wind), and shares a global **wind field** with [`WATER_ROADMAP.md`](WATER_ROADMAP.md).
 
-**Architecture anchors:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.7 (terrain/foliage), [`SCENE_AND_RENDERING_GAPS.md`](SCENE_AND_RENDERING_GAPS.md) (lod/instancing status), [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md), `include/spark/engine/SceneRenderParams.hpp`, `src/spark/scene/submit/` (`LitSceneSubmitter`, `FoliageSceneCollector`, `MeshInstancedSceneCollector`), `src/spark/render/foliage/VulkanFoliageInstancedPass.cpp` (binding **15**), `src/spark/render/scene/VulkanSceneOpaquePass.cpp` + `shaders/scene_instanced.vert` (rigid crowds/props, binding **16**), `src/spark/scene/lod/MeshLodSubmit.cpp`.
+**Architecture anchors:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.7 (terrain/foliage), [`SCENE_AND_RENDERING_GAPS.md`](SCENE_AND_RENDERING_GAPS.md) (lod/instancing status), [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md), `include/afire/engine/SceneRenderParams.hpp`, `src/afire/scene/submit/` (`LitSceneSubmitter`, `FoliageSceneCollector`, `MeshInstancedSceneCollector`), `src/afire/render/foliage/VulkanFoliageInstancedPass.cpp` (binding **15**), `src/afire/render/scene/VulkanSceneOpaquePass.cpp` + `shaders/scene_instanced.vert` (rigid crowds/props, binding **16**), `src/afire/scene/lod/MeshLodSubmit.cpp`.
 
 **Related content:** Khronos sample trees `assets/models/Tree_1_C_Color1.gltf`, `Tree_3_A_Color1.gltf` (placed per-entity in `CharacterCameraDemo` today); `TerrainComponent` for height/slope masks; `BillboardComponent` for impostor direction.
 
@@ -44,7 +44,7 @@ Copy the **Issue body** block under each task when filing issues (see [§9](#9-b
 | **Grass field on terrain (F2)** | **Mostly done** — `GrassFieldComponent`, chunk streaming, `GrassFieldTerrainDemo` (#28, **H**) |
 | **Rigid prop instancing (opaque lit)** | **Done** — `RigidMeshInstancedBatchComponent` + `MeshLodComponent` (wind demo pebbles; not grass) |
 | **Tree instancing + LOD** | **Not started** (F3–F4) |
-| **Foliage wind vertex shader** | **Done** — `sparkWindBendLocalPosition` in `foliage.vert` |
+| **Foliage wind vertex shader** | **Done** — `afireWindBendLocalPosition` in `foliage.vert` |
 | **Mesh LOD at lit submit** | **Partial** — `MeshLodComponent` + `MeshLodSubmit` (foliage batches still single LOD) |
 | **Impostor / baked tree cards** | **Not started** |
 | **Foliage wind demo** | **Done** — `FoliageWindDemo` (launcher #27, hotkey **G**) |
@@ -115,9 +115,9 @@ Add WindSettings to SceneRenderParams and upload each frame for foliage shaders.
 - [ ] Default wind disabled = zero displacement
 
 ## Files (expected)
-- include/spark/engine/SceneRenderParams.hpp
-- include/spark/scene/foliage/WindSettings.hpp
-- src/spark/render/scene/VulkanSceneUniformWriter.cpp
+- include/afire/engine/SceneRenderParams.hpp
+- include/afire/scene/foliage/WindSettings.hpp
+- src/afire/render/scene/VulkanSceneUniformWriter.cpp
 - shaders/foliage_common.glsl
 ```
 </details>
@@ -233,11 +233,11 @@ Add WindSettings to SceneRenderParams and upload each frame for foliage shaders.
 |----|------|---|--------|
 | FOLIAGE-F7-01 | **`docs/FOLIAGE_ARTIST_GUIDE.md`** — glTF tree export, material naming, LOD distances | P1 | [ ] |
 | FOLIAGE-F7-02 | **Programming guide** — extend [Terrain and Sky](programming-guide/3-3d-graphics/06-terrain-and-sky.md) with grass/trees section | P1 | [ ] |
-| FOLIAGE-F7-03 | **`.sparkfoliage` preset** — JSON: wind, grass density, LOD distances, species list | P1 | [ ] |
+| FOLIAGE-F7-03 | **`.afirefoliage` preset** — JSON: wind, grass density, LOD distances, species list | P1 | [ ] |
 | FOLIAGE-F7-04 | **Editor paint** — grass density / tree exclusion on terrain (scene editor prototype) | P2 | [ ] |
 | FOLIAGE-F7-05 | **Debug draw** — wind arrow, chunk bounds, instance count HUD | P2 | [ ] |
 | FOLIAGE-F7-06 | **CI smoke** — scatter 1 chunk, build 1 foliage batch, no GPU required | P2 | [ ] |
-| FOLIAGE-F7-07 | **Sample scene** — `assets/scenes/meadow.sparkscene` + launcher demo entry | P2 | [ ] |
+| FOLIAGE-F7-07 | **Sample scene** — `assets/scenes/meadow.afirescene` + launcher demo entry | P2 | [ ] |
 
 ---
 
@@ -362,8 +362,8 @@ Add instanced indexed draws for foliage with per-instance SSBO, following Vulkan
 - [ ] Integrates with VulkanRenderer after opaque pass
 
 ## Files (expected)
-- include/spark/render/foliage/VulkanFoliageInstancedPass.hpp
-- src/spark/render/foliage/VulkanFoliageInstancedPass.cpp
+- include/afire/render/foliage/VulkanFoliageInstancedPass.hpp
+- src/afire/render/foliage/VulkanFoliageInstancedPass.cpp
 - shaders/foliage.vert
 EOF
 )"
@@ -384,24 +384,24 @@ done
 
 | Path | Role |
 |------|------|
-| `include/spark/ecs/components/rendering/TerrainComponent.hpp` | Height/slope for scatter |
-| `include/spark/scene/core/Scene.hpp` | Frustum iteration |
-| `src/spark/scene/submit/SceneSpatialCull.cpp` | Spatial partition |
-| `src/spark/render/sprites2d/VulkanTilemapPass.cpp` | 2D instancing reference |
-| `src/spark/render/scene/VulkanSceneOpaquePass.cpp` | Opaque draw path |
-| `include/spark/ecs/components/rendering/BillboardComponent.hpp` | Impostor precursor |
-| `src/spark/demo/CharacterCameraDemo.cpp` | Per-entity tree placement (to replace) |
-| `src/spark/demo/FoliageWindDemo.cpp` | F0+F1 vertical slice (grass + wind) |
-| `include/spark/scene/foliage/WindSubsystem.hpp` | Global wind simulation |
-| `src/spark/render/foliage/VulkanFoliageInstancedPass.cpp` | Instanced foliage draw |
-| `include/spark/ecs/components/foliage/FoliageInstancedMeshComponent.hpp` | Meadow grid instances |
+| `include/afire/ecs/components/rendering/TerrainComponent.hpp` | Height/slope for scatter |
+| `include/afire/scene/core/Scene.hpp` | Frustum iteration |
+| `src/afire/scene/submit/SceneSpatialCull.cpp` | Spatial partition |
+| `src/afire/render/sprites2d/VulkanTilemapPass.cpp` | 2D instancing reference |
+| `src/afire/render/scene/VulkanSceneOpaquePass.cpp` | Opaque draw path |
+| `include/afire/ecs/components/rendering/BillboardComponent.hpp` | Impostor precursor |
+| `src/afire/demo/CharacterCameraDemo.cpp` | Per-entity tree placement (to replace) |
+| `src/afire/demo/FoliageWindDemo.cpp` | F0+F1 vertical slice (grass + wind) |
+| `include/afire/scene/foliage/WindSubsystem.hpp` | Global wind simulation |
+| `src/afire/render/foliage/VulkanFoliageInstancedPass.cpp` | Instanced foliage draw |
+| `include/afire/ecs/components/foliage/FoliageInstancedMeshComponent.hpp` | Meadow grid instances |
 | `assets/models/Tree_1_C_Color1.gltf` | Sample tree asset |
 | `tests/scene/GltfSceneGraphTest.cpp` | Tree load validation |
 | `docs/WATER_ROADMAP.md` | Shared wind field |
 | `docs/SCENE_AND_RENDERING_GAPS.md` | Instancing + LOD status |
-| `src/spark/scene/submit/MeshInstancedSceneCollector.cpp` | Opaque rigid instancing collect |
-| `include/spark/ecs/components/rendering/MeshLodComponent.hpp` | Distance LOD metadata |
-| `include/spark/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp` | Opaque lit instancing |
+| `src/afire/scene/submit/MeshInstancedSceneCollector.cpp` | Opaque rigid instancing collect |
+| `include/afire/ecs/components/rendering/MeshLodComponent.hpp` | Distance LOD metadata |
+| `include/afire/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp` | Opaque lit instancing |
 | `shaders/scene_instanced.vert` | Per-instance model matrix (SSBO 16) |
 | `docs/programming-guide/3-3d-graphics/06-terrain-and-sky.md` | Guide home (F7) |
 

@@ -54,7 +54,7 @@ player.AddSpriteAnimationEventVfx().AddBinding("Footstep", "dust_puff");
 ### C++
 
 ```cpp
-#include "spark/audio/ProceduralSoundPresets.hpp"
+#include "afire/audio/ProceduralSoundPresets.hpp"
 
 if (justJumped) {
     DemoPlayProceduralClip(context, ProceduralSoundPresets::Get(ProceduralSoundPreset::Jump), 0.5F);
@@ -82,7 +82,7 @@ context.try_get_sound_engine()  # host pumps after on_update
 ### C++
 
 ```cpp
-#include "spark/ui/Ui.hpp"
+#include "afire/ui/Ui.hpp"
 
 auto* uiGo = world.CreateGameObject();
 auto* canvas = uiGo->AddComponent<UiCanvasComponent>();
@@ -128,7 +128,7 @@ For collectibles and combat feedback without custom shaders per entity:
 ### C++
 
 ```cpp
-#include "spark/render/sprites2d/SpriteFx2D.hpp"
+#include "afire/render/sprites2d/SpriteFx2D.hpp"
 
 SpriteFx2D::ApplyOutline(*lighting, {1.0F, 0.92F, 0.25F, 1.0F}, 2.0F, 1.1F);
 SpriteFx2D::ApplyHitFlashAtSceneTime(*lighting, flashColor, 0.35F, sceneTimeSeconds);
@@ -149,8 +149,8 @@ SpriteFx2D.ApplyHitFlashAtSceneTime(lighting, flash, 0.35f, sceneTime);
 ### C++
 
 ```cpp
-#include "spark/ecs/components/audio/SoundCueComponent.hpp"
-#include "spark/ecs/components/audio/AmbientZoneComponent.hpp"
+#include "afire/ecs/components/audio/SoundCueComponent.hpp"
+#include "afire/ecs/components/audio/AmbientZoneComponent.hpp"
 
 pickupCue->AddComponent<SoundCueComponent>()->PlayOneShot("gem", context);
 
@@ -174,14 +174,14 @@ cave.AddAmbientZone(dripLoop, 0.5f, 6f);
 burst->AddComponent<ParticleEmitterComponent>()->SetRenderSpace(ParticleRenderSpace::SpriteLayer);
 ```
 
-Built-in 2D effects live under `assets/vfx/*_2d.sparkvfx` ([2D lighting](../2-2d-graphics/05-2d-lighting.md#2d-particles-on-the-sprite-layer)).
+Built-in 2D effects live under `assets/vfx/*_2d.afirevfx` ([2D lighting](../2-2d-graphics/05-2d-lighting.md#2d-particles-on-the-sprite-layer)).
 
 ## Ship Checklist
 
 - [ ] Release build (`CMAKE_BUILD_TYPE=Release`)
 - [ ] Bundle `assets/` beside executable
 - [ ] Test on target DPI / resolution
-- [ ] Verify `SPARK_BUILD_ASSETS_DIR` paths
+- [ ] Verify `AFIRE_BUILD_ASSETS_DIR` paths
 
 Part 8 complete → **Part 9**: [FPS Introduction](../9-3d-game/01-fps-intro.md).  
 **Grid / ARPG path:** [P0 product path](07-p0-2d-product-path.md) · [Gameplay API](09-2d-gameplay-api-guide.md) · [Components handbook](10-2d-components-handbook.md).

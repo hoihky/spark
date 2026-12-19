@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>04 engine loop · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>04 engine loop · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>04 engine loop</h1>
           </header>
           <div class="doc-body"><h1 id="the-engine-loop">The Engine Loop</h1>
-<p>The loop in <code>Spark::Engine::Run()</code> (<code>src/Engine.cpp</code>) is fixed: <strong>poll input → simulate → audio pump → render → present</strong>. Games plug in through <code>IGame</code>; they must not call Vulkan directly.</p>
+<p>The loop in <code>Afire::Engine::Run()</code> (<code>src/Engine.cpp</code>) is fixed: <strong>poll input → simulate → audio pump → render → present</strong>. Games plug in through <code>IGame</code>; they must not call Vulkan directly.</p>
 <h2 id="startup-order">Startup order</h2>
 <p>Before the first frame:</p>
 <ol>
@@ -1107,7 +1107,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li><strong><code>IGame::OnAttach</code></strong> — demos and ScriptHost games load scenes and start BGM here.</li>
 <li>Frame loop (below).</li>
 </ol>
-<p>Shell demos that <code>Load()</code> after the menu already see a running engine; <strong>SparkScriptHost</strong> games attach once at startup, so Startup-before-OnAttach is required for their BGM.</p>
+<p>Shell demos that <code>Load()</code> after the menu already see a running engine; <strong>AfireScriptHost</strong> games attach once at startup, so Startup-before-OnAttach is required for their BGM.</p>
 <h2 id="class-design-engine">Class design: <code>Engine</code></h2>
 <table>
 <thead>
@@ -1165,7 +1165,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
     end
     E-&gt;&gt;V: PresentFrame
 </pre>
-<p><strong>ImGui rule:</strong> build all <code>ImGui::Begin</code> / widget code inside <strong><code>OnRender</code></strong>, not <code>OnUpdate</code>. Retained Spark UI uses <code>ProcessUiCanvasesInput</code> during update and <code>PaintUiCanvases</code> when assembling <code>SceneRenderParams</code> — see <a href="08-ui-and-toolkits.html">UI and Toolkits</a>.</p>
+<p><strong>ImGui rule:</strong> build all <code>ImGui::Begin</code> / widget code inside <strong><code>OnRender</code></strong>, not <code>OnUpdate</code>. Retained Afire UI uses <code>ProcessUiCanvasesInput</code> during update and <code>PaintUiCanvases</code> when assembling <code>SceneRenderParams</code> — see <a href="08-ui-and-toolkits.html">UI and Toolkits</a>.</p>
 <h2 id="canonical-frame-order-facets">Canonical frame order (facets)</h2>
 <p>Reference implementations:</p>
 <table>
@@ -1203,15 +1203,15 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
     <span class="hljs-built_in">GetWorld</span>().<span class="hljs-built_in">Physics</span>(physics).<span class="hljs-built_in">Simulate2D</span>(timing);  <span class="hljs-comment">// or Simulate3D / SimulateAll3D</span>
     <span class="hljs-comment">// Fixed-step 3D alternative (OPEN_WORLD A4b): GetWorld().Physics(physics).StepAll3D(1.0F / 60.0F);</span>
 
-    <span class="hljs-comment">// 4) Post-physics gameplay (2D pickups / interactables when SPARK_HAS_GAMEPLAY).</span>
+    <span class="hljs-comment">// 4) Post-physics gameplay (2D pickups / interactables when AFIRE_HAS_GAMEPLAY).</span>
     <span class="hljs-built_in">GetWorld</span>().<span class="hljs-built_in">Simulation</span>().<span class="hljs-built_in">RunGameplaySlice</span>();
 
     <span class="hljs-comment">// 5) Optional AI (not in RunDefaultSlice).</span>
     <span class="hljs-built_in">GetWorld</span>().<span class="hljs-built_in">Simulation</span>().<span class="hljs-built_in">RunAi</span>(timing, context);
 }
 </code></pre>
-<p>Order varies by genre — <strong>platformer</strong> refreshes input <em>before</em> physics and calls <code>RunDefaultSlice</code> <em>after</em> <code>Simulate</code> via the shell (see SparkDemo below).</p>
-<h3 id="sparkdemo-shell-game-simulate-hook">SparkDemo shell (<code>Game</code> + <code>Simulate</code> hook)</h3>
+<p>Order varies by genre — <strong>platformer</strong> refreshes input <em>before</em> physics and calls <code>RunDefaultSlice</code> <em>after</em> <code>Simulate</code> via the shell (see AfireDemo below).</p>
+<h3 id="afiredemo-shell-game-simulate-hook">AfireDemo shell (<code>Game</code> + <code>Simulate</code> hook)</h3>
 <p>Launcher games implement <code>Simulate</code> <strong>then</strong> the shell calls <code>Game::OnUpdate</code> → <code>RunDefaultSlice</code>:</p>
 <pre><code class="hljs language-text language-plaintext" data-highlighted="yes">Simulate()     — demo rules, physics, AI (whatever this sample needs)
 Game::OnUpdate — RunDefaultSlice (components, VFX, audio)
@@ -1314,7 +1314,7 @@ OnRender       — world.Rendering().SubmitLit* / FillLit + SetSceneRenderParams
 <p>Custom fly-camera games must build <code>viewProjection</code> manually (see <a href="05-igame-contract.html">IGame and Game</a> and <code>GltfSamples3DDemo</code>).</p>
 <h2 id="screenshots-and-recording">Screenshots and recording</h2>
 <ul>
-<li><strong>F12</strong> — async PNG to <code>SPARK_BUILD_ASSETS_DIR/screenshots/spark_YYYYMMDD_HHMMSS.png</code> (engine-internal binding).</li>
+<li><strong>F12</strong> — async PNG to <code>AFIRE_BUILD_ASSETS_DIR/screenshots/afire_YYYYMMDD_HHMMSS.png</code> (engine-internal binding).</li>
 <li><strong>F9</strong> — MP4 recording toggle (see root <code>README.md</code>).</li>
 </ul>
 <p>On macOS, prefer in-engine <strong>F12</strong> over system capture (MoltenVK windows often record black externally).</p>
@@ -1347,7 +1347,7 @@ OnRender       — world.Rendering().SubmitLit* / FillLit + SetSceneRenderParams
 </table>
 <p>See also <code>docs/API_POLISH.md</code>.</p>
 <h2 id="demo-shell-shortcuts">Demo shell shortcuts</h2>
-<p>When running <strong>SparkDemo</strong>: <strong>TAB</strong> menu, <strong>H</strong> help, <strong>F3</strong> FPS. These are implemented in the shell, not in individual demos.</p>
+<p>When running <strong>AfireDemo</strong>: <strong>TAB</strong> menu, <strong>H</strong> help, <strong>F3</strong> FPS. These are implemented in the shell, not in individual demos.</p>
 <p>Next: <a href="05-igame-contract.html">IGame and Game</a>.</p></div>
           <footer class="doc-footer">
             <p>Generated by <strong>MDWeb</strong></p>

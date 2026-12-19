@@ -36,8 +36,8 @@ GltfAssetBinder::BindFromPath(*go, "assets/models/Anything.glb");
 | Item | API / behavior |
 |------|----------------|
 | `IGltfPrimitiveDecoder` | Strategy interface; `GltfPrimitiveDecoderRegistry` resolves Draco vs uncompressed |
-| `GltfDracoPrimitiveDecoder` | `KHR_draco_mesh_compression` via Google Draco (`SPARK_ENABLE_GLTF_DRACO`, default ON) |
-| `GltfMeshoptBuffers` | `EXT/KHR_meshopt_compression` buffer-view decode via meshoptimizer (`SPARK_ENABLE_GLTF_MESHOPT`, default ON) |
+| `GltfDracoPrimitiveDecoder` | `KHR_draco_mesh_compression` via Google Draco (`AFIRE_ENABLE_GLTF_DRACO`, default ON) |
+| `GltfMeshoptBuffers` | `EXT/KHR_meshopt_compression` buffer-view decode via meshoptimizer (`AFIRE_ENABLE_GLTF_MESHOPT`, default ON) |
 | `LoadParsedGltfFile` | Shared parse + buffer load + meshopt decode for all glTF loaders |
 | `GltfSkinnedMeshBuilder` | Skinned primitives decode through the same registry (Draco + meshopt accessors) |
 | `GltfMeshBuilder` | Decodes via registry before baking vertices; returns `GltfMeshBuildOutcome` errors |
@@ -67,7 +67,7 @@ Meshopt views with a separate fallback buffer are read directly; compression-onl
 | `KHR_materials_clearcoat` | Loader → `MaterialGltfExtensions`; shaded in `gltf_pbr_extensions.glsl` |
 | `KHR_materials_transmission` | Screen-space sample of opaque HDR scratch (`VulkanSceneOpaqueBackground`, binding **13**) after opaque pass |
 | `KHR_materials_iridescence` | Loader + thin-film specular modulation |
-| `KHR_materials_sheen` | Loader → `MaterialGltfExtensions`; `sparkAccumulateSheen` in `gltf_pbr_extensions.glsl` |
+| `KHR_materials_sheen` | Loader → `MaterialGltfExtensions`; `afireAccumulateSheen` in `gltf_pbr_extensions.glsl` |
 | `KHR_materials_variants` | Variant names on submeshes; runtime index on `MultiMaterialComponent` |
 | `normalTexture.scale` | `MaterialComponent::normalScale` |
 | BRDF LUT | `VulkanIblBrdfLut` (binding **12**) for split-sum IBL |
@@ -80,13 +80,13 @@ Meshopt views with a separate fallback buffer are read directly; compression-onl
 - Rigid node animation
 - Scene snapshot serialization
 
-## SparkDemo reference (`GltfSamples3DDemo`)
+## AfireDemo reference (`GltfSamples3DDemo`)
 
 Launcher item **#21** (hotkey **Q**) demonstrates end-to-end glTF PBR display:
 
 - Khronos **`DamagedHelmet.glb`** via `GltfAssetBinder::BindRigidMesh` + `ApplyGltfMaterialDesc` (normal, ORM, emissive maps)
 - Poly Haven **`studio_small_08_1k.hdr`** sky dome for image-based lighting (`iblEnvironmentLayer = -1`, `SkyComponent` + equirect texture)
-- CMake downloads the HDR to `assets/textures/sky/` on first configure (`SPARK_STUDIO_HDR_PATH`)
+- CMake downloads the HDR to `assets/textures/sky/` on first configure (`AFIRE_STUDIO_HDR_PATH`)
 
 See [`GLTF_DISPLAY_ROADMAP.md`](GLTF_DISPLAY_ROADMAP.md) for the full compatibility matrix and [`MATERIALS_AND_LIGHTING.md`](MATERIALS_AND_LIGHTING.md) for PBR channel details.
 

@@ -4,7 +4,7 @@ This chapter explains **ECS components that feed the 2D draw path** (`SceneSprit
 
 **Related:** [Sprites](../2-2d-graphics/01-sprites.md), [2D render pipeline](../2-2d-graphics/06-2d-render-pipeline.md), [Field reference](../1-overview-architecture/07-game-component-reference.md).
 
-**Python:** `from spark._generated.component_kind import ComponentKind` for `get_or_add_default_component`; typed helpers live in `spark/game_object.py` and `spark/components/` (regenerate after catalog updates).
+**Python:** `from afire._generated.component_kind import ComponentKind` for `get_or_add_default_component`; typed helpers live in `afire/game_object.py` and `afire/components/` (regenerate after catalog updates).
 
 | Component | Role |
 |-----------|------|
@@ -18,13 +18,13 @@ This chapter explains **ECS components that feed the 2D draw path** (`SceneSprit
 | `ParallaxLayerComponent` | Camera-relative scroll |
 | `Scene2DCompositeViewComponent` | Minimap / fog capture |
 | `ParticleEmitterComponent` | CPU particles (sprite layer) |
-| `VfxPlayerComponent` | `.sparkvfx` one-shots |
+| `VfxPlayerComponent` | `.afirevfx` one-shots |
 
 ---
 
 ## TransformComponent
 
-**Header:** `spark/ecs/components/core/TransformComponent.hpp`  
+**Header:** `afire/ecs/components/core/TransformComponent.hpp`  
 Every drawable needs local TRS; parent chain composes `GameObject::GetWorldMatrix()`.
 
 **When to use:** Always on entities that move, scale, or rotate in the scene.
@@ -35,7 +35,7 @@ Every drawable needs local TRS; parent chain composes `GameObject::GetWorldMatri
 TransformComponent* tr = go->AddComponent<TransformComponent>();
 tr->SetTranslation({2.0F, 1.0F, 0.05F});
 tr->SetUniformScale(1.5F);
-tr->SetRotationEuler({0.0F, 0.0F, Spark::DegreesToRadians(15.0F)});
+tr->SetRotationEuler({0.0F, 0.0F, Afire::DegreesToRadians(15.0F)});
 ```
 
 #### C\#
@@ -58,7 +58,7 @@ tr.translation = Vector3(2.0, 1.0, 0.05)
 
 ## SpriteComponent
 
-**Header:** `spark/ecs/components/SpriteComponent.hpp`  
+**Header:** `afire/ecs/components/SpriteComponent.hpp`  
 Unlit alpha-blended unit quad; tint, UV rect, `sortOrder`. Texture via `SharedPtr<Texture2D>` or world-registered key at submit.
 
 **When to use:** Characters, props, UI-in-world, VFX quads.
@@ -95,7 +95,7 @@ sprite.set_sort_order(120)
 
 ## SpriteLighting2DComponent
 
-**Header:** `spark/ecs/components/rendering/SpriteLighting2DComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/SpriteLighting2DComponent.hpp`  
 Selects `SpriteLighting2DMode` (normal map, ramp, rim, hit flash, outline, …). Consumed in `sprite.frag` during `world.Rendering().FillLit`.
 
 **When to use:** Heroes, torches, gems with pickup flash — not flat background tiles.
@@ -105,7 +105,7 @@ Selects `SpriteLighting2DMode` (normal map, ramp, rim, hit flash, outline, …).
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/SpriteLighting2DComponent.hpp"
+#include "afire/ecs/components/rendering/SpriteLighting2DComponent.hpp"
 
 go->AddComponent<SpriteComponent>(tex, tint, uv, 100);
 auto* lit = go->AddComponent<SpriteLighting2DComponent>(
@@ -129,24 +129,24 @@ lit.SetSyncNormalUvWithSprite(true);
 
 ```python
 go.add_sprite(tex_key, tint, uv, sort_order=100)
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 lit = go.get_or_add_default_component(ComponentKind.SpriteLighting2D)
-# Call generated sprite_lighting_* natives after regenerating spark-python bindings.
+# Call generated sprite_lighting_* natives after regenerating afire-python bindings.
 ```
 
 ---
 
 ## BlendModeComponent
 
-**Header:** `spark/ecs/components/rendering/BlendModeComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/BlendModeComponent.hpp`  
 Sets `SceneBlendMode` on the resulting `SceneSpriteDraw` (additive glow, multiply shadows).
 
-**When to use:** Additive sparks, multiply ground marks; default alpha blend otherwise.
+**When to use:** Additive afires, multiply ground marks; default alpha blend otherwise.
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/BlendModeComponent.hpp"
+#include "afire/ecs/components/rendering/BlendModeComponent.hpp"
 
 go->AddComponent<SpriteComponent>(glowTex, Vector4{1,1,1,0.8F}, fullUv, 200);
 go->AddComponent<BlendModeComponent>(SceneBlendMode::Additive);
@@ -170,7 +170,7 @@ go.get_or_add_default_component(ComponentKind.BlendMode)
 
 ## RenderLayerComponent
 
-**Header:** `spark/ecs/components/rendering/RenderLayerComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/RenderLayerComponent.hpp`  
 Assigns a **layer id** used for batching and optional culling masks (with `SceneSpatialPolicyComponent` on the scene root).
 
 **When to use:** Separate “background”, “gameplay”, “overlay” culling in large 2D scenes.
@@ -178,7 +178,7 @@ Assigns a **layer id** used for batching and optional culling masks (with `Scene
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/RenderLayerComponent.hpp"
+#include "afire/ecs/components/rendering/RenderLayerComponent.hpp"
 
 go->AddComponent<RenderLayerComponent>()->SetLayerId(1);  // gameplay layer
 ```
@@ -200,7 +200,7 @@ layer = go.get_or_add_default_component(ComponentKind.RenderLayer)
 
 ## SortingGroupComponent
 
-**Header:** `spark/ecs/components/rendering/SortingGroupComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/SortingGroupComponent.hpp`  
 Adds a **sort offset** to all drawables on the subtree (children inherit effective order).
 
 **When to use:** Parent “character” object groups body + weapon + shadow sprites with one base order.
@@ -208,7 +208,7 @@ Adds a **sort offset** to all drawables on the subtree (children inherit effecti
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/SortingGroupComponent.hpp"
+#include "afire/ecs/components/rendering/SortingGroupComponent.hpp"
 
 root->AddComponent<SortingGroupComponent>()->SetSortOrderOffset(1000);
 // child sprites use sortOrder 0–10 relative to group
@@ -230,7 +230,7 @@ root.get_or_add_default_component(ComponentKind.SortingGroup)
 
 ## TextOverlayComponent
 
-**Header:** `spark/ecs/components/rendering/TextOverlayComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/TextOverlayComponent.hpp`  
 Bitmap text in **screen pixels** or anchored to world. Requires `GameWorld::SetUiFont`.
 
 **When to use:** Score, debug labels without full `UiCanvasComponent`.
@@ -238,7 +238,7 @@ Bitmap text in **screen pixels** or anchored to world. Requires `GameWorld::SetU
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/TextOverlayComponent.hpp"
+#include "afire/ecs/components/rendering/TextOverlayComponent.hpp"
 
 MountUiFont(world);
 auto* hud = world.CreateGameObject();
@@ -269,7 +269,7 @@ go.get_or_add_default_component(ComponentKind.TextOverlay)
 
 ## ParallaxLayerComponent
 
-**Header:** `spark/ecs/components/rendering/ParallaxLayerComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/ParallaxLayerComponent.hpp`  
 **Update priority 290** — adjusts transform from camera motion using `factorX` / `factorY` and optional sine drift.
 
 **When to use:** Background hills, clouds behind `Camera2DRigComponent`.
@@ -277,7 +277,7 @@ go.get_or_add_default_component(ComponentKind.TextOverlay)
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/ParallaxLayerComponent.hpp"
+#include "afire/ecs/components/rendering/ParallaxLayerComponent.hpp"
 
 bg->AddComponent<SpriteComponent>(skyTex, tint, uv, 5);
 ParallaxLayerComponent* px = bg->AddComponent<ParallaxLayerComponent>();
@@ -303,7 +303,7 @@ px = bg.get_or_add_default_component(ComponentKind.ParallaxLayer)
 
 ## Scene2DCompositeViewComponent
 
-**Header:** `spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp`  
 Describes orthographic **offscreen captures** (minimap, fog-of-war). Triggers `VulkanScene2DCompositeCapture` after the main pass.
 
 **When to use:** Minimap UI, fog reveal in grid ARPG (`GameFlow2DProductPathDemo`).
@@ -311,7 +311,7 @@ Describes orthographic **offscreen captures** (minimap, fog-of-war). Triggers `V
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp"
+#include "afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp"
 
 auto* view = mapRoot->AddComponent<Scene2DCompositeViewComponent>();
 view->SetViewKind(Scene2DCompositeViewKind::Minimap);
@@ -334,14 +334,14 @@ map_root.get_or_add_default_component(ComponentKind.Scene2DCompositeView)
 
 ## ParticleEmitterComponent (sprite layer)
 
-**Header:** `spark/ecs/components/rendering/ParticleEmitterComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/ParticleEmitterComponent.hpp`  
 CPU billboard particles; set `ParticleRenderSpace::SpriteLayer` to sort with sprites.
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/ParticleEmitterComponent.hpp"
-#include "spark/scene/vfx/VfxLibrary.hpp"
+#include "afire/ecs/components/rendering/ParticleEmitterComponent.hpp"
+#include "afire/scene/vfx/VfxLibrary.hpp"
 
 auto* fx = world.CreateGameObject();
 fx->AddComponent<TransformComponent>()->SetTranslation({x, y, 0.1F});
@@ -372,13 +372,13 @@ pe = fx.get_or_add_default_component(ComponentKind.ParticleEmitter)
 
 ## VfxPlayerComponent
 
-**Header:** `spark/ecs/components/rendering/VfxPlayerComponent.hpp`  
-Plays `.sparkvfx` assets or builtin keys; pairs with transform for spawn origin.
+**Header:** `afire/ecs/components/rendering/VfxPlayerComponent.hpp`  
+Plays `.afirevfx` assets or builtin keys; pairs with transform for spawn origin.
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/VfxPlayerComponent.hpp"
+#include "afire/ecs/components/rendering/VfxPlayerComponent.hpp"
 
 auto* player = fxGo->AddComponent<VfxPlayerComponent>();
 player->SetVfxAssetKey("footstep_puff_2d");

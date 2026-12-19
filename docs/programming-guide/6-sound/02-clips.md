@@ -7,7 +7,7 @@
 ### C++
 
 ```cpp
-#include "spark/audio/SoundFileLoader.hpp"
+#include "afire/audio/SoundFileLoader.hpp"
 
 SharedPtr<SoundClip> jump = TryLoadSoundClipFromBundledAsset("assets/audio/jump.wav");
 if (!jump)
@@ -32,7 +32,7 @@ jump = context.load_sound_clip("assets/audio/jump.wav")
 ### C++
 
 ```cpp
-#include "spark/audio/ProceduralSoundPresets.hpp"
+#include "afire/audio/ProceduralSoundPresets.hpp"
 
 auto collect = ProceduralSoundPresets::Get(ProceduralSoundPreset::Collectible);
 auto hurt = ProceduralSoundPresets::Get(ProceduralSoundPreset::Hurt);

@@ -1,28 +1,28 @@
 #include <gtest/gtest.h>
 
-#include "spark/animation/Skeleton.hpp"
-#include "spark/config.hpp"
-#include "spark/ecs/components/animation/AnimatorComponent.hpp"
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
-#include "spark/ecs/components/rendering/SkinnedMeshComponent.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/engine/IEngineContext.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/math/Constants.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/math/Quaternion.hpp"
-#include "spark/scene/assets/gltf/GltfAssetBindings.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/mesh/MeshSubmesh.hpp"
-#include "spark/scene/mesh/SkinnedMesh.hpp"
-#include "spark/scene/texture/Texture2D.hpp"
-#include "spark/scene/core/Scene.hpp"
-#include "spark/scene/submit/LitSceneSubmitOptions.hpp"
-#include "spark/scene/submit/SceneDrawListSorter.hpp"
-#include "spark/scene/submit/SceneSkinnedDrawPalette.hpp"
-#include "spark/scene/submit/SkinnedSceneDrawMaterialApplicator.hpp"
+#include "afire/animation/Skeleton.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/animation/AnimatorComponent.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/ecs/components/rendering/MultiMaterialComponent.hpp"
+#include "afire/ecs/components/rendering/SkinnedMeshComponent.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/engine/IEngineContext.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/math/Constants.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/math/Quaternion.hpp"
+#include "afire/scene/assets/gltf/GltfAssetBindings.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/mesh/MeshSubmesh.hpp"
+#include "afire/scene/mesh/SkinnedMesh.hpp"
+#include "afire/scene/texture/Texture2D.hpp"
+#include "afire/scene/core/Scene.hpp"
+#include "afire/scene/submit/LitSceneSubmitOptions.hpp"
+#include "afire/scene/submit/SceneDrawListSorter.hpp"
+#include "afire/scene/submit/SceneSkinnedDrawPalette.hpp"
+#include "afire/scene/submit/SkinnedSceneDrawMaterialApplicator.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -36,29 +36,29 @@ bool IsRegularFile(const char* path) {
     return path != nullptr && stat(path, &st) == 0 && S_ISREG(st.st_mode);
 }
 
-class NoOpEngineContext final : public Spark::IEngineContext {
+class NoOpEngineContext final : public Afire::IEngineContext {
 public:
-    Spark::Window& GetWindow() override { std::terminate(); }
-    Spark::IFramePresenter& GetFramePresenter() override { std::terminate(); }
-    Spark::IInput& GetInput() override { std::terminate(); }
+    Afire::Window& GetWindow() override { std::terminate(); }
+    Afire::IFramePresenter& GetFramePresenter() override { std::terminate(); }
+    Afire::IInput& GetInput() override { std::terminate(); }
     void GetFramebufferSize(int& outWidth, int& outHeight) const override {
         outWidth = 1280;
         outHeight = 720;
     }
-    void SetSceneRenderParams(const Spark::SceneRenderParams& /*params*/) override {}
-    Spark::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
-    Spark::Scene* TryGetScene() noexcept override { return nullptr; }
-    Spark::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
+    void SetSceneRenderParams(const Afire::SceneRenderParams& /*params*/) override {}
+    Afire::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
+    Afire::Scene* TryGetScene() noexcept override { return nullptr; }
+    Afire::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
 };
 
-[[nodiscard]] Spark::Matrix4 MakeDemoViewProjection() {
-    const Spark::Matrix4 proj = Spark::Matrix4::PerspectiveVulkan(0.785398163F, 16.0F / 9.0F, 0.08F, 120.0F);
-    const Spark::Vector3 eye{0.0F, 1.55F, 4.2F};
-    const Spark::Vector3 target{0.0F, 0.95F, 0.0F};
-    return proj * Spark::Matrix4::LookAt(eye, target, Spark::Vector3::UnitY);
+[[nodiscard]] Afire::Matrix4 MakeDemoViewProjection() {
+    const Afire::Matrix4 proj = Afire::Matrix4::PerspectiveVulkan(0.785398163F, 16.0F / 9.0F, 0.08F, 120.0F);
+    const Afire::Vector3 eye{0.0F, 1.55F, 4.2F};
+    const Afire::Vector3 target{0.0F, 0.95F, 0.0F};
+    return proj * Afire::Matrix4::LookAt(eye, target, Afire::Vector3::UnitY);
 }
 
-[[nodiscard]] bool MatricesNear(const Spark::Matrix4& a, const Spark::Matrix4& b, const float eps) {
+[[nodiscard]] bool MatricesNear(const Afire::Matrix4& a, const Afire::Matrix4& b, const float eps) {
     for (int i = 0; i < 16; ++i) {
         if (std::fabs(a.m[i] - b.m[i]) > eps) {
             return false;
@@ -69,110 +69,110 @@ public:
 
 /** Demo #31 with Fox reference (animated walk); optional BrainStem animator (demo default: none). */
 void SetupDemoWithFoxWorld(
-        Spark::GameWorld& world,
+        Afire::GameWorld& world,
         const char* brainStemPath,
-        Spark::SharedPtr<Spark::SkinnedMesh>& outBrainStemMesh,
-        Spark::SharedPtr<Spark::Skeleton>& outBrainStemSkeleton,
+        Afire::SharedPtr<Afire::SkinnedMesh>& outBrainStemMesh,
+        Afire::SharedPtr<Afire::Skeleton>& outBrainStemSkeleton,
         const bool addBrainStemAnimatorPaused) {
-    const Spark::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(brainStemPath);
+    const Afire::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(brainStemPath);
     outBrainStemMesh = brain.mesh;
     outBrainStemSkeleton = brain.skeleton;
 
-    Spark::GameObject* ground = world.CreateGameObject();
-    ground->AddComponent<Spark::MeshComponent>(
-            Spark::SharedPtr<Spark::Mesh>{}, Spark::SceneMeshSlot::GroundPlane, Spark::Vector3{0.46F, 0.48F, 0.50F});
+    Afire::GameObject* ground = world.CreateGameObject();
+    ground->AddComponent<Afire::MeshComponent>(
+            Afire::SharedPtr<Afire::Mesh>{}, Afire::SceneMeshSlot::GroundPlane, Afire::Vector3{0.46F, 0.48F, 0.50F});
 
-    Spark::GameObject* brainStem = world.CreateGameObject();
-    Spark::TransformComponent* brainTr = brainStem->AddComponent<Spark::TransformComponent>();
+    Afire::GameObject* brainStem = world.CreateGameObject();
+    Afire::TransformComponent* brainTr = brainStem->AddComponent<Afire::TransformComponent>();
     brainTr->SetUniformScale(2.1F);
     brainTr->SetTranslation({0.0F, 0.03F, 0.0F});
-    brainTr->SetRotation(Spark::Quaternion::FromAxisAngle(Spark::Vector3::UnitY, Spark::Pi * 0.15F));
+    brainTr->SetRotation(Afire::Quaternion::FromAxisAngle(Afire::Vector3::UnitY, Afire::Pi * 0.15F));
     if (addBrainStemAnimatorPaused && brain.skeleton) {
-        brainStem->AddComponent<Spark::AnimatorComponent>(brain.skeleton, 0U, 0.0F);
+        brainStem->AddComponent<Afire::AnimatorComponent>(brain.skeleton, 0U, 0.0F);
     }
-    Spark::GltfAssetBinder::BindSkinnedMesh(*brainStem, brain, Spark::Vector3::One, brainStemPath);
+    Afire::GltfAssetBinder::BindSkinnedMesh(*brainStem, brain, Afire::Vector3::One, brainStemPath);
 
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         return;
     }
-    const Spark::SkinnedGltfAsset fox = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    const Afire::SkinnedGltfAsset fox = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     if (!fox.mesh || !fox.skeleton) {
         return;
     }
-    Spark::GameObject* foxObj = world.CreateGameObject();
-    Spark::TransformComponent* tr = foxObj->AddComponent<Spark::TransformComponent>();
+    Afire::GameObject* foxObj = world.CreateGameObject();
+    Afire::TransformComponent* tr = foxObj->AddComponent<Afire::TransformComponent>();
     tr->SetUniformScale(0.032F);
     tr->SetTranslation({2.35F, 0.0F, 1.35F});
-    foxObj->AddComponent<Spark::AnimatorComponent>(fox.skeleton, fox.walkClipIndex, 1.15F);
-    Spark::GltfAssetBinder::BindSkinnedMesh(*foxObj, fox, Spark::Vector3::One, foxPath.CStr());
+    foxObj->AddComponent<Afire::AnimatorComponent>(fox.skeleton, fox.walkClipIndex, 1.15F);
+    Afire::GltfAssetBinder::BindSkinnedMesh(*foxObj, fox, Afire::Vector3::One, foxPath.CStr());
 }
 
 void SetupDemoLikeWorld(
-        Spark::GameWorld& world,
+        Afire::GameWorld& world,
         const char* brainStemPath,
-        Spark::SharedPtr<Spark::SkinnedMesh>& outBrainStemMesh,
-        Spark::SharedPtr<Spark::Skeleton>& outBrainStemSkeleton) {
+        Afire::SharedPtr<Afire::SkinnedMesh>& outBrainStemMesh,
+        Afire::SharedPtr<Afire::Skeleton>& outBrainStemSkeleton) {
     SetupDemoWithFoxWorld(world, brainStemPath, outBrainStemMesh, outBrainStemSkeleton, true);
 }
 
 }  // namespace
 
 TEST(BrainStemLitSubmitEndToEndTest, ResolveForDrawPrefersSharedOverStaleSubmitRegistry) {
-    Spark::SceneRenderParams params{};
-    Spark::Array<Spark::SceneDrawItem> draws{};
-    Spark::SceneDrawItem item{};
-    item.skinnedMesh = Spark::MakeShared<Spark::SkinnedMesh>(Spark::Utf8String("regression"));
+    Afire::SceneRenderParams params{};
+    Afire::Array<Afire::SceneDrawItem> draws{};
+    Afire::SceneDrawItem item{};
+    item.skinnedMesh = Afire::MakeShared<Afire::SkinnedMesh>(Afire::Utf8String("regression"));
     item.jointPalette.Resize(1U);
-    item.jointPalette[0] = Spark::Matrix4::Identity;
+    item.jointPalette[0] = Afire::Matrix4::Identity;
     item.jointPalette[0].m[0] = 1.0F;
-    Spark::SceneSkinnedDrawPalette::AssignSubmitHandle(params, item);
+    Afire::SceneSkinnedDrawPalette::AssignSubmitHandle(params, item);
     ASSERT_EQ(params.skinnedSubmitPalettes.GetSize(), 1U);
 
     item.jointPalette[0].m[0] = 9.0F;
-    item.jointPaletteShared = Spark::MakeShared<Spark::Array<Spark::Matrix4>>();
+    item.jointPaletteShared = Afire::MakeShared<Afire::Array<Afire::Matrix4>>();
     *item.jointPaletteShared = item.jointPalette;
   draws.PushBack(item);
 
-    const Spark::Array<Spark::Matrix4>* resolved =
-            Spark::SceneSkinnedDrawPalette::ResolveForDraw(item, &params, draws);
+    const Afire::Array<Afire::Matrix4>* resolved =
+            Afire::SceneSkinnedDrawPalette::ResolveForDraw(item, &params, draws);
     ASSERT_NE(resolved, nullptr);
     EXPECT_NEAR(resolved->GetData()[0].m[0], 9.0F, 1.0e-5F);
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, FillLitProducesCoherentSkinnedDrawPalettes) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
-    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    Afire::GameWorld world{};
+    Afire::SharedPtr<Afire::SkinnedMesh> brainMesh;
+    Afire::SharedPtr<Afire::Skeleton> brainSkeleton;
     SetupDemoLikeWorld(world, path.CStr(), brainMesh, brainSkeleton);
     ASSERT_TRUE(static_cast<bool>(brainMesh));
     ASSERT_TRUE(static_cast<bool>(brainSkeleton));
     ASSERT_EQ(brainMesh->GetSubmeshes().GetSize(), 59U);
 
     NoOpEngineContext context{};
-    Spark::SceneRenderParams params{};
-    Spark::LitSceneSubmitOptions options{};
+    Afire::SceneRenderParams params{};
+    Afire::LitSceneSubmitOptions options{};
     options.WithDirectionalLight({0.32F, 0.90F, 0.28F}, {1.0F, 0.97F, 0.92F}, 1.05F).WithAmbient({0.12F, 0.13F, 0.15F});
 
-    const Spark::Matrix4 viewProj = MakeDemoViewProjection();
-    const Spark::Vector3 camera{0.0F, 1.55F, 4.2F};
+    const Afire::Matrix4 viewProj = MakeDemoViewProjection();
+    const Afire::Vector3 camera{0.0F, 1.55F, 4.2F};
     world.Rendering().FillLit(context, viewProj, camera, options, params);
 
-    Spark::Matrix4 bindPalette[Spark::Skeleton::MaxJoints]{};
-    brainSkeleton->BuildBindPosePalette(bindPalette, Spark::Skeleton::MaxJoints);
+    Afire::Matrix4 bindPalette[Afire::Skeleton::MaxJoints]{};
+    brainSkeleton->BuildBindPosePalette(bindPalette, Afire::Skeleton::MaxJoints);
 
     std::size_t brainStemDraws = 0;
     std::size_t skinnedDrawsWithPalette = 0;
     std::size_t fullIndexCoverage = 0;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh.Get() != brainMesh.Get()) {
             continue;
         }
@@ -205,19 +205,19 @@ TEST(BrainStemLitSubmitEndToEndTest, FillLitProducesCoherentSkinnedDrawPalettes)
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, VertexWeightsAreNormalized) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(path.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(path.CStr());
     ASSERT_TRUE(static_cast<bool>(brain.mesh));
 
     std::size_t badWeights = 0;
     for (std::size_t vi = 0; vi < brain.mesh->GetVertices().GetSize(); ++vi) {
-        const Spark::SkinnedMesh::Vertex& v = brain.mesh->GetVertices()[vi];
+        const Afire::SkinnedMesh::Vertex& v = brain.mesh->GetVertices()[vi];
         float sum = 0.0F;
         for (std::size_t wi = 0; wi < 4; ++wi) {
             sum += v.weights[wi];
@@ -230,43 +230,43 @@ TEST(BrainStemLitSubmitEndToEndTest, VertexWeightsAreNormalized) {
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, AnimatedDrawsShareIdenticalPalette) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
-    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    Afire::GameWorld world{};
+    Afire::SharedPtr<Afire::SkinnedMesh> brainMesh;
+    Afire::SharedPtr<Afire::Skeleton> brainSkeleton;
     SetupDemoLikeWorld(world, path.CStr(), brainMesh, brainSkeleton);
 
-    Spark::GameObject* brainOwner = nullptr;
-    world.Entities().ForEachActive([&](Spark::GameObject* object) {
+    Afire::GameObject* brainOwner = nullptr;
+    world.Entities().ForEachActive([&](Afire::GameObject* object) {
         if (object == nullptr || brainOwner != nullptr) {
             return;
         }
-        if (object->GetComponent<Spark::SkinnedMeshComponent>() != nullptr &&
-            object->GetComponent<Spark::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
+        if (object->GetComponent<Afire::SkinnedMeshComponent>() != nullptr &&
+            object->GetComponent<Afire::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
             brainOwner = object;
         }
     });
     ASSERT_NE(brainOwner, nullptr);
-    Spark::AnimatorComponent* anim = brainOwner->GetComponent<Spark::AnimatorComponent>();
+    Afire::AnimatorComponent* anim = brainOwner->GetComponent<Afire::AnimatorComponent>();
     ASSERT_NE(anim, nullptr);
     anim->SetSpeed(1.0F);
 
     NoOpEngineContext context{};
-    Spark::SceneRenderParams params{};
-    Spark::LitSceneSubmitOptions options{};
-    const Spark::Matrix4 viewProj = MakeDemoViewProjection();
-  world.Rendering().FillLit(context, viewProj, Spark::Vector3{0.0F, 1.55F, 4.2F}, options, params);
+    Afire::SceneRenderParams params{};
+    Afire::LitSceneSubmitOptions options{};
+    const Afire::Matrix4 viewProj = MakeDemoViewProjection();
+  world.Rendering().FillLit(context, viewProj, Afire::Vector3{0.0F, 1.55F, 4.2F}, options, params);
 
     std::size_t brainDraws = 0;
     bool haveReference = false;
-    Spark::Array<Spark::Matrix4> reference;
+    Afire::Array<Afire::Matrix4> reference;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh.Get() != brainMesh.Get()) {
             continue;
         }
@@ -287,47 +287,47 @@ TEST(BrainStemLitSubmitEndToEndTest, AnimatedDrawsShareIdenticalPalette) {
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, WithFoxAndNoBrainStemAnimatorAllSubmeshPalettesMatch) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
-    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    Afire::GameWorld world{};
+    Afire::SharedPtr<Afire::SkinnedMesh> brainMesh;
+    Afire::SharedPtr<Afire::Skeleton> brainSkeleton;
     SetupDemoWithFoxWorld(world, path.CStr(), brainMesh, brainSkeleton, false);
 
     NoOpEngineContext context{};
-    Spark::SceneRenderParams params{};
-    Spark::LitSceneSubmitOptions options{};
+    Afire::SceneRenderParams params{};
+    Afire::LitSceneSubmitOptions options{};
     world.Rendering().FillLit(
             context,
             MakeDemoViewProjection(),
-            Spark::Vector3{0.0F, 1.55F, 4.2F},
+            Afire::Vector3{0.0F, 1.55F, 4.2F},
             options,
             params);
 
-    Spark::Matrix4 bindPalette[Spark::Skeleton::MaxJoints]{};
-    brainSkeleton->BuildBindPosePalette(bindPalette, Spark::Skeleton::MaxJoints);
+    Afire::Matrix4 bindPalette[Afire::Skeleton::MaxJoints]{};
+    brainSkeleton->BuildBindPosePalette(bindPalette, Afire::Skeleton::MaxJoints);
 
     std::size_t brainStemDraws = 0;
     std::size_t foxDraws = 0;
-    Spark::Array<Spark::Matrix4> brainReference;
+    Afire::Array<Afire::Matrix4> brainReference;
     bool haveBrainReference = false;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh.Get() == brainMesh.Get()) {
             ++brainStemDraws;
             ASSERT_FALSE(draw.jointPalette.IsEmpty());
             ASSERT_TRUE(static_cast<bool>(draw.jointPaletteShared));
             ASSERT_FALSE(draw.jointPaletteShared->IsEmpty());
-            ASSERT_NE(draw.skinnedPaletteHandle, Spark::SceneRenderParams::kInvalidSkinnedPaletteHandle);
+            ASSERT_NE(draw.skinnedPaletteHandle, Afire::SceneRenderParams::kInvalidSkinnedPaletteHandle);
             ASSERT_LT(draw.skinnedPaletteHandle, params.skinnedSubmitPalettes.GetSize());
             ASSERT_EQ(
                     draw.jointPaletteShared.Get(),
@@ -355,19 +355,19 @@ TEST(BrainStemLitSubmitEndToEndTest, WithFoxAndNoBrainStemAnimatorAllSubmeshPale
     EXPECT_TRUE(haveBrainReference);
 
     const std::size_t expectedJoints = brainSkeleton->GetJointCount();
-    std::uint32_t brainStemHandle = Spark::SceneRenderParams::kInvalidSkinnedPaletteHandle;
+    std::uint32_t brainStemHandle = Afire::SceneRenderParams::kInvalidSkinnedPaletteHandle;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh.Get() != brainMesh.Get()) {
             continue;
         }
-        EXPECT_NE(draw.submeshIndex, Spark::kSceneDrawFullSubmesh);
+        EXPECT_NE(draw.submeshIndex, Afire::kSceneDrawFullSubmesh);
         EXPECT_LT(draw.submeshIndex, brainMesh->GetSubmeshes().GetSize());
-        const Spark::Array<Spark::Matrix4>* gpuPalette =
-                Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
+        const Afire::Array<Afire::Matrix4>* gpuPalette =
+                Afire::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
         ASSERT_NE(gpuPalette, nullptr);
         EXPECT_EQ(gpuPalette->GetSize(), expectedJoints);
-        if (brainStemHandle == Spark::SceneRenderParams::kInvalidSkinnedPaletteHandle) {
+        if (brainStemHandle == Afire::SceneRenderParams::kInvalidSkinnedPaletteHandle) {
             brainStemHandle = draw.skinnedPaletteHandle;
         } else {
             EXPECT_EQ(draw.skinnedPaletteHandle, brainStemHandle);
@@ -376,38 +376,38 @@ TEST(BrainStemLitSubmitEndToEndTest, WithFoxAndNoBrainStemAnimatorAllSubmeshPale
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, DemoExactNoAnimatorAppendSortPartitionPalettes) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(path.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(path.CStr());
     ASSERT_TRUE(static_cast<bool>(brain.mesh));
     ASSERT_TRUE(static_cast<bool>(brain.skeleton));
 
-    Spark::GameObject* brainStem = world.CreateGameObject();
-    Spark::TransformComponent* brainTr = brainStem->AddComponent<Spark::TransformComponent>();
+    Afire::GameObject* brainStem = world.CreateGameObject();
+    Afire::TransformComponent* brainTr = brainStem->AddComponent<Afire::TransformComponent>();
     brainTr->SetUniformScale(2.1F);
     brainTr->SetTranslation({0.0F, 0.03F, 0.0F});
-    brainTr->SetRotation(Spark::Quaternion::FromAxisAngle(Spark::Vector3::UnitY, Spark::Pi * 0.15F));
-    Spark::GltfAssetBinder::BindSkinnedMesh(*brainStem, brain, Spark::Vector3::One, path.CStr());
+    brainTr->SetRotation(Afire::Quaternion::FromAxisAngle(Afire::Vector3::UnitY, Afire::Pi * 0.15F));
+    Afire::GltfAssetBinder::BindSkinnedMesh(*brainStem, brain, Afire::Vector3::One, path.CStr());
 
     NoOpEngineContext context{};
-    Spark::SceneRenderParams params{};
-    Spark::LitSceneSubmitOptions options{};
-    const Spark::Matrix4 viewProj = MakeDemoViewProjection();
-    world.Rendering().FillLit(context, viewProj, Spark::Vector3{0.0F, 1.55F, 4.2F}, options, params);
+    Afire::SceneRenderParams params{};
+    Afire::LitSceneSubmitOptions options{};
+    const Afire::Matrix4 viewProj = MakeDemoViewProjection();
+    world.Rendering().FillLit(context, viewProj, Afire::Vector3{0.0F, 1.55F, 4.2F}, options, params);
 
-    Spark::Matrix4 bindPalette[Spark::Skeleton::MaxJoints]{};
-    brain.skeleton->BuildBindPosePalette(bindPalette, Spark::Skeleton::MaxJoints);
+    Afire::Matrix4 bindPalette[Afire::Skeleton::MaxJoints]{};
+    brain.skeleton->BuildBindPosePalette(bindPalette, Afire::Skeleton::MaxJoints);
 
     std::size_t brainStemDraws = 0;
-    Spark::Array<Spark::Matrix4> reference;
+    Afire::Array<Afire::Matrix4> reference;
     bool haveReference = false;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh.Get() != brain.mesh.Get()) {
             continue;
         }
@@ -430,61 +430,61 @@ TEST(BrainStemLitSubmitEndToEndTest, DemoExactNoAnimatorAppendSortPartitionPalet
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, WithFoxDualAnimatedSubmitsCorrectBrainStemJointPalette) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
-    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    Afire::GameWorld world{};
+    Afire::SharedPtr<Afire::SkinnedMesh> brainMesh;
+    Afire::SharedPtr<Afire::Skeleton> brainSkeleton;
     SetupDemoWithFoxWorld(world, path.CStr(), brainMesh, brainSkeleton, true);
 
-    Spark::GameObject* brainOwner = nullptr;
-    world.Entities().ForEachActive([&](Spark::GameObject* object) {
+    Afire::GameObject* brainOwner = nullptr;
+    world.Entities().ForEachActive([&](Afire::GameObject* object) {
         if (brainOwner != nullptr || object == nullptr) {
             return;
         }
-        if (object->GetComponent<Spark::SkinnedMeshComponent>() != nullptr &&
-            object->GetComponent<Spark::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
+        if (object->GetComponent<Afire::SkinnedMeshComponent>() != nullptr &&
+            object->GetComponent<Afire::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
             brainOwner = object;
         }
     });
     ASSERT_NE(brainOwner, nullptr);
-    if (Spark::AnimatorComponent* anim = brainOwner->GetComponent<Spark::AnimatorComponent>()) {
+    if (Afire::AnimatorComponent* anim = brainOwner->GetComponent<Afire::AnimatorComponent>()) {
         anim->SetSpeed(1.0F);
     }
 
     NoOpEngineContext context{};
-    const Spark::Matrix4 viewProj = MakeDemoViewProjection();
+    const Afire::Matrix4 viewProj = MakeDemoViewProjection();
     for (int frame = 0; frame < 6; ++frame) {
         const float t = static_cast<float>(frame) * (1.0F / 60.0F);
         world.GetSkinnedAnimationService().BeginSubmitFrame(static_cast<std::uint32_t>(frame + 1U));
-        Spark::SceneRenderParams params{};
-        Spark::LitSceneSubmitOptions options{};
+        Afire::SceneRenderParams params{};
+        Afire::LitSceneSubmitOptions options{};
         world.Rendering().FillLit(
                 context,
                 viewProj,
-                Spark::Vector3{0.0F, 1.55F, 4.2F},
+                Afire::Vector3{0.0F, 1.55F, 4.2F},
                 options,
                 params);
 
         const std::size_t expectedJoints = brainSkeleton->GetJointCount();
         for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-            const Spark::SceneDrawItem& draw = params.draws[di];
+            const Afire::SceneDrawItem& draw = params.draws[di];
             if (draw.skinnedMesh.Get() != brainMesh.Get()) {
                 continue;
             }
             ASSERT_FALSE(draw.jointPalette.IsEmpty());
             EXPECT_EQ(draw.jointPalette.GetSize(), expectedJoints);
-            const Spark::Array<Spark::Matrix4>* gpuPalette =
-                    Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
+            const Afire::Array<Afire::Matrix4>* gpuPalette =
+                    Afire::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
             ASSERT_NE(gpuPalette, nullptr);
             EXPECT_EQ(gpuPalette->GetSize(), expectedJoints);
         }
@@ -493,48 +493,48 @@ TEST(BrainStemLitSubmitEndToEndTest, WithFoxDualAnimatedSubmitsCorrectBrainStemJ
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, WithFoxDemoBVHCullingAllBrainStemSubmeshesGpuResolvable) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
-    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    Afire::GameWorld world{};
+    Afire::SharedPtr<Afire::SkinnedMesh> brainMesh;
+    Afire::SharedPtr<Afire::Skeleton> brainSkeleton;
     SetupDemoWithFoxWorld(world, path.CStr(), brainMesh, brainSkeleton, false);
 
-    Spark::Scene scene{};
-    scene.SetSpatialPartitionKind(Spark::ScenePartitionKind::BoundingVolumeHierarchy);
+    Afire::Scene scene{};
+    scene.SetSpatialPartitionKind(Afire::ScenePartitionKind::BoundingVolumeHierarchy);
     scene.ApplySpatialPolicyFromFirstMatchingObject();
 
     NoOpEngineContext context{};
-    Spark::SceneRenderParams params{};
-    Spark::LitSceneSubmitOptions options{};
+    Afire::SceneRenderParams params{};
+    Afire::LitSceneSubmitOptions options{};
     options.WithSceneForCulling(&scene);
     world.Rendering().FillLit(
             context,
             MakeDemoViewProjection(),
-            Spark::Vector3{0.0F, 1.55F, 4.2F},
+            Afire::Vector3{0.0F, 1.55F, 4.2F},
             options,
             params);
 
-    Spark::Matrix4 bindPalette[Spark::Skeleton::MaxJoints]{};
-    brainSkeleton->BuildBindPosePalette(bindPalette, Spark::Skeleton::MaxJoints);
+    Afire::Matrix4 bindPalette[Afire::Skeleton::MaxJoints]{};
+    brainSkeleton->BuildBindPosePalette(bindPalette, Afire::Skeleton::MaxJoints);
 
     std::size_t brainStemResolved = 0;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh.Get() != brainMesh.Get()) {
             continue;
         }
-        const Spark::Array<Spark::Matrix4>* gpuPalette =
-                Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
+        const Afire::Array<Afire::Matrix4>* gpuPalette =
+                Afire::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
         ASSERT_NE(gpuPalette, nullptr);
         ASSERT_FALSE(gpuPalette->IsEmpty());
         EXPECT_TRUE(MatricesNear((*gpuPalette)[0], bindPalette[0], 1.0e-3F));
@@ -544,49 +544,49 @@ TEST(BrainStemLitSubmitEndToEndTest, WithFoxDemoBVHCullingAllBrainStemSubmeshesG
 }
 
 TEST(BrainStemLitSubmitEndToEndTest, AppendSkinnedDrawsReplicatesPaletteAcrossSubmeshes) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(path.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset brain = world.Assets().LoadSkinnedGltf(path.CStr());
     ASSERT_TRUE(static_cast<bool>(brain.mesh));
 
-    Spark::GameObject* brainStem = world.CreateGameObject();
-    Spark::GltfAssetBinder::BindSkinnedMesh(*brainStem, brain, Spark::Vector3::One, path.CStr());
-    const Spark::MultiMaterialComponent* multi = brainStem->GetComponent<Spark::MultiMaterialComponent>();
+    Afire::GameObject* brainStem = world.CreateGameObject();
+    Afire::GltfAssetBinder::BindSkinnedMesh(*brainStem, brain, Afire::Vector3::One, path.CStr());
+    const Afire::MultiMaterialComponent* multi = brainStem->GetComponent<Afire::MultiMaterialComponent>();
     ASSERT_NE(multi, nullptr);
 
-    Spark::SceneRenderParams params{};
-    const auto findTex = [&](const Spark::SharedPtr<Spark::Texture2D>& /*tex*/,
-                             Spark::Vector2* /*uvScale*/,
-                             Spark::Vector2* /*uvOffset*/) -> std::int32_t { return -1; };
-    Spark::SkinnedSceneDrawMaterialApplicator applicator(params, findTex);
+    Afire::SceneRenderParams params{};
+    const auto findTex = [&](const Afire::SharedPtr<Afire::Texture2D>& /*tex*/,
+                             Afire::Vector2* /*uvScale*/,
+                             Afire::Vector2* /*uvOffset*/) -> std::int32_t { return -1; };
+    Afire::SkinnedSceneDrawMaterialApplicator applicator(params, findTex);
 
-    Spark::SceneDrawItem base{};
-    base.mesh = Spark::SceneMeshSlot::Custom;
+    Afire::SceneDrawItem base{};
+    base.mesh = Afire::SceneMeshSlot::Custom;
     base.skinnedMesh = brain.mesh;
-    base.albedo = Spark::Vector3::One;
+    base.albedo = Afire::Vector3::One;
     base.jointPalette.Resize(brain.skeleton->GetJointCount());
     for (std::size_t ji = 0; ji < base.jointPalette.GetSize(); ++ji) {
-        base.jointPalette[ji] = Spark::Matrix4::Identity;
+        base.jointPalette[ji] = Afire::Matrix4::Identity;
         base.jointPalette[ji].m[0] = 3.14159F + static_cast<float>(ji) * 0.001F;
     }
 
-    Spark::Array<Spark::SceneDrawItem> drawList;
+    Afire::Array<Afire::SceneDrawItem> drawList;
     drawList.Reserve(8);
     applicator.AppendSkinnedDraws(drawList, base, *brain.mesh, nullptr, multi);
     ASSERT_EQ(drawList.GetSize(), brain.mesh->GetSubmeshes().GetSize());
 
-    Spark::SceneDrawListSorter::StableSortOpaqueDraws(drawList);
-    Spark::SceneRenderParams partitioned{};
-    Spark::SceneDrawListSorter::PartitionIntoSceneParams(
-            drawList, partitioned, Spark::Vector3{0.0F, 1.55F, 4.2F});
+    Afire::SceneDrawListSorter::StableSortOpaqueDraws(drawList);
+    Afire::SceneRenderParams partitioned{};
+    Afire::SceneDrawListSorter::PartitionIntoSceneParams(
+            drawList, partitioned, Afire::Vector3{0.0F, 1.55F, 4.2F});
 
     for (std::size_t di = 0; di < partitioned.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = partitioned.draws[di];
+        const Afire::SceneDrawItem& draw = partitioned.draws[di];
         ASSERT_FALSE(draw.jointPalette.IsEmpty());
         EXPECT_EQ(draw.jointPalette.GetSize(), base.jointPalette.GetSize());
         for (std::size_t ji = 0; ji < base.jointPalette.GetSize(); ++ji) {
@@ -597,7 +597,7 @@ TEST(BrainStemLitSubmitEndToEndTest, AppendSkinnedDrawsReplicatesPaletteAcrossSu
 
 namespace {
 
-[[nodiscard]] std::uint32_t MaxInfluenceJointIndex(const Spark::SkinnedMesh& mesh) {
+[[nodiscard]] std::uint32_t MaxInfluenceJointIndex(const Afire::SkinnedMesh& mesh) {
     std::uint32_t maxJoint = 0;
     const auto& verts = mesh.GetVertices();
     for (std::size_t vi = 0; vi < verts.GetSize(); ++vi) {
@@ -614,34 +614,34 @@ namespace {
 }  // namespace
 
 TEST(BrainStemLitSubmitEndToEndTest, WithFoxAnimatedPalettesNeverUndersizedForMesh) {
-    Spark::Utf8String path(SPARK_ASSETS_DIR);
+    Afire::Utf8String path(AFIRE_ASSETS_DIR);
     path.AppendUtf8("/models/BrainStem.glb");
     if (!IsRegularFile(path.CStr())) {
         GTEST_SKIP() << "BrainStem.glb not available";
     }
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::SharedPtr<Spark::SkinnedMesh> brainMesh;
-    Spark::SharedPtr<Spark::Skeleton> brainSkeleton;
+    Afire::GameWorld world{};
+    Afire::SharedPtr<Afire::SkinnedMesh> brainMesh;
+    Afire::SharedPtr<Afire::Skeleton> brainSkeleton;
     SetupDemoWithFoxWorld(world, path.CStr(), brainMesh, brainSkeleton, true);
 
-    Spark::GameObject* brainOwner = nullptr;
-    world.Entities().ForEachActive([&](Spark::GameObject* object) {
+    Afire::GameObject* brainOwner = nullptr;
+    world.Entities().ForEachActive([&](Afire::GameObject* object) {
         if (brainOwner != nullptr || object == nullptr) {
             return;
         }
-        if (object->GetComponent<Spark::SkinnedMeshComponent>() != nullptr &&
-            object->GetComponent<Spark::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
+        if (object->GetComponent<Afire::SkinnedMeshComponent>() != nullptr &&
+            object->GetComponent<Afire::SkinnedMeshComponent>()->GetMesh().Get() == brainMesh.Get()) {
             brainOwner = object;
         }
     });
     ASSERT_NE(brainOwner, nullptr);
-    if (Spark::AnimatorComponent* anim = brainOwner->GetComponent<Spark::AnimatorComponent>()) {
+    if (Afire::AnimatorComponent* anim = brainOwner->GetComponent<Afire::AnimatorComponent>()) {
         anim->SetSpeed(1.0F);
     }
 
@@ -649,18 +649,18 @@ TEST(BrainStemLitSubmitEndToEndTest, WithFoxAnimatedPalettesNeverUndersizedForMe
     EXPECT_EQ(brainSkeleton->GetJointCount(), brainRequired);
 
     NoOpEngineContext context{};
-    Spark::SceneRenderParams params{};
-    Spark::LitSceneSubmitOptions options{};
+    Afire::SceneRenderParams params{};
+    Afire::LitSceneSubmitOptions options{};
     world.Rendering().FillLit(
             context,
             MakeDemoViewProjection(),
-            Spark::Vector3{0.0F, 1.55F, 4.2F},
+            Afire::Vector3{0.0F, 1.55F, 4.2F},
             options,
             params);
 
-    Spark::SharedPtr<Spark::SkinnedMesh> foxMesh;
+    Afire::SharedPtr<Afire::SkinnedMesh> foxMesh;
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (draw.skinnedMesh && draw.skinnedMesh.Get() != brainMesh.Get()) {
             foxMesh = draw.skinnedMesh;
             break;
@@ -671,13 +671,13 @@ TEST(BrainStemLitSubmitEndToEndTest, WithFoxAnimatedPalettesNeverUndersizedForMe
     EXPECT_NE(foxRequired, brainRequired);
 
     for (std::size_t di = 0; di < params.draws.GetSize(); ++di) {
-        const Spark::SceneDrawItem& draw = params.draws[di];
+        const Afire::SceneDrawItem& draw = params.draws[di];
         if (!draw.skinnedMesh) {
             continue;
         }
         const std::uint32_t required = draw.skinnedMesh.Get() == brainMesh.Get() ? brainRequired : foxRequired;
-        const Spark::Array<Spark::Matrix4>* gpuPalette =
-                Spark::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
+        const Afire::Array<Afire::Matrix4>* gpuPalette =
+                Afire::SceneSkinnedDrawPalette::ResolveForDraw(draw, &params, params.draws);
         ASSERT_NE(gpuPalette, nullptr);
         ASSERT_FALSE(gpuPalette->IsEmpty());
         EXPECT_GE(gpuPalette->GetSize(), static_cast<std::size_t>(required));

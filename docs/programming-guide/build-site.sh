@@ -17,8 +17,8 @@ if [[ "${USE_MDWEB:-0}" == "1" ]]; then
     -s "$SCRIPT_DIR" \
     -o "$OUT_DIR" \
     -t ./themes/default \
-    --title "Spark Game Engine Programming Guide" \
-    --description "Learn to build 2D and 3D games with the Spark Game Engine in C++23"
+    --title "Afire Game Engine Programming Guide" \
+    --description "Learn to build 2D and 3D games with the Afire Game Engine in C++23"
   echo "MDWeb site: $OUT_DIR"
 fi
 

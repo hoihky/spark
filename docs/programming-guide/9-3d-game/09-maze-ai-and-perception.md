@@ -18,7 +18,7 @@
 ### C++
 
 ```cpp
-#include "spark/ai/GameAiSubsystem.hpp"
+#include "afire/ai/GameAiSubsystem.hpp"
 
 void OnUpdate(const FrameTiming& timing, IEngineContext& ctx) override {
     TickPlayer(timing, ctx);
@@ -65,7 +65,7 @@ guard.AddAiAgent().SetMaxSpeed(3.5f);
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 guard.get_or_add_default_component(ComponentKind.NavMeshAgent)
 guard.get_or_add_default_component(ComponentKind.AiAgent)
 ```
@@ -77,7 +77,7 @@ Bake or load nav data as the demo does before expecting `SetDestination` to succ
 ### C++
 
 ```cpp
-#include "spark/ecs/components/ai/PerceptionSensorComponent.hpp"
+#include "afire/ecs/components/ai/PerceptionSensorComponent.hpp"
 
 auto* sense = guard->AddComponent<PerceptionSensorComponent>();
 sense->SetSightRange(12.0F);
@@ -119,4 +119,4 @@ Reuse `PickupComponent` / trigger patterns from [2D gameplay kit](../1-overview-
 
 ---
 
-**Part 9 wrap-up:** You now have FPS (**01–06**), character (**07**), physics integration (**08**), and AI (**09**) paths. Return to [3D overview](00-3d-game-systems-map.md) or [SparkDemo catalog](../1-overview-architecture/10-sparkdemo-catalog.md) for the next demo.
+**Part 9 wrap-up:** You now have FPS (**01–06**), character (**07**), physics integration (**08**), and AI (**09**) paths. Return to [3D overview](00-3d-game-systems-map.md) or [AfireDemo catalog](../1-overview-architecture/10-afiredemo-catalog.md) for the next demo.

@@ -1,6 +1,6 @@
 # Scene core layout
 
-`include/spark/scene/core` is the **in-memory game world** layer (not file formats under `scene/serialization`, not GPU submit under `scene/submit`).
+`include/afire/scene/core` is the **in-memory game world** layer (not file formats under `scene/serialization`, not GPU submit under `scene/submit`).
 
 ## Dependency sketch
 
@@ -21,7 +21,7 @@ Scene                    GameWorld
 | `GameWorld` + entity graph / asset store / presentation | Engine, demos, editor, tests | Flat `CreateGameObject` delegates to graph; prefer `Entities().Create()` |
 | `world/World*` facets | `Game::OnUpdate`, demos, gameplay | Implemented in `GameWorldFacets.cpp` |
 | `Scene.hpp` | `Game`, submit, editor | Header-only traversal templates + `RaycastPick` |
-| `load/SceneManager` | Level loads, prefab host, platformer pipeline | Additive `.sparkscene` instances |
+| `load/SceneManager` | Level loads, prefab host, platformer pipeline | Additive `.afirescene` instances |
 | `load/SceneLoadSession` | Platformer, tilemap showcase, editor play | Blocking / async pump wrapper |
 | `load/SceneInstanceTracker` | Editor, scene editor demo | Bookkeeping for unload |
 | `spawn/*` | `SceneManager`, platformer, 2D flow demo | 3D + 2D spawn pose structs |
@@ -44,7 +44,7 @@ Nothing in this tree is orphaned; overlap was **organizational** (spawn vs load 
 
 ## Refactor notes (2025–2026)
 
-- **`spawn/`** and **`load/`** are the public include paths (e.g. `spark/scene/core/load/SceneManager.hpp`).
+- **`spawn/`** and **`load/`** are the public include paths (e.g. `afire/scene/core/load/SceneManager.hpp`).
 - **`SpawnPoint*Service`** implementations live in `SceneSpawn.cpp` / `SceneSpawn2D.cpp` (single TU per axis).
 - Removed unused **`WorldSceneIteration.hpp`** — use `world.Entities()` directly.
-- **GPU submit** lives under `spark/scene/submit/` (not `scene/core`). Spatial indexes: `spark/scene/spatial/` — see [SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md](SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md).
+- **GPU submit** lives under `afire/scene/submit/` (not `scene/core`). Spatial indexes: `afire/scene/spatial/` — see [SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md](SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md).

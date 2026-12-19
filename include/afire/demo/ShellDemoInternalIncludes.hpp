@@ -1,0 +1,43 @@
+#pragma once
+
+#include "afire/demo/DemoFoundation.hpp"
+#include "afire/config.hpp"
+#include "afire/core/Array.hpp"
+#include "afire/core/Utf8String.hpp"
+#include "afire/ecs/Ecs.hpp"
+#include "afire/engine/Engine.hpp"
+#include "afire/engine/Game.hpp"
+#include "afire/core/UniquePtr.hpp"
+#include "afire/engine/IEngineContext.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/math/Constants.hpp"
+#include "afire/render/scene/SceneGroundExtent.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/math/Quaternion.hpp"
+#include "afire/math/Vector2.hpp"
+#include "afire/math/Vector3.hpp"
+#include "afire/math/Vector4.hpp"
+#include "afire/core/SharedPtr.hpp"
+#include "afire/animation/Skeleton.hpp"
+#include "afire/scene/camera/CharacterCameraRig.hpp"
+#include "afire/scene/camera/FlyCamera.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/mesh/Mesh.hpp"
+#include "afire/scene/mesh/SkinnedMesh.hpp"
+#include "afire/scene/texture/Texture2D.hpp"
+#include "afire/ui/text/Font.hpp"
+#include "afire/scene/core/world/WorldRendering.hpp"
+#include "afire/scene/submit/LitSceneSubmitOptions.hpp"
+#include "afire/scene/submit/SceneSubmitMaterials.hpp"
+#include "afire/ui/Ui.hpp"
+#include "afire/ecs/components/ui/UiCanvasComponent.hpp"
+
+#include <GLFW/glfw3.h>
+
+#include <algorithm>
+#include <cmath>
+#include <exception>
+#include <format>
+#include <iostream>
+#include <print>
+#include <string>

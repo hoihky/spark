@@ -1,6 +1,6 @@
 # FPS campaign — maps, components, and demo
 
-**SparkDemo #32 / U — FPS campaign P0** wires multi-map indoor/outdoor FPS: authored `.sparkscene` levels, portals, hitscan weapons, pickups, checkpoints, and encounter hooks. Implementation lives under `src/spark/gameplay/fps/` and `src/spark/demo/FpsCampaign3DDemo.cpp`.
+**AfireDemo #32 / U — FPS campaign P0** wires multi-map indoor/outdoor FPS: authored `.afirescene` levels, portals, hitscan weapons, pickups, checkpoints, and encounter hooks. Implementation lives under `src/afire/gameplay/fps/` and `src/afire/demo/FpsCampaign3DDemo.cpp`.
 
 **Roadmap / status:** [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md) (repo `docs/`).
 
@@ -12,15 +12,15 @@ From a release build at the repo root:
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
-./build/SparkDemo
+./build/AfireDemo
 ```
 
 In the shell: **U** or demo **#32**. In-map: **F1** cursor capture, **R** reload, **Q** cycle weapons, **F5** quick-save checkpoint, **E** use (doors / interactables).
 
 Reference maps (assets, not absolute paths):
 
-- `assets/scenes/fps_outdoor.sparkscene`
-- `assets/scenes/fps_indoor_bunker.sparkscene`
+- `assets/scenes/fps_outdoor.afirescene`
+- `assets/scenes/fps_indoor_bunker.afirescene`
 
 ## Architecture (classes)
 
@@ -53,7 +53,7 @@ FpsCampaign3DDemo
 | Encounter | `EncounterMarkerComponent` + optional `PerceptionSensorComponent` |
 | Objective (data) | `ObjectiveMarkerComponent` (HUD wiring optional) |
 
-## Scene snapshot tags (`.sparkscene` `C` lines)
+## Scene snapshot tags (`.afirescene` `C` lines)
 
 Handlers live in `ComponentSnapshotHandlersGameplay.cpp`. Payloads are space-separated unless noted.
 
@@ -82,7 +82,7 @@ Shared combat/draw kinds (`hurtbox_3d`, `combat_hurt_flash_3d`, `physics_layer_3
 ### Hitscan on the player
 
 ```cpp
-#include "spark/ecs/components/gameplay/HitscanWeapon3DComponent.hpp"
+#include "afire/ecs/components/gameplay/HitscanWeapon3DComponent.hpp"
 
 HitscanWeapon3DComponent* weapon = pawn->GetComponent<HitscanWeapon3DComponent>();
 weapon->TickReloadInput(input, deltaSeconds);
@@ -118,7 +118,7 @@ Resolve authored portals with `LevelPortal::TryResolve(object)` (component first
 
 | Item | Status |
 |------|--------|
-| C# / Python bindings for FPS kinds | C++ + `.sparkscene` is the reference path |
+| C# / Python bindings for FPS kinds | C++ + `.afirescene` is the reference path |
 | Repeatable ammo without `grantOnce=false` | Intentionally one-shot by default |
 
 Entering the bunker (door **E** or walk-in portal) completes objective id `reach_bunker`. Nearby interactables surface as `[E] <prompt>` on the help control line.

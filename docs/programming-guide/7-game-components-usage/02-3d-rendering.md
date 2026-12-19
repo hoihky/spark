@@ -26,7 +26,7 @@ Components that populate `SceneRenderParams::draws`, `transparentDraws`, `waterD
 
 ## MeshComponent
 
-**Header:** `spark/ecs/components/rendering/MeshComponent.hpp`
+**Header:** `afire/ecs/components/rendering/MeshComponent.hpp`
 
 **When to use:** Static props, floors, procedural cubes. Slot `UnitCube` / `GroundPlane` or `Custom` with registered mesh.
 
@@ -54,7 +54,7 @@ go.add_mesh(native.SceneMeshSlot.Custom, Vector3(0.8, 0.6, 0.4))
 
 ## MaterialComponent
 
-**Header:** `spark/ecs/components/rendering/MaterialComponent.hpp`
+**Header:** `afire/ecs/components/rendering/MaterialComponent.hpp`
 
 **When to use:** Every lit mesh; sets metallic, roughness, emissive, normal map, `SceneShadingModel`.
 
@@ -64,7 +64,7 @@ go.add_mesh(native.SceneMeshSlot.Custom, Vector3(0.8, 0.6, 0.4))
 auto* mat = go->AddComponent<MaterialComponent>(baseColorTex);
 mat->SetMetallic(0.1F);
 mat->SetRoughness(0.45F);
-mat->SetMaterialAsset(world, "materials/trim.sparkmat");
+mat->SetMaterialAsset(world, "materials/trim.afiremat");
 ```
 
 #### C\#
@@ -84,14 +84,14 @@ go.add_material_lit("assets/models/Crate_albedo.png", Vector3(1, 1, 1))
 
 ## MultiMaterialComponent
 
-**Header:** `spark/ecs/components/rendering/MultiMaterialComponent.hpp`
+**Header:** `afire/ecs/components/rendering/MultiMaterialComponent.hpp`
 
 **When to use:** glTF with multiple primitives / material variants (`KHR_materials_variants`).
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
+#include "afire/ecs/components/rendering/MultiMaterialComponent.hpp"
 
 auto* multi = go->AddComponent<MultiMaterialComponent>();
 multi->SetSlotMaterialAsset(world, 0, "models/Building.glb#material/0");
@@ -114,7 +114,7 @@ go.get_or_add_default_component(ComponentKind.MultiMaterial)
 
 ## SkinnedMeshComponent
 
-**Header:** `spark/ecs/components/rendering/SkinnedMeshComponent.hpp`
+**Header:** `afire/ecs/components/rendering/SkinnedMeshComponent.hpp`
 
 **When to use:** Animated characters; requires `AnimatorComponent` + skeleton palette.
 
@@ -145,14 +145,14 @@ go.get_or_add_default_component(ComponentKind.SkinnedMesh)
 
 ## SkyComponent
 
-**Header:** `spark/ecs/components/rendering/SkyComponent.hpp`
+**Header:** `afire/ecs/components/rendering/SkyComponent.hpp`
 
 **When to use:** Gradient sky, sun disk, optional cubemap background instead of flat `worldClearColor`.
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/SkyComponent.hpp"
+#include "afire/ecs/components/rendering/SkyComponent.hpp"
 
 auto* sky = world.CreateGameObject();
 sky->AddComponent<SkyComponent>()->SetSunDirection(Vector3{0.3F, -0.8F, 0.2F}.Normalized());
@@ -174,7 +174,7 @@ sky.get_or_add_default_component(ComponentKind.Sky)
 
 ## TerrainComponent
 
-**Header:** `spark/ecs/components/rendering/TerrainComponent.hpp`
+**Header:** `afire/ecs/components/rendering/TerrainComponent.hpp`
 
 **When to use:** Large heightfields; sculpt brushes regenerate mesh. Always casts CSM shadows.
 
@@ -203,14 +203,14 @@ go.get_or_add_default_component(ComponentKind.Terrain)
 
 ## WaterBodyComponent
 
-**Header:** `spark/ecs/components/rendering/WaterBodyComponent.hpp`
+**Header:** `afire/ecs/components/rendering/WaterBodyComponent.hpp`
 
 **When to use:** Lakes and rivers; separate `waterDraws` pass with Gerstner waves.
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/WaterBodyComponent.hpp"
+#include "afire/ecs/components/rendering/WaterBodyComponent.hpp"
 
 lake->AddComponent<WaterBodyComponent>()->SetWaveAmplitude(0.35F);
 ```
@@ -231,7 +231,7 @@ lake.get_or_add_default_component(ComponentKind.WaterBody)
 
 ## BillboardComponent
 
-**Header:** `spark/ecs/components/rendering/BillboardComponent.hpp`  
+**Header:** `afire/ecs/components/rendering/BillboardComponent.hpp`  
 **Priority 50** — rotates owner to face main camera before gameplay update.
 
 #### C++
@@ -256,14 +256,14 @@ pickup.get_or_add_default_component(ComponentKind.Billboard)
 
 ## DecalProjectorComponent
 
-**Header:** `spark/ecs/components/rendering/DecalProjectorComponent.hpp`
+**Header:** `afire/ecs/components/rendering/DecalProjectorComponent.hpp`
 
 **When to use:** Bullet holes, blood splats projected onto opaque geometry.
 
 #### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/DecalProjectorComponent.hpp"
+#include "afire/ecs/components/rendering/DecalProjectorComponent.hpp"
 
 auto* decal = impact->AddComponent<DecalProjectorComponent>();
 decal->SetSize({0.4F, 0.4F, 0.2F});
@@ -286,7 +286,7 @@ impact.get_or_add_default_component(ComponentKind.DecalProjector)
 
 ## FogVolumeComponent
 
-**Header:** `spark/ecs/components/rendering/FogVolumeComponent.hpp`
+**Header:** `afire/ecs/components/rendering/FogVolumeComponent.hpp`
 
 **When to use:** Localized fog tint/density boxes in 3D interiors.
 
@@ -312,7 +312,7 @@ cave.get_or_add_default_component(ComponentKind.FogVolume)
 
 ## PostProcessVolumeComponent
 
-**Header:** `spark/ecs/components/rendering/PostProcessVolumeComponent.hpp`
+**Header:** `afire/ecs/components/rendering/PostProcessVolumeComponent.hpp`
 
 **When to use:** Per-region exposure, bloom, color grade (`ApplyRegionalRenderVolumes` at submit).
 
@@ -338,7 +338,7 @@ volume.get_or_add_default_component(ComponentKind.PostProcessVolume)
 
 ## GrassFieldComponent
 
-**Header:** `spark/ecs/components/foliage/GrassFieldComponent.hpp`
+**Header:** `afire/ecs/components/foliage/GrassFieldComponent.hpp`
 
 **When to use:** Chunk-streamed grass on terrain (`GrassFieldTerrainDemo` **#28**). Call `PrepareForRender` before `FillLit`; set `SceneRenderParams::maxGrassInstancesPerFrame`.
 
@@ -355,7 +355,7 @@ field->PrepareForRender(*grass, cameraPos, params.maxGrassInstancesPerFrame);
 
 ## FoliageInstancedMeshComponent
 
-**Header:** `spark/ecs/components/foliage/FoliageInstancedMeshComponent.hpp`
+**Header:** `afire/ecs/components/foliage/FoliageInstancedMeshComponent.hpp`
 
 **When to use:** Flat wind meadows (`FoliageWindDemo` **#27**). Not interchangeable with `RigidMeshInstancedBatchComponent` (grass needs foliage wind shader).
 
@@ -368,7 +368,7 @@ inst->ConfigureGridWithinSquare(halfExtent, spacing, edgeMargin);
 
 ## RigidMeshInstancedBatchComponent
 
-**Header:** `spark/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp`
+**Header:** `afire/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp`
 
 **When to use:** Many identical **opaque** meshes (props, rocks). Requires sibling `MeshComponent`. Collected via `MeshInstancedSceneCollector`.
 
@@ -381,7 +381,7 @@ go->AddComponent<RigidMeshInstancedBatchComponent>()->ConfigureGrid(24, 24, 1.0F
 
 ## MeshLodComponent
 
-**Header:** `spark/ecs/components/rendering/MeshLodComponent.hpp`
+**Header:** `afire/ecs/components/rendering/MeshLodComponent.hpp`
 
 **When to use:** Swap rigid/skinned mesh assets or cull draws by camera distance during lit submit. Optional `paletteUpdateStride` per `MeshLodLevel` throttles skinned palette updates.
 

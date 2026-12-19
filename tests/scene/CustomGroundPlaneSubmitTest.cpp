@@ -1,51 +1,51 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/rendering/MaterialComponent.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/engine/IEngineContext.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/render/scene/SceneGroundExtent.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/core/world/WorldRendering.hpp"
-#include "spark/scene/mesh/Mesh.hpp"
-#include "spark/scene/submit/LitSceneSubmitOptions.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/rendering/MaterialComponent.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/engine/IEngineContext.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/render/scene/SceneGroundExtent.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/core/world/WorldRendering.hpp"
+#include "afire/scene/mesh/Mesh.hpp"
+#include "afire/scene/submit/LitSceneSubmitOptions.hpp"
 
 namespace {
 
-class NoOpEngineContext final : public Spark::IEngineContext {
+class NoOpEngineContext final : public Afire::IEngineContext {
 public:
-    Spark::Window& GetWindow() override { std::terminate(); }
-    Spark::IFramePresenter& GetFramePresenter() override { std::terminate(); }
-    Spark::IInput& GetInput() override { std::terminate(); }
+    Afire::Window& GetWindow() override { std::terminate(); }
+    Afire::IFramePresenter& GetFramePresenter() override { std::terminate(); }
+    Afire::IInput& GetInput() override { std::terminate(); }
     void GetFramebufferSize(int& outWidth, int& outHeight) const override {
         outWidth = 1280;
         outHeight = 720;
     }
-    void SetSceneRenderParams(const Spark::SceneRenderParams& /*params*/) override {}
-    Spark::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
-    Spark::Scene* TryGetScene() noexcept override { return nullptr; }
-    Spark::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
+    void SetSceneRenderParams(const Afire::SceneRenderParams& /*params*/) override {}
+    Afire::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
+    Afire::Scene* TryGetScene() noexcept override { return nullptr; }
+    Afire::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
 };
 
 }  // namespace
 
 TEST(CustomGroundPlaneSubmitTest, FlatCustomGroundMeshSubmitsDoubleSidedLikeGroundPlaneSlot) {
-    Spark::GameWorld world{};
-    Spark::GameObject* ground = world.CreateGameObject();
-    ground->AddComponent<Spark::TransformComponent>()->SetUniformScale(3.0F);
-    auto mesh = Spark::MakeShared<Spark::Mesh>();
-    *mesh = Spark::Mesh::CreateGroundPlane(Spark::kSceneGroundHalfExtent, 16.0F);
-    ground->AddComponent<Spark::MeshComponent>(mesh, Spark::Vector3::One);
-    ground->AddComponent<Spark::MaterialComponent>();
+    Afire::GameWorld world{};
+    Afire::GameObject* ground = world.CreateGameObject();
+    ground->AddComponent<Afire::TransformComponent>()->SetUniformScale(3.0F);
+    auto mesh = Afire::MakeShared<Afire::Mesh>();
+    *mesh = Afire::Mesh::CreateGroundPlane(Afire::kSceneGroundHalfExtent, 16.0F);
+    ground->AddComponent<Afire::MeshComponent>(mesh, Afire::Vector3::One);
+    ground->AddComponent<Afire::MaterialComponent>();
 
-    Spark::SceneRenderParams params{};
+    Afire::SceneRenderParams params{};
     NoOpEngineContext context{};
-    Spark::LitSceneSubmitOptions options{};
-    world.Rendering().FillLit(context, Spark::Matrix4::Identity, Spark::Vector3{}, options, params);
+    Afire::LitSceneSubmitOptions options{};
+    world.Rendering().FillLit(context, Afire::Matrix4::Identity, Afire::Vector3{}, options, params);
 
     ASSERT_EQ(params.draws.GetSize(), 1U);
-    EXPECT_EQ(params.draws[0].mesh, Spark::SceneMeshSlot::Custom);
+    EXPECT_EQ(params.draws[0].mesh, Afire::SceneMeshSlot::Custom);
     EXPECT_TRUE(params.draws[0].doubleSided);
 }

@@ -1,5 +1,5 @@
-#ifndef SPARK_MESH_INSTANCE_GLSL
-#define SPARK_MESH_INSTANCE_GLSL
+#ifndef AFIRE_MESH_INSTANCE_GLSL
+#define AFIRE_MESH_INSTANCE_GLSL
 
 struct RigidMeshInstanceGpu {
     mat4 model;

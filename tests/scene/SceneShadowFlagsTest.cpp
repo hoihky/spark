@@ -1,81 +1,81 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/rendering/MaterialComponent.hpp"
-#include "spark/ecs/components/rendering/TerrainComponent.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/render/lighting/SceneLightingProfile.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/mesh/TerrainGeneratorSettings.hpp"
-#include "spark/scene/submit/detail/SceneSubmitDetail.hpp"
+#include "afire/ecs/components/rendering/MaterialComponent.hpp"
+#include "afire/ecs/components/rendering/TerrainComponent.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/render/lighting/SceneLightingProfile.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/mesh/TerrainGeneratorSettings.hpp"
+#include "afire/scene/submit/detail/SceneSubmitDetail.hpp"
 
 namespace {
 
-constexpr std::int32_t kDefaultFlags = Spark::kSceneShadowCastAndReceive;
+constexpr std::int32_t kDefaultFlags = Afire::kSceneShadowCastAndReceive;
 
 }  // namespace
 
 TEST(SceneShadowFlagsTest, TerrainAlwaysCastsWhenCastNotOverridden) {
-    Spark::GameWorld world{};
-    Spark::GameObject* object = world.CreateGameObject();
-    object->AddComponent<Spark::TerrainComponent>(Spark::TerrainGeneratorSettings{}, Spark::Vector3::One);
+    Afire::GameWorld world{};
+    Afire::GameObject* object = world.CreateGameObject();
+    object->AddComponent<Afire::TerrainComponent>(Afire::TerrainGeneratorSettings{}, Afire::Vector3::One);
 
-    const std::int32_t flags = Spark::SceneSubmitDetail::ResolveDrawableShadowFlags(
+    const std::int32_t flags = Afire::SceneSubmitDetail::ResolveDrawableShadowFlags(
             object,
-            Spark::SceneMeshSlot::Custom,
-            Spark::Matrix4::Identity,
+            Afire::SceneMeshSlot::Custom,
+            Afire::Matrix4::Identity,
             nullptr,
             0);
 
-    EXPECT_EQ(flags & Spark::kSceneShadowCast, Spark::kSceneShadowCast);
+    EXPECT_EQ(flags & Afire::kSceneShadowCast, Afire::kSceneShadowCast);
 }
 
 TEST(SceneShadowFlagsTest, SubmergedGroundPlaneDoesNotCast) {
-    Spark::Matrix4 world = Spark::Matrix4::Identity;
+    Afire::Matrix4 world = Afire::Matrix4::Identity;
     world.m[13] = -5.0F;
 
-    const std::int32_t flags = Spark::SceneSubmitDetail::ResolveDrawableShadowFlags(
+    const std::int32_t flags = Afire::SceneSubmitDetail::ResolveDrawableShadowFlags(
             nullptr,
-            Spark::SceneMeshSlot::GroundPlane,
+            Afire::SceneMeshSlot::GroundPlane,
             world,
             nullptr,
             kDefaultFlags);
 
-    EXPECT_EQ(flags & Spark::kSceneShadowCast, 0);
-    EXPECT_EQ(flags & Spark::kSceneShadowReceive, Spark::kSceneShadowReceive);
+    EXPECT_EQ(flags & Afire::kSceneShadowCast, 0);
+    EXPECT_EQ(flags & Afire::kSceneShadowReceive, Afire::kSceneShadowReceive);
 }
 
 TEST(SceneShadowFlagsTest, MaterialCastOverrideWinsOverHeuristics) {
-    Spark::Matrix4 world = Spark::Matrix4::Identity;
+    Afire::Matrix4 world = Afire::Matrix4::Identity;
     world.m[13] = -5.0F;
 
-    Spark::MaterialComponent material{};
+    Afire::MaterialComponent material{};
     material.SetShadowCastOverride(true);
 
-    const std::int32_t flags = Spark::SceneSubmitDetail::ResolveDrawableShadowFlags(
+    const std::int32_t flags = Afire::SceneSubmitDetail::ResolveDrawableShadowFlags(
             nullptr,
-            Spark::SceneMeshSlot::GroundPlane,
+            Afire::SceneMeshSlot::GroundPlane,
             world,
             &material,
             kDefaultFlags);
 
-    EXPECT_EQ(flags & Spark::kSceneShadowCast, Spark::kSceneShadowCast);
+    EXPECT_EQ(flags & Afire::kSceneShadowCast, Afire::kSceneShadowCast);
 }
 
 TEST(SceneShadowFlagsTest, MaterialCanDisableReceive) {
-    Spark::MaterialComponent material{};
+    Afire::MaterialComponent material{};
     material.SetShadowReceiveOverride(false);
 
-    Spark::Matrix4 world = Spark::Matrix4::Identity;
+    Afire::Matrix4 world = Afire::Matrix4::Identity;
     world.m[13] = 4.0F;  // above underwater-cube heuristic (Y < 1)
 
-    const std::int32_t flags = Spark::SceneSubmitDetail::ResolveDrawableShadowFlags(
+    const std::int32_t flags = Afire::SceneSubmitDetail::ResolveDrawableShadowFlags(
             nullptr,
-            Spark::SceneMeshSlot::UnitCube,
+            Afire::SceneMeshSlot::UnitCube,
             world,
             &material,
             kDefaultFlags);
 
-    EXPECT_EQ(flags & Spark::kSceneShadowReceive, 0);
-    EXPECT_EQ(flags & Spark::kSceneShadowCast, Spark::kSceneShadowCast);
+    EXPECT_EQ(flags & Afire::kSceneShadowReceive, 0);
+    EXPECT_EQ(flags & Afire::kSceneShadowCast, Afire::kSceneShadowCast);
 }

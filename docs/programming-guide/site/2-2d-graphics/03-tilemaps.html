@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>03 tilemaps · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>03 tilemaps · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,8 +1099,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>03 tilemaps</h1>
           </header>
           <div class="doc-body"><h1 id="tilemaps">Tilemaps</h1>
-<p>Spark tilemaps are <strong>multi-layer grids</strong> backed by a shared <strong><code>Tileset</code></strong> (atlas + per-tile <code>TileDefinition</code>). They render in the <strong>tilemap Vulkan pass</strong> with per-layer sort offsets, world-Y sort, flip/rotate, tint, and animated clips. Collision and pathfinding read the same definitions through companion components.</p>
-<p><strong>Try it:</strong> SparkDemo <strong>#19 — Tilemap layers, animation &amp; pathfinding</strong> (<code>TilemapShowcase2DDemo</code>).</p>
+<p>Afire tilemaps are <strong>multi-layer grids</strong> backed by a shared <strong><code>Tileset</code></strong> (atlas + per-tile <code>TileDefinition</code>). They render in the <strong>tilemap Vulkan pass</strong> with per-layer sort offsets, world-Y sort, flip/rotate, tint, and animated clips. Collision and pathfinding read the same definitions through companion components.</p>
+<p><strong>Try it:</strong> AfireDemo <strong>#19 — Tilemap layers, animation &amp; pathfinding</strong> (<code>TilemapShowcase2DDemo</code>).</p>
 <p><strong>Ship a full level:</strong> step-by-step TMX → grid → collision → spawns — <a href="08-tilemap-level-authoring.html">Tilemap level authoring</a>.</p>
 <h2 id="rendering-path">Rendering path</h2>
 <pre class="mermaid">flowchart LR
@@ -1129,11 +1129,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td>TMX import</td>
-<td>CSV rows flipped so Tiled's top row → high <code>y</code> in Spark</td>
+<td>CSV rows flipped so Tiled's top row → high <code>y</code> in Afire</td>
 </tr>
 </tbody>
 </table>
-<p>Object markers from TMX convert Tiled pixel <code>y</code> to Spark <code>cellY</code> when parsing <code>objectgroup</code> layers.</p>
+<p>Object markers from TMX convert Tiled pixel <code>y</code> to Afire <code>cellY</code> when parsing <code>objectgroup</code> layers.</p>
 <h2 id="core-types">Core types</h2>
 <ul>
 <li><code>Tileset</code> — texture + <code>TileDefinition</code> per id (collision, path flags, animation index).</li>
@@ -1142,8 +1142,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </ul>
 <h2 id="concept-create-a-layered-map">Concept: create a layered map</h2>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/TilemapComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/Tileset.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/TilemapComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/Tileset.hpp&quot;</span></span>
 
 SharedPtr&lt;Tileset&gt; tileset = <span class="hljs-built_in">CreateTilesetFromAtlas</span>(atlas, atlasCols, atlasRows);
 tileset-&gt;<span class="hljs-built_in">Definition</span>(wallTileId).collisionShape = TileCollisionShape::FullCell;
@@ -1170,7 +1170,7 @@ tilemap = map_go.add_tilemap(<span class="hljs-string">&quot;tilesets/dungeon&qu
 tilemap.add_layer(<span class="hljs-string">&quot;Terrain&quot;</span>)
 tilemap.set_paint_tile(<span class="hljs-number">0</span>, x, y, grass_paint_id)
 </code></pre>
-<p>(Exact Python method names follow generated <code>TilemapComponent</code> wrappers in <code>spark-python</code> for your engine build.)</p>
+<p>(Exact Python method names follow generated <code>TilemapComponent</code> wrappers in <code>afire-python</code> for your engine build.)</p>
 <h2 id="concept-stacked-layers">Concept: stacked layers</h2>
 <table>
 <thead>
@@ -1219,7 +1219,7 @@ props.set_contribute_gameplay_grid(<span class="hljs-literal">False</span>)
 </ul>
 <h2 id="concept-gameplay-grid-and-pathfinding">Concept: gameplay grid and pathfinding</h2>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp&quot;</span></span>
 
 TilemapGameplayGridComponent* grid = mapGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapGameplayGridComponent&gt;();
 grid-&gt;<span class="hljs-built_in">SetWalkRule</span>(TilemapGameplayWalkRule::DefinitionAndFlags);
@@ -1245,9 +1245,9 @@ grid.set_auto_rebake(<span class="hljs-literal">True</span>)
 grid.request_rebake()
 </code></pre>
 <p>See <a href="../4-ai/05-pathfinding.html">Pathfinding</a> for <code>GridPathfinder::FindPath4</code>.</p>
-<h2 id="concept-tmx-sparkmap-import">Concept: TMX / <code>.sparkmap</code> import</h2>
+<h2 id="concept-tmx-afiremap-import">Concept: TMX / <code>.afiremap</code> import</h2>
 <h3 id="c_6">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp&quot;</span></span>
 
 TilemapMapSourceComponent* source = mapGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapMapSourceComponent&gt;();
 source-&gt;<span class="hljs-built_in">SetImportOnAttach</span>(<span class="hljs-literal">false</span>);
@@ -1294,7 +1294,7 @@ layer = objects.add_object_layer(<span class="hljs-string">&quot;GameplayObjects
 objects.add_marker(layer, type_id=<span class="hljs-string">&quot;chest&quot;</span>, cell_x=<span class="hljs-number">10</span>, cell_y=<span class="hljs-number">6</span>)
 </code></pre>
 <h2 id="screen-cell-picking-2d">Screen → cell picking (2D)</h2>
-<p>Use <strong><code>TerrainScreenToWorldRay</code></strong> (<code>spark/demo/ShellDemoSceneUtil.hpp</code>) with <code>Camera2D::ViewProjection</code> — <strong>no extra <code>1 - y</code> flip</strong>.</p>
+<p>Use <strong><code>TerrainScreenToWorldRay</code></strong> (<code>afire/demo/ShellDemoSceneUtil.hpp</code>) with <code>Camera2D::ViewProjection</code> — <strong>no extra <code>1 - y</code> flip</strong>.</p>
 <h3 id="c_10">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">Matrix4 invVp{};
 camera.<span class="hljs-built_in">ViewProjection</span>(fbW, fbH).<span class="hljs-built_in">TryInvert</span>(invVp);
@@ -1317,7 +1317,7 @@ cell = grid.get_grid_frame().world_xy_to_cell(world_x, world_y)
 </code></pre>
 <h2 id="collision-pairing">Collision pairing</h2>
 <p><code>TilemapCollider2DComponent</code> bakes per-tile shapes from <code>TileDefinition</code> (full cell, half cell, convex). Decor tiles should use <code>TileCollisionShape::None</code>.</p>
-<p><strong>Editor / tools:</strong> <code>TilemapDocumentCapturer</code>, <code>TilemapPicker</code>, <code>TilemapEditSession</code> — <code>spark/scene/tilemap/TilemapServices.hpp</code>, <a href="04-tilemap-editor-roadmap.html">Tilemap editor roadmap</a>, and <a href="08-tilemap-level-authoring.html">level authoring</a>.</p>
+<p><strong>Editor / tools:</strong> <code>TilemapDocumentCapturer</code>, <code>TilemapPicker</code>, <code>TilemapEditSession</code> — <code>afire/scene/tilemap/TilemapServices.hpp</code>, <a href="04-tilemap-editor-roadmap.html">Tilemap editor roadmap</a>, and <a href="08-tilemap-level-authoring.html">level authoring</a>.</p>
 <p>Gameplay walkthrough: <a href="../8-2d-game/09-2d-gameplay-api-guide.html">2D gameplay API guide</a>.</p>
 <p>Next: <a href="04-2d-animation.html">2D Animation</a> · <strong>Level authoring:</strong> <a href="08-tilemap-level-authoring.html">08-tilemap-level-authoring</a>.</p></div>
           <footer class="doc-footer">

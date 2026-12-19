@@ -1,8 +1,8 @@
 # Scene editor 3D (demo #10)
 
-`SceneEditor3DDemo` is the in-engine **placement and lighting** workspace: fly/orbit camera, transform gizmo, asset browser, glTF import, **`.sparkscene` save/load**, and a minimal play-in-editor loop.
+`SceneEditor3DDemo` is the in-engine **placement and lighting** workspace: fly/orbit camera, transform gizmo, asset browser, glTF import, **`.afirescene` save/load**, and a minimal play-in-editor loop.
 
-**Source:** `src/spark/demo/SceneEditor3DDemo.cpp` · **Scenes:** [Part 1 ch.11](../1-overview-architecture/11-scenes-and-saves.md).
+**Source:** `src/afire/demo/SceneEditor3DDemo.cpp` · **Scenes:** [Part 1 ch.11](../1-overview-architecture/11-scenes-and-saves.md).
 
 ## What you can do today
 
@@ -26,14 +26,14 @@
 #### C++
 
 ```cpp
-#include "spark/demo/DemoHelpHud.hpp"
-#include "spark/ui/runtime/UiScene.hpp"
+#include "afire/demo/DemoHelpHud.hpp"
+#include "afire/ui/runtime/UiScene.hpp"
 
 void SceneEditor3DDemo::Load(GameWorld& w, IEngineContext& context) {
     contentModel.ClearLists();
     unitCubeAsset = MakeShared<Mesh>(Utf8String("UnitCube"));
     *unitCubeAsset = Mesh::CreateUnitCube();
-    w.RegisterMesh(unitCubeAsset, "spark/scene_editor/unit_cube");
+    w.RegisterMesh(unitCubeAsset, "afire/scene_editor/unit_cube");
 
     GameObject* ground = w.CreateGameObject("SceneEditorGround");
     ground->AddComponent<TransformComponent>();
@@ -67,7 +67,7 @@ pass
 #### C++
 
 ```cpp
-#include "spark/scene/serialization/SceneSerializer.hpp"
+#include "afire/scene/serialization/SceneSerializer.hpp"
 
 SceneDocument doc{};
 SceneSerializer::BuildFromWorld(world, doc);
@@ -79,7 +79,7 @@ Round-trip constraints: only components with snapshot handlers persist — see [
 #### C\#
 
 ```csharp
-// SceneSerializer when bound in spark-sharp host.
+// SceneSerializer when bound in afire-sharp host.
 ```
 
 #### Python
@@ -90,15 +90,15 @@ pass
 
 ## Concept: retained UI in tools
 
-The scene editor uses **`spark/ui/`** (panels, browser, context menu) — not immediate ImGui — so layout can eventually serialize with scenes. Compare with [Dear ImGui showcase](02-dear-imgui-and-tool-ui.md).
+The scene editor uses **`afire/ui/`** (panels, browser, context menu) — not immediate ImGui — so layout can eventually serialize with scenes. Compare with [Dear ImGui showcase](02-dear-imgui-and-tool-ui.md).
 
 ## Integration checklist
 
 | Step | Action |
 |------|--------|
-| 1 | Run SparkDemo → demo **#10** |
+| 1 | Run AfireDemo → demo **#10** |
 | 2 | Place lights/meshes; verify pick + gizmo |
-| 3 | Save `.sparkscene`; reload in a minimal `Game` loader |
+| 3 | Save `.afirescene`; reload in a minimal `Game` loader |
 | 4 | Use **P** play mode to validate transforms without leaving editor |
 | 5 | For shipping, strip editor-only `UiCanvas` from player builds |
 
@@ -106,6 +106,6 @@ The scene editor uses **`spark/ui/`** (panels, browser, context menu) — not im
 
 - No terrain sculpt brush in editor mode (use **#4** Terrain demo).  
 - 2D tilemap painting: [Tilemap level authoring](../2-2d-graphics/08-tilemap-level-authoring.md), not this demo.  
-- Multi-user / undo stack: see [`SPARK_EDITOR_PLAN.md`](../../SPARK_EDITOR_PLAN.md).
+- Multi-user / undo stack: see [`AFIRE_EDITOR_PLAN.md`](../../AFIRE_EDITOR_PLAN.md).
 
 Next: [Dear ImGui and tool UI](02-dear-imgui-and-tool-ui.md).

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Architecture & Developer Guide · Spark Game Engine</title>
-  <meta name="description" content="Spark — Architecture & Developer Guide">
+  <title>Architecture & Developer Guide · Afire Game Engine</title>
+  <meta name="description" content="Afire — Architecture & Developer Guide">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,32 +484,32 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
-        <h1 id="spark-architecture-developer-guide">Spark — Architecture &amp; Developer Guide</h1>
-<p>This document describes how the <strong>Spark</strong> game engine is organized and how to build games on top of its C++ API. It is aimed at engine contributors and gameplay programmers reading the repository.</p>
+        <h1 id="afire-architecture-developer-guide">Afire — Architecture &amp; Developer Guide</h1>
+<p>This document describes how the <strong>Afire</strong> game engine is organized and how to build games on top of its C++ API. It is aimed at engine contributors and gameplay programmers reading the repository.</p>
 <hr />
-<h2 id="1-what-spark-is">1. What Spark Is</h2>
-<p>Spark is a <strong>C++23</strong> codebase that provides:</p>
+<h2 id="1-what-afire-is">1. What Afire Is</h2>
+<p>Afire is a <strong>C++23</strong> codebase that provides:</p>
 <ul>
 <li>A <strong>window + input</strong> layer (GLFW).</li>
 <li>A <strong>Vulkan</strong> renderer (<code>VulkanRenderer</code> implements <code>IFramePresenter</code>).</li>
 <li>An <strong>entity–component</strong> style scene (<code>GameWorld</code>, <code>GameObject</code>, <code>GameComponent</code>).</li>
 <li><strong>Forward-lit 3D</strong> with directional + optional <strong>shadow map</strong>, <strong>point</strong> and <strong>spot</strong> lights, <strong>PBR</strong> and <strong>toon</strong> shading, optional <strong>normal</strong> and <strong>ORM</strong> texture maps on draws.</li>
 <li><strong>Optional</strong> 2D and <strong>3D</strong> toy physics (<code>PhysicsSubsystem</code>, <code>PhysicsWorld2D</code>, <code>PhysicsWorld3D</code>).</li>
-<li>A <strong>retained-mode UI</strong> (<code>UiCanvasComponent</code>, controls under <code>spark/ui/</code>).</li>
-<li>Optional <strong>Dear ImGui</strong> tool UI (<code>spark/ui/imgui/</code>, <code>SPARK_ENABLE_IMGUI</code>, docking branch) alongside the retained stack.</li>
+<li>A <strong>retained-mode UI</strong> (<code>UiCanvasComponent</code>, controls under <code>afire/ui/</code>).</li>
+<li>Optional <strong>Dear ImGui</strong> tool UI (<code>afire/ui/imgui/</code>, <code>AFIRE_ENABLE_IMGUI</code>, docking branch) alongside the retained stack.</li>
 <li><strong>Asset loading</strong> (meshes, glTF, textures, fonts, skinned characters) with caching on <code>WorldAssets</code> (<code>world.Assets()</code>) backed by <code>GameWorldAssetCache</code>.</li>
 </ul>
-<p>The default executable (<code>src/main.cpp</code>) constructs <code>Engine</code> with <strong><code>NewShellDemoGame()</code></strong> (<code>spark/demo/NewShellDemoGame.hpp</code>) — the interactive launcher plus <strong>33</strong> built-in modes (32 shell demos + optional SparkEditor when <code>SPARK_HAS_EDITOR</code>). Catalog: <strong><code>DemoCatalog</code></strong> (<code>include/spark/demo/DemoCatalog.hpp</code>) and the programming guide <a href="../../programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">SparkDemo catalog</a>. Recommended demos are marked with <code>*</code> in the menu.</p>
+<p>The default executable (<code>src/main.cpp</code>) constructs <code>Engine</code> with <strong><code>NewShellDemoGame()</code></strong> (<code>afire/demo/NewShellDemoGame.hpp</code>) — the interactive launcher plus <strong>33</strong> built-in modes (32 shell demos + optional AfireEditor when <code>AFIRE_HAS_EDITOR</code>). Catalog: <strong><code>DemoCatalog</code></strong> (<code>include/afire/demo/DemoCatalog.hpp</code>) and the programming guide <a href="../../programming-guide/site/1-overview-architecture/10-afiredemo-catalog.html">AfireDemo catalog</a>. Recommended demos are marked with <code>*</code> in the menu.</p>
 <hr />
 <h2 id="2-repository-layout-mental-map">2. Repository Layout (Mental Map)</h2>
 <table>
@@ -521,11 +521,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><code>include/spark/</code></td>
+<td><code>include/afire/</code></td>
 <td>Public headers: engine, ECS, scene, math, render, physics, GUI, demos.</td>
 </tr>
 <tr>
-<td><code>src/spark/</code></td>
+<td><code>src/afire/</code></td>
 <td>Implementations matching the above.</td>
 </tr>
 <tr>
@@ -548,12 +548,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </table>
 <p>Key header groups:</p>
 <ul>
-<li><strong>Engine loop:</strong> <code>spark/engine/</code> — <code>Engine</code>, <code>IGame</code>, <code>Game</code>, <code>ISceneProvider</code>, <code>IEngineContext</code>, <code>EngineContext</code>, <code>GlfwInput</code>, <code>FrameTiming</code>, <code>SceneRenderParams</code>.</li>
-<li><strong>World &amp; entities:</strong> <code>spark/scene/core/GameWorld.hpp</code>, <code>spark/ecs/GameObject.hpp</code>, <code>spark/scene/core/Scene.hpp</code>.</li>
-<li><strong>Components:</strong> <code>spark/ecs/components/</code> — domain subfolders (<code>core/</code>, <code>rendering/</code>, <code>lighting/</code>, <code>camera/</code>, <code>physics/2d|3d/</code>, <code>animation/</code>, <code>ai/</code>, <code>audio/</code>, <code>ui/</code>, <code>world/</code>).</li>
-<li><strong>Math &amp; containers:</strong> <code>spark/math/</code>, <code>spark/core/</code>, <code>spark/core/</code> (<code>SharedPtr</code>, <code>UniquePtr</code>, <code>Array</code>, <code>Utf8String</code>, <code>Optional</code>, <code>Function</code>, <code>HashMap</code>, <code>Queue</code>).</li>
-<li><strong>Rendering contract:</strong> <code>spark/engine/SceneRenderParams.hpp</code> — what the GPU path consumes each frame.</li>
-<li><strong>Fast path for lit scenes:</strong> <code>world.Rendering().SubmitLit*</code> (<code>WorldRendering.hpp</code> → <code>LitSceneSubmitter</code>, …). Legacy: <code>SceneSubmit.hpp</code>. See <a href="lit-render-api.html">LIT_RENDER_API.md</a> and <code>include/spark/scene/submit/README.md</code>.</li>
+<li><strong>Engine loop:</strong> <code>afire/engine/</code> — <code>Engine</code>, <code>IGame</code>, <code>Game</code>, <code>ISceneProvider</code>, <code>IEngineContext</code>, <code>EngineContext</code>, <code>GlfwInput</code>, <code>FrameTiming</code>, <code>SceneRenderParams</code>.</li>
+<li><strong>World &amp; entities:</strong> <code>afire/scene/core/GameWorld.hpp</code>, <code>afire/ecs/GameObject.hpp</code>, <code>afire/scene/core/Scene.hpp</code>.</li>
+<li><strong>Components:</strong> <code>afire/ecs/components/</code> — domain subfolders (<code>core/</code>, <code>rendering/</code>, <code>lighting/</code>, <code>camera/</code>, <code>physics/2d|3d/</code>, <code>animation/</code>, <code>ai/</code>, <code>audio/</code>, <code>ui/</code>, <code>world/</code>).</li>
+<li><strong>Math &amp; containers:</strong> <code>afire/math/</code>, <code>afire/core/</code>, <code>afire/core/</code> (<code>SharedPtr</code>, <code>UniquePtr</code>, <code>Array</code>, <code>Utf8String</code>, <code>Optional</code>, <code>Function</code>, <code>HashMap</code>, <code>Queue</code>).</li>
+<li><strong>Rendering contract:</strong> <code>afire/engine/SceneRenderParams.hpp</code> — what the GPU path consumes each frame.</li>
+<li><strong>Fast path for lit scenes:</strong> <code>world.Rendering().SubmitLit*</code> (<code>WorldRendering.hpp</code> → <code>LitSceneSubmitter</code>, …). Legacy: <code>SceneSubmit.hpp</code>. See <a href="lit-render-api.html">LIT_RENDER_API.md</a> and <code>include/afire/scene/submit/README.md</code>.</li>
 </ul>
 <hr />
 <h2 id="3-build-run-c">3. Build &amp; Run (C++)</h2>
@@ -574,22 +574,22 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><code>debug</code></td>
 <td><code>cmake-build-debug/</code></td>
-<td>SparkDemo, SparkEditor (<code>SPARK_BUILD_GAMEPLAY=ON</code>)</td>
+<td>AfireDemo, AfireEditor (<code>AFIRE_BUILD_GAMEPLAY=ON</code>)</td>
 </tr>
 <tr>
 <td><code>editor-debug</code></td>
 <td><code>cmake-build-editor/</code></td>
-<td>SparkEditor only (shared <code>SparkEngine</code>, no demos in engine lib)</td>
+<td>AfireEditor only (shared <code>AfireEngine</code>, no demos in engine lib)</td>
 </tr>
 </tbody>
 </table>
 <pre><code class="language-bash">cmake --preset debug
 cmake --build cmake-build-debug -j
-./cmake-build-debug/SparkDemo
-./cmake-build-debug/spark_editor/SparkEditor
+./cmake-build-debug/AfireDemo
+./cmake-build-debug/afire_editor/AfireEditor
 </code></pre>
 <p>See <a href="readme.html"><code>README.md</code></a>, <a href="clion.html"><code>docs/CLION.md</code></a>, and <a href="readme.html"><code>.run/README.md</code></a> for CLion profiles and run configs.</p>
-<p>External games: link against <code>SparkEngine</code> from your own CMake target (see programming guide <a href="../../programming-guide/site/1-overview-architecture/03-building-and-running.html">Building and Running</a>). Copy patterns from <code>src/spark/demo/</code> — <code>Platformer2DDemo</code> for 2D, <code>CharacterCameraDemo</code> for 3D.</p>
+<p>External games: link against <code>AfireEngine</code> from your own CMake target (see programming guide <a href="../../programming-guide/site/1-overview-architecture/03-building-and-running.html">Building and Running</a>). Copy patterns from <code>src/afire/demo/</code> — <code>Platformer2DDemo</code> for 2D, <code>CharacterCameraDemo</code> for 3D.</p>
 <hr />
 <h2 id="4-high-level-architecture">4. High-Level Architecture</h2>
 <div class="mermaid-wrap"><div class="mermaid">flowchart TB
@@ -680,17 +680,17 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Engine entry</strong></td>
 <td>Owns window, presenter, input, runs the loop</td>
-<td><code>spark/engine/Engine.hpp</code>, <code>src/Engine.cpp</code></td>
+<td><code>afire/engine/Engine.hpp</code>, <code>src/Engine.cpp</code></td>
 </tr>
 <tr>
 <td><strong>Game contract</strong></td>
 <td>Your simulation + render hooks</td>
-<td><code>IGame</code> (<code>spark/engine/IGame.hpp</code>), optional <code>Game</code> base (<code>spark/engine/Game.hpp</code>)</td>
+<td><code>IGame</code> (<code>afire/engine/IGame.hpp</code>), optional <code>Game</code> base (<code>afire/engine/Game.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Per-frame timing</strong></td>
 <td>Delta time, wall time, frame counter</td>
-<td><code>FrameTiming</code> (<code>spark/engine/FrameTiming.hpp</code>)</td>
+<td><code>FrameTiming</code> (<code>afire/engine/FrameTiming.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Engine façade to gameplay</strong></td>
@@ -700,12 +700,12 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Presentation abstraction</strong></td>
 <td>Swapchain / GPU without leaking into <code>IGame</code></td>
-<td><code>IFramePresenter</code> (<code>spark/engine/IFramePresenter.hpp</code>), default impl <code>VulkanRenderer</code></td>
+<td><code>IFramePresenter</code> (<code>afire/engine/IFramePresenter.hpp</code>), default impl <code>VulkanRenderer</code></td>
 </tr>
 <tr>
 <td><strong>Shell / demos</strong></td>
 <td>Launcher and built-in modes</td>
-<td><code>NewShellDemoGame</code>, <code>DemoCatalog</code>, <code>DemoHelpHud</code>, modes under <code>include/spark/demo/</code></td>
+<td><code>NewShellDemoGame</code>, <code>DemoCatalog</code>, <code>DemoHelpHud</code>, modes under <code>include/afire/demo/</code></td>
 </tr>
 </tbody>
 </table>
@@ -722,12 +722,12 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Entity storage</strong></td>
 <td>Create/destroy objects, hierarchy, tick components</td>
-<td><code>GameWorld</code> (<code>spark/scene/core/GameWorld.hpp</code>)</td>
+<td><code>GameWorld</code> (<code>afire/scene/core/GameWorld.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Entity</strong></td>
 <td>Named node + component bag + world matrix</td>
-<td><code>GameObject</code> (<code>spark/ecs/GameObject.hpp</code>)</td>
+<td><code>GameObject</code> (<code>afire/ecs/GameObject.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Local transform</strong></td>
@@ -737,7 +737,7 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Render-side queries</strong></td>
 <td>Iterate drawables, lights, UI roots without owning entities</td>
-<td><code>Scene</code> (<code>spark/scene/core/Scene.hpp</code>) — <code>ForEachDrawable</code>, <code>ForEachSkinnedDrawable</code>, <code>ForEachPointLight</code>, <code>ForEachSpotLight</code>, <code>ForEachSky</code>, <code>ForEachTextOverlay</code>, <code>ForEachParticleEmitter</code>, <code>ForEachUiCanvas</code></td>
+<td><code>Scene</code> (<code>afire/scene/core/Scene.hpp</code>) — <code>ForEachDrawable</code>, <code>ForEachSkinnedDrawable</code>, <code>ForEachPointLight</code>, <code>ForEachSpotLight</code>, <code>ForEachSky</code>, <code>ForEachTextOverlay</code>, <code>ForEachParticleEmitter</code>, <code>ForEachUiCanvas</code></td>
 </tr>
 <tr>
 <td><strong>Optional culling</strong></td>
@@ -747,7 +747,7 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Sibling messaging</strong></td>
 <td>Decouple components on the same object</td>
-<td><code>EmitSignal</code> / <code>OnSignal</code> (<code>spark/ecs/Signal.hpp</code>)</td>
+<td><code>EmitSignal</code> / <code>OnSignal</code> (<code>afire/ecs/Signal.hpp</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -764,7 +764,7 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Frame GPU snapshot</strong></td>
 <td>Immutable description of one frame’s draws, lights, UI</td>
-<td><code>SceneRenderParams</code> (<code>spark/engine/SceneRenderParams.hpp</code>)</td>
+<td><code>SceneRenderParams</code> (<code>afire/engine/SceneRenderParams.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Built-in mesh buckets</strong></td>
@@ -824,7 +824,7 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>SSAO</strong></td>
 <td>Optional screen-space AO before tonemap</td>
-<td><code>ssaoEnabled</code>, <code>ssaoRadius</code>, <code>ssaoBias</code>, <code>ssaoStrength</code> — <a href="include/spark/render/post/VulkanScreenSpaceEffectsPass.hpp"><code>VulkanScreenSpaceEffectsPass</code></a>, <code>post_process.frag</code></td>
+<td><code>ssaoEnabled</code>, <code>ssaoRadius</code>, <code>ssaoBias</code>, <code>ssaoStrength</code> — <a href="include/afire/render/post/VulkanScreenSpaceEffectsPass.hpp"><code>VulkanScreenSpaceEffectsPass</code></a>, <code>post_process.frag</code></td>
 </tr>
 <tr>
 <td><strong>World sprites</strong></td>
@@ -854,12 +854,12 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>Lighting preset setup</strong></td>
 <td>Profile + overrides without touching draw lists</td>
-<td><code>SceneLightingSetup</code> (<code>spark/render/lighting/SceneLightingSetup.hpp</code>)</td>
+<td><code>SceneLightingSetup</code> (<code>afire/render/lighting/SceneLightingSetup.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Shadow participation VO</strong></td>
 <td>Cast/receive intent for materials and draws</td>
-<td><code>SceneShadowParticipation</code> (<code>spark/render/lighting/SceneShadowParticipation.hpp</code>)</td>
+<td><code>SceneShadowParticipation</code> (<code>afire/render/lighting/SceneShadowParticipation.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Params validation</strong></td>
@@ -871,21 +871,21 @@ cmake --build cmake-build-debug -j
 <p>Gap analysis (more light types, material channels, IBL, caps): <a href="materials-and-lighting.html"><code>MATERIALS_AND_LIGHTING.md</code></a>.</p>
 <h4 id="recommended-lit-scene-path">Recommended lit-scene path</h4>
 <p>See <strong><a href="lit-render-api.html">LIT_RENDER_API.md</a></strong>. Typical game code:</p>
-<pre><code class="language-cpp">#include &quot;spark/scene/submit/LitSceneSubmitOptions.hpp&quot;
+<pre><code class="language-cpp">#include &quot;afire/scene/submit/LitSceneSubmitOptions.hpp&quot;
 
-Spark::LitSceneSubmitOptions opts;
+Afire::LitSceneSubmitOptions opts;
 opts.WithDirectionalLight(sunDir, sunColor, sunIntensity).WithSceneTime(sceneTime);
 world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 // or: world.Rendering().SubmitLitWithCamera(context, opts);
 </code></pre>
 <p>For custom <code>SceneRenderParams</code> (editor, demos): <code>world.Rendering().FillLit(...)</code>, patch <code>params</code>, then <code>context.SetSceneRenderParams(params)</code>. Optional: <code>SceneLightingSetup::ApplyTo(params)</code> before submit. Call <code>SceneRenderParams::Sanitize()</code> when tweaking extremes.</p>
-<h4 id="spark-core-vs-c-standard-library">Spark core vs C++ standard library</h4>
-<p>Spark ships its own containers and utilities under <code>spark/core/</code> to keep the engine link surface predictable:</p>
+<h4 id="afire-core-vs-c-standard-library">Afire core vs C++ standard library</h4>
+<p>Afire ships its own containers and utilities under <code>afire/core/</code> to keep the engine link surface predictable:</p>
 <table>
 <thead>
 <tr>
 <th>Use</th>
-<th>Spark type</th>
+<th>Afire type</th>
 <th>Avoid in public engine APIs</th>
 </tr>
 </thead>
@@ -989,7 +989,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Sprites</strong></td>
 <td>Textured quads, sorting, optional 2D lighting modes</td>
-<td><code>SpriteComponent</code>, <code>SceneSpriteDraw</code>, <code>SpriteLighting2DMode</code> (<code>spark/render/sprites2d/SpriteLighting2D.hpp</code>)</td>
+<td><code>SpriteComponent</code>, <code>SceneSpriteDraw</code>, <code>SpriteLighting2DMode</code> (<code>afire/render/sprites2d/SpriteLighting2D.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Sprite animation</strong></td>
@@ -1024,7 +1024,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Gameplay kit</strong></td>
 <td>Shared teams, damage routing, interaction, inventory hooks</td>
-<td><code>spark/gameplay/GameplayKit.hpp</code>, <code>GameplayDamageDeal</code>, <code>GameplayInteractionProcessor</code>, <code>GameplayInventoryCollectorComponent</code> — see <a href="../../programming-guide/site/1-overview-architecture/09-gameplay-kit.html"><code>programming-guide/1-overview-architecture/09-gameplay-kit.md</code></a></td>
+<td><code>afire/gameplay/GameplayKit.hpp</code>, <code>GameplayDamageDeal</code>, <code>GameplayInteractionProcessor</code>, <code>GameplayInventoryCollectorComponent</code> — see <a href="../../programming-guide/site/1-overview-architecture/09-gameplay-kit.html"><code>programming-guide/1-overview-architecture/09-gameplay-kit.md</code></a></td>
 </tr>
 <tr>
 <td><strong>Tilemaps</strong></td>
@@ -1034,7 +1034,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>2D camera struct</strong></td>
 <td>Ortho view-projection helper (non-ECS)</td>
-<td><code>Camera2D</code> (<code>spark/scene/camera/Camera2D.hpp</code>)</td>
+<td><code>Camera2D</code> (<code>afire/scene/camera/Camera2D.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>2D character motor</strong></td>
@@ -1064,12 +1064,12 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>P0 product demo</strong></td>
 <td>End-to-end grid ARPG teaching path</td>
-<td><code>GameFlow2DProductPathDemo</code> (SparkDemo <strong>F</strong>); docs: <code>programming-guide/8-2d-game/09-2d-gameplay-api-guide.md</code></td>
+<td><code>GameFlow2DProductPathDemo</code> (AfireDemo <strong>F</strong>); docs: <code>programming-guide/8-2d-game/09-2d-gameplay-api-guide.md</code></td>
 </tr>
 <tr>
 <td><strong>FPS campaign demo</strong></td>
-<td>Multi-map <code>.sparkscene</code>, portals, ECS weapons, saves</td>
-<td><code>FpsCampaign3DDemo</code> (SparkDemo <strong>#32 / U</strong>); <code>FpsCampaignSession</code>, <code>docs/FPS_CAMPAIGN_ROADMAP.md</code>, guide: <code>programming-guide/9-3d-game/11-fps-campaign-components.md</code></td>
+<td>Multi-map <code>.afirescene</code>, portals, ECS weapons, saves</td>
+<td><code>FpsCampaign3DDemo</code> (AfireDemo <strong>#32 / U</strong>); <code>FpsCampaignSession</code>, <code>docs/FPS_CAMPAIGN_ROADMAP.md</code>, guide: <code>programming-guide/9-3d-game/11-fps-campaign-components.md</code></td>
 </tr>
 <tr>
 <td><strong>2D physics &amp; queries</strong></td>
@@ -1091,7 +1091,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Character controller 3D</strong></td>
 <td>Kinematic sphere motor vs static boxes</td>
-<td><code>CharacterController3DComponent</code>, <code>SimulateCharacterControllers3D</code> (<code>spark/physics/CharacterController3D.hpp</code>)</td>
+<td><code>CharacterController3DComponent</code>, <code>SimulateCharacterControllers3D</code> (<code>afire/physics/CharacterController3D.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Sphere/capsule vs static boxes/capsules</strong></td>
@@ -1111,7 +1111,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Static broad-phase inclusion</strong></td>
 <td>Which box colliders feed the grid</td>
-<td><code>ContributesStaticCollider3D</code> (<code>spark/physics/Collision3D.hpp</code>)</td>
+<td><code>ContributesStaticCollider3D</code> (<code>afire/physics/Collision3D.hpp</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -1128,7 +1128,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Heightfield terrain</strong></td>
 <td>Procedural or authored height → mesh</td>
-<td><code>TerrainComponent</code>, <code>TerrainMeshGenerator</code>, settings in <code>spark/scene/mesh/TerrainGeneratorSettings.hpp</code></td>
+<td><code>TerrainComponent</code>, <code>TerrainMeshGenerator</code>, settings in <code>afire/scene/mesh/TerrainGeneratorSettings.hpp</code></td>
 </tr>
 <tr>
 <td><strong>Sky backdrop</strong></td>
@@ -1158,7 +1158,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Mesh LOD (submit)</strong></td>
 <td><code>MeshLodComponent</code> → <code>MeshLodResolve*</code> in lit collect; optional <code>paletteUpdateStride</code> for skinned animation LOD</td>
-<td><code>spark/scene/lod/</code></td>
+<td><code>afire/scene/lod/</code></td>
 </tr>
 </tbody>
 </table>
@@ -1180,7 +1180,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Skeletal animation</strong></td>
 <td>Clip playback, loop modes, crossfade</td>
-<td><code>AnimatorComponent</code> (<code>AnimLoopMode</code>, <code>SetClipIndexWithCrossfade</code>, <code>ComputeJointPalette</code>), <code>Skeleton</code> under <code>spark/animation/</code></td>
+<td><code>AnimatorComponent</code> (<code>AnimLoopMode</code>, <code>SetClipIndexWithCrossfade</code>, <code>ComputeJointPalette</code>), <code>Skeleton</code> under <code>afire/animation/</code></td>
 </tr>
 <tr>
 <td><strong>3D character FSM (M2)</strong></td>
@@ -1195,11 +1195,11 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Character camera</strong></td>
 <td>Third-person style rig (demos)</td>
-<td><code>CharacterCameraRig</code> (<code>spark/scene/camera/CharacterCameraRig.hpp</code>)</td>
+<td><code>CharacterCameraRig</code> (<code>afire/scene/camera/CharacterCameraRig.hpp</code>)</td>
 </tr>
 </tbody>
 </table>
-<h3 id="59-ui-retained-mode-sparkui">5.9 UI (retained mode, <code>spark/ui/</code>)</h3>
+<h3 id="59-ui-retained-mode-afireui">5.9 UI (retained mode, <code>afire/ui/</code>)</h3>
 <table>
 <thead>
 <tr>
@@ -1212,17 +1212,17 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Element tree</strong></td>
 <td>Measure, arrange, paint, hit-test</td>
-<td><code>IUiElement</code>, <code>UiElementBase</code>, <code>IUiControlsFactory</code> (<code>spark/ui/</code>)</td>
+<td><code>IUiElement</code>, <code>UiElementBase</code>, <code>IUiControlsFactory</code> (<code>afire/ui/</code>)</td>
 </tr>
 <tr>
 <td><strong>Controls</strong></td>
 <td>Factory-created widgets</td>
-<td><code>SparkUiControlsFactory</code>, <code>DearImguiControlsFactory</code> — <code>Panel</code>, <code>Button</code>, <code>Slider</code>, <code>List</code>, <code>TreeView</code>, <code>ScrollPanel</code>, <code>DockWorkspace</code>, …</td>
+<td><code>AfireUiControlsFactory</code>, <code>DearImguiControlsFactory</code> — <code>Panel</code>, <code>Button</code>, <code>Slider</code>, <code>List</code>, <code>TreeView</code>, <code>ScrollPanel</code>, <code>DockWorkspace</code>, …</td>
 </tr>
 <tr>
 <td><strong>Themes</strong></td>
 <td>Semantic colors for controls</td>
-<td><code>UiTheme</code>, <code>UiThemeCatalog</code> (<code>spark/ui/core/</code>)</td>
+<td><code>UiTheme</code>, <code>UiThemeCatalog</code> (<code>afire/ui/core/</code>)</td>
 </tr>
 <tr>
 <td><strong>Screen canvas</strong></td>
@@ -1232,16 +1232,16 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Input routing</strong></td>
 <td>Hit testing, focus, scroll, capture</td>
-<td><code>UiInputRouter</code> via <code>ProcessUiCanvasesInput</code> (<code>spark/ui/runtime/UiScene.hpp</code>)</td>
+<td><code>UiInputRouter</code> via <code>ProcessUiCanvasesInput</code> (<code>afire/ui/runtime/UiScene.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Paint → params</strong></td>
 <td>Screen rects/text into <code>SceneRenderParams</code></td>
-<td><code>PaintUiCanvases</code>, <code>SparkUiRenderer</code>, <code>UiPaintContext</code></td>
+<td><code>PaintUiCanvases</code>, <code>AfireUiRenderer</code>, <code>UiPaintContext</code></td>
 </tr>
 <tr>
 <td><strong>Toolkit routing</strong></td>
-<td>Spark native vs Dear ImGui backend</td>
+<td>Afire native vs Dear ImGui backend</td>
 <td><code>UiSystem</code>, <code>UiToolkitSettings</code>, <code>UiBackendKind</code></td>
 </tr>
 <tr>
@@ -1251,8 +1251,8 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 </tr>
 <tr>
 <td><strong>Editor module</strong></td>
-<td><code>SparkEditor</code> — dock shell, hierarchy/inspector/project, scene save/load, play mode</td>
-<td><code>spark/editor/</code> — see <a href="spark-editor-plan.html"><code>SPARK_EDITOR_PLAN.md</code></a></td>
+<td><code>AfireEditor</code> — dock shell, hierarchy/inspector/project, scene save/load, play mode</td>
+<td><code>afire/editor/</code> — see <a href="afire-editor-plan.html"><code>AFIRE_EDITOR_PLAN.md</code></a></td>
 </tr>
 <tr>
 <td><strong>Architecture</strong></td>
@@ -1274,12 +1274,12 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Build flag</strong></td>
 <td>Link docking-branch ImGui + GLFW/Vulkan backends</td>
-<td><code>SPARK_ENABLE_IMGUI</code> (CMake, default ON), <code>cmake/SparkImGui.cmake</code></td>
+<td><code>AFIRE_ENABLE_IMGUI</code> (CMake, default ON), <code>cmake/AfireImGui.cmake</code></td>
 </tr>
 <tr>
 <td><strong>Frame facade</strong></td>
 <td><code>NewFrame</code> / <code>Render</code> without leaking backends into <code>IGame</code></td>
-<td><code>IImGuiLayer</code> (<code>spark/ui/imgui/IImGuiLayer.hpp</code>)</td>
+<td><code>IImGuiLayer</code> (<code>afire/ui/imgui/IImGuiLayer.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Vulkan hook</strong></td>
@@ -1303,7 +1303,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 </tr>
 </tbody>
 </table>
-<p>ImGui UI must be built in <strong><code>IGame::OnRender</code></strong> (after engine <code>BeginFrame</code>, before <code>EndFrame</code>). Retained GUI remains the primary stack for shipped menus and <code>SparkEditor</code>.</p>
+<p>ImGui UI must be built in <strong><code>IGame::OnRender</code></strong> (after engine <code>BeginFrame</code>, before <code>EndFrame</code>). Retained GUI remains the primary stack for shipped menus and <code>AfireEditor</code>.</p>
 <p>Programming guide: <a href="../../programming-guide/site/1-overview-architecture/08-ui-and-toolkits.html"><code>docs/programming-guide/1-overview-architecture/08-ui-and-toolkits.md</code></a>.</p>
 <h3 id="511-audio">5.11 Audio</h3>
 <table>
@@ -1318,7 +1318,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Playback stack</strong></td>
 <td>Clip loading, mixing, platform output</td>
-<td><code>SoundSubsystem</code>, <code>SoundEngine</code>, <code>SoundMixer</code>, <code>ISoundOutput</code> (<code>spark/audio/</code>)</td>
+<td><code>SoundSubsystem</code>, <code>SoundEngine</code>, <code>SoundMixer</code>, <code>ISoundOutput</code> (<code>afire/audio/</code>)</td>
 </tr>
 <tr>
 <td><strong>ECS cue</strong></td>
@@ -1345,7 +1345,7 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Central tick</strong></td>
 <td>Walks agents after your simulation unless reordered</td>
-<td><code>SimulateGameAi</code> (<code>spark/ai/GameAiSubsystem.hpp</code>)</td>
+<td><code>SimulateGameAi</code> (<code>afire/ai/GameAiSubsystem.hpp</code>)</td>
 </tr>
 <tr>
 <td><strong>Agent host</strong></td>
@@ -1355,17 +1355,17 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 <tr>
 <td><strong>Behaviors</strong></td>
 <td>FSM, GOAP, fuzzy logic, steering, grid pathfinding</td>
-<td><code>spark/ai/fsm/</code>, <code>spark/ai/goap/</code>, <code>spark/ai/fuzzy/</code>, <code>spark/ai/steering/</code>, <code>spark/ai/path/</code></td>
+<td><code>afire/ai/fsm/</code>, <code>afire/ai/goap/</code>, <code>afire/ai/fuzzy/</code>, <code>afire/ai/steering/</code>, <code>afire/ai/path/</code></td>
 </tr>
 </tbody>
 </table>
 <p>Call <strong><code>SimulateGameAi(world, timing, context)</code></strong> from your game tick when you want ECS-driven AI to run.</p>
 <h3 id="513-c-scripting">5.13 C# scripting</h3>
-<p><strong>SparkInterop</strong> and C# bindings live in the sibling <strong>spark-sharp</strong> repo (<code>SPARK_ENGINE_ROOT</code> → this tree). <strong>ClangSharp</strong> + mirror codegen produce <strong><code>Spark.Bindings</code></strong>; optional <strong>CoreCLR</strong> hosting (<code>SparkScriptHost</code>) loads managed game DLLs. Consumer demos and the Kenney ARPG live in sibling <strong>spark-template</strong> <code>C#/</code>. See <strong><code>docs/SPARK_SHARP.md</code></strong>, <strong><code>docs/CSHARP_SCRIPTING.md</code></strong>, <strong><code>docs/COMPONENT_SCRIPT_CODEGEN.md</code></strong>. Core engine CMake has no interop targets; optional <strong><code>SparkGameplay</code></strong> covers combat/pickups/game-flow. Gameplay without scripting remains <strong>C++</strong> via <code>IGame</code> / <code>GameComponent</code>.</p>
+<p><strong>AfireInterop</strong> and C# bindings live in the sibling <strong>afire-sharp</strong> repo (<code>AFIRE_ENGINE_ROOT</code> → this tree). <strong>ClangSharp</strong> + mirror codegen produce <strong><code>Afire.Bindings</code></strong>; optional <strong>CoreCLR</strong> hosting (<code>AfireScriptHost</code>) loads managed game DLLs. Consumer demos and the Kenney ARPG live in sibling <strong>afire-template</strong> <code>C#/</code>. See <strong><code>docs/AFIRE_SHARP.md</code></strong>, <strong><code>docs/CSHARP_SCRIPTING.md</code></strong>, <strong><code>docs/COMPONENT_SCRIPT_CODEGEN.md</code></strong>. Core engine CMake has no interop targets; optional <strong><code>AfireGameplay</code></strong> covers combat/pickups/game-flow. Gameplay without scripting remains <strong>C++</strong> via <code>IGame</code> / <code>GameComponent</code>.</p>
 <p><strong>Audio / attach order:</strong> <code>Engine::Run</code> calls <code>SoundEngine::Startup()</code> <strong>before</strong> <code>IGame::OnAttach</code>, so <code>SetBackgroundMusic</code> / C# <code>TrySetBackgroundMusic</code> during attach succeed (BGM no-ops when the mixer is not running).</p>
 <hr />
 <h2 id="6-runtime-lifecycle-igame">6. Runtime Lifecycle (<code>IGame</code>)</h2>
-<p>Your game implements <code>spark/engine/IGame.hpp</code>:</p>
+<p>Your game implements <code>afire/engine/IGame.hpp</code>:</p>
 <table>
 <thead>
 <tr>
@@ -1392,20 +1392,20 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 </tr>
 </tbody>
 </table>
-<p><code>spark/engine/Game.hpp</code> is a convenient base: it owns a <code>Scene</code>, and <code>OnUpdate</code> forwards to <code>GameWorld::UpdateGameObjects</code> so <strong>any</strong> <code>GameComponent::OnUpdate</code> runs automatically.</p>
+<p><code>afire/engine/Game.hpp</code> is a convenient base: it owns a <code>Scene</code>, and <code>OnUpdate</code> forwards to <code>GameWorld::UpdateGameObjects</code> so <strong>any</strong> <code>GameComponent::OnUpdate</code> runs automatically.</p>
 <p><code>FrameTiming</code> provides <code>deltaTimeSeconds</code>, <code>totalTimeSeconds</code>, and <code>frameIndex</code>.</p>
 <p><strong>Starting the engine:</strong></p>
-<pre><code class="language-cpp">#include &quot;spark/engine/Engine.hpp&quot;
-#include &quot;spark/engine/IGame.hpp&quot;
+<pre><code class="language-cpp">#include &quot;afire/engine/Engine.hpp&quot;
+#include &quot;afire/engine/IGame.hpp&quot;
 
-Spark::Engine engine(Spark::Engine::NewGame&lt;MyGame&gt;());
+Afire::Engine engine(Afire::Engine::NewGame&lt;MyGame&gt;());
 engine.Run();
 </code></pre>
 <p><code>Engine::NewGame&lt;MyGame&gt;(...)</code> wraps your type in <code>UniquePtr&lt;IGame&gt;</code>.</p>
 <hr />
 <h2 id="7-scene-world-and-entities">7. Scene, World, and Entities</h2>
 <h3 id="71-gameworld">7.1 <code>GameWorld</code></h3>
-<p><code>GameWorld</code> (<code>spark/scene/core/GameWorld.hpp</code>):</p>
+<p><code>GameWorld</code> (<code>afire/scene/core/GameWorld.hpp</code>):</p>
 <ul>
 <li>Allocates <strong><code>GameObject</code></strong> instances (<code>CreateGameObject</code> / <code>DestroyGameObject</code>).</li>
 <li>Maintains <strong>parent/child</strong> links (<code>SetParent</code> on world or object).</li>
@@ -1415,15 +1415,15 @@ engine.Run();
 <li>Holds <strong>UI fonts</strong> for screen text: <code>SetUiFont</code> / <code>SetUiBoldFont</code> (used with <code>TextOverlayComponent</code> / <code>SceneRenderParams::uiFont</code>).</li>
 </ul>
 <h3 id="72-gameobject">7.2 <code>GameObject</code></h3>
-<p><code>GameObject</code> (<code>spark/ecs/GameObject.hpp</code>):</p>
+<p><code>GameObject</code> (<code>afire/ecs/GameObject.hpp</code>):</p>
 <ul>
 <li>Named entity (<code>Utf8String</code> name).</li>
 <li><strong><code>TransformComponent</code></strong> + world matrix: <code>GetWorldMatrix()</code> walks the parent chain.</li>
 <li><strong><code>AddComponent&lt;T&gt;(...)</code></strong> / <strong><code>GetComponent&lt;T&gt;()</code></strong> — at most <strong>one</strong> component of a given concrete type per object in the default storage model.</li>
-<li><strong>Signals:</strong> <code>EmitSignal</code> / <code>OnSignal</code> on <code>GameComponent</code> for sibling chatter (<code>spark/ecs/Signal.hpp</code>).</li>
+<li><strong>Signals:</strong> <code>EmitSignal</code> / <code>OnSignal</code> on <code>GameComponent</code> for sibling chatter (<code>afire/ecs/Signal.hpp</code>).</li>
 </ul>
 <h3 id="73-scene">7.3 <code>Scene</code></h3>
-<p><code>Scene</code> (<code>spark/scene/core/Scene.hpp</code>) wraps a <code>GameWorld</code> and adds <strong>render queries</strong>:</p>
+<p><code>Scene</code> (<code>afire/scene/core/Scene.hpp</code>) wraps a <code>GameWorld</code> and adds <strong>render queries</strong>:</p>
 <ul>
 <li><code>ForEachDrawable</code>, <code>ForEachSkinnedDrawable</code>, <code>ForEachPointLight</code>, <code>ForEachSpotLight</code>, <code>ForEachSky</code>, <code>ForEachTextOverlay</code>, <code>ForEachParticleEmitter</code>, <code>ForEachUiCanvas</code>, etc.</li>
 <li>Optional <strong>view-frustum</strong> variants (<code>SetSpatialPartitionKind</code>, <code>ForEachDrawableInViewFrustum</code>, …) driven by <code>SceneSpatialPolicyComponent</code> / <code>ScenePartitionKind</code>.</li>
@@ -1441,22 +1441,22 @@ engine.Run();
 <tbody>
 <tr>
 <td><code>SceneSerializer</code> / <code>SceneDeserializer</code></td>
-<td><code>spark/scene/serialization/SceneSerializer.hpp</code></td>
+<td><code>afire/scene/serialization/SceneSerializer.hpp</code></td>
 <td>Capture / apply <code>SceneDocument</code> (writes <strong>v4</strong>, reads v3 + v4)</td>
 </tr>
 <tr>
 <td><code>SceneManager</code></td>
-<td><code>spark/scene/core/load/SceneManager.hpp</code></td>
+<td><code>afire/scene/core/load/SceneManager.hpp</code></td>
 <td><code>LoadSceneFromFile</code>, <code>BeginLoadSceneAsync</code>, <code>Pump</code>, <code>UnloadScene</code></td>
 </tr>
 <tr>
 <td><code>GameWorldAssetLoader</code></td>
-<td><code>spark/scene/assets/GameWorldAssetLoader.hpp</code></td>
+<td><code>afire/scene/assets/GameWorldAssetLoader.hpp</code></td>
 <td>Worker-thread I/O + decode; <code>Pump(GameWorld&amp;)</code> commits caches on main thread</td>
 </tr>
 <tr>
 <td><code>SceneInstanceId</code></td>
-<td><code>spark/scene/core/load/SceneInstanceId.hpp</code></td>
+<td><code>afire/scene/core/load/SceneInstanceId.hpp</code></td>
 <td>Opaque id per loaded scene instance; stored on <code>GameObject</code></td>
 </tr>
 </tbody>
@@ -1469,8 +1469,8 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </code></pre>
 <p><code>SceneLoadOptions::additive</code> defaults to <code>true</code>. Set <code>additive = false</code> to replace all loaded instances. <code>assetsRoot</code> resolves relative mesh/texture paths in the file; v4 <code>H assets_root</code> is used when options omit it.</p>
 <p>Registered snapshot kinds (28+): Transform, Mesh, Material, <code>GltfSceneSource</code> (v1 path or <strong>v2</strong> with glTF instance overrides), lights, cameras, 3D physics, SpawnPoint, tilemap, gameplay, UI canvas, and more — see <code>SceneSerializer.cpp</code> <code>kCaptureOrder</code>.</p>
-<p><strong>glTF prefabs:</strong> <code>.sparkscene</code> files with <code>gltf_scene</code> expand at load. Editor save captures only the prefab root plus <strong>v2 override records</strong> (<code>mesh</code> / <code>mat</code> per glTF node index) so child mesh/material edits persist without serializing the expanded subtree. See <a href="spark-editor-plan.html"><code>SPARK_EDITOR_PLAN.md</code></a> §4.1.</p>
-<p><strong>Editor:</strong> <code>SparkEditor</code> uses <code>EditorApplication::SaveSceneToFile</code> / <code>OpenScene</code> with native file pickers and <code>SceneEditorContentModel</code> capture predicates.</p>
+<p><strong>glTF prefabs:</strong> <code>.afirescene</code> files with <code>gltf_scene</code> expand at load. Editor save captures only the prefab root plus <strong>v2 override records</strong> (<code>mesh</code> / <code>mat</code> per glTF node index) so child mesh/material edits persist without serializing the expanded subtree. See <a href="afire-editor-plan.html"><code>AFIRE_EDITOR_PLAN.md</code></a> §4.1.</p>
+<p><strong>Editor:</strong> <code>AfireEditor</code> uses <code>EditorApplication::SaveSceneToFile</code> / <code>OpenScene</code> with native file pickers and <code>SceneEditorContentModel</code> capture predicates.</p>
 <p><strong>Demo:</strong> <code>SceneEditor3DDemo</code> uses <code>SceneManager</code> for v3/v4 load (async asset decode + <code>Pump</code> each frame). Legacy v1/v2 editor format still loads synchronously.</p>
 <h3 id="76-simulation-vs-rendering-per-frame">7.6 Simulation vs rendering (per frame)</h3>
 <p>Simulation updates <strong>mutable world state</strong> (<code>GameWorld</code>, transforms, physics, components). Rendering <strong>samples</strong> that state (or cached matrices) into an immutable <strong>snapshot</strong> (<code>SceneRenderParams</code>) for the GPU. The two concerns meet only at <strong><code>IEngineContext::SetSceneRenderParams</code></strong>.</p>
@@ -1498,7 +1498,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
     Note over Presenter: shadows, HDR scene, SSAO, tonemap, UI, ImGui</div></div>
 <hr />
 <h2 id="8-components-ecs">8. Components (ECS)</h2>
-<p>All gameplay building blocks inherit <strong><code>GameComponent</code></strong> (<code>spark/ecs/GameComponent.hpp</code>):</p>
+<p>All gameplay building blocks inherit <strong><code>GameComponent</code></strong> (<code>afire/ecs/GameComponent.hpp</code>):</p>
 <ul>
 <li><strong><code>Kind()</code></strong> returns a <strong><code>ComponentKind</code></strong> enum value; each subclass defines <code>static constexpr ComponentKind TypeKind</code>.</li>
 <li>Lifecycle: <strong><code>OnAttach</code></strong>, <strong><code>OnDetach</code></strong>, <strong><code>OnUpdate</code></strong>, <strong><code>OnSignal</code></strong>.</li>
@@ -1562,7 +1562,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </tr>
 <tr>
 <td><code>UiCanvasComponent</code></td>
-<td>Root <code>IUiElement</code> tree for retained UI (<code>spark/ui/</code>).</td>
+<td>Root <code>IUiElement</code> tree for retained UI (<code>afire/ui/</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -1688,7 +1688,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </tr>
 <tr>
 <td><code>TilemapMapSourceComponent</code></td>
-<td>Import <code>.tmx</code> / <code>.sparkmap</code>, hot reload, <code>pixelsPerWorldUnit</code>.</td>
+<td>Import <code>.tmx</code> / <code>.afiremap</code>, hot reload, <code>pixelsPerWorldUnit</code>.</td>
 </tr>
 <tr>
 <td><code>TilemapAutotileComponent</code> / <code>TilemapTileAnimatorComponent</code></td>
@@ -1802,9 +1802,9 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </tr>
 </tbody>
 </table>
-<p>The authoritative list of kinds is <strong><code>enum class ComponentKind</code></strong> in <code>spark/ecs/GameComponent.hpp</code> (<strong>~141</strong> concrete types + <code>Unknown</code> = <strong>142</strong> enum values). Keep <code>SparkInteropComponentKinds.h</code> / <code>SparkComponentKind.g.cs</code> aligned when adding kinds.</p>
+<p>The authoritative list of kinds is <strong><code>enum class ComponentKind</code></strong> in <code>afire/ecs/GameComponent.hpp</code> (<strong>~141</strong> concrete types + <code>Unknown</code> = <strong>142</strong> enum values). Keep <code>AfireInteropComponentKinds.h</code> / <code>AfireComponentKind.g.cs</code> aligned when adding kinds.</p>
 <p><strong>Full usage reference:</strong> <a href="../../programming-guide/site/1-overview-architecture/07-game-component-reference.html"><code>docs/programming-guide/1-overview-architecture/07-game-component-reference.md</code></a>.</p>
-<p>Include umbrella <strong><code>spark/ecs/Ecs.hpp</code></strong> in tooling if you want a single include for registration patterns (headers still remain modular).</p>
+<p>Include umbrella <strong><code>afire/ecs/Ecs.hpp</code></strong> in tooling if you want a single include for registration patterns (headers still remain modular).</p>
 <h3 id="81-component-storage-model-mental-diagram">8.1 Component storage model (mental diagram)</h3>
 <p>Each <strong><code>GameObject</code></strong> owns a <strong>closed set</strong> of <strong><code>GameComponent</code></strong> instances keyed by <code>ComponentKind</code>. Components are <strong>not</strong> stored in external archetype arrays (no EnTT-style sparse sets in the open-source tree); instead, <strong><code>GameWorld::UpdateGameObjects</code></strong> walks active objects and dispatches <strong><code>OnUpdate</code></strong> to each attached component. Rendering does <strong>not</strong> iterate components directly — it uses <strong><code>Scene</code></strong> helpers or <strong><code>world.Rendering().SubmitLit*</code></strong>, which read the same components (<code>MeshComponent</code>, <code>TransformComponent</code>, …) to emit <strong><code>SceneDrawItem</code></strong> entries.</p>
 <div class="mermaid-wrap"><div class="mermaid">flowchart TB
@@ -1829,12 +1829,12 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 <li>Optional: <code>PaintUiCanvases(world, params, fbW, fbH)</code> after building the 3D lists if you use <code>UiCanvasComponent</code>.</li>
 <li><strong><code>context.SetSceneRenderParams(params)</code></strong> — the presenter uploads and draws.</li>
 </ol>
-<p>See <code>include/spark/demo/ThreeDDemo.hpp</code> and related demos for full examples (sorting helpers live in <code>spark/demo/ShellDemoSceneUtil.hpp</code>).</p>
+<p>See <code>include/afire/demo/ThreeDDemo.hpp</code> and related demos for full examples (sorting helpers live in <code>afire/demo/ShellDemoSceneUtil.hpp</code>).</p>
 <h3 id="92-convenience-worldrenderingsubmitlit">9.2 Convenience: <code>world.Rendering().SubmitLit*</code></h3>
-<p><code>WorldRendering::SubmitLit</code> / <code>FillLit</code> delegate to <code>LitSceneSubmitter</code> (<code>spark/scene/submit/</code>). They collect sky, rigid meshes, skinned meshes (with <code>SceneSpatialPolicyComponent</code> frustum cull when enabled), point/spot lights, particles, and sprites. Materials resolve PBR textures into <code>SceneRenderParams</code>. Use <strong><code>LitSceneSubmitOptions</code></strong> for sun/ambient, sprite sort (<code>SortOrderThenWorldY</code> for Y-sort), and <code>WithSceneForCulling</code>.</p>
+<p><code>WorldRendering::SubmitLit</code> / <code>FillLit</code> delegate to <code>LitSceneSubmitter</code> (<code>afire/scene/submit/</code>). They collect sky, rigid meshes, skinned meshes (with <code>SceneSpatialPolicyComponent</code> frustum cull when enabled), point/spot lights, particles, and sprites. Materials resolve PBR textures into <code>SceneRenderParams</code>. Use <strong><code>LitSceneSubmitOptions</code></strong> for sun/ambient, sprite sort (<code>SortOrderThenWorldY</code> for Y-sort), and <code>WithSceneForCulling</code>.</p>
 <p>Legacy free functions in <code>SceneSubmit.hpp</code> remain for older samples; do not use them in new code.</p>
 <h3 id="93-vulkanrenderer-internals-rendering-logic">9.3 VulkanRenderer internals (rendering logic)</h3>
-<p><code>VulkanRenderer</code> (<code>include/spark/render/core/VulkanRenderer.hpp</code>, <code>src/spark/render/core/VulkanRenderer.cpp</code>) is the default <strong><code>IFramePresenter</code></strong>. It <strong>orchestrates</strong> the frame graph and scene draw recording; lower-level ownership is split across focused types:</p>
+<p><code>VulkanRenderer</code> (<code>include/afire/render/core/VulkanRenderer.hpp</code>, <code>src/afire/render/core/VulkanRenderer.cpp</code>) is the default <strong><code>IFramePresenter</code></strong>. It <strong>orchestrates</strong> the frame graph and scene draw recording; lower-level ownership is split across focused types:</p>
 <table>
 <thead>
 <tr>
@@ -1861,11 +1861,11 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </tr>
 <tr>
 <td><strong><code>SceneLightingResolver</code></strong></td>
-<td>Resolves <code>SceneLightingProfile</code>, time-of-day, and ambient into GPU-ready lighting (<code>include/spark/render/lighting/SceneLightingResolver.hpp</code>)</td>
+<td>Resolves <code>SceneLightingProfile</code>, time-of-day, and ambient into GPU-ready lighting (<code>include/afire/render/lighting/SceneLightingResolver.hpp</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>Pass implementations live under <code>include/spark/render/{shadow,scene,post,sprites2d,ui,capture}/</code> — see the render subfolder table in <a href="readme.html"><code>README.md</code></a>.</p>
+<p>Pass implementations live under <code>include/afire/render/{shadow,scene,post,sprites2d,ui,capture}/</code> — see the render subfolder table in <a href="readme.html"><code>README.md</code></a>.</p>
 <h4 id="frame-loop-and-presentation">Frame loop and presentation</h4>
 <ul>
 <li>Each engine frame, after <code>IGame::OnRender</code>, the loop calls <strong><code>PresentFrame()</code></strong>, which forwards to <strong><code>DrawFrame()</code></strong>.</li>
@@ -1874,7 +1874,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 <li><strong>Resize:</strong> <code>NotifySwapchainResize</code> sets a flag; acquire / present may return <strong><code>OUT_OF_DATE</code></strong> / suboptimal, triggering <strong><code>RecreateSwapchain</code></strong> (tear down framebuffers, depth, HDR/SSAO targets, swapchain views, then rebuild pipelines that depend on extent). Pending PNG screenshots are flushed <strong>before</strong> staging buffers are recreated.</li>
 </ul>
 <h4 id="frame-capture-screenshots-video">Frame capture (screenshots &amp; video)</h4>
-<p><code>VulkanFrameCapture</code> (<code>include/spark/render/core/VulkanFrameCapture.hpp</code>) hooks into the tail of <code>RecordSceneCommandBuffer</code> after the present render pass:</p>
+<p><code>VulkanFrameCapture</code> (<code>include/afire/render/core/VulkanFrameCapture.hpp</code>) hooks into the tail of <code>RecordSceneCommandBuffer</code> after the present render pass:</p>
 <table>
 <thead>
 <tr>
@@ -1885,7 +1885,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 <tbody>
 <tr>
 <td><strong>F12</strong></td>
-<td>Queue a PNG readback of the swapchain image to <code>SPARK_BUILD_ASSETS_DIR/screenshots/spark_YYYYMMDD_HHMMSS.png</code></td>
+<td>Queue a PNG readback of the swapchain image to <code>AFIRE_BUILD_ASSETS_DIR/screenshots/afire_YYYYMMDD_HHMMSS.png</code></td>
 </tr>
 <tr>
 <td><strong>F9</strong></td>
@@ -1900,7 +1900,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 <li>After the matching in-flight fence signals, <code>TrySavePendingPngForFlight</code> converts BGRA rows to RGBA, applies a bottom-right watermark, and writes PNG via <code>stbi_write_png</code>.</li>
 <li><code>RecreateSwapchain</code> calls <code>FlushPendingCaptures</code> after <code>WaitDeviceIdle</code> so readback completes before staging memory is resized.</li>
 </ol>
-<p><strong>Demo help overlay:</strong> <code>DemoHelpHud</code> (<code>include/spark/demo/DemoHelpHud.hpp</code>) patches help text into <code>SceneRenderParams::screenTexts</code> (not a <code>TextOverlayComponent</code>). <strong>Hidden by default</strong> in shell demos; press <strong>H</strong> to toggle globally. <strong>F3</strong> toggles the top-right FPS overlay (also off by default). <strong>TAB</strong> returns to the launcher from any demo.</p>
+<p><strong>Demo help overlay:</strong> <code>DemoHelpHud</code> (<code>include/afire/demo/DemoHelpHud.hpp</code>) patches help text into <code>SceneRenderParams::screenTexts</code> (not a <code>TextOverlayComponent</code>). <strong>Hidden by default</strong> in shell demos; press <strong>H</strong> to toggle globally. <strong>F3</strong> toggles the top-right FPS overlay (also off by default). <strong>TAB</strong> returns to the launcher from any demo.</p>
 <h4 id="multi-pass-frame-graph">Multi-pass frame graph</h4>
 <p><code>VulkanRenderer</code> composes several subsystems (<code>VulkanDirectionalShadowPass</code>, <code>VulkanPunctualShadowPass</code>, <code>VulkanHdrTonemapPass</code>, <code>VulkanScreenSpaceEffectsPass</code>, <code>VulkanSceneOpaquePass</code>, <code>VulkanSpritePass</code>, <code>VulkanParticlePass</code>, <code>VulkanScreenUiPass</code>). One primary command buffer per swapchain image records:</p>
 <table>
@@ -1941,7 +1941,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </tr>
 <tr>
 <td><strong>Dear ImGui</strong></td>
-<td>Immediate-mode tool overlay in the same present pass (<code>IImGuiVulkanBackend::RecordDrawData</code>) when <code>SPARK_ENABLE_IMGUI</code> and layer enabled</td>
+<td>Immediate-mode tool overlay in the same present pass (<code>IImGuiVulkanBackend::RecordDrawData</code>) when <code>AFIRE_ENABLE_IMGUI</code> and layer enabled</td>
 </tr>
 </tbody>
 </table>
@@ -1989,7 +1989,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </ul>
 <h4 id="scene-uniforms-and-textures">Scene uniforms and textures</h4>
 <ul>
-<li><strong><code>WriteUniformBuffer</code></strong> fills <strong><code>SceneUniformGpu</code></strong> via <code>VulkanSceneUniformWriter</code> (struct in <code>include/spark/render/scene/VulkanSceneUniformGpu.hpp</code>) — view-projection, directional light, camera position, ambient, inverse view-projection, viewport size (shadow V-flip in <code>.w</code>), CSM data, cluster grid metadata, IBL params, and time. <code>SceneLightingResolver::Resolve</code> may adjust sun/ambient before upload. Punctual lights are uploaded to <strong>cluster SSBOs</strong> (not the UBO).</li>
+<li><strong><code>WriteUniformBuffer</code></strong> fills <strong><code>SceneUniformGpu</code></strong> via <code>VulkanSceneUniformWriter</code> (struct in <code>include/afire/render/scene/VulkanSceneUniformGpu.hpp</code>) — view-projection, directional light, camera position, ambient, inverse view-projection, viewport size (shadow V-flip in <code>.w</code>), CSM data, cluster grid metadata, IBL params, and time. <code>SceneLightingResolver::Resolve</code> may adjust sun/ambient before upload. Punctual lights are uploaded to <strong>cluster SSBOs</strong> (not the UBO).</li>
 <li><strong>Descriptor set (scene):</strong> binding <strong>0</strong> UBO, <strong>1</strong> scene texture array, <strong>2</strong> skin SSBO, <strong>3</strong> directional shadow atlas, <strong>4</strong>–<strong>5</strong> cluster lights/grid SSBOs, <strong>6</strong>–<strong>8</strong> punctual shadow SSBO + atlases.</li>
 <li><strong><code>RecordSceneTextureUploads</code></strong> resizes/stages <strong>RGBA8</strong> textures from <code>SceneRenderParams::sceneTextures</code> into the array image when the <strong>pointer set</strong> changes (dirty tracking via <code>lastSceneUploadedTexturePtrs</code>), so unchanged frames skip redundant <strong><code>vkCmdCopyBufferToImage</code></strong>. <code>FindOrAddSceneTexture</code> assigns <strong>dense per-frame</strong> layer indices (0…N−1); <code>SetSceneRenderParams</code> replaces the merged texture list each submit so demo switches do not retain stale layers.</li>
 </ul>
@@ -2016,7 +2016,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 <p>Demos typically toggle <strong>mouse capture</strong> (e.g. <strong>F1</strong>) for first-person cameras. Global shell shortcuts: <strong>TAB</strong> (launcher menu), <strong>H</strong> (help overlay, off by default), <strong>F3</strong> (FPS overlay, off by default), <strong>F9</strong> (video recording), <strong>F12</strong> (screenshot).</p>
 <hr />
 <h2 id="11-physics-apis-summary">11. Physics APIs (Summary)</h2>
-<p>Primary entry point: <strong><code>PhysicsSubsystem</code></strong> (<code>spark/physics/PhysicsSubsystem.hpp</code>). Include everything with <code>spark/physics/Physics.hpp</code>.</p>
+<p>Primary entry point: <strong><code>PhysicsSubsystem</code></strong> (<code>afire/physics/PhysicsSubsystem.hpp</code>). Include everything with <code>afire/physics/Physics.hpp</code>.</p>
 <pre><code class="language-cpp">PhysicsSubsystem physics;
 physics.GetWorld2D().GetSettings().gravityY = -30.0F;
 physics.SetBroadPhaseCellSize2D(4.0F);  // keeps queries in sync
@@ -2076,21 +2076,21 @@ physics.GetQueries2D().RebuildStatics(world);
 </tbody>
 </table>
 <p>Deprecated wrappers (<code>SimulatePhysics2D</code>, <code>SimulatePhysics3D</code>, …) delegate to the classes above.</p>
-<p>Simulation code lives under <code>spark/physics/2d/simulation/</code> and <code>spark/physics/3d/simulation/</code> (<code>RigidbodyIntegrator2D/3D</code>, <code>ContactResolver2D/3D</code>, <code>TriggerDispatcher2D</code>, <code>JointSolver2D/3D</code>, <code>SweptCcd3D</code>). Colliders and shapes use <code>…/colliders/</code> and <code>…/shapes/</code> under each dimension.</p>
+<p>Simulation code lives under <code>afire/physics/2d/simulation/</code> and <code>afire/physics/3d/simulation/</code> (<code>RigidbodyIntegrator2D/3D</code>, <code>ContactResolver2D/3D</code>, <code>TriggerDispatcher2D</code>, <code>JointSolver2D/3D</code>, <code>SweptCcd3D</code>). Colliders and shapes use <code>…/colliders/</code> and <code>…/shapes/</code> under each dimension.</p>
 <p>Colliders are object-oriented: <code>Collider2D/3D</code>, <code>DynamicCollider2D/3D</code>, baked via <code>ColliderBakePipeline2D/3D</code>.</p>
 <p>Call these from your <strong><code>OnUpdate</code></strong> (or from a <code>GameComponent::OnUpdate</code>) <strong>after</strong> integrating player intent and <strong>before</strong> relying on transforms for render.</p>
-<p><strong>Static geometry rule (3D):</strong> <code>ContributesStaticCollider3D</code> (<code>spark/physics/Collision3D.hpp</code>) decides which <code>BoxCollider3D</code> / <code>CapsuleCollider3D</code> instances enter the broad-phase (non-dynamic rigidbodies or no rigidbody).</p>
+<p><strong>Static geometry rule (3D):</strong> <code>ContributesStaticCollider3D</code> (<code>afire/physics/Collision3D.hpp</code>) decides which <code>BoxCollider3D</code> / <code>CapsuleCollider3D</code> instances enter the broad-phase (non-dynamic rigidbodies or no rigidbody).</p>
 <hr />
-<h2 id="12-ui-sparkui">12. UI (<code>spark/ui/</code>)</h2>
-<p>Spark’s retained UI uses an <strong>Abstract Factory</strong> pattern: gameplay builds a tree of <code>IUiElement</code> controls from <code>IUiControlsFactory</code>, attaches it to <strong><code>UiCanvasComponent</code></strong>, then drives input and paint each frame.</p>
+<h2 id="12-ui-afireui">12. UI (<code>afire/ui/</code>)</h2>
+<p>Afire’s retained UI uses an <strong>Abstract Factory</strong> pattern: gameplay builds a tree of <code>IUiElement</code> controls from <code>IUiControlsFactory</code>, attaches it to <strong><code>UiCanvasComponent</code></strong>, then drives input and paint each frame.</p>
 <ul>
-<li><strong>Controls</strong> — create via factory (<code>SparkUiControlsFactory</code> or <code>DearImguiControlsFactory</code>): <code>Panel</code>, <code>Button</code>, <code>Label</code>, <code>Slider</code>, <code>CheckBox</code>, <code>ScrollPanel</code>, <code>List</code>, <code>MultiSelectList</code>, <code>TreeView</code>, <code>DockWorkspace</code>, …</li>
+<li><strong>Controls</strong> — create via factory (<code>AfireUiControlsFactory</code> or <code>DearImguiControlsFactory</code>): <code>Panel</code>, <code>Button</code>, <code>Label</code>, <code>Slider</code>, <code>CheckBox</code>, <code>ScrollPanel</code>, <code>List</code>, <code>MultiSelectList</code>, <code>TreeView</code>, <code>DockWorkspace</code>, …</li>
 <li><strong>Themes</strong> — six built-in presets in <code>UiThemeCatalog</code> (<code>ClassicMint</code>, <code>SceneEditorDark</code>, <code>HighContrastLight</code>, <code>HighContrastDark</code>, <code>HighContrastYellowOnBlack</code>, <code>TwilightSlate</code>).</li>
-<li><strong>Docking</strong> — <code>IDockWorkspace</code> / <code>SparkDockWorkspace</code> for editor-style left/center/right panes; layout persisted via <code>EditorLayoutStore</code>.</li>
-<li><strong>Paint</strong> — <code>SparkUiRenderer</code> adapts <code>IUiRenderer</code> → <code>UiPaintContext</code> → <code>SceneRenderParams</code> for <code>VulkanScreenUiPass</code>.</li>
+<li><strong>Docking</strong> — <code>IDockWorkspace</code> / <code>AfireDockWorkspace</code> for editor-style left/center/right panes; layout persisted via <code>EditorLayoutStore</code>.</li>
+<li><strong>Paint</strong> — <code>AfireUiRenderer</code> adapts <code>IUiRenderer</code> → <code>UiPaintContext</code> → <code>SceneRenderParams</code> for <code>VulkanScreenUiPass</code>.</li>
 <li><strong>Context menu</strong> — <code>UiContextMenu</code> global overlay (right-click menus; input via <code>UiInputRouter</code>).</li>
 </ul>
-<pre><code class="language-cpp">#include &quot;spark/ui/Ui.hpp&quot;
+<pre><code class="language-cpp">#include &quot;afire/ui/Ui.hpp&quot;
 
 auto* canvas = uiRoot-&gt;AddComponent&lt;UiCanvasComponent&gt;();
 canvas-&gt;SetRoot(MoveTemp(panel));  // UniquePtr&lt;IUiElement&gt; from factory
@@ -2104,11 +2104,11 @@ PaintUiCanvases(world, params, fbW, fbH);
 <p>See <a href="gui-toolkit-architecture.html"><code>GUI_TOOLKIT_ARCHITECTURE.md</code></a> for the full layer diagram and migration phases.</p>
 <p><strong>UI GPU note:</strong> <code>VulkanScreenUiPass</code> draws all solid rects then all text per layer (main, overlay, late) for stable Vulkan batching. Dear ImGui draws <strong>after</strong> screen UI in the present subpass when enabled.</p>
 <hr />
-<h2 id="121-dear-imgui-sparkuiimgui">12.1 Dear ImGui (<code>spark/ui/imgui/</code>)</h2>
-<p>Optional when <code>SPARK_ENABLE_IMGUI=ON</code> (default):</p>
+<h2 id="121-dear-imgui-afireuiimgui">12.1 Dear ImGui (<code>afire/ui/imgui/</code>)</h2>
+<p>Optional when <code>AFIRE_ENABLE_IMGUI=ON</code> (default):</p>
 <ul>
 <li><strong><code>IImGuiLayer</code></strong> — <code>SetEnabled</code>, <code>BeginFrame</code>, <code>EndFrame</code>, <code>WantsCaptureMouse</code> / <code>WantsCaptureKeyboard</code>, <code>InstallPlatformCallbacks</code>.</li>
-<li><strong><code>Ui::UiToolkitSettings</code></strong> — <code>SetPreferred(UiBackendKind::DearImGui | SparkNative)</code>; switches <code>UiSystem</code> active backend. <code>ShouldProcessSparkUiInput()</code> returns <code>false</code> when Dear ImGui is preferred.</li>
+<li><strong><code>Ui::UiToolkitSettings</code></strong> — <code>SetPreferred(UiBackendKind::DearImGui | AfireNative)</code>; switches <code>UiSystem</code> active backend. <code>ShouldProcessAfireUiInput()</code> returns <code>false</code> when Dear ImGui is preferred.</li>
 <li><strong>Frame contract:</strong> engine calls <code>BeginFrame</code> after <code>OnUpdate</code>, game builds UI in <code>OnRender</code>, engine calls <code>EndFrame</code> before <code>PresentFrame</code>.</li>
 <li><strong>Retained ImGui controls</strong> — <code>DearImguiControlsFactory</code> paints <code>ImguiButton</code>, <code>ImguiPanel</code>, <code>ImguiDockWorkspace</code>, etc. during <code>UiSystem::Paint</code>.</li>
 </ul>
@@ -2116,25 +2116,25 @@ PaintUiCanvases(world, params, fbW, fbH);
 <hr />
 <h2 id="13-conventions-types">13. Conventions &amp; Types</h2>
 <ul>
-<li><strong>Strings:</strong> gameplay-visible strings often use <strong><code>Utf8String</code></strong> (<code>spark/core/Utf8String.hpp</code>).</li>
-<li><strong>Ownership:</strong> <code>SharedPtr</code> / <code>UniquePtr</code> (<code>spark/core/</code>) instead of <code>std::shared_ptr</code> in hot paths (project style).</li>
-<li><strong>Collections:</strong> <code>spark/core/Array.hpp</code>, <code>HashMap</code>, etc.</li>
-<li><strong>Math:</strong> <code>Vector2/3/4</code>, <code>Matrix4</code>, <code>Quaternion</code>, <code>Transform</code> under <code>spark/math/</code>.</li>
+<li><strong>Strings:</strong> gameplay-visible strings often use <strong><code>Utf8String</code></strong> (<code>afire/core/Utf8String.hpp</code>).</li>
+<li><strong>Ownership:</strong> <code>SharedPtr</code> / <code>UniquePtr</code> (<code>afire/core/</code>) instead of <code>std::shared_ptr</code> in hot paths (project style).</li>
+<li><strong>Collections:</strong> <code>afire/core/Array.hpp</code>, <code>HashMap</code>, etc.</li>
+<li><strong>Math:</strong> <code>Vector2/3/4</code>, <code>Matrix4</code>, <code>Quaternion</code>, <code>Transform</code> under <code>afire/math/</code>.</li>
 </ul>
 <hr />
 <h2 id="14-learning-path-recommended-reading-order">14. Learning Path (Recommended Reading Order)</h2>
 <ol>
-<li><code>spark/engine/IGame.hpp</code>, <code>Game.hpp</code>, <code>Engine.hpp</code>, <code>IEngineContext.hpp</code></li>
-<li><code>spark/scene/core/GameWorld.hpp</code>, <code>spark/ecs/GameObject.hpp</code>, <code>spark/scene/core/Scene.hpp</code></li>
-<li><code>spark/engine/SceneRenderParams.hpp</code> (what a frame expects on the GPU side)</li>
+<li><code>afire/engine/IGame.hpp</code>, <code>Game.hpp</code>, <code>Engine.hpp</code>, <code>IEngineContext.hpp</code></li>
+<li><code>afire/scene/core/GameWorld.hpp</code>, <code>afire/ecs/GameObject.hpp</code>, <code>afire/scene/core/Scene.hpp</code></li>
+<li><code>afire/engine/SceneRenderParams.hpp</code> (what a frame expects on the GPU side)</li>
 <li><strong>This guide — §4.1 (class map), §7.4 (sim vs render), §9.3 (<code>VulkanRenderer</code> internals), §5 (feature catalog)</strong></li>
-<li><code>include/spark/render/core/VulkanRenderer.hpp</code> + <code>src/spark/render/core/VulkanRenderer.cpp</code> (implementation detail; large)</li>
-<li><code>include/spark/demo/ThreeDDemo.hpp</code> — camera + glTF + lights + manual submit pattern</li>
-<li><code>include/spark/demo/GltfSamples3DDemo.hpp</code> — glTF PBR + HDR sky dome reference</li>
-<li><code>include/spark/demo/ModelViewer3DDemo.hpp</code> — bundled glTF sample browser</li>
-<li><code>include/spark/demo/PhysicsBallThrow3DDemo.hpp</code> — minimal <strong>3D physics</strong> (throw spheres)</li>
-<li><code>include/spark/demo/PhysicsShowcase3DDemo.hpp</code> — <strong>3D physics contract</strong> demo (launcher <strong>#29</strong>, <strong>P</strong>): <code>SimulateAll3D</code>, queries, handoff, triggers, CCD, replay</li>
-<li><code>spark/ui/runtime/UiScene.hpp</code> + <code>spark/ui/Ui.hpp</code> — retained UI input/paint and factory controls</li>
+<li><code>include/afire/render/core/VulkanRenderer.hpp</code> + <code>src/afire/render/core/VulkanRenderer.cpp</code> (implementation detail; large)</li>
+<li><code>include/afire/demo/ThreeDDemo.hpp</code> — camera + glTF + lights + manual submit pattern</li>
+<li><code>include/afire/demo/GltfSamples3DDemo.hpp</code> — glTF PBR + HDR sky dome reference</li>
+<li><code>include/afire/demo/ModelViewer3DDemo.hpp</code> — bundled glTF sample browser</li>
+<li><code>include/afire/demo/PhysicsBallThrow3DDemo.hpp</code> — minimal <strong>3D physics</strong> (throw spheres)</li>
+<li><code>include/afire/demo/PhysicsShowcase3DDemo.hpp</code> — <strong>3D physics contract</strong> demo (launcher <strong>#29</strong>, <strong>P</strong>): <code>SimulateAll3D</code>, queries, handoff, triggers, CCD, replay</li>
+<li><code>afire/ui/runtime/UiScene.hpp</code> + <code>afire/ui/Ui.hpp</code> — retained UI input/paint and factory controls</li>
 <li><code>docs/programming-guide/1-overview-architecture/08-ui-and-toolkits.md</code> — retained GUI vs Dear ImGui</li>
 <li><code>docs/programming-guide/1-overview-architecture/09-gameplay-kit.md</code> — teams, damage, interaction, inventory conventions</li>
 <li><a href="scene-and-rendering-gaps.html"><code>docs/SCENE_AND_RENDERING_GAPS.md</code></a> — C++ public API gaps for scene management and 3D rendering</li>
@@ -2143,7 +2143,7 @@ PaintUiCanvases(world, params, fbW, fbH);
 <hr />
 <h2 id="15-extending-the-engine-safely">15. Extending the Engine Safely</h2>
 <ul>
-<li>Prefer <strong>new <code>GameComponent</code> types</strong> or <strong>new demos</strong> under <code>include/spark/demo/</code> instead of editing <code>Engine</code> internals.</li>
+<li>Prefer <strong>new <code>GameComponent</code> types</strong> or <strong>new demos</strong> under <code>include/afire/demo/</code> instead of editing <code>Engine</code> internals.</li>
 <li>New <strong>GPU data</strong> usually means extending <strong><code>SceneRenderParams</code></strong> / shaders / <code>VulkanRenderer</code> together — keep layouts documented in comments next to structs.</li>
 </ul>
 <hr />
@@ -2195,14 +2195,14 @@ PaintUiCanvases(world, params, fbW, fbH);
 </tbody>
 </table>
 <hr />
-<p><em>This guide reflects the layout and public surfaces of the Spark tree at the time of writing. For the exact behavior of a subsystem, prefer the header comments next to the type you are calling.</em></p>
+<p><em>This guide reflects the layout and public surfaces of the Afire tree at the time of writing. For the exact behavior of a subsystem, prefer the header comments next to the type you are calling.</em></p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

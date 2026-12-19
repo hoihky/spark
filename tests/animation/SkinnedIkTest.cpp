@@ -1,12 +1,12 @@
 #include <gtest/gtest.h>
 
-#include "spark/animation/ik/IkGroundProbe.hpp"
-#include "spark/animation/ik/TwoBoneIkSolver.hpp"
-#include "spark/config.hpp"
-#include "spark/ecs/components/animation/AimIkComponent.hpp"
-#include "spark/ecs/components/animation/FootIkComponent.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/submit/SkinnedIkService.hpp"
+#include "afire/animation/ik/IkGroundProbe.hpp"
+#include "afire/animation/ik/TwoBoneIkSolver.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/animation/AimIkComponent.hpp"
+#include "afire/ecs/components/animation/FootIkComponent.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/submit/SkinnedIkService.hpp"
 
 #include <cmath>
 #include <sys/stat.h>
@@ -21,9 +21,9 @@ bool IsRegularFile(const char* path) {
 }  // namespace
 
 TEST(SkinnedIkTest, GroundPlaneProbeHitsFallback) {
-    Spark::IkGroundProbe probe{};
+    Afire::IkGroundProbe probe{};
     probe.SetFallbackPlaneHeight(0.0F);
-    Spark::IkGroundProbe::Hit hit{};
+    Afire::IkGroundProbe::Hit hit{};
     EXPECT_TRUE(probe.ProbeDown({0.0F, 1.0F, 0.0F}, 2.0F, hit));
     EXPECT_TRUE(hit.hasHit);
     EXPECT_NEAR(hit.point.y, 0.0F, 1.0e-3F);
@@ -31,17 +31,17 @@ TEST(SkinnedIkTest, GroundPlaneProbeHitsFallback) {
 }
 
 TEST(SkinnedIkTest, FoxFootIkResolvesDistinctHindLimbs) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
-    Spark::FootIkComponent footIk{};
+    Afire::FootIkComponent footIk{};
     footIk.SetLeftFootPatterns("leftleg01", "leftleg02", "leftfoot");
     footIk.SetRightFootPatterns("rightleg01", "rightleg02", "rightfoot");
     EXPECT_TRUE(footIk.ConfigureFromSkeleton(*asset.skeleton));
@@ -54,17 +54,17 @@ TEST(SkinnedIkTest, FoxFootIkResolvesDistinctHindLimbs) {
 }
 
 TEST(SkinnedIkTest, AimIkConfiguresSpineChain) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
-    Spark::AimIkComponent aimIk{};
+    Afire::AimIkComponent aimIk{};
     const char* patterns[] = {"neck", "head"};
     aimIk.SetSpineJointPatterns(patterns, 2);
     EXPECT_TRUE(aimIk.ConfigureFromSkeleton(*asset.skeleton));

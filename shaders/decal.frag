@@ -23,14 +23,14 @@ void main() {
         discard;
     }
 
-    vec2 screenUv = sparkSceneFragmentScreenUv();
-    vec2 depthUv = sparkSceneOpaqueTextureUv(screenUv);
+    vec2 screenUv = afireSceneFragmentScreenUv();
+    vec2 depthUv = afireSceneOpaqueTextureUv(screenUv);
     float sceneDepth = texture(sceneOpaqueDepth, depthUv).r;
     if (sceneDepth >= DECAL_SCENE_DEPTH_SKY) {
         discard;
     }
 
-    vec3 surfaceWorld = sparkSceneReconstructWorld(screenUv, sceneDepth);
+    vec3 surfaceWorld = afireSceneReconstructWorld(screenUv, sceneDepth);
     vec4 surfaceLocal = push.projectorWorldInv * vec4(surfaceWorld, 1.0);
     if (abs(surfaceLocal.x) > 0.5 || abs(surfaceLocal.y) > 0.5 || abs(surfaceLocal.z) > 0.5) {
         discard;
@@ -49,7 +49,7 @@ void main() {
         discard;
     }
 
-    vec3 under = texelFetch(sceneOpaqueColor, sparkSceneOpaquePixel(screenUv), 0).rgb;
+    vec3 under = texelFetch(sceneOpaqueColor, afireSceneOpaquePixel(screenUv), 0).rgb;
     vec3 decalAlbedo = decalSample.rgb;
     float roughMix = decalSample.g;
     float metalMix = decalSample.b;

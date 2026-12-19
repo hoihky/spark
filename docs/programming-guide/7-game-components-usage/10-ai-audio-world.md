@@ -96,7 +96,7 @@ guard.get_or_add_default_component(ComponentKind.NavMeshAgent)
 #### C++
 
 ```cpp
-#include "spark/ecs/components/audio/SoundCueComponent.hpp"
+#include "afire/ecs/components/audio/SoundCueComponent.hpp"
 
 player->AddComponent<SoundCueComponent>()->PlayOneShot("sfx/jump");
 ```
@@ -259,10 +259,10 @@ root.get_or_add_default_component(ComponentKind.GltfSceneSource)
 When `GameObject.add_*` shorthands are missing, use:
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 
 comp = go.get_or_add_default_component(ComponentKind.SoundCue)
-# Instance methods: see spark/components/*.py after generate_python_bindings.py
+# Instance methods: see afire/components/*.py after generate_python_bindings.py
 ```
 
 Regenerate Python/C\# mirrors when the catalog changes ([Building and running](../1-overview-architecture/03-building-and-running.md)).

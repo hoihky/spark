@@ -1,6 +1,6 @@
 # Physics 3D Contract
 
-This chapter summarizes **what Spark 3D physics guarantees** for gameplay programmers — aligned with `PhysicsShowcase3DDemo` and `PhysicsSubsystem` sources. Covers OPEN_WORLD **A4 / A4b** (fixed step + determinism hooks).
+This chapter summarizes **what Afire 3D physics guarantees** for gameplay programmers — aligned with `PhysicsShowcase3DDemo` and `PhysicsSubsystem` sources. Covers OPEN_WORLD **A4 / A4b** (fixed step + determinism hooks).
 
 ## Simulation entry points
 
@@ -34,7 +34,7 @@ world.Physics(physics).StepAll3D(kFixedDt);
 
 ## Determinism hooks (A4)
 
-Spark documents a **repro-oriented** contract — not bit-identical cross-platform float determinism:
+Afire documents a **repro-oriented** contract — not bit-identical cross-platform float determinism:
 
 1. **Fixed dt** — same `fixedDt` every tick (above).
 2. **Stable ordering** — with `PhysicsWorld3DSettings::stableSimulationOrdering` (default **true**), dynamic bodies and baked colliders are sorted by ascending `EntityId` before integrate / contact solve.

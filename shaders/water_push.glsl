@@ -1,5 +1,5 @@
-#ifndef SPARK_WATER_PUSH_GLSL
-#define SPARK_WATER_PUSH_GLSL
+#ifndef AFIRE_WATER_PUSH_GLSL
+#define AFIRE_WATER_PUSH_GLSL
 
 #include "gerstner_wave.glsl"
 

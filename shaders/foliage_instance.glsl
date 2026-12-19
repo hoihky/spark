@@ -1,5 +1,5 @@
-#ifndef SPARK_FOLIAGE_INSTANCE_GLSL
-#define SPARK_FOLIAGE_INSTANCE_GLSL
+#ifndef AFIRE_FOLIAGE_INSTANCE_GLSL
+#define AFIRE_FOLIAGE_INSTANCE_GLSL
 
 struct FoliageInstanceGpu {
     mat4 model;

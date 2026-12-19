@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate / refresh Spark programming guide markdown (legacy embedded chapters).
+"""Generate / refresh Afire programming guide markdown (legacy embedded chapters).
 
 Prefer hand-edited .md on disk for Parts 1–6 and 8–9. Part 7 component guides
 are synced from disk via chapter_body_from_md. After any run, HTML is rebuilt
@@ -50,25 +50,25 @@ def chapter(folder: str, fname: str, title: str, order: int, body: str) -> None:
 # Hand-edited index.md on disk wins; only seed if missing.
 if not (ROOT / "index.md").is_file():
     write("index.md", """---
-title: Spark Game Engine Programming Guide
+title: Afire Game Engine Programming Guide
 order: 0
 ---
 
-# Spark Game Engine — Programming Guide
+# Afire Game Engine — Programming Guide
 
-A comprehensive developer guide for building **2D and 3D games** with Spark — a **C++23** engine using GLFW, Vulkan, ECS-style entities, custom physics, AI modules, retained-mode GUI, and optional **Dear ImGui** tool UI.
+A comprehensive developer guide for building **2D and 3D games** with Afire — a **C++23** engine using GLFW, Vulkan, ECS-style entities, custom physics, AI modules, retained-mode GUI, and optional **Dear ImGui** tool UI.
 
 ## Who This Guide Is For
 
 - C++ gameplay programmers and engine contributors
-- Teams evaluating Spark for desktop games
+- Teams evaluating Afire for desktop games
 - Developers migrating from Unity/Unreal to a code-first workflow
 
 ## Prerequisites
 
 - C++23, CMake 3.28+, Vulkan SDK
 - Vectors, matrices, basic rendering concepts
-- Spark repository cloned locally
+- Afire repository cloned locally
 
 ## Nine Parts
 
@@ -88,15 +88,15 @@ A comprehensive developer guide for building **2D and 3D games** with Spark — 
 
 | Path | Role |
 |------|------|
-| `include/spark/` | Public API |
-| `src/spark/` | Implementations |
+| `include/afire/` | Public API |
+| `src/afire/` | Implementations |
 | `samples/platformer2d_game_template/` | 2D game sample |
 | `samples/fps_game_template/` | 3D FPS sample |
 | `docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md` | Contributor deep-dive |
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
-./build/SparkDemo
+./build/AfireDemo
 ```
 
 Start with [Introduction](1-overview-architecture/01-introduction.html).
@@ -109,10 +109,10 @@ else:
 # ─────────────────────────────────────────────────────────────────────────────
 P1 = "1-overview-architecture"
 
-chapter(P1, "01-introduction.md", "Introduction to Spark", 1, """
-# Introduction to Spark
+chapter(P1, "01-introduction.md", "Introduction to Afire", 1, """
+# Introduction to Afire
 
-Spark is a desktop-focused **C++23** game engine. It combines a GLFW window, Vulkan forward renderer, entity-component scene graph, optional 2D/3D physics, AI modules, audio mixing, and a CPU-painted GUI toolkit.
+Afire is a desktop-focused **C++23** game engine. It combines a GLFW window, Vulkan forward renderer, entity-component scene graph, optional 2D/3D physics, AI modules, audio mixing, and a CPU-painted GUI toolkit.
 
 ## What You Get
 
@@ -124,32 +124,32 @@ Spark is a desktop-focused **C++23** game engine. It combines a GLFW window, Vul
 | Physics | Custom solvers | `SimulatePhysics2D`, `SimulatePhysics3D` |
 | AI | FSM, GOAP, steering | `SimulateGameAi`, `AiAgentComponent` |
 | Audio | Software mixer | `SoundEngine`, `SoundCueComponent` |
-| UI | Retained `IUiElement` tree | `UiCanvasComponent`, `spark/ui/Ui.hpp` |
+| UI | Retained `IUiElement` tree | `UiCanvasComponent`, `afire/ui/Ui.hpp` |
 
 ## Design Philosophy
 
 1. **Explicit frame contract** — simulation in `OnUpdate`, rendering as immutable `SceneRenderParams` in `OnRender`.
 2. **Dependency inversion** — games depend on `IGame` / `IEngineContext`, not `VulkanRenderer`.
 3. **Composition** — behavior lives in components; `GameObject` is a lightweight container.
-4. **Demos as documentation** — `src/spark/demo/` and `SparkDemo` showcase every subsystem.
+4. **Demos as documentation** — `src/afire/demo/` and `AfireDemo` showcase every subsystem.
 
 ## Minimal Bootstrap
 
 ```cpp
-#include "spark/engine/Engine.hpp"
-#include "spark/engine/Game.hpp"
+#include "afire/engine/Engine.hpp"
+#include "afire/engine/Game.hpp"
 
-class HelloSpark final : public Spark::Game {
+class HelloAfire final : public Afire::Game {
 public:
-    void OnAttach(Spark::IEngineContext& ctx) override {
+    void OnAttach(Afire::IEngineContext& ctx) override {
         auto* go = GetWorld().CreateGameObject();
-        go->GetName() = Spark::Utf8String("Root");
-        go->AddComponent<Spark::TransformComponent>();
+        go->GetName() = Afire::Utf8String("Root");
+        go->AddComponent<Afire::TransformComponent>();
     }
 };
 
 int main() {
-    Spark::Engine engine(Spark::Engine::NewGame<HelloSpark>());
+    Afire::Engine engine(Afire::Engine::NewGame<HelloAfire>());
     engine.Run();
     return 0;
 }
@@ -203,18 +203,18 @@ flowchart LR
 ## Simulation & Tools
 
 ```cpp
-Spark::SimulatePhysics2D(world, timing, settings);
-Spark::SimulatePhysics3D(world, timing, settings);
-Spark::SimulateGameAi(world, timing, context);
-Spark::ProcessSoundCues(world, context.TryGetSoundEngine());
-Spark::ProcessUiCanvasesInput(scene, input, fbW, fbH);
+Afire::SimulatePhysics2D(world, timing, settings);
+Afire::SimulatePhysics3D(world, timing, settings);
+Afire::SimulateGameAi(world, timing, context);
+Afire::ProcessSoundCues(world, context.TryGetSoundEngine());
+Afire::ProcessUiCanvasesInput(scene, input, fbW, fbH);
 ```
 
 ## Asset Loading on GameWorld
 
 ```cpp
-Spark::GltfAsset asset = world.Assets().LoadGltf("assets/models/Cube.glb");
-Spark::SkinnedGltfAsset fox = world.Assets().LoadSkinnedGltf("assets/models/Fox.glb");
+Afire::GltfAsset asset = world.Assets().LoadGltf("assets/models/Cube.glb");
+Afire::SkinnedGltfAsset fox = world.Assets().LoadSkinnedGltf("assets/models/Fox.glb");
 auto tex = world.Assets().LoadTexture("assets/sprites/player.png");
 world.Assets().RegisterMesh(mesh, "my_game/hero");
 world.Assets().RegisterTexture(tex, "my_game/hero_albedo");
@@ -238,31 +238,31 @@ chapter(P1, "03-building-and-running.md", "Building and Running", 3, """
 ## Configure & Build
 
 ```bash
-cd /path/to/spark
+cd /path/to/afire
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-./build/SparkDemo
+./build/AfireDemo
 ```
 
 ## CMake Options (selected)
 
 | Option | Default | Effect |
 |--------|---------|--------|
-| `SPARK_BUILD_DEMO` | ON | Builds `SparkDemo` launcher |
-| `SPARK_BUILD_GAMEPLAY` | ON | Optional `SparkGameplay` kit (combat, pickups, game flow) |
-| C# / interop | — | **spark-sharp** sibling repo (`SparkInterop`, bindings, `SparkScriptHost`) |
-| `SPARK_BUILD_TESTS` | OFF | Unit tests |
+| `AFIRE_BUILD_DEMO` | ON | Builds `AfireDemo` launcher |
+| `AFIRE_BUILD_GAMEPLAY` | ON | Optional `AfireGameplay` kit (combat, pickups, game flow) |
+| C# / interop | — | **afire-sharp** sibling repo (`AfireInterop`, bindings, `AfireScriptHost`) |
+| `AFIRE_BUILD_TESTS` | OFF | Unit tests |
 
 ## Generated Config
 
-`build/include/spark/config.hpp` defines:
+`build/include/afire/config.hpp` defines:
 
-- `SPARK_BUILD_ASSETS_DIR` — runtime asset root
-- `SPARK_UI_FONT_PATH` — bundled Roboto paths
+- `AFIRE_BUILD_ASSETS_DIR` — runtime asset root
+- `AFIRE_UI_FONT_PATH` — bundled Roboto paths
 
 ```cpp
-#include "spark/config.hpp"
-Utf8String path(SPARK_BUILD_ASSETS_DIR);
+#include "afire/config.hpp"
+Utf8String path(AFIRE_BUILD_ASSETS_DIR);
 path.AppendUtf8("/fonts/Roboto-Regular.ttf");
 ```
 
@@ -270,7 +270,7 @@ path.AppendUtf8("/fonts/Roboto-Regular.ttf");
 
 ```cmake
 add_executable(MyGame src/main.cpp src/MyGame.cpp)
-target_link_libraries(MyGame PRIVATE SparkEngine)
+target_link_libraries(MyGame PRIVATE AfireEngine)
 target_compile_features(MyGame PRIVATE cxx_std_23)
 ```
 
@@ -284,7 +284,7 @@ chapter(P1, "04-engine-loop.md", "The Engine Loop", 4, """
 
 ## Class Design: `Engine`
 
-`Spark::Engine` (`spark/engine/Engine.hpp`) owns the application lifetime:
+`Afire::Engine` (`afire/engine/Engine.hpp`) owns the application lifetime:
 
 | Responsibility | Detail |
 |----------------|--------|
@@ -358,7 +358,7 @@ void OnUpdate(const FrameTiming& timing, IEngineContext& context) override {
 
 ## Screenshots
 
-**F12** captures the presented framebuffer to `SPARK_BUILD_ASSETS_DIR/screenshots/spark_YYYYMMDD_HHMMSS.png`. Capture is asynchronous (GPU readback + PNG write after fence). On macOS, use in-engine F12 — external screen capture often records MoltenVK windows as black.
+**F12** captures the presented framebuffer to `AFIRE_BUILD_ASSETS_DIR/screenshots/afire_YYYYMMDD_HHMMSS.png`. Capture is asynchronous (GPU readback + PNG write after fence). On macOS, use in-engine F12 — external screen capture often records MoltenVK windows as black.
 
 **F9** toggles MP4 video recording.
 
@@ -402,7 +402,7 @@ public:
 
 ## Class Design: `Game`
 
-`Spark::Game` provides a convenience base:
+`Afire::Game` provides a convenience base:
 
 ```cpp
 class Game : public IGame {
@@ -420,48 +420,48 @@ public:
 ## Full Minimal 3D Example
 
 ```cpp
-#include "spark/engine/Game.hpp"
-#include "spark/scene/SceneSubmit.hpp"
-#include "spark/scene/FlyCamera.hpp"
-#include "spark/ecs/components/MeshComponent.hpp"
-#include "spark/ecs/components/MaterialComponent.hpp"
-#include "spark/ecs/components/TransformComponent.hpp"
+#include "afire/engine/Game.hpp"
+#include "afire/scene/SceneSubmit.hpp"
+#include "afire/scene/FlyCamera.hpp"
+#include "afire/ecs/components/MeshComponent.hpp"
+#include "afire/ecs/components/MaterialComponent.hpp"
+#include "afire/ecs/components/TransformComponent.hpp"
 
-class LitCubeGame final : public Spark::Game {
-    Spark::FlyCamera camera{};
+class LitCubeGame final : public Afire::Game {
+    Afire::FlyCamera camera{};
 
 public:
-    void OnAttach(Spark::IEngineContext& ctx) override {
+    void OnAttach(Afire::IEngineContext& ctx) override {
         auto& world = GetWorld();
-        auto cube = Spark::MakeShared<Spark::Mesh>(Spark::Mesh::CreateUnitCube());
+        auto cube = Afire::MakeShared<Afire::Mesh>(Afire::Mesh::CreateUnitCube());
         world.Assets().RegisterMesh(cube, "demo/cube");
 
         auto* go = world.CreateGameObject();
-        go->AddComponent<Spark::TransformComponent>();
-        go->AddComponent<Spark::MeshComponent>(cube, Spark::SceneMeshSlot::Custom, Spark::Vector3{0.7F, 0.3F, 0.2F});
-        go->AddComponent<Spark::MaterialComponent>(nullptr)->SetRoughness(0.4F);
+        go->AddComponent<Afire::TransformComponent>();
+        go->AddComponent<Afire::MeshComponent>(cube, Afire::SceneMeshSlot::Custom, Afire::Vector3{0.7F, 0.3F, 0.2F});
+        go->AddComponent<Afire::MaterialComponent>(nullptr)->SetRoughness(0.4F);
     }
 
-    void OnUpdate(const FrameTiming& t, Spark::IEngineContext& ctx) override {
+    void OnUpdate(const FrameTiming& t, Afire::IEngineContext& ctx) override {
         camera.ProcessMovement(ctx.GetInput(), t.deltaTimeSeconds);
         Game::OnUpdate(t, ctx);
     }
 
-    void OnRender(Spark::IRenderFrame&, Spark::IEngineContext& ctx) override {
+    void OnRender(Afire::IRenderFrame&, Afire::IEngineContext& ctx) override {
         int w = 1, h = 1;
         ctx.GetFramebufferSize(w, h);
         const float aspect = static_cast<float>(w) / static_cast<float>(h);
-        const Spark::Matrix4 proj = Spark::Matrix4::PerspectiveVulkan(
-            Spark::DegreesToRadians(70.0F), aspect, 0.1F, 200.0F);
-        const Spark::Matrix4 vp = proj * camera.ViewMatrix();
-        Spark::Vector3 pr{}, pu{};
+        const Afire::Matrix4 proj = Afire::Matrix4::PerspectiveVulkan(
+            Afire::DegreesToRadians(70.0F), aspect, 0.1F, 200.0F);
+        const Afire::Matrix4 vp = proj * camera.ViewMatrix();
+        Afire::Vector3 pr{}, pu{};
         camera.BillboardBasis(pr, pu);
 
-        Spark::SubmitStandardLitSceneFromWorld(
+        Afire::SubmitStandardLitSceneFromWorld(
             GetWorld(), ctx, vp, camera.position,
-            Spark::Vector3{0.3F, -1.0F, 0.2F}.Normalized(),
-            Spark::Vector3{1.0F, 0.98F, 0.95F}, 1.2F,
-            Spark::Vector3{0.15F, 0.17F, 0.22F},
+            Afire::Vector3{0.3F, -1.0F, 0.2F}.Normalized(),
+            Afire::Vector3{1.0F, 0.98F, 0.95F}, 1.2F,
+            Afire::Vector3{0.15F, 0.17F, 0.22F},
             false, pr, pu, 0.0F);
     }
 };
@@ -487,7 +487,7 @@ chapter(P1, "06-ecs-and-scene.md", "ECS and Scene", 6, """
 
 ## Class Design: `GameObject`
 
-`GameObject` is Spark's **entity**. It does not use inheritance for gameplay — behavior is composed from components.
+`GameObject` is Afire's **entity**. It does not use inheritance for gameplay — behavior is composed from components.
 
 | Field / API | Purpose |
 |-------------|---------|
@@ -583,11 +583,11 @@ void OnSignal(GameObject& owner, SignalId id, const SignalPayload& payload) over
 ## Rendering Hand-off
 
 ```cpp
-Spark::SceneRenderParams params{};
-Spark::FillStandardLitSceneFromWorld(world, context, viewProj, camPos,
+Afire::SceneRenderParams params{};
+Afire::FillStandardLitSceneFromWorld(world, context, viewProj, camPos,
     lightDir, lightColor, lightIntensity, ambient, enableParticles,
     camRight, camUp, sceneTime, params);
-Spark::PaintUiCanvases(world, params, fbW, fbH);
+Afire::PaintUiCanvases(world, params, fbW, fbH);
 context.SetSceneRenderParams(params);
 ```
 
@@ -604,7 +604,7 @@ chapter(P2, "01-sprites.md", "Sprites", 1, """
 
 ## Class Design: `SpriteComponent`
 
-`SpriteComponent` (`spark/ecs/components/SpriteComponent.hpp`) attaches an **unlit alpha-blended quad** to an entity. The GPU draws a unit quad in XY at z=0; `TransformComponent` scales and positions it.
+`SpriteComponent` (`afire/ecs/components/SpriteComponent.hpp`) attaches an **unlit alpha-blended quad** to an entity. The GPU draws a unit quad in XY at z=0; `TransformComponent` scales and positions it.
 
 | Member / API | Role |
 |--------------|------|
@@ -695,7 +695,7 @@ chapter(P2, "02-camera2d.md", "Camera2D", 2, """
 
 ## Class Design: `Camera2D`
 
-`Camera2D` (`spark/scene/Camera2D.hpp`) is a **plain struct** (not a component) holding orthographic view parameters:
+`Camera2D` (`afire/scene/Camera2D.hpp`) is a **plain struct** (not a component) holding orthographic view parameters:
 
 | Field | Default | Meaning |
 |-------|---------|---------|
@@ -754,7 +754,7 @@ camera.position.y += ((p.y + 0.85F) - camera.position.y) * follow;
 
 ## Screen → world (picking)
 
-Framebuffer coordinates match `gl_FragCoord` (origin top-left, Y down). With `Camera2D::ViewProjection` + `OrthographicVulkan`, unproject using `TerrainScreenToWorldRay` (`spark/demo/ShellDemoSceneUtil.hpp`) — **do not** apply an extra OpenGL-style `ndcY = 1 - y` flip. See [Tilemaps](2d-graphics/03-tilemaps.html#screen--cell-picking-2d).
+Framebuffer coordinates match `gl_FragCoord` (origin top-left, Y down). With `Camera2D::ViewProjection` + `OrthographicVulkan`, unproject using `TerrainScreenToWorldRay` (`afire/demo/ShellDemoSceneUtil.hpp`) — **do not** apply an extra OpenGL-style `ndcY = 1 - y` flip. See [Tilemaps](2d-graphics/03-tilemaps.html#screen--cell-picking-2d).
 
 Next: [Tilemaps](2d-graphics/03-tilemaps.html).
 """)
@@ -786,12 +786,12 @@ void TickSpriteAnim(const FrameTiming& timing, SpriteComponent* sprite) {
 
 ## `SpriteAnimatorComponent`
 
-For data-driven clips, use `SpriteAnimatorComponent` (`spark/ecs/components/SpriteAnimatorComponent.hpp`) — pairs with `Sprite2DCharacterAnimFsmComponent` in character demos.
+For data-driven clips, use `SpriteAnimatorComponent` (`afire/ecs/components/SpriteAnimatorComponent.hpp`) — pairs with `Sprite2DCharacterAnimFsmComponent` in character demos.
 
 ```cpp
 auto* anim = go->AddComponent<SpriteAnimatorComponent>();
 anim->SetClipSet(clipSet);
-anim->Play(Spark::Utf8String("Run"));
+anim->Play(Afire::Utf8String("Run"));
 ```
 
 Update priority ensures animation runs before render collection.
@@ -834,7 +834,7 @@ chapter(P2, "05-2d-lighting.md", "2D Lighting", 5, """
 
 ## `SpriteLighting2DMode`
 
-Each `SceneSpriteDraw` can carry 2D lighting parameters (`spark/render/SpriteLighting2D.hpp`):
+Each `SceneSpriteDraw` can carry 2D lighting parameters (`afire/render/SpriteLighting2D.hpp`):
 
 | Mode | Effect |
 |------|--------|
@@ -962,7 +962,7 @@ chapter(P3, "01-meshes-and-materials.md", "Meshes and Materials", 1, """
 
 ## Class Design: `Mesh`
 
-CPU vertex/index buffers. Loaders and primitives live on `Mesh` (`spark/scene/Mesh.hpp`):
+CPU vertex/index buffers. Loaders and primitives live on `Mesh` (`afire/scene/Mesh.hpp`):
 
 ```cpp
 struct Vertex {
@@ -1043,7 +1043,7 @@ chapter(P3, "02-cameras-3d.md", "Cameras in 3D", 2, """
 
 ## Class Design: `FlyCamera`
 
-FPS-style camera struct (`spark/scene/FlyCamera.hpp`):
+FPS-style camera struct (`afire/scene/FlyCamera.hpp`):
 
 ```cpp
 struct FlyCamera {
@@ -1090,7 +1090,7 @@ const Matrix4 viewProj = proj * camera.ViewMatrix();
 
 ## `CharacterCameraRig`
 
-For third-person characters, see `spark/scene/CharacterCameraRig.hpp` and `CharacterCameraDemo` — orbit camera with collision pull-in.
+For third-person characters, see `afire/scene/CharacterCameraRig.hpp` and `CharacterCameraDemo` — orbit camera with collision pull-in.
 
 Next: [Lighting](3d-graphics/03-lighting.html).
 """)
@@ -1135,7 +1135,7 @@ SubmitStandardLitSceneFromWorld(
 
 ## Scene Lighting Profile
 
-`SceneLightingProfile` on `SceneRenderParams` controls exposure, tonemap, and IBL contribution — see `spark/render/SceneLightingProfile.hpp`.
+`SceneLightingProfile` on `SceneRenderParams` controls exposure, tonemap, and IBL contribution — see `afire/render/SceneLightingProfile.hpp`.
 
 Read engine docs: `docs/LIGHTING_AND_SHADOWS.md`, `docs/MATERIALS_AND_LIGHTING.md`.
 
@@ -1356,7 +1356,7 @@ flowchart TB
 ## Entry Point
 
 ```cpp
-#include "spark/ai/SimulateGameAi.hpp"
+#include "afire/ai/SimulateGameAi.hpp"
 
 void OnUpdate(const FrameTiming& timing, IEngineContext& context) override {
     // Gameplay input first
@@ -1369,7 +1369,7 @@ void OnUpdate(const FrameTiming& timing, IEngineContext& context) override {
 
 ## Class Design: `AiAgentComponent`
 
-Central ECS hook (`spark/ecs/components/AiAgentComponent.hpp`):
+Central ECS hook (`afire/ecs/components/AiAgentComponent.hpp`):
 
 | Module | Enable flag | Storage |
 |--------|-------------|---------|
@@ -1413,7 +1413,7 @@ public:
 };
 ```
 
-Implementations in `spark/ai/steering/SteeringBehaviors.hpp`:
+Implementations in `afire/ai/steering/SteeringBehaviors.hpp`:
 
 - `SteeringSeek`, `SteeringFlee`, `SteeringArrive`, `SteeringWander`
 - `SteeringPursuit`, `SteeringEvade`, `SteeringSeparation`
@@ -1431,7 +1431,7 @@ Vector2 accel = composer.Compose(posXZ, velXZ, blackboard);
 
 ## 3D Steering
 
-`spark/ai/steering/SteeringBehaviors3D.hpp` provides `ISteeringBehavior3D` and `SteeringComposer3D`:
+`afire/ai/steering/SteeringBehaviors3D.hpp` provides `ISteeringBehavior3D` and `SteeringComposer3D`:
 
 - `SteeringSeek3D`, `SteeringFlee3D`, `SteeringObstacleAvoidance3D`
 - `SteeringFlocking3D` (separation + alignment + cohesion)
@@ -1551,7 +1551,7 @@ World state is a `uint64_t` bitfield — semantics are **game-defined**.
 ## Planner API
 
 ```cpp
-#include "spark/ai/goap/GoapPlanner.hpp"
+#include "afire/ai/goap/GoapPlanner.hpp"
 
 std::uint64_t world = agent->GetGoapWorldBits();
 std::uint64_t goalMask = (1ull << 3);  // bit 3 must be set
@@ -1586,7 +1586,7 @@ agent->SetGoapGoal((1ull << 3), (1ull << 3));
 
 GOAP plans **what** to do; combine with pathfinding/steering for **how** to move.
 
-See `GoapDemo` in `SparkDemo`.
+See `GoapDemo` in `AfireDemo`.
 
 Next: [Pathfinding](4-ai/05-pathfinding.html).
 """)
@@ -1605,11 +1605,11 @@ chapter(P5, "01-physics-overview.md", "Physics Overview", 1, """
 
 ## Design: Explicit Simulation
 
-Spark physics is **not** auto-ticked in `Game::OnUpdate`. Your game calls simulation explicitly:
+Afire physics is **not** auto-ticked in `Game::OnUpdate`. Your game calls simulation explicitly:
 
 ```cpp
-#include "spark/physics/PhysicsWorld2D.hpp"
-#include "spark/physics/PhysicsWorld3D.hpp"
+#include "afire/physics/PhysicsWorld2D.hpp"
+#include "afire/physics/PhysicsWorld3D.hpp"
 
 PhysicsWorld2DSettings settings2d{};
 settings2d.gravityY = -30.0F;
@@ -1798,7 +1798,7 @@ struct PhysicsQueryFilter2D {
 ## Raycast World Convenience
 
 ```cpp
-#include "spark/physics/PhysicsQueries2D.hpp"
+#include "afire/physics/PhysicsQueries2D.hpp"
 
 PhysicsRaycastHit2D hit{};
 if (PhysicsQueries2D::RaycastWorld2D(
@@ -1998,7 +1998,7 @@ public:
 };
 ```
 
-Load from file via `GameWorld` or decode helpers in `spark/audio/`.
+Load from file via `GameWorld` or decode helpers in `afire/audio/`.
 
 ## Procedural SFX (No Assets)
 
@@ -2010,7 +2010,7 @@ auto landSfx = SoundClip::CreateToneBlip(220.0F, 0.06F, 0.4F);
 ## Load WAV at Runtime
 
 ```cpp
-// Pattern: load bytes, decode to SoundClip — check SoundClip loaders in spark/audio/
+// Pattern: load bytes, decode to SoundClip — check SoundClip loaders in afire/audio/
 SharedPtr<SoundClip> clip = /* load from assets/audio/jump.wav */;
 ```
 
@@ -2128,11 +2128,11 @@ class Platformer2DGame final : public Game {
 ## Entry Point
 
 ```cpp
-#include "spark/engine/Engine.hpp"
+#include "afire/engine/Engine.hpp"
 #include "Platformer2DGame.hpp"
 
 int main() {
-    Spark::Engine engine(Spark::Engine::NewGame<Spark::Platformer2DGame>());
+    Afire::Engine engine(Afire::Engine::NewGame<Afire::Platformer2DGame>());
     engine.Run();
     return 0;
 }
@@ -2163,7 +2163,7 @@ cp -r samples/platformer2d_game_template my_platformer
 
 ```cmake
 add_executable(Platformer2D src/main.cpp src/Platformer2DGame.cpp)
-target_link_libraries(Platformer2D PRIVATE SparkEngine)
+target_link_libraries(Platformer2D PRIVATE AfireEngine)
 target_compile_features(Platformer2D PRIVATE cxx_std_23)
 ```
 
@@ -2175,7 +2175,7 @@ UI text requires `GameWorld::SetUiFont`:
 void MountUiFontIfNeeded(GameWorld& world) {
     if (world.GetUiFont()) return;
     auto uiFont = MakeShared<Font>();
-    if (uiFont->TryLoadTrueTypeFromFile(SPARK_UI_FONT_PATH, 42.0F))
+    if (uiFont->TryLoadTrueTypeFromFile(AFIRE_UI_FONT_PATH, 42.0F))
         world.SetUiFont(uiFont);
 }
 ```
@@ -2352,7 +2352,7 @@ if (justJumped) cue->Queue(SoundClip::CreateToneBlip(520, 0.07F, 0.5F));
 ## Pause Menu (UI)
 
 ```cpp
-#include "spark/ui/Ui.hpp"
+#include "afire/ui/Ui.hpp"
 
 auto* uiGo = world.CreateGameObject();
 auto* canvas = uiGo->AddComponent<UiCanvasComponent>();
@@ -2396,7 +2396,7 @@ Swap `CreateCheckerboard` for `Texture2D::TryLoadFromFile("assets/tiles.png", ..
 - [ ] Release build (`CMAKE_BUILD_TYPE=Release`)
 - [ ] Bundle `assets/` beside executable
 - [ ] Test on target DPI / resolution
-- [ ] Verify `SPARK_BUILD_ASSETS_DIR` paths
+- [ ] Verify `AFIRE_BUILD_ASSETS_DIR` paths
 
 Part 8 complete → **Part 9**: [FPS Introduction](9-3d-game/01-fps-intro.html).
 """)
@@ -2672,11 +2672,11 @@ SkinnedGltfAsset arms = world.Assets().LoadSkinnedGltf("assets/models/arms.glb")
 
 ## C# Scripting
 
-Spark exposes `SparkInterop` and generated `Spark.Bindings` from the **spark-sharp** sibling repo; optional `SparkScriptHost` (`SPARK_SHARP_BUILD_SCRIPT_HOST=ON`) runs managed games. See `docs/SPARK_SHARP.md`, `docs/CSHARP_SCRIPTING.md`, and `docs/COMPONENT_SCRIPT_CODEGEN.md`.
+Afire exposes `AfireInterop` and generated `Afire.Bindings` from the **afire-sharp** sibling repo; optional `AfireScriptHost` (`AFIRE_SHARP_BUILD_SCRIPT_HOST=ON`) runs managed games. See `docs/AFIRE_SHARP.md`, `docs/CSHARP_SCRIPTING.md`, and `docs/COMPONENT_SCRIPT_CODEGEN.md`.
 
 ---
 
-**Congratulations!** You have completed all nine parts. Explore `SparkDemo` demos and `docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md` for advanced topics: scene editor, deferred paths, open-world roadmap.
+**Congratulations!** You have completed all nine parts. Explore `AfireDemo` demos and `docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md` for advanced topics: scene editor, deferred paths, open-world roadmap.
 """)
 
 print("Part 9 done")

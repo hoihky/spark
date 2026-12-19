@@ -1,38 +1,38 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/GameComponent.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/ecs/GameObjectQuery.hpp"
-#include "spark/engine/FrameTiming.hpp"
-#include "spark/engine/IEngineContext.hpp"
-#include "spark/scene/core/EntityHandle.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/ecs/GameComponent.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/ecs/GameObjectQuery.hpp"
+#include "afire/engine/FrameTiming.hpp"
+#include "afire/engine/IEngineContext.hpp"
+#include "afire/scene/core/EntityHandle.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 namespace {
 
-class NoOpEngineContext final : public Spark::IEngineContext {
+class NoOpEngineContext final : public Afire::IEngineContext {
 public:
-    Spark::Window& GetWindow() override { std::terminate(); }
-    Spark::IFramePresenter& GetFramePresenter() override { std::terminate(); }
-    Spark::IInput& GetInput() override { std::terminate(); }
+    Afire::Window& GetWindow() override { std::terminate(); }
+    Afire::IFramePresenter& GetFramePresenter() override { std::terminate(); }
+    Afire::IInput& GetInput() override { std::terminate(); }
     void GetFramebufferSize(int& outWidth, int& outHeight) const override {
         outWidth = 1280;
         outHeight = 720;
     }
-    void SetSceneRenderParams(const Spark::SceneRenderParams& /*params*/) override {}
-    Spark::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
-    Spark::Scene* TryGetScene() noexcept override { return nullptr; }
-    Spark::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
+    void SetSceneRenderParams(const Afire::SceneRenderParams& /*params*/) override {}
+    Afire::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
+    Afire::Scene* TryGetScene() noexcept override { return nullptr; }
+    Afire::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
 };
 
-struct TickCounter final : public Spark::GameComponent {
-    static constexpr Spark::ComponentKind TypeKind = Spark::ComponentKind::TimeOfDayDriver;
+struct TickCounter final : public Afire::GameComponent {
+    static constexpr Afire::ComponentKind TypeKind = Afire::ComponentKind::TimeOfDayDriver;
 
-    Spark::ComponentKind Kind() const noexcept override { return TypeKind; }
+    Afire::ComponentKind Kind() const noexcept override { return TypeKind; }
 
     int ticks = 0;
 
-    void OnUpdate(const Spark::FrameTiming&, Spark::GameObject&, Spark::IEngineContext&) override { ++ticks; }
+    void OnUpdate(const Afire::FrameTiming&, Afire::GameObject&, Afire::IEngineContext&) override { ++ticks; }
 };
 
 NoOpEngineContext gTestEngineContext{};
@@ -40,15 +40,15 @@ NoOpEngineContext gTestEngineContext{};
 }  // namespace
 
 TEST(GameObjectEcsApiTest, SetEnabledSkipsUpdateAndActiveIteration) {
-    Spark::GameWorld world;
-    Spark::GameObject* root = world.Entities().Create();
-    Spark::GameObject* child = world.Entities().Create();
+    Afire::GameWorld world;
+    Afire::GameObject* root = world.Entities().Create();
+    Afire::GameObject* child = world.Entities().Create();
     ASSERT_TRUE(world.Entities().SetParent(child, root));
 
     auto* rootTick = root->AddComponent<TickCounter>();
     auto* childTick = child->AddComponent<TickCounter>();
 
-    Spark::FrameTiming timing{};
+    Afire::FrameTiming timing{};
     world.UpdateGameObjects(timing, gTestEngineContext);
     EXPECT_EQ(rootTick->ticks, 1);
     EXPECT_EQ(childTick->ticks, 1);
@@ -60,12 +60,12 @@ TEST(GameObjectEcsApiTest, SetEnabledSkipsUpdateAndActiveIteration) {
     EXPECT_TRUE(child->IsEnabled());
 
     int activeVisited = 0;
-    world.Entities().ForEachActive([&](Spark::GameObject*) { ++activeVisited; });
+    world.Entities().ForEachActive([&](Afire::GameObject*) { ++activeVisited; });
     EXPECT_EQ(activeVisited, 0);
 
     int inactiveVisited = 0;
     world.Entities().ForEach(
-            [&](Spark::GameObject*) { ++inactiveVisited; }, Spark::QueryFilter::IncludeInactive());
+            [&](Afire::GameObject*) { ++inactiveVisited; }, Afire::QueryFilter::IncludeInactive());
     EXPECT_EQ(inactiveVisited, 2);
 
     world.UpdateGameObjects(timing, gTestEngineContext);
@@ -79,8 +79,8 @@ TEST(GameObjectEcsApiTest, SetEnabledSkipsUpdateAndActiveIteration) {
 }
 
 TEST(GameObjectEcsApiTest, SetActiveAliasesSetEnabled) {
-    Spark::GameWorld world;
-    Spark::GameObject* object = world.Entities().Create();
+    Afire::GameWorld world;
+    Afire::GameObject* object = world.Entities().Create();
     object->SetActive(false);
     EXPECT_FALSE(object->IsEnabled());
     EXPECT_FALSE(object->IsActiveSelf());
@@ -90,9 +90,9 @@ TEST(GameObjectEcsApiTest, SetActiveAliasesSetEnabled) {
 }
 
 TEST(GameObjectEcsApiTest, EntityHandleResolvesAndRejectsStale) {
-    Spark::GameWorld world;
-    Spark::GameObject* object = world.Entities().Create();
-    const Spark::EntityHandle handle = object->GetHandle();
+    Afire::GameWorld world;
+    Afire::GameObject* object = world.Entities().Create();
+    const Afire::EntityHandle handle = object->GetHandle();
     EXPECT_TRUE(handle);
     EXPECT_FALSE(handle.IsNull());
     EXPECT_EQ(handle.GetId(), object->GetEntityId());
@@ -103,7 +103,7 @@ TEST(GameObjectEcsApiTest, EntityHandleResolvesAndRejectsStale) {
     EXPECT_EQ(world.Entities().TryResolve(handle), object);
     EXPECT_TRUE(world.Entities().IsAlive(handle));
 
-    const Spark::EntityHandle wrongGeneration{handle.GetId(), handle.GetGeneration() + 1};
+    const Afire::EntityHandle wrongGeneration{handle.GetId(), handle.GetGeneration() + 1};
     EXPECT_EQ(world.TryResolve(wrongGeneration), nullptr);
     EXPECT_FALSE(world.IsGameObjectAlive(wrongGeneration));
 
@@ -114,12 +114,12 @@ TEST(GameObjectEcsApiTest, EntityHandleResolvesAndRejectsStale) {
 }
 
 TEST(GameObjectEcsApiTest, EntityHandleNullAndPendingDestroy) {
-    EXPECT_TRUE(Spark::EntityHandle::Null().IsNull());
-    EXPECT_FALSE(static_cast<bool>(Spark::EntityHandle{}));
+    EXPECT_TRUE(Afire::EntityHandle::Null().IsNull());
+    EXPECT_FALSE(static_cast<bool>(Afire::EntityHandle{}));
 
-    Spark::GameWorld world;
-    Spark::GameObject* object = world.Entities().Create();
-    const Spark::EntityHandle handle = object->GetHandle();
+    Afire::GameWorld world;
+    Afire::GameObject* object = world.Entities().Create();
+    const Afire::EntityHandle handle = object->GetHandle();
     world.DestroyGameObjectAtEndOfFrame(object);
     EXPECT_FALSE(world.IsGameObjectAlive(object));
     EXPECT_FALSE(world.IsGameObjectAlive(handle));
@@ -130,9 +130,9 @@ TEST(GameObjectEcsApiTest, EntityHandleNullAndPendingDestroy) {
 }
 
 TEST(GameObjectEcsApiTest, DistinctObjectsGetDistinctHandles) {
-    Spark::GameWorld world;
-    Spark::GameObject* a = world.Entities().Create();
-    Spark::GameObject* b = world.Entities().Create();
+    Afire::GameWorld world;
+    Afire::GameObject* a = world.Entities().Create();
+    Afire::GameObject* b = world.Entities().Create();
     EXPECT_NE(a->GetHandle(), b->GetHandle());
     EXPECT_NE(a->GetEntityId(), b->GetEntityId());
 }

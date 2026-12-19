@@ -1,43 +1,43 @@
 // Image-based lighting: equirect environment + split-sum specular (metals).
-#ifndef SPARK_IBL_GLSL
-#define SPARK_IBL_GLSL
+#ifndef AFIRE_IBL_GLSL
+#define AFIRE_IBL_GLSL
 
 #include "color_space.glsl"
 #include "equirect.glsl"
 
 layout(set = 0, binding = 12) uniform sampler2D iblBrdfLut;
 
-const float SPARK_PI = 3.14159265359;
+const float AFIRE_PI = 3.14159265359;
 const uint kIblSampleCount = 32u;
 // Matches 1024² scene HDR layers (VulkanSceneHdrTextureUploader::kLayerSize).
-const float SPARK_HDR_ENV_MAX_LOD = 10.0;
-const float SPARK_HDR_DIFFUSE_IBL_LOD = 3.0;
-const float SPARK_HDR_IBL_TONE_KNEE = 3.2;
+const float AFIRE_HDR_ENV_MAX_LOD = 10.0;
+const float AFIRE_HDR_DIFFUSE_IBL_LOD = 3.0;
+const float AFIRE_HDR_IBL_TONE_KNEE = 3.2;
 
-vec3 sparkClampIblFireflies(vec3 rgb) {
+vec3 afireClampIblFireflies(vec3 rgb) {
     const float kMaxLuminance = 5.5;
     float lum = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
     return rgb * min(1.0, kMaxLuminance / max(lum, 1e-4));
 }
 
 // Bring HDR equirect samples into the same linear range as direct lights.
-vec3 sparkToneMapHdrIblSample(vec3 rgb) {
+vec3 afireToneMapHdrIblSample(vec3 rgb) {
     float lum = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
-    float scale = SPARK_HDR_IBL_TONE_KNEE / max(lum + SPARK_HDR_IBL_TONE_KNEE, 1e-4);
-    return sparkClampIblFireflies(rgb * scale);
+    float scale = AFIRE_HDR_IBL_TONE_KNEE / max(lum + AFIRE_HDR_IBL_TONE_KNEE, 1e-4);
+    return afireClampIblFireflies(rgb * scale);
 }
 
-float sparkHdrSpecularEnvLod(float roughness, float metallic) {
+float afireHdrSpecularEnvLod(float roughness, float metallic) {
     float r = clamp(roughness, 0.0, 1.0);
-    float lod = r * r * SPARK_HDR_ENV_MAX_LOD;
+    float lod = r * r * AFIRE_HDR_ENV_MAX_LOD;
     // Dielectrics: blur env reflections heavily to avoid HDR texel fireflies on ground/walls.
     if (metallic < 0.5) {
         lod = max(lod, 6.0);
     }
-    return clamp(lod, 0.0, SPARK_HDR_ENV_MAX_LOD);
+    return clamp(lod, 0.0, AFIRE_HDR_ENV_MAX_LOD);
 }
 
-vec3 sparkSampleEquirect(
+vec3 afireSampleEquirect(
         sampler2DArray ldrTex,
         sampler2DArray hdrTex,
         vec3 dir,
@@ -45,28 +45,28 @@ vec3 sparkSampleEquirect(
         bool hdr,
         vec2 layerUvScale,
         float sampleLod) {
-    vec2 uv = sparkEquirectDirectionUv(dir, layerUvScale);
+    vec2 uv = afireEquirectDirectionUv(dir, layerUvScale);
     if (hdr) {
         int hl = clamp(layer, 0, 7);
         vec3 rgb = textureLod(hdrTex, vec3(uv.x, uv.y, float(hl)), sampleLod).rgb;
-        return sparkToneMapHdrIblSample(rgb);
+        return afireToneMapHdrIblSample(rgb);
     }
     int ll = clamp(layer, 0, 63);
-    return sparkClampIblFireflies(sparkSrgbToLinear(textureLod(ldrTex, vec3(uv.x, uv.y, float(ll)), 0.0).rgb));
+    return afireClampIblFireflies(afireSrgbToLinear(textureLod(ldrTex, vec3(uv.x, uv.y, float(ll)), 0.0).rgb));
 }
 
-vec3 sparkSampleProceduralEnv(vec3 dir) {
+vec3 afireSampleProceduralEnv(vec3 dir) {
     vec3 horizon = ubo.ambientColor.rgb;
     vec3 zenith = ubo.ambientSky.rgb;
     float t = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
     return mix(horizon, zenith, pow(t, 0.65));
 }
 
-vec2 sparkIblEnvLayerUvScale() {
+vec2 afireIblEnvLayerUvScale() {
     return vec2(ubo.lightDir.w, ubo.ambientSky.w);
 }
 
-vec3 sparkSampleEnvironment(
+vec3 afireSampleEnvironment(
         sampler2DArray ldrTex,
         sampler2DArray hdrTex,
         vec3 dir,
@@ -75,19 +75,19 @@ vec3 sparkSampleEnvironment(
         vec2 layerUvScale,
         float sampleLod) {
     if (layer >= 0) {
-        return sparkSampleEquirect(ldrTex, hdrTex, dir, layer, hdr, layerUvScale, sampleLod);
+        return afireSampleEquirect(ldrTex, hdrTex, dir, layer, hdr, layerUvScale, sampleLod);
     }
-    return sparkSampleProceduralEnv(dir);
+    return afireSampleProceduralEnv(dir);
 }
 
-vec2 sparkEnvBrdfApprox(float roughness, float nDotV) {
+vec2 afireEnvBrdfApprox(float roughness, float nDotV) {
     vec2 uv = vec2(clamp(nDotV, 0.0, 1.0), clamp(roughness, 0.0, 1.0));
     return texture(iblBrdfLut, uv).rg;
 }
 
-vec3 sparkImportanceSampleGGX(vec2 xi, vec3 n, float roughness) {
+vec3 afireImportanceSampleGGX(vec2 xi, vec3 n, float roughness) {
     float a = roughness * roughness;
-    float phi = 2.0 * SPARK_PI * xi.x;
+    float phi = 2.0 * AFIRE_PI * xi.x;
     float cosTheta = sqrt((1.0 - xi.y) / (1.0 + (a * a - 1.0) * xi.y));
     float sinTheta = sqrt(max(1.0 - cosTheta * cosTheta, 0.0));
     vec3 h = vec3(cos(phi) * sinTheta, sin(phi) * sinTheta, cosTheta);
@@ -97,11 +97,11 @@ vec3 sparkImportanceSampleGGX(vec2 xi, vec3 n, float roughness) {
     return normalize(tangent * h.x + bitangent * h.y + n * h.z);
 }
 
-vec2 sparkHammersley(uint i, uint n) {
+vec2 afireHammersley(uint i, uint n) {
     return vec2(float(i) / float(n), fract(float(i) * 0.6180339887));
 }
 
-vec3 sparkPrefilterEnvironment(
+vec3 afirePrefilterEnvironment(
         sampler2DArray ldrTex,
         sampler2DArray hdrTex,
         vec3 r,
@@ -110,21 +110,21 @@ vec3 sparkPrefilterEnvironment(
         int layer,
         bool hdr,
         vec2 layerUvScale) {
-    float specLod = hdr ? sparkHdrSpecularEnvLod(roughness, metallic) : 0.0;
+    float specLod = hdr ? afireHdrSpecularEnvLod(roughness, metallic) : 0.0;
     if (roughness <= 0.04) {
-        return sparkSampleEnvironment(ldrTex, hdrTex, r, layer, hdr, layerUvScale, specLod);
+        return afireSampleEnvironment(ldrTex, hdrTex, r, layer, hdr, layerUvScale, specLod);
     }
     vec3 n = r;
     vec3 v = r;
     vec3 prefiltered = vec3(0.0);
     float totalWeight = 0.0;
     for (uint i = 0u; i < kIblSampleCount; ++i) {
-        vec2 xi = sparkHammersley(i, kIblSampleCount);
-        vec3 h = sparkImportanceSampleGGX(xi, n, roughness);
+        vec2 xi = afireHammersley(i, kIblSampleCount);
+        vec3 h = afireImportanceSampleGGX(xi, n, roughness);
         vec3 l = normalize(2.0 * dot(v, h) * h - v);
         float nDotL = max(dot(n, l), 0.0);
         if (nDotL > 0.0) {
-            vec3 sampleRgb = sparkSampleEnvironment(ldrTex, hdrTex, l, layer, hdr, layerUvScale, specLod);
+            vec3 sampleRgb = afireSampleEnvironment(ldrTex, hdrTex, l, layer, hdr, layerUvScale, specLod);
             prefiltered += sampleRgb * nDotL;
             totalWeight += nDotL;
         }
@@ -132,7 +132,7 @@ vec3 sparkPrefilterEnvironment(
     return prefiltered / max(totalWeight, 1e-4);
 }
 
-vec3 sparkEvalSpecularIbl(
+vec3 afireEvalSpecularIbl(
         sampler2DArray ldrTex,
         sampler2DArray hdrTex,
         vec3 n,
@@ -147,17 +147,17 @@ vec3 sparkEvalSpecularIbl(
     int layer = int(round(ubo.iblParams.x));
     float intensity = ubo.iblParams.y;
     bool hdrEnv = ubo.iblParams.z > 0.5;
-    vec2 envUvScale = sparkIblEnvLayerUvScale();
+    vec2 envUvScale = afireIblEnvLayerUvScale();
     vec3 f0 = mix(vec3(0.04), baseColor, metallic);
     vec3 r = reflect(-v, n);
     float nDotV = max(dot(n, v), 0.001);
-    vec3 prefiltered = sparkPrefilterEnvironment(ldrTex, hdrTex, r, roughness, metallic, layer, hdrEnv, envUvScale);
-    vec2 brdf = sparkEnvBrdfApprox(roughness, nDotV);
+    vec3 prefiltered = afirePrefilterEnvironment(ldrTex, hdrTex, r, roughness, metallic, layer, hdrEnv, envUvScale);
+    vec2 brdf = afireEnvBrdfApprox(roughness, nDotV);
     float dielectricAtten = mix(0.55, 1.0, smoothstep(0.02, 0.55, metallic));
     return prefiltered * (f0 * brdf.x + brdf.y) * intensity * occlusion * dielectricAtten;
 }
 
-vec3 sparkEvalDiffuseIbl(
+vec3 afireEvalDiffuseIbl(
         sampler2DArray ldrTex,
         sampler2DArray hdrTex,
         vec3 n,
@@ -170,9 +170,9 @@ vec3 sparkEvalDiffuseIbl(
     int layer = int(round(ubo.iblParams.x));
     float intensity = ubo.iblParams.y;
     bool hdrEnv = ubo.iblParams.z > 0.5;
-    vec2 envUvScale = sparkIblEnvLayerUvScale();
-    float sampleLod = hdrEnv ? SPARK_HDR_DIFFUSE_IBL_LOD : 0.0;
-    vec3 irradiance = sparkSampleEnvironment(ldrTex, hdrTex, n, layer, hdrEnv, envUvScale, sampleLod);
+    vec2 envUvScale = afireIblEnvLayerUvScale();
+    float sampleLod = hdrEnv ? AFIRE_HDR_DIFFUSE_IBL_LOD : 0.0;
+    vec3 irradiance = afireSampleEnvironment(ldrTex, hdrTex, n, layer, hdrEnv, envUvScale, sampleLod);
     return irradiance * baseColor * (1.0 - metallic) * intensity * occlusion;
 }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GUI & Editor Roadmap · Spark Game Engine</title>
+  <title>GUI & Editor Roadmap · Afire Game Engine</title>
   <meta name="description" content="UI System & Game Editor — Roadmap & Tracked Tasks">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,22 +484,22 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
         <h1 id="ui-system-game-editor-roadmap-tracked-tasks">UI System &amp; Game Editor — Roadmap &amp; Tracked Tasks</h1>
-<p>Plan for evolving Spark’s <strong>retained-mode UI</strong> (<code>spark/ui/</code>) into <strong>in-engine authoring tools</strong> (scene, material, animation, scripting) and an <strong>integrated editor</strong> comparable in <em>workflow</em> to Unity, Unreal Editor, or Godot 4.5+ — built on Spark’s Vulkan forward renderer and ECS.</p>
+<p>Plan for evolving Afire’s <strong>retained-mode UI</strong> (<code>afire/ui/</code>) into <strong>in-engine authoring tools</strong> (scene, material, animation, scripting) and an <strong>integrated editor</strong> comparable in <em>workflow</em> to Unity, Unreal Editor, or Godot 4.5+ — built on Afire’s Vulkan forward renderer and ECS.</p>
 <blockquote>
-<p><strong>Migration complete (Phase 6):</strong> Legacy <code>spark/gui/</code> (<code>Widget</code>, <code>GuiCanvasComponent</code>, <code>GuiControls.hpp</code>) was removed. All demos and <code>SparkEditor</code> use <strong><code>UiCanvasComponent</code></strong>, <strong><code>IUiElement</code></strong>, and <strong><code>IUiControlsFactory</code></strong> under <code>spark/ui/</code>. See <a href="gui-toolkit-architecture.html"><code>GUI_TOOLKIT_ARCHITECTURE.md</code></a>.</p>
+<p><strong>Migration complete (Phase 6):</strong> Legacy <code>afire/gui/</code> (<code>Widget</code>, <code>GuiCanvasComponent</code>, <code>GuiControls.hpp</code>) was removed. All demos and <code>AfireEditor</code> use <strong><code>UiCanvasComponent</code></strong>, <strong><code>IUiElement</code></strong>, and <strong><code>IUiControlsFactory</code></strong> under <code>afire/ui/</code>. See <a href="gui-toolkit-architecture.html"><code>GUI_TOOLKIT_ARCHITECTURE.md</code></a>.</p>
 </blockquote>
-<p><strong>Dear ImGui</strong> (<code>SPARK_ENABLE_IMGUI</code>) remains available as an <strong>optional layer</strong> (<code>DearImguiControlsFactory</code> + raw <code>ImGui::</code> windows) for internal tools and the docking demo (<strong>#20</strong>); Spark native (<code>SparkUiControlsFactory</code>) is the default for shipped menus and <code>SparkEditor</code>.</p>
+<p><strong>Dear ImGui</strong> (<code>AFIRE_ENABLE_IMGUI</code>) remains available as an <strong>optional layer</strong> (<code>DearImguiControlsFactory</code> + raw <code>ImGui::</code> windows) for internal tools and the docking demo (<strong>#20</strong>); Afire native (<code>AfireUiControlsFactory</code>) is the default for shipped menus and <code>AfireEditor</code>.</p>
 <p><strong>Related:</strong> <a href="architecture-and-developer-guide.html"><code>ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code></a> §5.9–§5.10 / §12, <a href="../../programming-guide/site/1-overview-architecture/08-ui-and-toolkits.html"><code>programming-guide/1-overview-architecture/08-ui-and-toolkits.md</code></a>, <a href="scene-and-rendering-gaps.html"><code>SCENE_AND_RENDERING_GAPS.md</code></a>, <a href="animation-3d-roadmap.html"><code>ANIMATION_3D_ROADMAP.md</code></a>, demo <strong>#10</strong> <code>SceneEditor3DDemo</code>.</p>
 <hr />
 <h2 id="how-to-track-work">How to track work</h2>
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><code>UiSystem</code></td>
-<td>Facade: active backend (<code>SparkNative</code> | <code>DearImGui</code>), <code>ProcessInput</code> / <code>Paint</code></td>
+<td>Facade: active backend (<code>AfireNative</code> | <code>DearImGui</code>), <code>ProcessInput</code> / <code>Paint</code></td>
 </tr>
 </tbody>
 </table>
@@ -583,7 +583,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Docking</strong></td>
-<td><code>IDockWorkspace</code>, <code>SparkDockWorkspace</code>, <code>ImguiDockWorkspace</code></td>
+<td><code>IDockWorkspace</code>, <code>AfireDockWorkspace</code>, <code>ImguiDockWorkspace</code></td>
 </tr>
 <tr>
 <td><strong>Chrome</strong></td>
@@ -595,7 +595,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Lists</strong></td>
-<td><code>IList</code>, <code>IMultiSelectList</code>, <code>ITreeView</code> (Spark + ImGui backends)</td>
+<td><code>IList</code>, <code>IMultiSelectList</code>, <code>ITreeView</code> (Afire + ImGui backends)</td>
 </tr>
 <tr>
 <td><strong>Display</strong></td>
@@ -615,7 +615,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td><strong>Shell menu</strong></td>
-<td><code>SparkShellDemo</code> — launcher list + theme picker on <code>UiCanvasComponent</code></td>
+<td><code>AfireShellDemo</code> — launcher list + theme picker on <code>UiCanvasComponent</code></td>
 </tr>
 <tr>
 <td><strong>Scene editor (#10)</strong></td>
@@ -626,8 +626,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td><code>ImGuiShowcaseDemo</code> — docking tool panels, hotkey <strong>G</strong></td>
 </tr>
 <tr>
-<td><strong>SparkEditor</strong></td>
-<td><code>SparkEditor</code> — dock shell, hierarchy/inspector/project panels, ImGui file menu, scene save/load, play mode (<code>EditorApplication</code>)</td>
+<td><strong>AfireEditor</strong></td>
+<td><code>AfireEditor</code> — dock shell, hierarchy/inspector/project panels, ImGui file menu, scene save/load, play mode (<code>EditorApplication</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -635,9 +635,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <p><code>SceneEditor3DDemo</code> already combines UI + 3D:</p>
 <ul>
 <li>Configurable left strip (<code>GetSceneEditorSidebarWidthPx</code>, <code>editor_layout.ini</code>); 3D input gated by <code>UiConsumesGamePointer()</code>.</li>
-<li>Place meshes (3 presets) / user point lights; drag on ground plane; text <strong>save/load</strong> (<code>scene_editor/scene.txt</code>, <strong><code>spark_scene_v3</code></strong>).</li>
+<li>Place meshes (3 presets) / user point lights; drag on ground plane; text <strong>save/load</strong> (<code>scene_editor/scene.txt</code>, <strong><code>afire_scene_v3</code></strong>).</li>
 <li>Light inspector sliders; tool mode list; translate gizmo.</li>
-<li><strong>SparkEditor</strong> (separate exe) supersedes this for product work — see <a href="spark-editor-plan.html"><code>SPARK_EDITOR_PLAN.md</code></a>.</li>
+<li><strong>AfireEditor</strong> (separate exe) supersedes this for product work — see <a href="afire-editor-plan.html"><code>AFIRE_EDITOR_PLAN.md</code></a>.</li>
 </ul>
 <hr />
 <h2 id="2-gaps-limitations-and-known-pain-points">2. Gaps, limitations, and known pain points</h2>
@@ -656,11 +656,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Docking</strong></td>
-<td><strong>Partial:</strong> <code>SparkDockWorkspace</code> / <code>IDockWorkspace</code> (left/center/right, collapse, gutters); no float windows or tab drag between dock areas</td>
+<td><strong>Partial:</strong> <code>AfireDockWorkspace</code> / <code>IDockWorkspace</code> (left/center/right, collapse, gutters); no float windows or tab drag between dock areas</td>
 </tr>
 <tr>
 <td><strong>Menu bar / toolbar</strong></td>
-<td><strong>Partial:</strong> top chrome in SparkEditor; not a reusable editor chrome package</td>
+<td><strong>Partial:</strong> top chrome in AfireEditor; not a reusable editor chrome package</td>
 </tr>
 <tr>
 <td><strong>No icon font / SVG</strong></td>
@@ -744,13 +744,13 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <thead>
 <tr>
 <th>Capability</th>
-<th>Spark today</th>
+<th>Afire today</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Project / asset database</strong></td>
-<td><code>project.spark</code> JSON + <code>SceneEditorAssetCatalog</code>; no GUID DB yet</td>
+<td><code>project.afire</code> JSON + <code>SceneEditorAssetCatalog</code>; no GUID DB yet</td>
 </tr>
 <tr>
 <td><strong>Scene hierarchy</strong></td>
@@ -778,7 +778,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Serialization</strong></td>
-<td><code>spark_scene_v4</code>; <strong>28+</strong> component kinds; glTF prefab <strong>v2</strong> instance overrides</td>
+<td><code>afire_scene_v4</code>; <strong>28+</strong> component kinds; glTF prefab <strong>v2</strong> instance overrides</td>
 </tr>
 <tr>
 <td><strong>Material editor</strong></td>
@@ -852,7 +852,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <hr />
-<h2 id="3-north-star-spark-editor">3. North star: “Spark Editor”</h2>
+<h2 id="3-north-star-afire-editor">3. North star: “Afire Editor”</h2>
 <p>A single executable (or shell mode) with:</p>
 <pre><code class="language-text">┌─────────────────────────────────────────────────────────────┐
 │ Menu  File  Edit  Assets  GameObject  Window  Help          │
@@ -909,7 +909,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>E6</strong></td>
-<td>Integrated Spark Editor + polish</td>
+<td>Integrated Afire Editor + polish</td>
 <td>8–16 weeks</td>
 </tr>
 </tbody>
@@ -1067,7 +1067,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </table>
 <hr />
 <h2 id="e2-scene-editor">E2 — Scene editor</h2>
-<p><strong>Exit criteria:</strong> Author <code>.sparkscene</code> (or equivalent) with hierarchy, transforms, components; viewport select/move/rotate; play-in-scene optional stub.</p>
+<p><strong>Exit criteria:</strong> Author <code>.afirescene</code> (or equivalent) with hierarchy, transforms, components; viewport select/move/rotate; play-in-scene optional stub.</p>
 <table>
 <thead>
 <tr>
@@ -1185,7 +1185,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td>GUI-E3-01</td>
-<td><strong>Material asset</strong> — <code>.sparkmat</code> or embedded in scene; reference by path</td>
+<td><strong>Material asset</strong> — <code>.afiremat</code> or embedded in scene; reference by path</td>
 <td>P0</td>
 <td>[ ]</td>
 </tr>
@@ -1350,8 +1350,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </table>
 <p><em>Long-term:</em> LSP or Roslyn-powered IntelliSense is a <strong>separate program</strong> (6+ months); do not block E6 on it.</p>
 <hr />
-<h2 id="e6-integrated-spark-editor">E6 — Integrated Spark Editor</h2>
-<p><strong>Exit criteria:</strong> One “Spark Editor” binary; default layout; new project wizard; documentation for designers.</p>
+<h2 id="e6-integrated-afire-editor">E6 — Integrated Afire Editor</h2>
+<p><strong>Exit criteria:</strong> One “Afire Editor” binary; default layout; new project wizard; documentation for designers.</p>
 <table>
 <thead>
 <tr>
@@ -1364,7 +1364,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td>GUI-E6-01</td>
-<td><strong><code>SparkEditor</code> target</strong> — links E1–E5 panels</td>
+<td><strong><code>AfireEditor</code> target</strong> — links E1–E5 panels</td>
 <td>P0</td>
 <td>[ ]</td>
 </tr>
@@ -1415,7 +1415,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <th>Unity</th>
 <th>Unreal</th>
 <th>Godot 4.5</th>
-<th>Spark (target)</th>
+<th>Afire (target)</th>
 </tr>
 </thead>
 <tbody>
@@ -1424,7 +1424,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td>UIElements</td>
 <td>Slate</td>
 <td>Control nodes</td>
-<td><strong>Custom <code>spark/ui</code></strong></td>
+<td><strong>Custom <code>afire/ui</code></strong></td>
 </tr>
 <tr>
 <td>Visual scene tree</td>
@@ -1562,35 +1562,35 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><code>include/spark/ui/core/IUiElement.hpp</code></td>
+<td><code>include/afire/ui/core/IUiElement.hpp</code></td>
 <td>Element contract</td>
 </tr>
 <tr>
-<td><code>include/spark/ui/runtime/UiScene.hpp</code></td>
+<td><code>include/afire/ui/runtime/UiScene.hpp</code></td>
 <td>Input + paint entry points</td>
 </tr>
 <tr>
-<td><code>include/spark/ui/core/UiPaintContext.hpp</code></td>
+<td><code>include/afire/ui/core/UiPaintContext.hpp</code></td>
 <td>Draw API</td>
 </tr>
 <tr>
-<td><code>include/spark/ui/runtime/UiSystem.hpp</code></td>
+<td><code>include/afire/ui/runtime/UiSystem.hpp</code></td>
 <td>Backend facade</td>
 </tr>
 <tr>
-<td><code>src/spark/demo/SceneEditor3DDemo.cpp</code></td>
+<td><code>src/afire/demo/SceneEditor3DDemo.cpp</code></td>
 <td>Editor prototype</td>
 </tr>
 <tr>
-<td><code>src/spark/demo/SparkShellDemo.cpp</code></td>
+<td><code>src/afire/demo/AfireShellDemo.cpp</code></td>
 <td>Demo launcher shell</td>
 </tr>
 <tr>
-<td><code>src/spark/demo/ImGuiShowcaseDemo.cpp</code></td>
+<td><code>src/afire/demo/ImGuiShowcaseDemo.cpp</code></td>
 <td>Dear ImGui docking demo (#20)</td>
 </tr>
 <tr>
-<td><code>include/spark/ecs/components/ui/UiCanvasComponent.hpp</code></td>
+<td><code>include/afire/ecs/components/ui/UiCanvasComponent.hpp</code></td>
 <td>Canvas ECS</td>
 </tr>
 <tr>
@@ -1600,14 +1600,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <hr />
-<p><em>Last updated: UI (<code>spark/ui/</code>) + game editor roadmap E0–E6. Legacy <code>spark/gui/</code> migration complete. Check boxes or link GitHub issues as work lands.</em></p>
+<p><em>Last updated: UI (<code>afire/ui/</code>) + game editor roadmap E0–E6. Legacy <code>afire/gui/</code> migration complete. Check boxes or link GitHub issues as work lands.</em></p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

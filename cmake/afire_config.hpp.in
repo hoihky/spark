@@ -1,0 +1,25 @@
+#pragma once
+
+/** Build-tree shader directory (absolute path set at CMake configure time; local to this machine). */
+#define AFIRE_SHADER_SPV_DIR "@SPV_DIR@"
+
+/** Source `assets/` tree (absolute path set at CMake configure time; local to this machine). */
+#define AFIRE_ASSETS_DIR "@AFIRE_ASSETS_DIR@"
+
+/** UI font path (configure time; local to this machine). */
+#define AFIRE_UI_FONT_PATH "@AFIRE_UI_FONT_PATH@"
+
+/** UI bold font path (configure time; local to this machine). */
+#define AFIRE_UI_BOLD_FONT_PATH "@AFIRE_UI_BOLD_FONT_PATH@"
+
+/** Mirrored `assets/` under the build directory for IDE runs (configure time; local). */
+#define AFIRE_BUILD_ASSETS_DIR "@AFIRE_BUILD_ASSETS_DIR@"
+
+/** Equirectangular sky image path for the sky demo (Poly Haven 1k .hdr by default; CMake downloads if missing). */
+#define AFIRE_SKY_TEXTURE_PATH "@AFIRE_SKY_TEXTURE_PATH@"
+
+/** Studio equirect HDR for glTF PBR showcase (Poly Haven Venice sunset 1k .hdr; CMake downloads if missing). */
+#define AFIRE_STUDIO_HDR_PATH "@AFIRE_STUDIO_HDR_PATH@"
+
+/** 1 when Dear ImGui (docking) is linked into AfireEngine; 0 for null backend only. */
+#cmakedefine01 AFIRE_ENABLE_IMGUI

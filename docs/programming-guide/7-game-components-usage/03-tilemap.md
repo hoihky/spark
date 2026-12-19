@@ -20,7 +20,7 @@ Tilemap components implement **grid storage**, **collision**, **pathfinding**, *
 
 ## TilemapComponent
 
-**Header:** `spark/ecs/components/rendering/TilemapComponent.hpp`
+**Header:** `afire/ecs/components/rendering/TilemapComponent.hpp`
 
 #### C++
 

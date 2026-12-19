@@ -2,22 +2,22 @@
 
 #include <sys/stat.h>
 
-#include "spark/config.hpp"
-#include "spark/ecs/components/rendering/TilemapComponent.hpp"
-#include "spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
-#include "spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/serialization/SceneSerializer.hpp"
-#include "spark/scene/tilemap/TilemapGameplayPlacement.hpp"
-#include "spark/scene/tilemap/TilemapGameplayWalkRule.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/rendering/TilemapComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/serialization/SceneSerializer.hpp"
+#include "afire/scene/tilemap/TilemapGameplayPlacement.hpp"
+#include "afire/scene/tilemap/TilemapGameplayWalkRule.hpp"
 
 namespace {
 
-const Spark::GameObject* FindByName(const Spark::GameWorld& world, const char* name) {
-    const Spark::GameObject* found = nullptr;
-    world.Entities().ForEach([&](const Spark::GameObject* object) {
-        if (found == nullptr && object != nullptr && object->GetName() == Spark::Utf8String(name)) {
+const Afire::GameObject* FindByName(const Afire::GameWorld& world, const char* name) {
+    const Afire::GameObject* found = nullptr;
+    world.Entities().ForEach([&](const Afire::GameObject* object) {
+        if (found == nullptr && object != nullptr && object->GetName() == Afire::Utf8String(name)) {
             found = object;
         }
     });
@@ -27,54 +27,54 @@ const Spark::GameObject* FindByName(const Spark::GameWorld& world, const char* n
 }  // namespace
 
 TEST(TilemapGameplayPlacementTest, P0SpawnUsesLargestWalkableRegionNearCourtyard) {
-    Spark::Utf8String scenePath(SPARK_ASSETS_DIR);
-    scenePath.AppendUtf8("/scenes/platformer_level.sparkscene");
+    Afire::Utf8String scenePath(AFIRE_ASSETS_DIR);
+    scenePath.AppendUtf8("/scenes/platformer_level.afirescene");
     struct stat fileStat {};
     if (stat(scenePath.CStr(), &fileStat) != 0 || !S_ISREG(fileStat.st_mode)) {
-        GTEST_SKIP() << "platformer_level.sparkscene not available";
+        GTEST_SKIP() << "platformer_level.afirescene not available";
     }
 
-    Spark::SceneDeserializer deserializer{};
-    Spark::SceneDocument document{};
+    Afire::SceneDeserializer deserializer{};
+    Afire::SceneDocument document{};
     ASSERT_TRUE(deserializer.ReadFromFile(scenePath.CStr(), document));
 
-    Spark::GameWorld world{};
-    Spark::SceneApplyContext applyCtx{};
-    applyCtx.assetsRoot = SPARK_ASSETS_DIR;
+    Afire::GameWorld world{};
+    Afire::SceneApplyContext applyCtx{};
+    applyCtx.assetsRoot = AFIRE_ASSETS_DIR;
     applyCtx.assetLoader = &world.Assets().Loader();
     ASSERT_TRUE(deserializer.Apply(document, world, applyCtx));
 
-    Spark::GameObject* level = const_cast<Spark::GameObject*>(FindByName(world, "Level"));
+    Afire::GameObject* level = const_cast<Afire::GameObject*>(FindByName(world, "Level"));
     ASSERT_NE(level, nullptr);
-    Spark::TilemapComponent* tilemap = level->GetComponent<Spark::TilemapComponent>();
+    Afire::TilemapComponent* tilemap = level->GetComponent<Afire::TilemapComponent>();
     ASSERT_NE(tilemap, nullptr);
 
-    Spark::TilemapMapSourceComponent* mapSource = level->GetComponent<Spark::TilemapMapSourceComponent>();
+    Afire::TilemapMapSourceComponent* mapSource = level->GetComponent<Afire::TilemapMapSourceComponent>();
     if (mapSource == nullptr) {
         GTEST_SKIP() << "Level has no TilemapMapSourceComponent";
     }
     mapSource->SetImportOnAttach(false);
     ASSERT_TRUE(mapSource->ImportNow(*level, world));
 
-    Spark::ApplyDefaultGameplayLayerFlags(*tilemap);
+    Afire::ApplyDefaultGameplayLayerFlags(*tilemap);
 
-    auto* walkGrid = level->GetComponent<Spark::TilemapGameplayGridComponent>();
+    auto* walkGrid = level->GetComponent<Afire::TilemapGameplayGridComponent>();
     if (walkGrid == nullptr) {
-        walkGrid = level->AddComponent<Spark::TilemapGameplayGridComponent>();
+        walkGrid = level->AddComponent<Afire::TilemapGameplayGridComponent>();
     }
-    walkGrid->SetWalkRule(Spark::TilemapGameplayWalkRule::CollisionAligned);
+    walkGrid->SetWalkRule(Afire::TilemapGameplayWalkRule::CollisionAligned);
     walkGrid->RequestRebake();
     walkGrid->RebakeIfNeeded(*level);
 
-    const Spark::IGridWalkability& walk = walkGrid->GetWalkability();
-    const Spark::TilemapGridFrame& frame = walkGrid->GetGridFrame();
+    const Afire::IGridWalkability& walk = walkGrid->GetWalkability();
+    const Afire::TilemapGridFrame& frame = walkGrid->GetGridFrame();
 
-    Spark::GridPathfinder::Cell spawn{};
-    const Spark::Vector2 courtyardHint{15.5F, 9.5F};
-    ASSERT_TRUE(Spark::PickSpawnInLargestWalkableRegion(walk, frame, courtyardHint, 5U, spawn));
+    Afire::GridPathfinder::Cell spawn{};
+    const Afire::Vector2 courtyardHint{15.5F, 9.5F};
+    ASSERT_TRUE(Afire::PickSpawnInLargestWalkableRegion(walk, frame, courtyardHint, 5U, spawn));
 
-    EXPECT_TRUE(Spark::IsWalkableMapCell(walk, frame, spawn.x, spawn.y));
-    EXPECT_TRUE(Spark::IsWalkableMapCell(walk, frame, 15, 9));
+    EXPECT_TRUE(Afire::IsWalkableMapCell(walk, frame, spawn.x, spawn.y));
+    EXPECT_TRUE(Afire::IsWalkableMapCell(walk, frame, 15, 9));
 
     const float nearCourtyardDx = static_cast<float>(spawn.x - 15);
     const float nearCourtyardDy = static_cast<float>(spawn.y - 9);

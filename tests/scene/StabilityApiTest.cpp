@@ -1,35 +1,35 @@
 #include <gtest/gtest.h>
 
-#include "spark/core/SharedPtr.hpp"
-#include "spark/scene/assets/AssetHandle.hpp"
-#include "spark/scene/assets/AssetLoadEvents.hpp"
-#include "spark/scene/assets/AssetLoadOutcome.hpp"
-#include "spark/scene/core/EntityHandle.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/mesh/Mesh.hpp"
-#include "spark/scene/serialization/SceneDocument.hpp"
-#include "spark/scene/serialization/SceneSerializer.hpp"
+#include "afire/core/SharedPtr.hpp"
+#include "afire/scene/assets/AssetHandle.hpp"
+#include "afire/scene/assets/AssetLoadEvents.hpp"
+#include "afire/scene/assets/AssetLoadOutcome.hpp"
+#include "afire/scene/core/EntityHandle.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/mesh/Mesh.hpp"
+#include "afire/scene/serialization/SceneDocument.hpp"
+#include "afire/scene/serialization/SceneSerializer.hpp"
 
 TEST(StabilityApiTest, TryLoadMeshSurfacesSyncError) {
-    Spark::GameWorld world{};
-    constexpr const char* kMissing = "spark/test/stability_missing_mesh.obj";
-    const Spark::AssetLoadOutcome<Spark::SharedPtr<Spark::Mesh>> loaded = world.Assets().TryLoadMesh(kMissing);
+    Afire::GameWorld world{};
+    constexpr const char* kMissing = "afire/test/stability_missing_mesh.obj";
+    const Afire::AssetLoadOutcome<Afire::SharedPtr<Afire::Mesh>> loaded = world.Assets().TryLoadMesh(kMissing);
     EXPECT_FALSE(loaded.ok);
     EXPECT_FALSE(loaded.errorMessage.IsEmpty());
     EXPECT_FALSE(static_cast<bool>(loaded.value));
-    const Spark::Utf8String viaGet =
-            world.Assets().GetLoadError(kMissing, Spark::AssetLoadJobKind::MeshObj);
+    const Afire::Utf8String viaGet =
+            world.Assets().GetLoadError(kMissing, Afire::AssetLoadJobKind::MeshObj);
     EXPECT_FALSE(viaGet.IsEmpty());
 }
 
 TEST(StabilityApiTest, AssetHandleBecomesInertAfterExpireLifetime) {
-    Spark::GameWorld world{};
-    constexpr const char* kKey = "spark/test/stability_handle_cube";
-    auto mesh = Spark::MakeShared<Spark::Mesh>(Spark::Utf8String(kKey));
-    *mesh = Spark::Mesh::CreateUnitCube();
+    Afire::GameWorld world{};
+    constexpr const char* kKey = "afire/test/stability_handle_cube";
+    auto mesh = Afire::MakeShared<Afire::Mesh>(Afire::Utf8String(kKey));
+    *mesh = Afire::Mesh::CreateUnitCube();
     world.Assets().RegisterMesh(mesh, kKey);
 
-    Spark::AssetHandle handle = world.Assets().HoldAsset(Spark::CachedAssetKind::Mesh, kKey);
+    Afire::AssetHandle handle = world.Assets().HoldAsset(Afire::CachedAssetKind::Mesh, kKey);
     ASSERT_TRUE(handle);
 
     world.Assets().Cache().ExpireLifetime();
@@ -38,10 +38,10 @@ TEST(StabilityApiTest, AssetHandleBecomesInertAfterExpireLifetime) {
 }
 
 TEST(StabilityApiTest, EntityHandleResolvesUntilDestroyed) {
-    Spark::GameWorld world{};
-    Spark::GameObject* object = world.Entities().Create();
+    Afire::GameWorld world{};
+    Afire::GameObject* object = world.Entities().Create();
     ASSERT_NE(object, nullptr);
-    const Spark::EntityHandle handle = object->GetHandle();
+    const Afire::EntityHandle handle = object->GetHandle();
     EXPECT_EQ(world.TryResolve(handle), object);
 
     world.DestroyGameObjectImmediate(object);
@@ -49,25 +49,25 @@ TEST(StabilityApiTest, EntityHandleResolvesUntilDestroyed) {
 }
 
 TEST(StabilityApiTest, SceneApplyFailClosedRollsBackAndReportsError) {
-    Spark::GameWorld world{};
+    Afire::GameWorld world{};
     const std::size_t before = world.GetGameObjectCount();
 
-    Spark::SceneDocument document{};
-    Spark::EntityRecord entity{};
+    Afire::SceneDocument document{};
+    Afire::EntityRecord entity{};
     entity.id = 42;
-    entity.name = Spark::Utf8String("StabilityBadMesh");
-    Spark::ComponentRecord meshComponent{};
-    meshComponent.kind = Spark::Utf8String("mesh");
-    meshComponent.payload = Spark::Utf8String("custom \"stability_no_such_asset.obj\" 1.000000 1.000000 1.000000");
+    entity.name = Afire::Utf8String("StabilityBadMesh");
+    Afire::ComponentRecord meshComponent{};
+    meshComponent.kind = Afire::Utf8String("mesh");
+    meshComponent.payload = Afire::Utf8String("custom \"stability_no_such_asset.obj\" 1.000000 1.000000 1.000000");
     entity.components.PushBack(meshComponent);
     document.entities.PushBack(entity);
 
-    Spark::Utf8String error{};
-    Spark::SceneApplyContext applyCtx{};
+    Afire::Utf8String error{};
+    Afire::SceneApplyContext applyCtx{};
     applyCtx.assetsRoot = ".";
     applyCtx.outError = &error;
 
-    Spark::SceneDeserializer deserializer{};
+    Afire::SceneDeserializer deserializer{};
     EXPECT_FALSE(deserializer.Apply(document, world, applyCtx));
     EXPECT_EQ(world.GetGameObjectCount(), before);
     EXPECT_FALSE(error.IsEmpty());

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>07 p0 2d product path · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>07 p0 2d product path · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,13 +1099,13 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>P0 2D product path</h1>
           </header>
           <div class="doc-body"><h1 id="p0-2d-product-path">P0 2D product path</h1>
-<p>This page documents the blessed patterns for shipping a code-first 2D game on Spark. Phase D editor UX (palette, chunked maps, TMX export parity) remains on the <a href="../2-2d-graphics/04-tilemap-editor-roadmap.html">tilemap editor roadmap</a>.</p>
-<p><strong>Run it:</strong> SparkDemo <strong>#26 / F</strong> — <code>GameFlow2DProductPathDemo</code>. C# / Python hosts run the same native demo class when using default templates; gameplay tuning is usually edited in C++ or via <code>p0_demo.sparkgameplay</code> until more tables are exposed to scripts.</p>
-<p><strong>Hands-on reference:</strong> SparkDemo <strong>#26 / hotkey F — “2D P0 product path”</strong> (<code>GameFlow2DProductPathDemo</code>).<br />
+<p>This page documents the blessed patterns for shipping a code-first 2D game on Afire. Phase D editor UX (palette, chunked maps, TMX export parity) remains on the <a href="../2-2d-graphics/04-tilemap-editor-roadmap.html">tilemap editor roadmap</a>.</p>
+<p><strong>Run it:</strong> AfireDemo <strong>#26 / F</strong> — <code>GameFlow2DProductPathDemo</code>. C# / Python hosts run the same native demo class when using default templates; gameplay tuning is usually edited in C++ or via <code>p0_demo.afiregameplay</code> until more tables are exposed to scripts.</p>
+<p><strong>Hands-on reference:</strong> AfireDemo <strong>#26 / hotkey F — “2D P0 product path”</strong> (<code>GameFlow2DProductPathDemo</code>).<br />
 <strong>API catalog:</strong> <a href="09-2d-gameplay-api-guide.html">Gameplay API guide</a> · <a href="10-2d-components-handbook.html">Components handbook</a>.</p>
 <h2 id="level-pipeline-authored-map">Level pipeline (authored map)</h2>
 <ol>
-<li>Author tiles in Tiled (<code>sampleMap.tmx</code>) and check in a minimal <code>platformer_level.sparkscene</code> (or P0-specific scene) with:</li>
+<li>Author tiles in Tiled (<code>sampleMap.tmx</code>) and check in a minimal <code>platformer_level.afirescene</code> (or P0-specific scene) with:</li>
 <li><code>Level</code> entity: <code>tilemap_map_source</code> → TMX path, tile size, layers.</li>
 <li><code>PlayerSpawn</code> entity: <code>spawn_point</code> named <code>Player</code>.</li>
 <li>At runtime, load via <code>SceneLevelLoader</code> + <code>SceneLoadSession</code> (same stack as the tilemap showcase).</li>
@@ -1115,9 +1115,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li><code>TilemapObjectLayerComponent</code> + <code>TilemapObjectSpawnComponent</code> — marker-driven spawns</li>
 <li>Register handlers on <code>TilemapObjectSpawnRegistry</code> (<code>p0_gem</code>, <code>p0_goal</code> in P0) and call <code>RespawnAll</code>.</li>
 </ol>
-<p><strong>Bridge:</strong> Kenney <code>sampleMap.tmx</code> may lack object layers. P0 seeds markers in code until a companion <code>.sparkmap</code> ships.</p>
+<p><strong>Bridge:</strong> Kenney <code>sampleMap.tmx</code> may lack object layers. P0 seeds markers in code until a companion <code>.afiremap</code> ships.</p>
 <p><strong>Classic platformer:</strong> <code>Platformer2DDemo</code> (<strong>#6</strong>) keeps procedural sprite platforms for side-view teaching.</p>
-<h2 id="gameplay-data-p0_demosparkgameplay">Gameplay data (<code>p0_demo.sparkgameplay</code>)</h2>
+<h2 id="gameplay-data-p0_demoafiregameplay">Gameplay data (<code>p0_demo.afiregameplay</code>)</h2>
 <table>
 <thead>
 <tr>
@@ -1153,7 +1153,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <h2 id="simulation-frame-order-p0-demo">Simulation frame order (P0 demo)</h2>
-<p><code>SparkShellDemo</code> calls <code>GameFlow2DProductPathDemo::Simulate</code> <strong>before</strong> <code>Game::OnUpdate</code>. Inside <code>Simulate</code> when playing:</p>
+<p><code>AfireShellDemo</code> calls <code>GameFlow2DProductPathDemo::Simulate</code> <strong>before</strong> <code>Game::OnUpdate</code>. Inside <code>Simulate</code> when playing:</p>
 <ol>
 <li><code>TickProductPatrolAssignGoals</code> → <code>ProcessGridNavAgents2D</code> → patrol/chaser motion helpers</li>
 <li>Player click repath + keyboard or <code>ApplyGridNavAgent2DRigidbodyMotion</code></li>
@@ -1184,7 +1184,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Pools</strong></td>
-<td><code>prefabs/p0_gem.sparkscene</code>; <code>PickupComponent::SetDestroyOwnerOnCollect(false)</code> for dissolve-then-release.</td>
+<td><code>prefabs/p0_gem.afirescene</code>; <code>PickupComponent::SetDestroyOwnerOnCollect(false)</code> for dissolve-then-release.</td>
 </tr>
 </tbody>
 </table>
@@ -1207,7 +1207,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td>Cross-scene progress</td>
-<td><code>GameFlowPersistentData</code> + <code>GameSave</code> (<code>spark_save_v1</code>)</td>
+<td><code>GameFlowPersistentData</code> + <code>GameSave</code> (<code>afire_save_v1</code>)</td>
 </tr>
 <tr>
 <td>Reload / additive scenes</td>
@@ -1218,7 +1218,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <p>Typical loop:</p>
 <ol>
 <li><strong>Title / intro</strong> — <code>GameFlowState::Intro</code> (optional UI scene loaded additively).</li>
-<li><strong>Play</strong> — load level <code>.sparkscene</code>, <code>RequestState(Playing)</code>.</li>
+<li><strong>Play</strong> — load level <code>.afirescene</code>, <code>RequestState(Playing)</code>.</li>
 <li><strong>Pause</strong> — <code>PushState(Paused)</code> (<strong>P</strong> in P0 demo).</li>
 <li><strong>Victory</strong> — goal trigger or script calls <code>Victory</code>; coordinator syncs gems to <code>GameSave</code>.</li>
 <li><strong>Reload</strong> — <strong>R</strong> or <code>GameFlowCoordinator::ReloadActiveLevel</code>.</li>
@@ -1226,10 +1226,10 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <p>Persistent data lives <strong>outside</strong> ECS so entity handles are not saved across reloads.</p>
 <h2 id="serialization">Serialization</h2>
 <p>Handlers for <code>game_state</code>, <code>game_flow_trigger</code>, <code>input_action_map</code>, <code>player_input</code>, and <code>tilemap_object_spawn</code> live in <code>ComponentSnapshotHandlersGameFlow.cpp</code>. Extend this set when new gameplay components join your scene template.</p>
-<p>Integration test: <code>PlatformerLevelSceneRoundTripTest</code> loads <code>platformer_level.sparkscene</code>, captures, and verifies TMX path + player spawn after reload.</p>
+<p>Integration test: <code>PlatformerLevelSceneRoundTripTest</code> loads <code>platformer_level.afirescene</code>, captures, and verifies TMX path + player spawn after reload.</p>
 <h2 id="player-progress-settings">Player progress / settings</h2>
 <p>Use <code>GameSave::TryLoad</code> / <code>TrySave</code> with a versioned <code>GameSaveSlot</code>. Hook saves from <code>GameState</code> transitions or <code>GameFlowCoordinator::SyncProgressFromGameplay</code>.</p>
-<p>Default path (demo): <code>GameSave::DefaultSlotPath()</code> under build assets <code>save/slot0.savespark</code>.</p></div>
+<p>Default path (demo): <code>GameSave::DefaultSlotPath()</code> under build assets <code>save/slot0.saveafire</code>.</p></div>
           <footer class="doc-footer">
             <p>Generated by <strong>MDWeb</strong></p>
           </footer>

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>09 2d gameplay api guide · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>09 2d gameplay api guide · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,20 +1099,20 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>2D gameplay API guide</h1>
           </header>
           <div class="doc-body"><h1 id="2d-gameplay-api-guide">2D gameplay API guide</h1>
-<p>This chapter is a <strong>practical catalog</strong> of Spark APIs for 2D games: loading maps, collision, object spawns, camera, grid navigation, NPC behavior, pickups, minimap, and presentation FX. It aligns with <code>GameFlow2DProductPathDemo</code> (shell <strong>F</strong>) and <code>TilemapShowcase2DDemo</code> (<strong>#19</strong>).</p>
+<p>This chapter is a <strong>practical catalog</strong> of Afire APIs for 2D games: loading maps, collision, object spawns, camera, grid navigation, NPC behavior, pickups, minimap, and presentation FX. It aligns with <code>GameFlow2DProductPathDemo</code> (shell <strong>F</strong>) and <code>TilemapShowcase2DDemo</code> (<strong>#19</strong>).</p>
 <p>For a <strong>component-by-component</strong> index (all <strong>~141</strong> <code>ComponentKind</code> values excl. <code>Unknown</code>, 2D vs 3D), use <a href="10-2d-components-handbook.html">10 — Components handbook</a> alongside the <a href="../1-overview-architecture/07-game-component-reference.html">full reference</a>. Cross-cutting teams, damage, interaction, and inventory conventions: <a href="../1-overview-architecture/09-gameplay-kit.html">Gameplay kit</a>.</p>
 <p><strong>C++ / C# / Python:</strong> Examples below are C++-first (matching demo sources). For attach helpers in managed and Python hosts, prefer <a href="../7-game-components-usage/03-tilemap.html">Part 7</a> — field names match <code>component-script-catalog.json</code>.</p>
 <hr />
 <h2 id="1-loading-a-tilemap-level">1. Loading a tilemap level</h2>
 <h3 id="11-scene-tmx-on-the-level-root">1.1 Scene + TMX on the level root</h3>
-<p>Author a minimal <code>.sparkscene</code> with a <strong>Level</strong> entity that references your TMX:</p>
+<p>Author a minimal <code>.afirescene</code> with a <strong>Level</strong> entity that references your TMX:</p>
 <ul>
 <li><code>TilemapMapSourceComponent</code> — path, pixels-per-world-unit, hot reload</li>
 <li><code>TilemapComponent</code> — created or filled by import</li>
 </ul>
 <h4 id="c">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/TilemapComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/TilemapComponent.hpp&quot;</span></span>
 
 GameObject* level = world.<span class="hljs-built_in">CreateGameObject</span>();
 <span class="hljs-keyword">auto</span>* source = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapMapSourceComponent&gt;();
@@ -1129,14 +1129,14 @@ source.SetImportOnAttach(<span class="hljs-literal">true</span>);
 source.ImportNow(level, world);
 </code></pre>
 <h4 id="python">Python</h4>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> spark._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> afire._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
 src = level.get_or_add_default_component(ComponentKind.TilemapMapSource)
 <span class="hljs-comment"># set_tmx_path / import_now when bound — otherwise load level via native scene host</span>
 </code></pre>
 <p><code>ImportNow</code> runs <code>TmxImporter</code> → <code>ApplyTilemapDocument</code>, which loads tileset textures, builds layers, and (for Kenney dungeon packs) applies gameplay tile definitions and layer flags.</p>
 <p>See <a href="../2-2d-graphics/03-tilemaps.html">Tilemaps</a> for coordinate conventions (+Y up, cell origin bottom-left).</p>
 <h3 id="12-spawn-point-from-the-scene">1.2 Spawn point from the scene</h3>
-<p>Use a named <code>spawn_point</code> entity in <code>.sparkscene</code> (e.g. <code>PlayerSpawn</code>) or a default cell when the map has no object layer yet. <code>GameFlow2DProductPathDemo</code> resolves <code>PlayerSpawn</code> and falls back to a known walkable cell on <code>sampleMap.tmx</code>.</p>
+<p>Use a named <code>spawn_point</code> entity in <code>.afirescene</code> (e.g. <code>PlayerSpawn</code>) or a default cell when the map has no object layer yet. <code>GameFlow2DProductPathDemo</code> resolves <code>PlayerSpawn</code> and falls back to a known walkable cell on <code>sampleMap.tmx</code>.</p>
 <hr />
 <h2 id="2-tile-layers-visuals-vs-gameplay-vs-collision">2. Tile layers: visuals vs gameplay vs collision</h2>
 <p>Each <code>TilemapLayer</code> has flags you set in code or via import rules:</p>
@@ -1190,7 +1190,7 @@ tileset-&gt;<span class="hljs-built_in">Definition</span>(floorId).collisionShap
 <h2 id="3-collision-detection-layer-physics">3. Collision detection layer (physics)</h2>
 <h3 id="31-tilemap-static-collision">3.1 Tilemap static collision</h3>
 <p>Attach on the <strong>same</strong> object as <code>TilemapComponent</code>:</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/TilemapCollider2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/TilemapCollider2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* tileCollider = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DComponent&gt;();
 <span class="hljs-comment">// Uses layers with contributeCollision + tile collision shapes</span>
@@ -1233,7 +1233,7 @@ tileset-&gt;<span class="hljs-built_in">Definition</span>(floorId).collisionShap
 <p><code>GameFlow2DProductPathDemo::CorrectPlayerAgainstBlockedGrid</code> shows an extra guard: if the player ends on a blocked cell after physics, snap back to the last valid position.</p>
 <hr />
 <h2 id="4-gameplay-grid-and-walkability">4. Gameplay grid and walkability</h2>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* walkGrid = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapGameplayGridComponent&gt;();
 walkGrid-&gt;<span class="hljs-built_in">SetWalkRule</span>(TilemapGameplayWalkRule::DefinitionAndFlags);
@@ -1269,9 +1269,9 @@ walkGrid-&gt;<span class="hljs-built_in">RebakeIfNeeded</span>(*level);
 <hr />
 <h2 id="5-object-layers-markers-and-spawning">5. Object layers (markers and spawning)</h2>
 <p>Object layers are <strong>not</strong> TMX tile layers; they are logical marker lists used for gameplay spawn.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapObjectLayerComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/TilemapObjectSpawnRegistry.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapObjectLayerComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/TilemapObjectSpawnRegistry.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* objects = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapObjectLayerComponent&gt;();
 <span class="hljs-type">const</span> std::<span class="hljs-type">uint32_t</span> layerIndex = objects-&gt;<span class="hljs-built_in">AddObjectLayer</span>(<span class="hljs-string">&quot;P0Objects&quot;</span>);
@@ -1289,11 +1289,11 @@ level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapObjectSpawnC
 <span class="hljs-comment">// Handler signature: GameObject*(GameWorld&amp;, GameObject&amp; mapOwner, const TilemapObjectMarker&amp;, const TilemapGridFrame&amp;)</span>
 </code></pre>
 <p>Call <strong><code>RespawnAll</code></strong> on <code>TilemapObjectSpawnComponent</code> after markers are ready (P0 demo does this in <code>SetupGameplaySpawnAndMarkers</code>).</p>
-<p><strong>Seeding without TMX objects:</strong> demos may call <code>SeedObjectMarkers</code> until a <code>.sparkmap</code> exports object layers from the editor.</p>
+<p><strong>Seeding without TMX objects:</strong> demos may call <code>SeedObjectMarkers</code> until a <code>.afiremap</code> exports object layers from the editor.</p>
 <hr />
 <h2 id="6-camera-control">6. Camera control</h2>
 <h3 id="61-code-driven-camera2d-p0-demo">6.1 Code-driven <code>Camera2D</code> (P0 demo)</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/camera/Camera2D.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/camera/Camera2D.hpp&quot;</span></span>
 
 Camera2D camera{};
 camera.halfExtentY = <span class="hljs-number">8.0F</span>;
@@ -1307,9 +1307,9 @@ Matrix4 vp = camera.<span class="hljs-built_in">ViewProjection</span>(fbW, fbH);
 </code></pre>
 <p>Scroll wheel / keys can adjust <code>halfExtentY</code> for zoom (clamped to map scale).</p>
 <h3 id="62-ecs-rig-platformer-polish">6.2 ECS rig (platformer / polish)</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/Camera2DComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/Camera2DRigComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/ScreenShakeComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/Camera2DComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/Camera2DRigComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/ScreenShakeComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* camGo = world.<span class="hljs-built_in">CreateGameObject</span>();
 camGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Camera2DComponent&gt;()-&gt;<span class="hljs-built_in">SetHalfExtentY</span>(<span class="hljs-number">6.5F</span>);
@@ -1320,7 +1320,7 @@ camGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ScreenShakeComponen
 </code></pre>
 <p>See <a href="../8-2d-game/05-camera-hud.html">Camera and HUD</a>.</p>
 <h3 id="63-screen-world-grid-cell-click-to-move">6.3 Screen → world → grid cell (click-to-move)</h3>
-<p>Use the same ray convention as other Spark 2D demos (framebuffer Y <strong>down</strong>). Unproject with <code>camera.ViewProjection</code>, intersect Z=0 plane, then:</p>
+<p>Use the same ray convention as other Afire 2D demos (framebuffer Y <strong>down</strong>). Unproject with <code>camera.ViewProjection</code>, intersect Z=0 plane, then:</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">GridPathfinder::Cell cell = frame.<span class="hljs-built_in">WorldXYToCell</span>(worldXY);
 <span class="hljs-keyword">if</span> (walk.<span class="hljs-built_in">IsWalkable</span>(cell.x, cell.y)) { <span class="hljs-comment">/* set nav goal */</span> }
 </code></pre>
@@ -1374,7 +1374,7 @@ nav-&gt;<span class="hljs-built_in">RequestRepath</span>();
 5. Player input / click repath + ApplyGridNavAgent2DRigidbodyMotion
 6. physics.Simulate2D()
 </code></pre>
-<p><code>ApplyGridNavAgent2DRigidbodyMotion</code> and <code>ApplyGridNavAgent2DSteeringMotion</code> live in <code>spark/ai/NavigationSubsystem.hpp</code>.</p>
+<p><code>ApplyGridNavAgent2DRigidbodyMotion</code> and <code>ApplyGridNavAgent2DSteeringMotion</code> live in <code>afire/ai/NavigationSubsystem.hpp</code>.</p>
 <p><code>SimulateGameAi</code> also calls <code>ProcessGridNavAgents2D</code> — if you run custom sim <strong>before</strong> <code>Game::OnUpdate</code>, avoid double-processing or pick one place for nav ticks.</p>
 <h3 id="73-player-keyboard-vs-click-to-move">7.3 Player: keyboard vs click-to-move</h3>
 <ul>
@@ -1398,7 +1398,7 @@ chaserNav-&gt;<span class="hljs-built_in">SetRepathIntervalSeconds</span>(<span 
 <hr />
 <h2 id="8-gameplay-data-and-object-pools">8. Gameplay data and object pools</h2>
 <h3 id="81-gameplaydatatable">8.1 <code>GameplayDataTable</code></h3>
-<p>Load tuned constants from <code>assets/gameplay/p0_demo.sparkgameplay</code>:</p>
+<p>Load tuned constants from <code>assets/gameplay/p0_demo.afiregameplay</code>:</p>
 <table>
 <thead>
 <tr>
@@ -1450,25 +1450,25 @@ chaserNav-&gt;<span class="hljs-built_in">SetRepathIntervalSeconds</span>(<span 
 </tr>
 </tbody>
 </table>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">gameplayTable.<span class="hljs-built_in">LoadFromFile</span>(<span class="hljs-string">&quot;gameplay/p0_demo.sparkgameplay&quot;</span>);
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">gameplayTable.<span class="hljs-built_in">LoadFromFile</span>(<span class="hljs-string">&quot;gameplay/p0_demo.afiregameplay&quot;</span>);
 <span class="hljs-type">int</span> gemsRequired = gameplayTable.<span class="hljs-built_in">GetInt</span>(<span class="hljs-string">&quot;p0.gems_required&quot;</span>, <span class="hljs-number">3</span>);
 </code></pre>
 <h3 id="82-gameobjectpool-prefab">8.2 <code>GameObjectPool</code> + prefab</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/spawn/GameObjectPool.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/spawn/GameObjectPool.hpp&quot;</span></span>
 
 gemPool = <span class="hljs-built_in">MakeUnique</span>&lt;GameObjectPool&gt;();
-gemPool-&gt;<span class="hljs-built_in">Warm</span>(world, sceneManager, <span class="hljs-string">&quot;prefabs/p0_gem.sparkscene&quot;</span>, poolSize);
+gemPool-&gt;<span class="hljs-built_in">Warm</span>(world, sceneManager, <span class="hljs-string">&quot;prefabs/p0_gem.afirescene&quot;</span>, poolSize);
 
-GameObject* gem = gemPool-&gt;<span class="hljs-built_in">Acquire</span>(world, <span class="hljs-string">&quot;prefabs/p0_gem.sparkscene&quot;</span>, <span class="hljs-literal">nullptr</span>);
+GameObject* gem = gemPool-&gt;<span class="hljs-built_in">Acquire</span>(world, <span class="hljs-string">&quot;prefabs/p0_gem.afirescene&quot;</span>, <span class="hljs-literal">nullptr</span>);
 <span class="hljs-built_in">ConfigureSpawnedGem</span>(*gem, worldXY, frame);  <span class="hljs-comment">// reset transform, pickup callback, FX</span>
 
-gemPool-&gt;<span class="hljs-built_in">Release</span>(<span class="hljs-string">&quot;prefabs/p0_gem.sparkscene&quot;</span>, gem);
+gemPool-&gt;<span class="hljs-built_in">Release</span>(<span class="hljs-string">&quot;prefabs/p0_gem.afirescene&quot;</span>, gem);
 </code></pre>
 <p>Use pools when collectibles respawn or you want to avoid allocate/destroy churn.</p>
 <hr />
 <h2 id="9-pickups-triggers-and-dissolve-fx">9. Pickups, triggers, and dissolve FX</h2>
 <h3 id="91-pickupcomponent">9.1 <code>PickupComponent</code></h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/PickupComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/PickupComponent.hpp&quot;</span></span>
 
 pickup-&gt;<span class="hljs-built_in">SetItemId</span>(<span class="hljs-string">&quot;gem&quot;</span>);
 pickup-&gt;<span class="hljs-built_in">SetDestroyOwnerOnCollect</span>(<span class="hljs-literal">false</span>);  <span class="hljs-comment">// true = destroy at end of physics step</span>
@@ -1480,7 +1480,7 @@ pickup-&gt;<span class="hljs-built_in">SetOnCollected</span>([&amp;](GameObject&
 <p>Pair with <code>TriggerVolume2DComponent</code> (circle/box) on the gem. Proximity collect can also call <code>TryCollect</code> from game code (P0 uses both trigger and radius check).</p>
 <p><strong>Pool-friendly collect:</strong> disable auto-collect during dissolve; on finish call <code>ResetForRespawn()</code> and <code>Release</code> back to the pool.</p>
 <h3 id="92-sprite-fx-spritefx2d">9.2 Sprite FX (<code>SpriteFx2D</code>)</h3>
-<p>Helpers in <code>spark/render/sprites2d/SpriteFx2D.hpp</code> drive <code>SpriteLighting2DComponent</code> modes consumed by <code>sprite.frag</code>:</p>
+<p>Helpers in <code>afire/render/sprites2d/SpriteFx2D.hpp</code> drive <code>SpriteLighting2DComponent</code> modes consumed by <code>sprite.frag</code>:</p>
 <table>
 <thead>
 <tr>
@@ -1511,8 +1511,8 @@ pickup-&gt;<span class="hljs-built_in">SetOnCollected</span>([&amp;](GameObject&
 <hr />
 <h2 id="10-minimap-and-composite-views">10. Minimap and composite views</h2>
 <h3 id="101-authoring-component">10.1 Authoring component</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/render/sprites2d/Scene2DMinimap.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/render/sprites2d/Scene2DMinimap.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* view = flowObject-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Scene2DCompositeViewComponent&gt;();
 view-&gt;<span class="hljs-built_in">SetFeature</span>(Scene2DCompositeFeature::Minimap);
@@ -1559,7 +1559,7 @@ view-&gt;<span class="hljs-built_in">SetEnabled</span>(<span class="hljs-literal
 </tr>
 <tr>
 <td><code>GameFlowPersistentData</code> + <code>GameSave</code></td>
-<td>Cross-session progress (<code>spark_save_v1</code>)</td>
+<td>Cross-session progress (<code>afire_save_v1</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -1604,7 +1604,7 @@ view-&gt;<span class="hljs-built_in">SetEnabled</span>(<span class="hljs-literal
 <hr />
 <h2 id="13-checklist-for-a-new-2d-grid-level">13. Checklist for a new 2D grid level</h2>
 <ol>
-<li>Add <code>.sparkscene</code> + TMX reference; load with <code>SceneLevelLoader</code> / <code>SceneLoadSession</code>.</li>
+<li>Add <code>.afirescene</code> + TMX reference; load with <code>SceneLevelLoader</code> / <code>SceneLoadSession</code>.</li>
 <li>On level root: <code>TilemapGameplayGridComponent</code>, <code>TilemapCollider2DComponent</code>, object layer + spawn + registry.</li>
 <li>Register spawn handlers; place markers or seed from layout.</li>
 <li>Spawn player with sprite, <code>Rigidbody2D</code>, <code>GridNavAgent2D</code> pointing at level root.</li>

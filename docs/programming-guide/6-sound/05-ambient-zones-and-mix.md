@@ -1,6 +1,6 @@
 # Ambient zones and music beds
 
-Interior **muffled** mixes and **looping BGM** stack on top of one-shots. Spark applies **`AmbientZoneComponent`** volumes before cues flush, then mixes **background music** on a separate channel.
+Interior **muffled** mixes and **looping BGM** stack on top of one-shots. Afire applies **`AmbientZoneComponent`** volumes before cues flush, then mixes **background music** on a separate channel.
 
 **Spatial cues:** [Spatial audio](04-spatial-audio-and-listeners.md).
 
@@ -63,7 +63,7 @@ se.set_background_music("assets/audio/time_for_adventure.wav", 0.32, loop=True)
 ### C++
 
 ```cpp
-#include "spark/ecs/components/audio/AmbientZoneComponent.hpp"
+#include "afire/ecs/components/audio/AmbientZoneComponent.hpp"
 
 GameObject* cave = world.CreateGameObject("CaveReverb");
 cave->AddComponent<TransformComponent>()->SetTranslation({8.0F, 0.0F, 0.0F});
@@ -97,7 +97,7 @@ Overlap two zones: **higher `priority`** wins (same rule as fog/post volumes in 
 
 ## Concept: simple music state machine
 
-Spark does not ship a dedicated music FSM component. Recommended pattern:
+Afire does not ship a dedicated music FSM component. Recommended pattern:
 
 1. **States:** `Explore`, `Combat`, `Victory` (enum in your `Game` class).  
 2. **On enter state:** `SetBackgroundMusic` with crossfade-ready clip swap (stop previous via `ClearBackgroundMusic` or replace clip).  

@@ -1,22 +1,22 @@
-#include "spark/engine/Engine.hpp"
-#include "spark/engine/EngineContext.hpp"
-#include "spark/engine/FrameTiming.hpp"
-#include "spark/engine/Game.hpp"
-#include "spark/engine/GlfwInput.hpp"
-#include "spark/engine/IFramePresenter.hpp"
-#include "spark/engine/IRenderFrame.hpp"
-#include "spark/engine/ISceneProvider.hpp"
-#if SPARK_HAS_ENGINE_DEMOS
-#include "spark/demo/DemoFoundation.hpp"
+#include "afire/engine/Engine.hpp"
+#include "afire/engine/EngineContext.hpp"
+#include "afire/engine/FrameTiming.hpp"
+#include "afire/engine/Game.hpp"
+#include "afire/engine/GlfwInput.hpp"
+#include "afire/engine/IFramePresenter.hpp"
+#include "afire/engine/IRenderFrame.hpp"
+#include "afire/engine/ISceneProvider.hpp"
+#if AFIRE_HAS_ENGINE_DEMOS
+#include "afire/demo/DemoFoundation.hpp"
 #endif
-#include "spark/audio/SoundEngine.hpp"
-#include "spark/ui/runtime/UiSystem.hpp"
-#include "spark/media/VideoRecordingSettings.hpp"
-#include "spark/core/UniquePtr.hpp"
-#include "spark/render/core/VulkanRenderer.hpp"
-#include "spark/render/platform/Window.hpp"
-#include "spark/config.hpp"
-#include "spark/core/Utf8String.hpp"
+#include "afire/audio/SoundEngine.hpp"
+#include "afire/ui/runtime/UiSystem.hpp"
+#include "afire/media/VideoRecordingSettings.hpp"
+#include "afire/core/UniquePtr.hpp"
+#include "afire/render/core/VulkanRenderer.hpp"
+#include "afire/render/platform/Window.hpp"
+#include "afire/config.hpp"
+#include "afire/core/Utf8String.hpp"
 
 #include <GLFW/glfw3.h>
 
@@ -24,7 +24,7 @@
 #include <cstdio>
 #include <ctime>
 
-namespace Spark {
+namespace Afire {
 
 namespace {
 
@@ -43,8 +43,8 @@ Utf8String BuildTimestampedRecordingPath() {
     std::snprintf(
             path,
             sizeof(path),
-            "%s/recordings/spark_%04d%02d%02d_%02d%02d%02d.mp4",
-            SPARK_BUILD_ASSETS_DIR,
+            "%s/recordings/afire_%04d%02d%02d_%02d%02d%02d.mp4",
+            AFIRE_BUILD_ASSETS_DIR,
             localTm.tm_year + 1900,
             localTm.tm_mon + 1,
             localTm.tm_mday,
@@ -70,7 +70,7 @@ bool StartVideoRecording(IFramePresenter& presenter, SoundEngine& audio, const V
         return true;
     }
     if (!presenter.BeginVideoRecording(settings)) {
-        std::fprintf(stderr, "Spark: video recording is unavailable on this platform\n");
+        std::fprintf(stderr, "Afire: video recording is unavailable on this platform\n");
         return false;
     }
     audio.SetVideoRecorder(presenter.GetActiveVideoRecorder());
@@ -110,7 +110,7 @@ struct Engine::Impl {
         renderer->GetImGuiLayer().InstallPlatformCallbacks(window);
         engineContext->BindImGuiLayer(renderer->GetImGuiLayer());
         Ui::UiSystem::Get().BindImGuiLayer(&renderer->GetImGuiLayer());
-        Ui::UiSystem::Get().RegisterSparkNativeBackend();
+        Ui::UiSystem::Get().RegisterAfireNativeBackend();
         Ui::UiSystem::Get().RegisterDearImguiBackend();
         window.SetFramebufferResizeCallback([this](int /*width*/, int /*height*/) {
             renderer->NotifySwapchainResize();
@@ -154,8 +154,8 @@ struct Engine::Impl {
                 std::snprintf(
                         shotPath,
                         sizeof(shotPath),
-                        "%s/screenshots/spark_%04d%02d%02d_%02d%02d%02d.png",
-                        SPARK_BUILD_ASSETS_DIR,
+                        "%s/screenshots/afire_%04d%02d%02d_%02d%02d%02d.png",
+                        AFIRE_BUILD_ASSETS_DIR,
                         localTm.tm_year + 1900,
                         localTm.tm_mon + 1,
                         localTm.tm_mday,
@@ -165,7 +165,7 @@ struct Engine::Impl {
                 engineContext->GetFramePresenter().RequestScreenshotSave(shotPath);
             }
 
-#if SPARK_HAS_ENGINE_DEMOS
+#if AFIRE_HAS_ENGINE_DEMOS
             if (input->IsKeyPressedThisFrame(GLFW_KEY_F3) || input->IsKeyPressedThisFrame(GLFW_KEY_F4)) {
                 ToggleDemoFpsOverlayVisible();
             }
@@ -225,4 +225,4 @@ void Engine::Run(const EngineRunOptions& options) {
     impl->Run();
 }
 
-}  // namespace Spark
+}  // namespace Afire

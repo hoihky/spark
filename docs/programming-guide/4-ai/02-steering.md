@@ -2,14 +2,14 @@
 
 Steering computes **desired acceleration** from position/velocity and blackboard targets. `AiAgentComponent::SubsystemTick` applies the composed acceleration to the steering plane (XZ world or XY rigidbody).
 
-**Headers:** `spark/ai/steering/SteeringBehaviors.hpp` (2D XZ as Vector2), `SteeringBehaviors3D.hpp`.
+**Headers:** `afire/ai/steering/SteeringBehaviors.hpp` (2D XZ as Vector2), `SteeringBehaviors3D.hpp`.
 
 ## Concept: weighted behaviors
 
 ### C++
 
 ```cpp
-#include "spark/ai/steering/SteeringBehaviors.hpp"
+#include "afire/ai/steering/SteeringBehaviors.hpp"
 
 SteeringSeek seek{};
 SteeringSeparation separation{};
@@ -58,7 +58,7 @@ agent.get_or_add_default_component(ComponentKind.AiAgent)
 ### C++
 
 ```cpp
-#include "spark/ai/steering/SteeringBehaviors3D.hpp"
+#include "afire/ai/steering/SteeringBehaviors3D.hpp"
 
 SteeringObstacleAvoidance3D avoid{};
 SteeringComposer3D composer3d;
@@ -68,7 +68,7 @@ composer3d.Add(&avoid, 1.2F);
 ### C\#
 
 ```csharp
-// Same pattern in C++-ported demo games under spark-sharp templates.
+// Same pattern in C++-ported demo games under afire-sharp templates.
 ```
 
 ### Python

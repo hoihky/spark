@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert Spark markdown docs to static HTML pages under site/docs/."""
+"""Convert Afire markdown docs to static HTML pages under site/docs/."""
 
 from __future__ import annotations
 
@@ -22,11 +22,11 @@ OUT_DIR = DOCS_ROOT / "site" / "docs"
 
 # Source markdown -> output HTML filename (under docs/site/docs/)
 PAGES: list[tuple[Path, str, str]] = [
-    (REPO_ROOT / "README.md", "readme.html", "Spark — README"),
+    (REPO_ROOT / "README.md", "readme.html", "Afire — README"),
     (DOCS_ROOT / "ARCHITECTURE_AND_DEVELOPER_GUIDE.md", "architecture-and-developer-guide.html", "Architecture & Developer Guide"),
     (DOCS_ROOT / "LIGHTING_AND_SHADOWS.md", "lighting-and-shadows.html", "Lighting & Shadows"),
     (DOCS_ROOT / "MATERIALS_AND_LIGHTING.md", "materials-and-lighting.html", "Materials & Lighting"),
-    (DOCS_ROOT / "SPARK_EDITOR_PLAN.md", "spark-editor-plan.html", "Spark Editor Plan"),
+    (DOCS_ROOT / "AFIRE_EDITOR_PLAN.md", "afire-editor-plan.html", "Afire Editor Plan"),
     (DOCS_ROOT / "VFX_ROADMAP.md", "vfx-roadmap.html", "VFX & Particles Roadmap"),
     (DOCS_ROOT / "GUI_EDITOR_ROADMAP.md", "gui-editor-roadmap.html", "GUI & Editor Roadmap"),
     (DOCS_ROOT / "ANIMATION_3D_ROADMAP.md", "animation-3d-roadmap.html", "3D Animation Roadmap"),
@@ -39,7 +39,7 @@ PAGES: list[tuple[Path, str, str]] = [
     (DOCS_ROOT / "3D_ACTION_GAME_GAPS.md", "3d-action-game-gaps.html", "3D Action Game Gaps"),
     (DOCS_ROOT / "OPEN_WORLD_ACTION_ROADMAP.md", "open-world-action-roadmap.html", "Open World Action Roadmap"),
     (DOCS_ROOT / "FPS_CAMPAIGN_ROADMAP.md", "fps-campaign-roadmap.html", "FPS Campaign Roadmap"),
-    (DOCS_ROOT / "SPARK_SHARP.md", "spark-sharp.html", "spark-sharp (C# sibling repo)"),
+    (DOCS_ROOT / "AFIRE_SHARP.md", "afire-sharp.html", "afire-sharp (C# sibling repo)"),
     (DOCS_ROOT / "CSHARP_SCRIPTING.md", "csharp-scripting.html", "C# Scripting"),
     (DOCS_ROOT / "COMPONENT_SCRIPT_CODEGEN.md", "component-script-codegen.html", "Component Script Bindings"),
     (DOCS_ROOT / "BINDINGS_COVERAGE.md", "bindings-coverage.html", "C# Bindings Coverage"),
@@ -59,7 +59,7 @@ MD_LINK_MAP.update(
         "ARCHITECTURE_AND_DEVELOPER_GUIDE.md": "architecture-and-developer-guide.html",
         "LIGHTING_AND_SHADOWS.md": "lighting-and-shadows.html",
         "MATERIALS_AND_LIGHTING.md": "materials-and-lighting.html",
-        "SPARK_EDITOR_PLAN.md": "spark-editor-plan.html",
+        "AFIRE_EDITOR_PLAN.md": "afire-editor-plan.html",
         "VFX_ROADMAP.md": "vfx-roadmap.html",
         "GUI_EDITOR_ROADMAP.md": "gui-editor-roadmap.html",
         "ANIMATION_3D_ROADMAP.md": "animation-3d-roadmap.html",
@@ -72,7 +72,7 @@ MD_LINK_MAP.update(
         "3D_ACTION_GAME_GAPS.md": "3d-action-game-gaps.html",
         "OPEN_WORLD_ACTION_ROADMAP.md": "open-world-action-roadmap.html",
         "FPS_CAMPAIGN_ROADMAP.md": "fps-campaign-roadmap.html",
-        "SPARK_SHARP.md": "spark-sharp.html",
+        "AFIRE_SHARP.md": "afire-sharp.html",
         "CSHARP_SCRIPTING.md": "csharp-scripting.html",
         "COMPONENT_SCRIPT_CODEGEN.md": "component-script-codegen.html",
         "BINDINGS_COVERAGE.md": "bindings-coverage.html",
@@ -94,7 +94,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title} · Spark Game Engine</title>
+  <title>{title} · Afire Game Engine</title>
   <meta name="description" content="{description}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,11 +108,11 @@ TEMPLATE = """<!DOCTYPE html>
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="{programming_guide}">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -124,8 +124,8 @@ TEMPLATE = """<!DOCTYPE html>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

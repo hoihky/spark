@@ -1,5 +1,5 @@
-#ifndef SPARK_SPRITE_INSTANCE_GLSL
-#define SPARK_SPRITE_INSTANCE_GLSL
+#ifndef AFIRE_SPRITE_INSTANCE_GLSL
+#define AFIRE_SPRITE_INSTANCE_GLSL
 
 struct SpriteInstanceGpu {
     mat4 model;

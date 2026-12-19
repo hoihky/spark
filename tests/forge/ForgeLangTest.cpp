@@ -1,19 +1,19 @@
 #include <gtest/gtest.h>
 
-#include "spark/animation/Skeleton.hpp"
-#include "spark/core/Utility.hpp"
-#include "spark/core/Utf8String.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/ecs/components/rendering/MaterialComponent.hpp"
-#include "spark/forge/ForgeLang.hpp"
-#include "spark/forge/ForgeModelingSubsystem.hpp"
-#include "spark/forge/providers/HttpCloudForgeProvider.hpp"
-#include "spark/forge/providers/PassthroughForgeProvider.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/math/Transform.hpp"
-#include "spark/math/Vector3.hpp"
-#include "spark/scene/assets/gltf/GltfAssetBindings.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/animation/Skeleton.hpp"
+#include "afire/core/Utility.hpp"
+#include "afire/core/Utf8String.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/ecs/components/rendering/MaterialComponent.hpp"
+#include "afire/forge/ForgeLang.hpp"
+#include "afire/forge/ForgeModelingSubsystem.hpp"
+#include "afire/forge/providers/HttpCloudForgeProvider.hpp"
+#include "afire/forge/providers/PassthroughForgeProvider.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/math/Transform.hpp"
+#include "afire/math/Vector3.hpp"
+#include "afire/scene/assets/gltf/GltfAssetBindings.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 #include <cmath>
 #include <cstdio>
@@ -23,9 +23,9 @@ TEST(ForgeParserTest, ParsesBindingAndExport) {
     const char* src =
             "plate = box(1, 2, 3)\n"
             "export(plate, \"props/plate\")\n";
-    Spark::ForgeCompileResult r = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult r = Afire::ForgeCompile(src);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
-    EXPECT_EQ(r.scene.exportKind, Spark::ForgeExportKind::Rigid);
+    EXPECT_EQ(r.scene.exportKind, Afire::ForgeExportKind::Rigid);
     ASSERT_TRUE(static_cast<bool>(r.scene.rigidMesh));
     EXPECT_GT(r.scene.rigidMesh->GetVertices().GetSize(), 0u);
 }
@@ -35,12 +35,12 @@ TEST(ForgeCsgTest, CarveShrinksSolidVolumeHint) {
             "a = box(2, 2, 2)\n"
             "b = a | carve(sphere(0.8))\n"
             "export(b, \"props/carved\")\n";
-    Spark::ForgeCompileResult carved = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult carved = Afire::ForgeCompile(src);
     ASSERT_TRUE(carved.ok) << (carved.diagnostics.items.IsEmpty() ? "" : carved.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(carved.scene.rigidMesh));
     EXPECT_GT(carved.scene.rigidMesh->GetIndices().GetSize(), 0u);
-    Spark::Vector3 bmin{};
-    Spark::Vector3 bmax{};
+    Afire::Vector3 bmin{};
+    Afire::Vector3 bmax{};
     ASSERT_TRUE(carved.scene.rigidMesh->TryComputeAxisAlignedBounds(bmin, bmax));
     // Manifold difference should keep the outer box extent (~2).
     EXPECT_NEAR(bmax.x - bmin.x, 2.0F, 0.15F);
@@ -57,7 +57,7 @@ TEST(ForgeCsgTest, FlangeMultipleCarvesAtOffsets) {
             "  | carve(cyl(0.5, 1))\n"
             "  | carve(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])\n"
             "export(plate, \"props/flange\")\n";
-    Spark::ForgeCompileResult r = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult r = Afire::ForgeCompile(src);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(r.scene.rigidMesh));
     EXPECT_GT(r.scene.rigidMesh->GetIndices().GetSize(), 200u);
@@ -69,10 +69,10 @@ TEST(ForgeGltfWriterRoundTripTest, RigidGlbLoads) {
             "p = box(1, 0.2, 1) | coat(\"steel\", color=(0.6,0.7,0.8), metal=0.9, rough=0.2)\n"
             "export(p, \"props/plate\")\n";
     char path[] = "forge_test_rigid.glb";
-    Spark::ForgeCompileResult r = Spark::ForgeCompileToGlb(src, path);
+    Afire::ForgeCompileResult r = Afire::ForgeCompileToGlb(src, path);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
 
-    Spark::GameWorld world{};
+    Afire::GameWorld world{};
     auto outcome = world.Assets().TryLoadGltf(path);
     EXPECT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
     if (outcome.ok) {
@@ -89,15 +89,15 @@ TEST(ForgeSkinBindTest, SkinnedExportHasJointsAndWeights) {
             "skinned = bind(body, arm, radius=0.45)\n"
             "idle = clip(\"Idle\", 30, {0: pose(arm, {}), 15: pose(arm, {Spine: (0, 8, 0)}), 30: pose(arm, {})})\n"
             "export_skinned(skinned, arm, clips=[idle], \"chars/cap\")\n";
-    Spark::ForgeCompileResult r = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult r = Afire::ForgeCompile(src);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
-    ASSERT_EQ(r.scene.exportKind, Spark::ForgeExportKind::Skinned);
+    ASSERT_EQ(r.scene.exportKind, Afire::ForgeExportKind::Skinned);
     ASSERT_TRUE(static_cast<bool>(r.scene.skinnedMesh));
     // Analytical capsule must be watertight-ish (not SDF surface-nets debris).
     EXPECT_GT(r.scene.skinnedMesh->GetVertices().GetSize(), 100u);
     EXPECT_GT(r.scene.skinnedMesh->GetIndices().GetSize(), 300u);
     EXPECT_GT(r.scene.armature.bones.GetSize(), 1u);
-    EXPECT_LE(r.scene.armature.bones.GetSize(), Spark::Skeleton::MaxJoints);
+    EXPECT_LE(r.scene.armature.bones.GetSize(), Afire::Skeleton::MaxJoints);
     float wsum = 0.0F;
     const auto& v0 = r.scene.skinnedMesh->GetVertices()[0];
     for (int k = 0; k < 4; ++k) {
@@ -109,10 +109,10 @@ TEST(ForgeSkinBindTest, SkinnedExportHasJointsAndWeights) {
 
 TEST(ForgeMeshTest, AnalyticalCapsuleIsSmoothNotSdfDebris) {
     const char* src = "p = capsule(0.25, 1.2)\nexport(p, \"props/cap\")\n";
-    Spark::ForgeCompileResult r = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult r = Afire::ForgeCompile(src);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(r.scene.rigidMesh));
-    Spark::Vector3 bmin{}, bmax{};
+    Afire::Vector3 bmin{}, bmax{};
     ASSERT_TRUE(r.scene.rigidMesh->TryComputeAxisAlignedBounds(bmin, bmax));
     EXPECT_NEAR((bmax.y - bmin.y), 1.2F, 0.08F);
     EXPECT_GT(r.scene.rigidMesh->GetIndices().GetSize(), 200u);
@@ -124,10 +124,10 @@ TEST(ForgeMeshTest, FuseConcatenatesAnalyticalParts) {
             "b = capsule(0.1, 0.4) | move(0, 0.5, 0)\n"
             "c = a | fuse(b)\n"
             "export(c, \"props/fuse\")\n";
-    Spark::ForgeCompileResult r = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult r = Afire::ForgeCompile(src);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(r.scene.rigidMesh));
-    const auto solo = Spark::ForgeCompile("a = capsule(0.1, 0.4)\nexport(a, \"x\")\n");
+    const auto solo = Afire::ForgeCompile("a = capsule(0.1, 0.4)\nexport(a, \"x\")\n");
     ASSERT_TRUE(solo.ok);
     EXPECT_GT(r.scene.rigidMesh->GetVertices().GetSize(), solo.scene.rigidMesh->GetVertices().GetSize());
 }
@@ -140,10 +140,10 @@ TEST(ForgeClipPlaybackTest, SkinnedGlbRoundTripLoadsSkeletonClips) {
             "idle = clip(\"Idle\", 30, {0: pose(arm, {}), 15: pose(arm, {Spine: (0, 8, 0)}), 30: pose(arm, {})})\n"
             "export_skinned(skinned, arm, clips=[idle], \"chars/cap\")\n";
     char path[] = "forge_test_skinned.glb";
-    Spark::ForgeCompileResult r = Spark::ForgeCompileToGlb(src, path);
+    Afire::ForgeCompileResult r = Afire::ForgeCompileToGlb(src, path);
     ASSERT_TRUE(r.ok) << (r.diagnostics.items.IsEmpty() ? "" : r.diagnostics.items[0].message.CStr());
 
-    Spark::GameWorld world{};
+    Afire::GameWorld world{};
     auto outcome = world.Assets().TryLoadSkinnedGltf(path);
     ASSERT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
     ASSERT_TRUE(static_cast<bool>(outcome.value.skeleton));
@@ -171,7 +171,7 @@ TEST(ForgeHumanoidBindTest, ArmVerticesPreferArmJointsNotRoot) {
             "  30: pose(arm, {})\n"
             "})\n"
             "export_skinned(skinned, arm, clips=[idle], \"chars/bind\")\n";
-    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult compiled = Afire::ForgeCompile(src);
     ASSERT_TRUE(compiled.ok) << (compiled.diagnostics.items.IsEmpty() ? ""
                                                                       : compiled.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(compiled.scene.skinnedMesh));
@@ -208,41 +208,41 @@ TEST(ForgeHumanoidBindTest, ArmVerticesPreferArmJointsNotRoot) {
     EXPECT_GT(leftArmWeighted * 2u, leftArmVerts) << "majority of left-arm verts should skin to LeftUpperArm";
 
     char path[] = "forge_test_bind_weights.glb";
-    ASSERT_TRUE(Spark::ForgeCompileToGlb(src, path).ok);
-    Spark::GameWorld world{};
+    ASSERT_TRUE(Afire::ForgeCompileToGlb(src, path).ok);
+    Afire::GameWorld world{};
     auto outcome = world.Assets().TryLoadSkinnedGltf(path);
     ASSERT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
     ASSERT_TRUE(static_cast<bool>(outcome.value.skeleton));
 
-    Spark::Array<Spark::Matrix4> bindPal{};
-    Spark::Array<Spark::Matrix4> midPal{};
+    Afire::Array<Afire::Matrix4> bindPal{};
+    Afire::Array<Afire::Matrix4> midPal{};
     const std::uint32_t jc = outcome.value.skeleton->GetJointCount();
     bindPal.Resize(jc);
     midPal.Resize(jc);
     outcome.value.skeleton->BuildBindPosePalette(bindPal.GetData(), jc);
-    Spark::Array<Spark::Transform> midPose{};
+    Afire::Array<Afire::Transform> midPose{};
     outcome.value.skeleton->SampleClipPose(0u, 0.5F, midPose);
     outcome.value.skeleton->BuildPaletteFromPose(midPose, midPal.GetData(), jc);
 
     // Skin a representative left-arm vertex; mid Idle should move it.
-    Spark::Vector3 samplePos{-0.5F, 0.25F, 0.0F};
-    Spark::Vector3 bindSkinned{};
-    Spark::Vector3 midSkinned{};
+    Afire::Vector3 samplePos{-0.5F, 0.25F, 0.0F};
+    Afire::Vector3 bindSkinned{};
+    Afire::Vector3 midSkinned{};
     const auto& loaded = outcome.value.mesh->GetVertices();
     for (std::size_t i = 0; i < loaded.GetSize(); ++i) {
         if (loaded[i].position.x > -0.35F) {
             continue;
         }
         samplePos = loaded[i].position;
-        auto skin = [&](const Spark::Array<Spark::Matrix4>& pal) {
-            Spark::Vector3 out{};
+        auto skin = [&](const Afire::Array<Afire::Matrix4>& pal) {
+            Afire::Vector3 out{};
             for (int k = 0; k < 4; ++k) {
                 const std::uint32_t ji = loaded[i].joints[k];
                 const float w = loaded[i].weights[k];
                 if (w <= 0.0F || ji >= pal.GetSize()) {
                     continue;
                 }
-                const Spark::Vector3 p = pal[ji].TransformPoint(samplePos);
+                const Afire::Vector3 p = pal[ji].TransformPoint(samplePos);
                 out.x += p.x * w;
                 out.y += p.y * w;
                 out.z += p.z * w;
@@ -271,7 +271,7 @@ TEST(ForgeCoatPipeArgsTest, NamedColorSurvivesCompileAndGlbRoundTrip) {
             "  30: pose(arm, {})\n"
             "})\n"
             "export_skinned(skinned, arm, clips=[idle], \"chars/coat\")\n";
-    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult compiled = Afire::ForgeCompile(src);
     ASSERT_TRUE(compiled.ok) << (compiled.diagnostics.items.IsEmpty() ? ""
                                                                       : compiled.diagnostics.items[0].message.CStr());
     EXPECT_NEAR(compiled.scene.material.color.x, 0.90F, 1.0e-3F);
@@ -283,10 +283,10 @@ TEST(ForgeCoatPipeArgsTest, NamedColorSurvivesCompileAndGlbRoundTrip) {
     EXPECT_GE(compiled.scene.clips[0].keys.GetSize(), 3u);
 
     char path[] = "forge_test_coat_anim.glb";
-    Spark::ForgeCompileResult written = Spark::ForgeCompileToGlb(src, path);
+    Afire::ForgeCompileResult written = Afire::ForgeCompileToGlb(src, path);
     ASSERT_TRUE(written.ok);
 
-    Spark::GameWorld world{};
+    Afire::GameWorld world{};
     auto outcome = world.Assets().TryLoadSkinnedGltf(path);
     ASSERT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
     ASSERT_FALSE(outcome.value.materials.IsEmpty());
@@ -297,8 +297,8 @@ TEST(ForgeCoatPipeArgsTest, NamedColorSurvivesCompileAndGlbRoundTrip) {
 
     ASSERT_TRUE(static_cast<bool>(outcome.value.skeleton));
     ASSERT_GE(outcome.value.skeleton->GetClipCount(), 1u);
-    Spark::Array<Spark::Transform> rest{};
-    Spark::Array<Spark::Transform> mid{};
+    Afire::Array<Afire::Transform> rest{};
+    Afire::Array<Afire::Transform> mid{};
     outcome.value.skeleton->SampleClipPose(0u, 0.0F, rest);
     outcome.value.skeleton->SampleClipPose(0u, 0.5F, mid);
     ASSERT_EQ(rest.GetSize(), mid.GetSize());
@@ -315,10 +315,10 @@ TEST(ForgeCoatPipeArgsTest, NamedColorSurvivesCompileAndGlbRoundTrip) {
     }
     EXPECT_TRUE(poseDiffers) << "Idle mid-frame pose should differ from rest";
 
-    Spark::GameObject* go = world.CreateGameObject();
+    Afire::GameObject* go = world.CreateGameObject();
     ASSERT_NE(go, nullptr);
-    Spark::GltfAssetBinder::BindSkinnedMesh(*go, outcome.value);
-    const auto* mat = go->GetComponent<Spark::MaterialComponent>();
+    Afire::GltfAssetBinder::BindSkinnedMesh(*go, outcome.value);
+    const auto* mat = go->GetComponent<Afire::MaterialComponent>();
     ASSERT_NE(mat, nullptr);
     EXPECT_NEAR(mat->GetTint().x, 0.90F, 2.0e-2F);
     EXPECT_NEAR(mat->GetTint().y, 0.74F, 2.0e-2F);
@@ -333,16 +333,16 @@ TEST(ForgePaintTest, AllowlistedAlbedoEmbedsInGlb) {
             "  | coat(\"wood\", color=(1,1,1), metal=0.0, rough=0.7)\n"
             "  | paint(\"textures/forest_texture.png\")\n"
             "export(p, \"props/painted\")\n";
-    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult compiled = Afire::ForgeCompile(src);
     ASSERT_TRUE(compiled.ok) << (compiled.diagnostics.items.IsEmpty() ? ""
                                                                       : compiled.diagnostics.items[0].message.CStr());
     ASSERT_TRUE(static_cast<bool>(compiled.scene.material.albedo));
     EXPECT_GT(compiled.scene.material.albedo->GetWidth(), 0u);
 
     char path[] = "forge_test_paint.glb";
-    ASSERT_TRUE(Spark::ForgeCompileToGlb(src, path).ok);
+    ASSERT_TRUE(Afire::ForgeCompileToGlb(src, path).ok);
 
-    Spark::GameWorld world{};
+    Afire::GameWorld world{};
     auto outcome = world.Assets().TryLoadGltf(path);
     ASSERT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
     ASSERT_FALSE(outcome.value.materials.IsEmpty());
@@ -355,41 +355,41 @@ TEST(ForgePaintTest, RejectsPathOutsideAllowlist) {
     const char* src =
             "p = box(1,1,1) | paint(\"/tmp/not_an_asset.png\")\n"
             "export(p, \"props/bad\")\n";
-    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(src);
+    Afire::ForgeCompileResult compiled = Afire::ForgeCompile(src);
     EXPECT_FALSE(compiled.ok);
     EXPECT_FALSE(compiled.diagnostics.items.IsEmpty());
 }
 
 TEST(ForgeProviderPassthroughTest, ScriptUnchanged) {
-    Spark::PassthroughForgeProvider provider{};
-    Spark::ForgePrompt prompt{};
-    prompt.text = Spark::Utf8String("p = box(1,1,1)\nexport(p, \"x\")\n");
-    Spark::ForgePromptResult out = provider.Request(prompt);
+    Afire::PassthroughForgeProvider provider{};
+    Afire::ForgePrompt prompt{};
+    prompt.text = Afire::Utf8String("p = box(1,1,1)\nexport(p, \"x\")\n");
+    Afire::ForgePromptResult out = provider.Request(prompt);
     ASSERT_TRUE(out.ok);
     EXPECT_STREQ(out.forgeScript.CStr(), prompt.text.CStr());
 }
 
 TEST(ForgeProviderHttpCloudTest, EmitsSkinnedTemplate) {
-    Spark::HttpCloudForgeProvider provider{};
-    Spark::ForgePrompt prompt{};
-    prompt.text = Spark::Utf8String("make a character");
-    Spark::ForgePromptResult out = provider.Request(prompt);
+    Afire::HttpCloudForgeProvider provider{};
+    Afire::ForgePrompt prompt{};
+    prompt.text = Afire::Utf8String("make a character");
+    Afire::ForgePromptResult out = provider.Request(prompt);
     ASSERT_TRUE(out.ok);
-    Spark::ForgeCompileResult compiled = Spark::ForgeCompile(out.forgeScript.CStr());
+    Afire::ForgeCompileResult compiled = Afire::ForgeCompile(out.forgeScript.CStr());
     ASSERT_TRUE(compiled.ok) << (compiled.diagnostics.items.IsEmpty() ? "" : compiled.diagnostics.items[0].message.CStr());
-    EXPECT_EQ(compiled.scene.exportKind, Spark::ForgeExportKind::Skinned);
+    EXPECT_EQ(compiled.scene.exportKind, Afire::ForgeExportKind::Skinned);
 }
 
 TEST(ForgeSubsystemTest, BuildFromScriptRegistersAsset) {
-    Spark::GameWorld world{};
-    Spark::ForgeModelingSubsystem forge{};
+    Afire::GameWorld world{};
+    Afire::ForgeModelingSubsystem forge{};
     char path[] = "forge_subsystem_test.glb";
-    Spark::ForgeBuildRequest req{};
-    req.script = Spark::Utf8String("p = box(0.5,0.5,0.5)\nexport(p, \"forge/box\")\n");
-    req.cacheKey = Spark::Utf8String("forge/box");
-    req.outputGlbPath = Spark::Utf8String(path);
-    req.flags = Spark::ForgeBuildFlags::None;
-    forge.RequestBuild(Spark::MoveTemp(req));
+    Afire::ForgeBuildRequest req{};
+    req.script = Afire::Utf8String("p = box(0.5,0.5,0.5)\nexport(p, \"forge/box\")\n");
+    req.cacheKey = Afire::Utf8String("forge/box");
+    req.outputGlbPath = Afire::Utf8String(path);
+    req.flags = Afire::ForgeBuildFlags::None;
+    forge.RequestBuild(Afire::MoveTemp(req));
     forge.Pump(world);
     ASSERT_EQ(forge.GetCompletedResults().GetSize(), 1u);
     EXPECT_TRUE(forge.GetCompletedResults()[0].ok)

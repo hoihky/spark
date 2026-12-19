@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>06 polish · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>06 polish · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1131,7 +1131,7 @@ player.AddSpriteAnimationEventVfx().AddBinding(<span class="hljs-string">&quot;F
 </code></pre>
 <h2 id="sound">Sound</h2>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/audio/ProceduralSoundPresets.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/audio/ProceduralSoundPresets.hpp&quot;</span></span>
 
 <span class="hljs-keyword">if</span> (justJumped) {
     <span class="hljs-built_in">DemoPlayProceduralClip</span>(context, ProceduralSoundPresets::<span class="hljs-built_in">Get</span>(ProceduralSoundPreset::Jump), <span class="hljs-number">0.5F</span>);
@@ -1147,7 +1147,7 @@ player.AddSpriteAnimationEventVfx().AddBinding(<span class="hljs-string">&quot;F
 </code></pre>
 <h2 id="pause-menu-ui">Pause Menu (UI)</h2>
 <h3 id="c_6">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ui/Ui.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ui/Ui.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* uiGo = world.<span class="hljs-built_in">CreateGameObject</span>();
 <span class="hljs-keyword">auto</span>* canvas = uiGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;UiCanvasComponent&gt;();
@@ -1183,7 +1183,7 @@ canvas-&gt;<span class="hljs-built_in">SetRoot</span>(<span class="hljs-built_in
 <h2 id="sprite-fx-outline-flash-dissolve">Sprite FX (outline, flash, dissolve)</h2>
 <p>For collectibles and combat feedback without custom shaders per entity:</p>
 <h3 id="c_7">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/render/sprites2d/SpriteFx2D.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/render/sprites2d/SpriteFx2D.hpp&quot;</span></span>
 
 SpriteFx2D::<span class="hljs-built_in">ApplyOutline</span>(*lighting, {<span class="hljs-number">1.0F</span>, <span class="hljs-number">0.92F</span>, <span class="hljs-number">0.25F</span>, <span class="hljs-number">1.0F</span>}, <span class="hljs-number">2.0F</span>, <span class="hljs-number">1.1F</span>);
 SpriteFx2D::<span class="hljs-built_in">ApplyHitFlashAtSceneTime</span>(*lighting, flashColor, <span class="hljs-number">0.35F</span>, sceneTimeSeconds);
@@ -1196,8 +1196,8 @@ SpriteFx2D.ApplyHitFlashAtSceneTime(lighting, flash, <span class="hljs-number">0
 </code></pre>
 <h2 id="soundcuecomponent-ambientzonecomponent"><code>SoundCueComponent</code> + <code>AmbientZoneComponent</code></h2>
 <h3 id="c_9">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/audio/SoundCueComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/audio/AmbientZoneComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/audio/SoundCueComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/audio/AmbientZoneComponent.hpp&quot;</span></span>
 
 pickupCue-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SoundCueComponent&gt;()-&gt;<span class="hljs-built_in">PlayOneShot</span>(<span class="hljs-string">&quot;gem&quot;</span>, context);
 
@@ -1212,13 +1212,13 @@ cave.AddAmbientZone(dripLoop, <span class="hljs-number">0.5f</span>, <span class
 <h3 id="c_11">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">burst-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ParticleEmitterComponent&gt;()-&gt;<span class="hljs-built_in">SetRenderSpace</span>(ParticleRenderSpace::SpriteLayer);
 </code></pre>
-<p>Built-in 2D effects live under <code>assets/vfx/*_2d.sparkvfx</code> (<a href="../2-2d-graphics/05-2d-lighting.html#2d-particles-on-the-sprite-layer">2D lighting</a>).</p>
+<p>Built-in 2D effects live under <code>assets/vfx/*_2d.afirevfx</code> (<a href="../2-2d-graphics/05-2d-lighting.html#2d-particles-on-the-sprite-layer">2D lighting</a>).</p>
 <h2 id="ship-checklist">Ship Checklist</h2>
 <ul>
 <li>[ ] Release build (<code>CMAKE_BUILD_TYPE=Release</code>)</li>
 <li>[ ] Bundle <code>assets/</code> beside executable</li>
 <li>[ ] Test on target DPI / resolution</li>
-<li>[ ] Verify <code>SPARK_BUILD_ASSETS_DIR</code> paths</li>
+<li>[ ] Verify <code>AFIRE_BUILD_ASSETS_DIR</code> paths</li>
 </ul>
 <p>Part 8 complete → <strong>Part 9</strong>: <a href="../9-3d-game/01-fps-intro.html">FPS Introduction</a>.<br />
 <strong>Grid / ARPG path:</strong> <a href="07-p0-2d-product-path.html">P0 product path</a> · <a href="09-2d-gameplay-api-guide.html">Gameplay API</a> · <a href="10-2d-components-handbook.html">Components handbook</a>.</p></div>

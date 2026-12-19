@@ -1,6 +1,6 @@
 # Scenes, prefabs, and saves
 
-Spark separates **runtime ECS** (`GameWorld`) from **authored scene files** (`.sparkscene`) and **versioned save slots** (`GameSave`). The P0 2D demo (**#26 / F**) is the reference integration: level load, pools, flow state, and persistence.
+Afire separates **runtime ECS** (`GameWorld`) from **authored scene files** (`.afirescene`) and **versioned save slots** (`GameSave`). The P0 2D demo (**#26 / F**) is the reference integration: level load, pools, flow state, and persistence.
 
 Related: [P0 2D path](../8-2d-game/07-p0-2d-product-path.md) · [2D gameplay API §11](../8-2d-game/09-2d-gameplay-api-guide.md#11-game-flow-saves-and-hud).
 
@@ -8,7 +8,7 @@ Related: [P0 2D path](../8-2d-game/07-p0-2d-product-path.md) · [2D gameplay API
 
 ```mermaid
 flowchart LR
-    SCENE[".sparkscene on disk"] --> LOAD[SceneLoadSession]
+    SCENE[".afirescene on disk"] --> LOAD[SceneLoadSession]
     LOAD --> WORLD[GameWorld entities]
     POOL[GameObjectPool] --> WORLD
     FLOW[GameFlowCoordinator] --> LOAD
@@ -17,25 +17,25 @@ flowchart LR
 
 | Artifact | Role |
 |----------|------|
-| `.sparkscene` | Entity/component snapshot (level, prefab, UI scene) |
+| `.afirescene` | Entity/component snapshot (level, prefab, UI scene) |
 | `SceneLoadSession` | Owns active `SceneInstanceId`, unload/reload |
 | `SceneLevelLoader` | Template: load path + find primary entity / spawn pose |
 | `GameObjectPool` | Warm/acquire/release prefab instances by scene key |
-| `GameSave` | Opaque `spark_save_v1` file for cross-session progress |
+| `GameSave` | Opaque `afire_save_v1` file for cross-session progress |
 
 ## Concept: load a level scene
 
 ### C++
 
 ```cpp
-#include "spark/scene/editor/SceneLevelLoader.hpp"
-#include "spark/scene/core/load/SceneLoadSession.hpp"
+#include "afire/scene/editor/SceneLevelLoader.hpp"
+#include "afire/scene/core/load/SceneLoadSession.hpp"
 
 SceneLoadSession session(sceneManager);
 
 SceneLevelLoadResult result = SceneLevelLoader(session).Load(
     world,
-    "levels/platformer_level.sparkscene",
+    "levels/platformer_level.afirescene",
     [](GameWorld& w, SceneInstanceId id) -> GameObject* {
         return w.FindGameObjectByName("Level");
     },
@@ -52,7 +52,7 @@ if (!result.success) {
 
 ```csharp
 // Scene loading APIs are primarily C++ today; C# games often embed levels
-// in OnAttach or call native helpers added to SparkInterop as needed.
+// in OnAttach or call native helpers added to AfireInterop as needed.
 var player = World.CreateGameObject("Player");
 player.GetOrAddTransform().SetTranslation(spawnPos);
 ```
@@ -61,7 +61,7 @@ player.GetOrAddTransform().SetTranslation(spawnPos);
 
 ```python
 # Prefer hosting GameFlow2DProductPathDemo via native binary until
-# SceneLevelLoader is bound in spark-python.
+# SceneLevelLoader is bound in afire-python.
 ```
 
 ## Concept: prefab pool
@@ -69,14 +69,14 @@ player.GetOrAddTransform().SetTranslation(spawnPos);
 ### C++
 
 ```cpp
-#include "spark/scene/spawn/GameObjectPool.hpp"
+#include "afire/scene/spawn/GameObjectPool.hpp"
 
 GameObjectPool pool(sceneManager);
-pool.Warm(world, sceneManager, "prefabs/p0_gem.sparkscene", poolSize);
+pool.Warm(world, sceneManager, "prefabs/p0_gem.afirescene", poolSize);
 
-GameObject* gem = pool.Acquire(world, "prefabs/p0_gem.sparkscene", nullptr);
+GameObject* gem = pool.Acquire(world, "prefabs/p0_gem.afirescene", nullptr);
 // ... gameplay ...
-pool.Release("prefabs/p0_gem.sparkscene", gem);
+pool.Release("prefabs/p0_gem.afirescene", gem);
 ```
 
 P0 gems use `PickupComponent::SetDestroyOwnerOnCollect(false)` so dissolve FX can finish before `Release`.
@@ -105,7 +105,7 @@ pass  # pools not yet exposed — use C++ coordinator or extend interop
 ### C++
 
 ```cpp
-#include "spark/gameplay/save/GameSave.hpp"
+#include "afire/gameplay/save/GameSave.hpp"
 
 GameSaveSlot slot{};
 if (GameSave::TryLoad(GameSave::DefaultSlotPath(), slot)) {
@@ -124,9 +124,9 @@ GameSave::TrySave(GameSave::DefaultSlotPath(), slot);
 
 ## Serialization and round-trip
 
-Component handlers (e.g. `ComponentSnapshotHandlersGameFlow.cpp`) register which `ComponentKind` values survive capture/reload. Integration test: `PlatformerLevelSceneRoundTripTest` loads `platformer_level.sparkscene`, captures, and verifies TMX path + player spawn.
+Component handlers (e.g. `ComponentSnapshotHandlersGameFlow.cpp`) register which `ComponentKind` values survive capture/reload. Integration test: `PlatformerLevelSceneRoundTripTest` loads `platformer_level.afirescene`, captures, and verifies TMX path + player spawn.
 
-**3D FPS maps:** `assets/scenes/fps_*.sparkscene` add portal, weapon, and checkpoint kinds — see [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) and [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md).
+**3D FPS maps:** `assets/scenes/fps_*.afirescene` add portal, weapon, and checkpoint kinds — see [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) and [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md).
 
 When adding a new gameplay component to scenes:
 

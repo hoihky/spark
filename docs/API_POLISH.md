@@ -4,11 +4,11 @@ This document tracks the object-oriented façade layer added without removing le
 
 ## Principles
 
-1. **Views over god-methods** — `GameWorld::Entities()`, `Assets()`, `Simulation()`, `Rendering()`, `Physics(subsystem)` group related calls (mirrors spark-sharp; base type is `WorldView`, not `*Facet`).
+1. **Views over god-methods** — `GameWorld::Entities()`, `Assets()`, `Simulation()`, `Rendering()`, `Physics(subsystem)` group related calls (mirrors afire-sharp; base type is `WorldView`, not `*Facet`).
 2. **Decomposed world** — `GameWorldEntityGraph` (entities), `GameWorldAssetStore` (cache+loader), `GameWorldPresentation` (VFX/wind/skinned/fonts); `WorldAssets` implements the asset surface.
 3. **Subsystem classes over loose scripts** — `AiSubsystem`, `SoundSubsystem`, `PhysicsSubsystem`, `NavSubsystem`, `GameplaySubsystem` own frame pipelines; free functions remain as thin wrappers.
 4. **Short names for verbose pipelines** — `LitScene::Fill` / `Submit` wrap `world.Rendering().FillLit` / `world.Rendering().SubmitLit`.
-5. **No behavior change** — old symbols keep working; new names are preferred in new code and in `Spark::Game`.
+5. **No behavior change** — old symbols keep working; new names are preferred in new code and in `Afire::Game`.
 
 ## C++ (implemented)
 
@@ -17,7 +17,7 @@ This document tracks the object-oriented façade layer added without removing le
 | World graph | `world.Entities().Create()` | `CreateGameObject()` |
 | Assets | `world.Assets().Pump()` | — (flat `GameWorld` asset API removed) |
 | Frame slice | `world.Simulation().RunDefaultSlice(timing, ctx)` | manual update + `ProcessSoundCues` |
-| Post-physics gameplay | `world.Simulation().RunGameplaySlice()` after `Physics().Simulate2D` | `SparkGameplayAfterPhysics2D` |
+| Post-physics gameplay | `world.Simulation().RunGameplaySlice()` after `Physics().Simulate2D` | `AfireGameplayAfterPhysics2D` |
 | Interact press | `world.Gameplay().InteractPress(instigator)` | `ProcessInteractables2D` |
 | Audio | `SoundSubsystem::ProcessFrame` | `ProcessSoundCues` |
 | AI | `AiSubsystem::RunFrame` | `SimulateGameAi` |
@@ -26,7 +26,7 @@ This document tracks the object-oriented façade layer added without removing le
 | Scene policy | `scene.ApplySpatialPolicy()` | `ApplySpatialPolicyFromFirstMatchingObject` |
 | Physics | `world.Physics(physics).Simulate3D(timing)` | `physics.Simulate3D(world, timing)` |
 | Batched query | `world.QueryObjects().CollectWithTag("Enemy", buffer)` | `CollectGameObjects` / `FindGameObjectWithTag` |
-| C# query | `world.Query.Collect(filter, buffer)` / `Query(filter)` | same interop via `spark_world_query_collect_filtered` |
+| C# query | `world.Query.Collect(filter, buffer)` / `Query(filter)` | same interop via `afire_world_query_collect_filtered` |
 | Demo assets | `world.Assets().RegisterTexture(...)` | — |
 
 ## Layout (Step 1–2)
@@ -62,7 +62,7 @@ This document tracks the object-oriented façade layer added without removing le
 | `Platformer2DDemo` | Input → `Physics().Simulate2D` → `RunGameplaySlice` → rules; shell then `Game::OnUpdate` → `RunDefaultSlice` | `Rendering().SubmitLitWithCamera` |
 | `GltfSamples3DDemo` | Fly camera; shell then `RunDefaultSlice` | `Rendering().FillLit` + custom `SceneRenderParams` |
 
-Documented in `docs/programming-guide/1-overview-architecture/04-engine-loop.md`. Most SparkDemo `Simulate` paths no longer call `ProcessVfx` / `world.Rendering().SubmitLit` directly.
+Documented in `docs/programming-guide/1-overview-architecture/04-engine-loop.md`. Most AfireDemo `Simulate` paths no longer call `ProcessVfx` / `world.Rendering().SubmitLit` directly.
 
 ## Next increments (not done yet)
 
@@ -72,20 +72,20 @@ Documented in `docs/programming-guide/1-overview-architecture/04-engine-loop.md`
 - ~~Canonical frame order doc + two reference demos~~ — `04-engine-loop.md`, `Platformer2DDemo`, `GltfSamples3DDemo`.
 - ~~Demo `physics.Simulate*(world, …)`~~ — migrated; tests/docs may still show legacy `PhysicsSubsystem` call style.
 - Editor / ImGui facades on `IEngineContext`.
-- ~~`RegisterAllBuiltInSnapshotHandlers`~~ — single public registrar (`ComponentSnapshotRegistration.hpp`); gameplay subset via `RegisterGameplaySnapshotHandlers` / `RegisterSparkGameplaySnapshotHandlers`.
+- ~~`RegisterAllBuiltInSnapshotHandlers`~~ — single public registrar (`ComponentSnapshotRegistration.hpp`); gameplay subset via `RegisterGameplaySnapshotHandlers` / `RegisterAfireGameplaySnapshotHandlers`.
 - ~~3D interact press path~~ — FPS session uses `world.Gameplay().InteractPress`; `Usable3DComponent` tracks overlap only (no duplicate E poll).
 - ~~`LevelPortalComponent::requireInteract`~~ — doors vs walk-in portals.
 - ~~FPS inspector widgets~~ — `LevelPortalInspectorWidget`, `HitscanWeapon3DInspectorWidget`.
-- ~~C#: `LitScene.Builder` + `LitSceneSubmitOptions` in **spark-sharp**~~ — shipped; see `docs/CSHARP_SCENE_SUBMIT_SYNC.md` and `docs/SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md`.
+- ~~C#: `LitScene.Builder` + `LitSceneSubmitOptions` in **afire-sharp**~~ — shipped; see `docs/CSHARP_SCENE_SUBMIT_SYNC.md` and `docs/SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md`.
 
 ## C# regeneration
 
-From **spark-sharp** with `SPARK_ENGINE_ROOT` pointing at this repo:
+From **afire-sharp** with `AFIRE_ENGINE_ROOT` pointing at this repo:
 
 ```bash
 ./tools/generate-csharp-bindings.sh
 ```
 
-Companion files under `Spark.Bindings/World/` should stay aligned with the C++ facet names above. C# **`WorldAssets`** (`GameWorld.Assets`) replaces **`WorldAssetCache`** / flat `LoadGltf` on `GameWorld` (obsolete forwards remain in spark-sharp for one release).
+Companion files under `Afire.Bindings/World/` should stay aligned with the C++ facet names above. C# **`WorldAssets`** (`GameWorld.Assets`) replaces **`WorldAssetCache`** / flat `LoadGltf` on `GameWorld` (obsolete forwards remain in afire-sharp for one release).
 
-**C# gameplay parity (this milestone):** `world.Gameplay` (`InteractPress` / `AfterPhysics2D`), `Simulation.RunGameplaySlice`, `Simulation.ProcessGridNav2D`. Sample: spark-sharp `PlatformerCsGame`. Deferred: Forge/editor interop, async asset callbacks, full 3D queries, save ABI — see spark-sharp `docs/C_SHARP_API.md`.
+**C# gameplay parity (this milestone):** `world.Gameplay` (`InteractPress` / `AfterPhysics2D`), `Simulation.RunGameplaySlice`, `Simulation.ProcessGridNav2D`. Sample: afire-sharp `PlatformerCsGame`. Deferred: Forge/editor interop, async asset callbacks, full 3D queries, save ABI — see afire-sharp `docs/C_SHARP_API.md`.

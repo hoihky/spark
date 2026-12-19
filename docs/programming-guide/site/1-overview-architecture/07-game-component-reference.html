@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>07 game component reference · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>07 game component reference · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,8 +1099,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>07 game component reference</h1>
           </header>
           <div class="doc-body"><h1 id="game-component-reference">Game Component Reference</h1>
-<p>Complete reference for built-in <code>GameComponent</code> types in Spark (<code>ComponentKind</code> in <code>GameComponent.hpp</code> — <strong>142</strong> enum values including <code>Unknown</code>, <strong>~141</strong> concrete kinds). Every component has exactly one <code>ComponentKind</code> value; lookup uses <code>GetComponent&lt;T&gt;()</code> which matches <code>T::TypeKind</code>. Keep <code>SparkInteropComponentKinds.h</code> / <code>SparkComponentKind.g.cs</code> in sync when adding kinds.</p>
-<p><strong>Includes:</strong> <code>#include "spark/ecs/Ecs.hpp"</code> (umbrella) or the specific header under <code>spark/ecs/components/</code>.</p>
+<p>Complete reference for built-in <code>GameComponent</code> types in Afire (<code>ComponentKind</code> in <code>GameComponent.hpp</code> — <strong>142</strong> enum values including <code>Unknown</code>, <strong>~141</strong> concrete kinds). Every component has exactly one <code>ComponentKind</code> value; lookup uses <code>GetComponent&lt;T&gt;()</code> which matches <code>T::TypeKind</code>. Keep <code>AfireInteropComponentKinds.h</code> / <code>AfireComponentKind.g.cs</code> in sync when adding kinds.</p>
+<p><strong>Includes:</strong> <code>#include "afire/ecs/Ecs.hpp"</code> (umbrella) or the specific header under <code>afire/ecs/components/</code>.</p>
 <p><strong>Subsystem tick order (typical frame):</strong></p>
 <ol>
 <li><code>UpdateGameObjects</code> — component <code>OnUpdate</code> (billboards, springs, …)</li>
@@ -1113,9 +1113,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h2 id="how-to-use-this-reference">How to use this reference</h2>
 <p>Each built-in component has:</p>
 <ul>
-<li>A <strong>header</strong> under <code>include/spark/ecs/components/</code> (C++ authoritative API).</li>
+<li>A <strong>header</strong> under <code>include/afire/ecs/components/</code> (C++ authoritative API).</li>
 <li>A <strong><code>ComponentKind</code></strong> constant used by <code>GetComponent&lt;T&gt;()</code>.</li>
-<li>Optional <strong>script mirrors</strong> when listed in spark-sharp <code>component-script-catalog.json</code>.</li>
+<li>Optional <strong>script mirrors</strong> when listed in afire-sharp <code>component-script-catalog.json</code>.</li>
 </ul>
 <h3 id="discovering-apis-in-c-and-python">Discovering APIs in C# and Python</h3>
 <table>
@@ -1129,8 +1129,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td>Find component</td>
-<td><code>Spark.Bindings</code> → <code>Components/FromInterop/*.g.cs</code></td>
-<td><code>spark/components/</code> wrappers</td>
+<td><code>Afire.Bindings</code> → <code>Components/FromInterop/*.g.cs</code></td>
+<td><code>afire/components/</code> wrappers</td>
 </tr>
 <tr>
 <td>Add on object</td>
@@ -1140,14 +1140,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td>Method surface</td>
 <td>Catalog JSON → generated partial classes</td>
-<td>Same catalog → <code>SparkInterop</code> exports</td>
+<td>Same catalog → <code>AfireInterop</code> exports</td>
 </tr>
 </tbody>
 </table>
-<p>Regenerate after engine changes: <code>spark-sharp/tools/generate-csharp-bindings.sh</code> with <code>SPARK_ENGINE_ROOT</code> set.</p>
+<p>Regenerate after engine changes: <code>afire-sharp/tools/generate-csharp-bindings.sh</code> with <code>AFIRE_ENGINE_ROOT</code> set.</p>
 <h3 id="concept-attach-and-query">Concept: attach and query</h3>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/Ecs.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/Ecs.hpp&quot;</span></span>
 
 GameObject* go = world.<span class="hljs-built_in">CreateGameObject</span>();
 <span class="hljs-keyword">auto</span>* tr = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;();
@@ -1423,7 +1423,7 @@ world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">
 </table>
 <p><strong>Rule of thumb:</strong> add animation <strong>drivers</strong> (FSM) before <strong>playback</strong> (<code>Animator</code> / <code>SpriteAnimator</code>) on the same <code>GameObject</code>.</p>
 <hr />
-<h2 id="signals-sparkecssignalhpp">Signals (<code>spark/ecs/Signal.hpp</code>)</h2>
+<h2 id="signals-afireecssignalhpp">Signals (<code>afire/ecs/Signal.hpp</code>)</h2>
 <table>
 <thead>
 <tr>
@@ -1533,7 +1533,7 @@ world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">
 <hr />
 <h2 id="core">Core</h2>
 <h3 id="transformcomponent"><code>TransformComponent</code></h3>
-<p><strong>Header:</strong> <code>spark/ecs/components/core/TransformComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/core/TransformComponent.hpp</code><br />
 <strong>Kind:</strong> <code>ComponentKind::Transform</code><br />
 <strong>Consumed by:</strong> Everything that needs pose (render, physics, audio, cameras).</p>
 <p>Local translation / rotation / quaternion scale. Parent chain composes <code>GameObject::GetWorldMatrix()</code>.</p>
@@ -1562,7 +1562,7 @@ mat-&gt;<span class="hljs-built_in">SetRoughness</span>(<span class="hljs-number
 mat-&gt;<span class="hljs-built_in">SetNormalTexture</span>(normalMap);
 mat-&gt;<span class="hljs-built_in">SetMetallicRoughnessTexture</span>(ormMap);
 mat-&gt;<span class="hljs-built_in">SetOpacity</span>(<span class="hljs-number">0.85F</span>);  <span class="hljs-comment">// → transparent pass</span>
-mat-&gt;<span class="hljs-built_in">SetShadowParticipation</span>(Spark::SceneShadowParticipation::<span class="hljs-built_in">ReceiveOnly</span>());
+mat-&gt;<span class="hljs-built_in">SetShadowParticipation</span>(Afire::SceneShadowParticipation::<span class="hljs-built_in">ReceiveOnly</span>());
 <span class="hljs-comment">// or: mat-&gt;SetShadowCastOverride(false);</span>
 </code></pre>
 <p>Shadow participation defaults come from <code>SceneRenderParams::shadowsCastByDefault</code> / <code>shadowsReceiveByDefault</code>. Overrides and built-in rules are documented in <a href="../3-3d-graphics/04-shadows.html">Shadows</a>.</p>
@@ -1633,7 +1633,7 @@ grid-&gt;<span class="hljs-built_in">RebakeIfNeeded</span>(*go);
 </code></pre>
 <h3 id="tilemapmapsourcecomponent"><code>TilemapMapSourceComponent</code></h3>
 <p><strong>Kind:</strong> <code>TilemapMapSource</code> · <strong>Sibling:</strong> <code>TilemapComponent</code></p>
-<p>Imports <code>.tmx</code> or <code>.sparkmap</code> via <code>ImportNow</code>, optional hot reload. Sets <code>pixelsPerWorldUnit</code> on <code>TilemapDocumentApplyOptions</code>.</p>
+<p>Imports <code>.tmx</code> or <code>.afiremap</code> via <code>ImportNow</code>, optional hot reload. Sets <code>pixelsPerWorldUnit</code> on <code>TilemapDocumentApplyOptions</code>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* source = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapMapSourceComponent&gt;();
 source-&gt;<span class="hljs-built_in">SetTmxPath</span>(<span class="hljs-string">&quot;sprites/kenney_tiny-dungeon/Tiled/sampleMap.tmx&quot;</span>);
 source-&gt;<span class="hljs-built_in">SetPixelsPerWorldUnit</span>(<span class="hljs-number">16.0F</span>);
@@ -1665,7 +1665,7 @@ go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;MaterialComponent&gt;(
 </code></pre>
 <h3 id="waterbodycomponent"><code>WaterBodyComponent</code></h3>
 <p><strong>Kind:</strong> <code>WaterBody</code> · <strong>Consumed by:</strong> dedicated water pass (<code>SceneRenderParams::waterDraws</code>)</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/water/WaterBodyComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/water/WaterBodyComponent.hpp&quot;</span></span>
 
 WaterSurfaceMeshSettings mesh{};
 mesh.<span class="hljs-built_in">SetTileHalfExtent</span>(<span class="hljs-number">64.0F</span>);
@@ -1681,7 +1681,7 @@ water-&gt;<span class="hljs-built_in">SetAbsorption</span>(<span class="hljs-num
 water-&gt;<span class="hljs-built_in">SetFoamStrength</span>(<span class="hljs-number">0.85F</span>);
 water-&gt;<span class="hljs-built_in">RegenerateSurface</span>(*go);
 </code></pre>
-<p>Wave parameters resolve from <code>assets/water/&lt;preset&gt;.sparkwater</code> when available. See <a href="../3-3d-graphics/06-terrain-and-sky.html#water-bodies-waterbodycomponent">Terrain and Sky</a>.</p>
+<p>Wave parameters resolve from <code>assets/water/&lt;preset&gt;.afirewater</code> when available. See <a href="../3-3d-graphics/06-terrain-and-sky.html#water-bodies-waterbodycomponent">Terrain and Sky</a>.</p>
 <h3 id="particleemittercomponent"><code>ParticleEmitterComponent</code></h3>
 <p><strong>Kind:</strong> <code>ParticleEmitter</code> · <strong>Consumed by:</strong> <code>OnUpdate</code> + <code>SceneRenderParams::particles</code></p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* pe = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ParticleEmitterComponent&gt;();
@@ -1748,7 +1748,7 @@ parent-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SortingGroupCompon
 <strong>Consumed by:</strong> <code>OnUpdate</code> — writes owner transform from camera delta</p>
 <p>Scrolls a distant layer slower than the active camera. Point <code>SetCameraReference</code> at the camera rig object (the same <code>GameObject</code> that owns <code>Camera2DRigComponent</code>). On attach, the component captures the owner's current translation as <strong>rest offset</strong> relative to a configurable world anchor.</p>
 <p><strong>Design:</strong> Strategy via <code>ParallaxDriftMode</code> for optional procedural sway (clouds). Runs before <code>ScreenShakeComponent</code> (295) and <code>Camera2DRigComponent</code> (300) so shake applies to the final view, not the parallax math.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/ParallaxLayerComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/ParallaxLayerComponent.hpp&quot;</span></span>
 
 bgSky-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(skyTex, ...);
 <span class="hljs-keyword">auto</span>* parallax = bgSky-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ParallaxLayerComponent&gt;();
@@ -1831,7 +1831,7 @@ rig-&gt;<span class="hljs-built_in">SetLookAheadScale</span>(<span class="hljs-n
 <h3 id="camerabounds2dcomponent"><code>CameraBounds2DComponent</code></h3>
 <p><strong>Kind:</strong> <code>CameraBounds2D</code> · <strong>Consumed by:</strong> <code>TryResolveCameraBounds2DForTarget</code> inside <code>Camera2DRigComponent</code> when <code>useBounds</code> or <code>BoundedFollow</code> is active.</p>
 <p>Place axis-aligned volumes in the level; when the rig follow target lies inside a volume, that volume's min/max override the rig's <code>boundsMin</code> / <code>boundsMax</code> for the frame (highest <code>priority</code> wins).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/camera/CameraBounds2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/camera/CameraBounds2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* room = zoneGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;CameraBounds2DComponent&gt;();
 room-&gt;<span class="hljs-built_in">SetHalfExtents</span>({<span class="hljs-number">24.0F</span>, <span class="hljs-number">14.0F</span>});
@@ -1840,7 +1840,7 @@ room-&gt;<span class="hljs-built_in">SetPriority</span>(<span class="hljs-number
 <h3 id="screenshakecomponent"><code>ScreenShakeComponent</code></h3>
 <p><strong>Kind:</strong> <code>ScreenShake</code> · <strong>Priority:</strong> 295 · <strong>Sibling:</strong> <code>Camera2DRigComponent</code> on same object<br />
 <strong>Design:</strong> Composite pattern — multiple <code>CameraShakeImpulse</code> instances sum each frame; optional <strong>trauma</strong> accumulator for sustained rumble.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/camera/ScreenShakeComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/camera/ScreenShakeComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* shake = cameraGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ScreenShakeComponent&gt;();
 
@@ -1877,7 +1877,7 @@ follow-&gt;<span class="hljs-built_in">SetLookAtTarget</span>(<span class="hljs-
 <hr />
 <h2 id="physics-2d">Physics 2D</h2>
 <p>Call each frame from <code>OnUpdate</code> (after gameplay input, before render):</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/physics/PhysicsSubsystem.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/physics/PhysicsSubsystem.hpp&quot;</span></span>
 
 PhysicsSubsystem physics;  <span class="hljs-comment">// member on your Game class</span>
 physics.<span class="hljs-built_in">Simulate2D</span>(world, timing);
@@ -1929,7 +1929,7 @@ hj-&gt;<span class="hljs-built_in">SetLocalAnchorB</span>({<span class="hljs-num
 <p><strong>Kind:</strong> <code>CharacterController2D</code> · <strong>Siblings:</strong> <code>Rigidbody2DComponent</code> + <code>BoxCollider2DComponent</code> (or circle)<br />
 <strong>Consumed by:</strong> <code>PhysicsSubsystem::Simulate2D</code> → <code>SimulateCharacterControllers2D</code></p>
 <p>Platformer motor with coyote time, jump buffer, ground snap, slope limit, and one-way platform drop-through. Set horizontal intent and optional jump <strong>before</strong> <code>Simulate2D</code>.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/CharacterController2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/CharacterController2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* rb = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Rigidbody2DComponent&gt;(RigidbodyBodyType2D::Dynamic, <span class="hljs-number">1.0F</span>);
 player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;BoxCollider2DComponent&gt;();
@@ -1965,7 +1965,7 @@ platform-&gt;<span class="hljs-built_in">AddComponent</span>&lt;OneWayPlatform2D
 <h3 id="triggervolume2dcomponent"><code>TriggerVolume2DComponent</code></h3>
 <p><strong>Kind:</strong> <code>TriggerVolume2D</code> · <strong>Consumed by:</strong> <code>SimulateTriggerVolumes2D</code> (called inside <code>Simulate2D</code>)</p>
 <p>Non-blocking overlap volume with enter/stay/exit callbacks and sibling signals. Prefer this over <code>SetIsTrigger(true)</code> on solid colliders when you want dedicated gameplay volumes (goals, pickups, hazards).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/TriggerVolume2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/TriggerVolume2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* trig = zone-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TriggerVolume2DComponent&gt;(
     TriggerVolume2DShape::Box,
@@ -1983,7 +1983,7 @@ circle-&gt;<span class="hljs-built_in">SetRadius</span>(<span class="hljs-number
 <h3 id="hurtbox2dcomponent"><code>Hurtbox2DComponent</code></h3>
 <p><strong>Kind:</strong> <code>Hurtbox2D</code> · <strong>Priority:</strong> 40 · <strong>Sibling:</strong> auto-configured <code>CircleCollider2D</code> or <code>BoxCollider2D</code> (trigger)</p>
 <p>Passive damage receiver for query-based weapons. Syncs layer bits to a trigger collider and optional post-hit invulnerability (<code>NotifyDamageReceived</code> via <code>TryApplyCombatDamage2D</code>).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/Hurtbox2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/Hurtbox2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* hurt = enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Hurtbox2DComponent&gt;();
 hurt-&gt;<span class="hljs-built_in">SetShape</span>(Hurtbox2DShape::Circle);
@@ -1996,7 +1996,7 @@ enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;HealthComponent&gt;
 <h3 id="projectile2dcomponent"><code>Projectile2DComponent</code></h3>
 <p><strong>Kind:</strong> <code>Projectile2D</code> · <strong>Priority:</strong> 220 · <strong>Damage path:</strong> <code>TryApplyCombatDamage2D</code></p>
 <p>Kinematic projectile with circle/box overlap queries each frame. Deactivate for pools; <code>destroyOwnerOnDeactivate</code> queues destroy via <code>DestroyGameObjectAtEndOfFrame</code> (flushed at the end of <code>PhysicsSubsystem::Simulate2D</code>).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/Projectile2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/Projectile2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* shot = bulletGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Projectile2DComponent&gt;();
 shot-&gt;<span class="hljs-built_in">SetRadius</span>(<span class="hljs-number">0.05F</span>);
@@ -2009,7 +2009,7 @@ shot-&gt;<span class="hljs-built_in">Activate</span>({originX, originY}, {speedX
 <h3 id="damagezone2dcomponent"><code>DamageZone2DComponent</code></h3>
 <p><strong>Kind:</strong> <code>DamageZone2D</code> · <strong>Priority:</strong> 215 · <strong>Damage path:</strong> <code>TryApplyCombatDamage2D</code></p>
 <p>Axis-aligned or circular hazard volume. Overlap-queries each frame (<code>damagePerSecond * dt</code>) using the same filter model as projectiles. Optional trigger collider sync for editor visibility.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/DamageZone2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/DamageZone2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* lava = hazard-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DamageZone2DComponent&gt;();
 lava-&gt;<span class="hljs-built_in">SetHalfExtents</span>({<span class="hljs-number">4.0F</span>, <span class="hljs-number">1.0F</span>});
@@ -2142,7 +2142,7 @@ fsm-&gt;<span class="hljs-built_in">RequestHurt</span>();
 <p><strong>Kind:</strong> <code>SpriteAnimationEventReceiver</code> · <strong>Priority:</strong> 215 · <strong>Sibling:</strong> <code>SpriteAnimatorComponent</code><br />
 <strong>Design:</strong> Observer — watches sprite clip playback and fires <code>SignalId::SpriteAnimationEvent</code> when normalized-time markers are crossed.</p>
 <p>Markers use <strong>normalized time</strong> (0..1 of clip duration), not frame indices. Reset when the clip loops or changes.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* recv = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteAnimationEventReceiverComponent&gt;();
 recv-&gt;<span class="hljs-built_in">AddMarker</span>(<span class="hljs-number">1</span>, <span class="hljs-number">0.25F</span>, <span class="hljs-string">&quot;Footstep&quot;</span>);  <span class="hljs-comment">// clip 1, 25% through</span>
@@ -2164,7 +2164,7 @@ go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;FootstepSfx&gt;();
 <h3 id="spriteanimationeventvfxcomponent"><code>SpriteAnimationEventVfxComponent</code></h3>
 <p><strong>Kind:</strong> <code>SpriteAnimationEventVfx</code> · <strong>Sibling:</strong> <code>SpriteAnimationEventReceiverComponent</code><br />
 <strong>Design:</strong> Strategy bindings — maps event names to <code>VfxLibrary</code> asset keys; queues one-shot VFX at owner world position on matching <code>SpriteAnimationEvent</code>.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* vfx = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteAnimationEventVfxComponent&gt;();
 vfx-&gt;<span class="hljs-built_in">AddBinding</span>(<span class="hljs-string">&quot;Footstep&quot;</span>, <span class="hljs-string">&quot;dust_puff&quot;</span>);
@@ -2175,7 +2175,7 @@ vfx-&gt;<span class="hljs-built_in">SetWorldOffset</span>({<span class="hljs-num
 <p><strong>Kind:</strong> <code>AnimationHitbox2D</code> · <strong>Priority:</strong> 215 · <strong>Sibling:</strong> <code>SpriteAnimatorComponent</code><br />
 <strong>Consumed by:</strong> <code>OnUpdate</code> during active hit window — runs <code>PhysicsQueryWorld2D</code> overlap (circle or arc) and applies damage via <code>DamageableComponent</code> on targets.</p>
 <p>Frame-synced combat hitbox: active while the animator's <strong>local frame</strong> is in <code>[startFrame, endFrame]</code> for <code>clipIndex</code>. Only fires once per target per swing.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/animation/AnimationHitbox2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/animation/AnimationHitbox2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* hitbox = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AnimationHitbox2DComponent&gt;();
 hitbox-&gt;<span class="hljs-built_in">SetClipIndex</span>(<span class="hljs-number">2U</span>);           <span class="hljs-comment">// attack clip</span>
@@ -2200,8 +2200,8 @@ hitbox-&gt;<span class="hljs-built_in">SetQueryFilter</span>(filter);
 <p>Semantic input separates <strong>hardware bindings</strong> (Flyweight config) from <strong>runtime polling</strong> (Command / Observer).</p>
 <h3 id="inputactionmapcomponent"><code>InputActionMapComponent</code></h3>
 <p><strong>Kind:</strong> <code>InputActionMap</code> · <strong>Data-only</strong> — no <code>OnUpdate</code>; consumed by <code>PlayerInputComponent</code> on the same entity.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/input/InputActionMapComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/input/InputActionTypes.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/input/InputActionMapComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/input/InputActionTypes.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* map = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;InputActionMapComponent&gt;();
 map-&gt;<span class="hljs-built_in">BindAxis1D</span>(<span class="hljs-string">&quot;MoveX&quot;</span>, GLFW_KEY_A, GLFW_KEY_D, GLFW_KEY_LEFT, GLFW_KEY_RIGHT);
@@ -2235,7 +2235,7 @@ map-&gt;<span class="hljs-built_in">BindButton</span>(<span class="hljs-string">
 <h3 id="playerinputcomponent"><code>PlayerInputComponent</code></h3>
 <p><strong>Kind:</strong> <code>PlayerInput</code> · <strong>Priority:</strong> 50 · <strong>Sibling:</strong> <code>InputActionMapComponent</code><br />
 Emits <code>SignalId::InputActionTriggered</code> on action edges (<code>InputActionPhase::Started</code> / <code>Canceled</code>).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/input/PlayerInputComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/input/PlayerInputComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* input = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PlayerInputComponent&gt;();
 input-&gt;<span class="hljs-built_in">SetActionMap</span>(map);
@@ -2273,10 +2273,10 @@ agent-&gt;<span class="hljs-built_in">SetFsmEnabled</span>(<span class="hljs-lit
 </code></pre>
 <h3 id="gridnavagent2dcomponent-gridpathfollower2dcomponent-gridnavtarget2dcomponent"><code>GridNavAgent2DComponent</code> + <code>GridPathFollower2DComponent</code> + <code>GridNavTarget2DComponent</code></h3>
 <p><strong>2D tilemap pathfinding</strong> on the XY plane via sibling <code>TilemapGameplayGridComponent</code>. Run <code>ProcessGridNavAgents2D(world, deltaTime)</code> each frame (called automatically from <code>SimulateGameAi</code>).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/ai/GridNavAgent2DComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/ai/GridPathFollower2DComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/ai/GridNavTarget2DComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ai/NavigationSubsystem.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/ai/GridNavAgent2DComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/ai/GridPathFollower2DComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/ai/GridNavTarget2DComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ai/NavigationSubsystem.hpp&quot;</span></span>
 
 <span class="hljs-comment">// Tilemap board (already has TilemapGameplayGridComponent):</span>
 mapGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapGameplayGridComponent&gt;()-&gt;<span class="hljs-built_in">SetAutoRebake</span>(<span class="hljs-literal">true</span>);
@@ -2391,7 +2391,7 @@ zone-&gt;<span class="hljs-built_in">SetPriority</span>(<span class="hljs-number
 <hr />
 <h2 id="ui">UI</h2>
 <h3 id="uicanvascomponent"><code>UiCanvasComponent</code></h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ui/Ui.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ui/Ui.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span> canvas = uiRoot-&gt;<span class="hljs-built_in">AddComponent</span>&lt;UiCanvasComponent&gt;();
 canvas-&gt;<span class="hljs-built_in">SetSortOrder</span>(<span class="hljs-number">0</span>);
@@ -2427,8 +2427,8 @@ tod-&gt;<span class="hljs-built_in">SetPriority</span>(<span class="hljs-number"
 <h3 id="spawnpoint2dcomponent"><code>SpawnPoint2DComponent</code></h3>
 <p><strong>Kind:</strong> <code>SpawnPoint2D</code> · <strong>Resolved by:</strong> <code>FindSpawnPoint2D</code> / <code>SpawnPoint2DService</code></p>
 <p>2D counterpart to <code>SpawnPointComponent</code>: world XY from the transform, planar facing from local Z rotation (or explicit radians), optional <code>teamId</code>.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/world/SpawnPoint2DComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/core/spawn/SceneSpawn2D.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/world/SpawnPoint2DComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/core/spawn/SceneSpawn2D.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* spawn = marker-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpawnPoint2DComponent&gt;();
 spawn-&gt;<span class="hljs-built_in">SetSpawnName</span>(<span class="hljs-string">&quot;PlayerStart&quot;</span>);
@@ -2438,7 +2438,7 @@ spawn-&gt;<span class="hljs-built_in">SetUseTransformFacing</span>(<span class="
 </code></pre>
 <hr />
 <h2 id="gameplay">Gameplay</h2>
-<p>Shared routing for teams, damage, interaction, and inventory lives in <strong><code>spark/gameplay/</code></strong> — see <a href="09-gameplay-kit.html">Gameplay kit</a>. Combat entry points: <code>Combat2DTarget</code> / <code>Combat3DTarget</code> (<code>spark/gameplay/Combat2D.hpp</code>, <code>Combat3D.hpp</code>).</p>
+<p>Shared routing for teams, damage, interaction, and inventory lives in <strong><code>afire/gameplay/</code></strong> — see <a href="09-gameplay-kit.html">Gameplay kit</a>. Combat entry points: <code>Combat2DTarget</code> / <code>Combat3DTarget</code> (<code>afire/gameplay/Combat2D.hpp</code>, <code>Combat3D.hpp</code>).</p>
 <h3 id="healthcomponent-damageablecomponent"><code>HealthComponent</code> + <code>DamageableComponent</code></h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* hp = enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;HealthComponent&gt;(<span class="hljs-number">100.0F</span>);
 <span class="hljs-keyword">auto</span>* dmg = enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DamageableComponent&gt;();
@@ -2461,7 +2461,7 @@ hp-&gt;<span class="hljs-built_in">SetOnDeath</span>([](GameObject&amp; self, Ga
 <h3 id="interactablecomponent"><code>InteractableComponent</code></h3>
 <p><strong>Kind:</strong> <code>Interactable</code> · <strong>Optional sibling:</strong> <code>TriggerVolume2DComponent</code> or <code>TriggerVolume3DComponent</code> for range</p>
 <p>Generic use/interact prompt. <code>TryInteract(instigator)</code> runs when the instigator is in range (2D/3D trigger overlap, else 3D radius around owner transform) and passes optional tag filter. Pair with <strong><code>Usable3DComponent</code></strong> for FPS <strong>E</strong> key polling on the same entity.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/InteractableComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/InteractableComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* chest = chestGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;InteractableComponent&gt;();
 chest-&gt;<span class="hljs-built_in">SetPromptText</span>(<span class="hljs-string">&quot;Open&quot;</span>);
@@ -2479,21 +2479,21 @@ processor.<span class="hljs-built_in">ProcessInteractPress</span>(world, *player
 <h3 id="gameplayteamcomponent"><code>GameplayTeamComponent</code></h3>
 <p><strong>Kind:</strong> <code>GameplayTeam</code> · <strong>Resolved by:</strong> <code>GameplayTeamAffiliation::Resolve</code> (parent chain)</p>
 <p>Assigns a <code>GameplayTeamId</code> used by <code>GameplayTeamPolicy</code> when applying damage through <code>Combat2DTarget</code> / <code>Combat3DTarget</code>.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/GameplayTeamComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/GameplayTeamComponent.hpp&quot;</span></span>
 
 player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameplayTeamComponent&gt;()-&gt;<span class="hljs-built_in">SetTeamId</span>(<span class="hljs-number">1</span>);
 </code></pre>
 <h3 id="gameplayinventorycollectorcomponent"><code>GameplayInventoryCollectorComponent</code></h3>
 <p><strong>Kind:</strong> <code>GameplayInventoryCollector</code> · <strong>Implements:</strong> <code>IGameplayInventorySink</code></p>
 <p>Default inventory hook on the collector object. Emits <code>SignalId::ItemCollected</code> and optional <code>SetOnItemReceived</code> callback. <code>PickupComponent</code> delivers here when no <code>SetOnCollected</code> callback is set.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/GameplayInventoryCollectorComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/GameplayInventoryCollectorComponent.hpp&quot;</span></span>
 
 player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameplayInventoryCollectorComponent&gt;();
 </code></pre>
 <h3 id="pickupcomponent"><code>PickupComponent</code></h3>
 <p><strong>Kind:</strong> <code>Pickup</code> · <strong>Sibling:</strong> <code>TriggerVolume2DComponent</code> (recommended)</p>
 <p>Collectible item. Auto-collects on <code>Physics2DTriggerEnter</code> when enabled, or via <code>InteractableComponent::TryInteract</code>. Defers owner destroy to end of physics step to avoid signal re-entrancy crashes.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/PickupComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/PickupComponent.hpp&quot;</span></span>
 
 gem-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TriggerVolume2DComponent&gt;(TriggerVolume2DShape::Circle);
 gem-&gt;<span class="hljs-built_in">GetComponent</span>&lt;TriggerVolume2DComponent&gt;()-&gt;<span class="hljs-built_in">SetRadius</span>(<span class="hljs-number">0.4F</span>);
@@ -2517,7 +2517,7 @@ world.<span class="hljs-built_in">FlushPendingDestroyGameObjects</span>();
 <h3 id="scene2dcompositeviewcomponent"><code>Scene2DCompositeViewComponent</code></h3>
 <p><strong>Kind:</strong> <code>Scene2DCompositeView</code> · <strong>Submit:</strong> <code>CollectScene2DCompositeViews</code> → GPU capture + HUD blit</p>
 <p>Authoring hook for minimap / fog / outline. Pairs <code>RenderTexture</code> (capture) with <code>Texture2D</code> (HUD atlas layer).</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* view = flow-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Scene2DCompositeViewComponent&gt;();
 view-&gt;<span class="hljs-built_in">SetFeature</span>(Scene2DCompositeFeature::Minimap);
@@ -2529,7 +2529,7 @@ view-&gt;<span class="hljs-built_in">SetScreenRect</span>(<span class="hljs-numb
 <p>Minimap RTs should use <code>RenderTextureFormat::Rgba8Unorm</code> when blitting to the UI atlas. See <a href="../8-2d-game/08-scene2d-runtime-limits.html">2D runtime limits</a>.</p>
 <h3 id="gamestatecomponent"><code>GameStateComponent</code></h3>
 <p><strong>Kind:</strong> <code>GameState</code> · <strong>Design:</strong> State pattern with optional push/pop stack for pause menus.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/GameStateComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/GameStateComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* flow = manager-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameStateComponent&gt;(GameFlowState::Playing);
 flow-&gt;<span class="hljs-built_in">SetOnTransition</span>([](GameFlowState prev, GameFlowState next, GameObject&amp; owner) {
@@ -2578,7 +2578,7 @@ flow-&gt;<span class="hljs-built_in">RequestState</span>(GameFlowState::Victory)
 <h3 id="gameflowtriggercomponent"><code>GameFlowTriggerComponent</code></h3>
 <p><strong>Kind:</strong> <code>GameFlowTrigger</code> · <strong>Design:</strong> Mediator — bridges world signals to <code>GameStateComponent::RequestState</code>.</p>
 <p>Attach to the object that <strong>receives</strong> the source signal (trigger volume owner for <code>TriggerEnter</code>, player for <code>Died</code>). Point <code>SetStateOwner</code> at the object that owns <code>GameStateComponent</code> when they differ.</p>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/GameFlowTriggerComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/GameFlowTriggerComponent.hpp&quot;</span></span>
 
 <span class="hljs-comment">// Goal zone on goalTriggerGo:</span>
 goalTriggerGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TriggerVolume2DComponent&gt;(TriggerVolume2DShape::Box, {<span class="hljs-number">2.0F</span>, <span class="hljs-number">3.0F</span>});
@@ -2659,7 +2659,7 @@ level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DCo
 </code></pre>
 <hr />
 <h2 id="fps-campaign-components-3d">FPS campaign components (3D)</h2>
-<p>Authored <code>.sparkscene</code> kinds for SparkDemo <strong>#32 / U</strong> (<code>FpsCampaignSession</code>). Field-level tables and snapshot payloads: <a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign components</a> · roadmap: <a href="../../FPS_CAMPAIGN_ROADMAP.html"><code>FPS_CAMPAIGN_ROADMAP.md</code></a>.</p>
+<p>Authored <code>.afirescene</code> kinds for AfireDemo <strong>#32 / U</strong> (<code>FpsCampaignSession</code>). Field-level tables and snapshot payloads: <a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign components</a> · roadmap: <a href="../../FPS_CAMPAIGN_ROADMAP.html"><code>FPS_CAMPAIGN_ROADMAP.md</code></a>.</p>
 <table>
 <thead>
 <tr>
@@ -2738,8 +2738,8 @@ level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DCo
 </table>
 <hr />
 <h2 id="serialization">Serialization</h2>
-<p>Scene format <strong><code>spark_scene_v4</code></strong> captures a subset of components via <code>ComponentSnapshotRegistry</code>. Registered kinds include Transform, Mesh, Material, <strong><code>GltfSceneSource</code></strong> (<code>gltf_scene</code> — v1 path or <strong>v2</strong> with per-node mesh/material overrides), lights, cameras, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see <code>SceneSerializer.cpp</code> <code>kCaptureOrder</code>.</p>
-<p><strong>glTF prefabs:</strong> A placed prefab with <code>gltf_scene</code> expands at load into child nodes tagged with <code>GltfInstanceNodeComponent</code>. The editor saves only the root entity plus override records (not the full expanded subtree) to avoid duplicate meshes on reload. See <a href="../../../SPARK_EDITOR_PLAN.html"><code>SPARK_EDITOR_PLAN.md</code></a> §4.1.</p>
+<p>Scene format <strong><code>afire_scene_v4</code></strong> captures a subset of components via <code>ComponentSnapshotRegistry</code>. Registered kinds include Transform, Mesh, Material, <strong><code>GltfSceneSource</code></strong> (<code>gltf_scene</code> — v1 path or <strong>v2</strong> with per-node mesh/material overrides), lights, cameras, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see <code>SceneSerializer.cpp</code> <code>kCaptureOrder</code>.</p>
+<p><strong>glTF prefabs:</strong> A placed prefab with <code>gltf_scene</code> expands at load into child nodes tagged with <code>GltfInstanceNodeComponent</code>. The editor saves only the root entity plus override records (not the full expanded subtree) to avoid duplicate meshes on reload. See <a href="../../../AFIRE_EDITOR_PLAN.html"><code>AFIRE_EDITOR_PLAN.md</code></a> §4.1.</p>
 <p>Components without handlers still work at runtime; they are omitted from saved scenes until a handler is added.</p>
 <hr />
 <h2 id="related-chapters">Related chapters</h2>

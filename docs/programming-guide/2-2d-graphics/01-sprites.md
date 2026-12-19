@@ -1,8 +1,8 @@
 # Sprites
 
-Sprites are the primary **world-space 2D drawable** in Spark. Each `SpriteComponent` describes a textured unit quad in the XY plane; the Vulkan **sprite pass** instancing path turns thousands of them into a single batched draw while respecting tint, atlas UVs, optional 2D lighting, and sort order.
+Sprites are the primary **world-space 2D drawable** in Afire. Each `SpriteComponent` describes a textured unit quad in the XY plane; the Vulkan **sprite pass** instancing path turns thousands of them into a single batched draw while respecting tint, atlas UVs, optional 2D lighting, and sort order.
 
-**Try it:** SparkDemo launcher **Hello** / Python `hello_game.py` (checkerboard triangle), **Platformer2D**, and **Tilemap Showcase** for layered stacks.
+**Try it:** AfireDemo launcher **Hello** / Python `hello_game.py` (checkerboard triangle), **Platformer2D**, and **Tilemap Showcase** for layered stacks.
 
 ## Mental model
 
@@ -23,7 +23,7 @@ World space is **+Y up**. The orthographic projection used with `Camera2D` flips
 
 ## Class design: `SpriteComponent`
 
-Header: `spark/ecs/components/SpriteComponent.hpp`.
+Header: `afire/ecs/components/SpriteComponent.hpp`.
 
 | Member / API | Role |
 |--------------|------|
@@ -106,7 +106,7 @@ go.AddSprite("game/hero", tint, uv, sortOrder: 100);
 ### Python
 
 ```python
-from spark import Vector3, Vector4
+from afire import Vector3, Vector4
 
 world.register_checkerboard_texture("hello/triangle", Vector3(0.95, 0.55, 0.15), Vector3(0.15, 0.18, 0.22))
 

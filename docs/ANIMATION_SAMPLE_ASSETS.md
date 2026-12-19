@@ -1,6 +1,6 @@
 # 3D animation sample assets
 
-Reference skinned glTF characters shipped with Spark for demos, tests, and export validation. See also [`BLENDER_GLTF_ANIMATION_EXPORT.md`](BLENDER_GLTF_ANIMATION_EXPORT.md) for artist rules.
+Reference skinned glTF characters shipped with Afire for demos, tests, and export validation. See also [`BLENDER_GLTF_ANIMATION_EXPORT.md`](BLENDER_GLTF_ANIMATION_EXPORT.md) for artist rules.
 
 ## Summary
 
@@ -9,7 +9,7 @@ Reference skinned glTF characters shipped with Spark for demos, tests, and expor
 | **Fox** | `assets/models/Fox.glb` | 24 | 3 | idle/walk/run + attack proxy | Quadruped locomotion, melee events on `Run`; primary CI / IK test asset |
 | **CesiumMan** | `assets/models/CesiumMan.glb` | 19 | 1 | walk only (unnamed clip) | Khronos humanoid baseline, walk-cycle combat demo |
 
-Sidecar event files (optional): `*.spark-anim-events.json` next to each `.glb`.
+Sidecar event files (optional): `*.afire-anim-events.json` next to each `.glb`.
 
 ---
 
@@ -25,7 +25,7 @@ Khronos sample quadruped. Default avatar in **Character camera** and **ThreeDDem
 
 **Joint highlights:** `_rootJoint` → `b_Hip_01` (hips). Root-motion pattern resolver matches `hip`.
 
-**Events:** `Fox.spark-anim-events.json` — `Run` clip:
+**Events:** `Fox.afire-anim-events.json` — `Run` clip:
 - `footstep` @ 0.10 s
 - `active_start` @ 0.18 s
 - `active_end` @ 0.42 s
@@ -51,7 +51,7 @@ There is no separate idle, run, or attack clip. `ConfigureLocomotionFromSkeleton
 
 **Joint highlights:** `Skeleton_torso_joint_1`, `torso_joint_3` — no `hip` substring; root motion uses pattern fallback or explicit joint index.
 
-**Events:** `CesiumMan.spark-anim-events.json` — unnamed walk clip matched by sidecar name `Walk`:
+**Events:** `CesiumMan.afire-anim-events.json` — unnamed walk clip matched by sidecar name `Walk`:
 - `active_start` @ 0.25 s
 - `active_end` @ 0.55 s
 

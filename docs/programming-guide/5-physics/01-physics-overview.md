@@ -9,7 +9,7 @@ Physics is **explicit**: neither `Game::OnUpdate` nor `Engine` calls `Simulate2D
 ### C++
 
 ```cpp
-#include "spark/physics/PhysicsSubsystem.hpp"
+#include "afire/physics/PhysicsSubsystem.hpp"
 
 PhysicsSubsystem physics;
 
@@ -58,7 +58,7 @@ def on_update(self, timing, context):
 | `GetCharacterController3D()` | FPS motor |
 | `GetTriggerVolumes3D()` | 3D trigger dispatch |
 
-Include umbrella: `#include "spark/physics/Physics.hpp"`.
+Include umbrella: `#include "afire/physics/Physics.hpp"`.
 
 ## Broad-phase cell size
 

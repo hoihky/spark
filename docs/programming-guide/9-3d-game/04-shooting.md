@@ -57,7 +57,7 @@ World center from transform matrix; radius ~ scaled cube half-extent.
 ### C++
 
 ```cpp
-#include "spark/scene/mesh/MeshRaycast.hpp"
+#include "afire/scene/mesh/MeshRaycast.hpp"
 
 void TryShootTarget(IEngineContext& context) {
     const Vector3 origin = camera.position;
@@ -175,6 +175,6 @@ For maps and persistent players, use the component on the pawn instead of hand-r
 - Magazine, reserve, **R** reload via `TickReloadInput`
 - Scene tag `hitscan_weapon_3d` on pickups or templates
 
-SparkDemo **#32 / U** and [FPS campaign components](11-fps-campaign-components.md) show the full stack (loadout **Q**, ammo grants, projectiles).
+AfireDemo **#32 / U** and [FPS campaign components](11-fps-campaign-components.md) show the full stack (loadout **Q**, ammo grants, projectiles).
 
 Next: [Rendering the 3D Scene](05-rendering.md).

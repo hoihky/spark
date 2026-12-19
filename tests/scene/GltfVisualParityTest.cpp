@@ -1,17 +1,17 @@
 #include <gtest/gtest.h>
 
-#include "spark/animation/Skeleton.hpp"
-#include "spark/config.hpp"
-#include "spark/ecs/components/rendering/MaterialComponent.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/ecs/components/rendering/MultiMaterialComponent.hpp"
-#include "spark/ecs/components/rendering/SkinnedMeshComponent.hpp"
-#include "spark/render/scene/SceneShadingModel.hpp"
-#include "spark/scene/assets/gltf/GltfAssetBindings.hpp"
-#include "spark/scene/assets/gltf/GltfPrimitiveDecoder.hpp"
-#include "spark/scene/assets/gltf/GltfSceneLoader.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/material/GltfMaterial.hpp"
+#include "afire/animation/Skeleton.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/rendering/MaterialComponent.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/ecs/components/rendering/MultiMaterialComponent.hpp"
+#include "afire/ecs/components/rendering/SkinnedMeshComponent.hpp"
+#include "afire/render/scene/SceneShadingModel.hpp"
+#include "afire/scene/assets/gltf/GltfAssetBindings.hpp"
+#include "afire/scene/assets/gltf/GltfPrimitiveDecoder.hpp"
+#include "afire/scene/assets/gltf/GltfSceneLoader.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/material/GltfMaterial.hpp"
 
 #include <sys/stat.h>
 
@@ -25,35 +25,35 @@ bool IsRegularFile(const char* path) {
 }  // namespace
 
 TEST(GltfVisualParityTest, ChronographWatchSceneImportBindsMaterials) {
-    Spark::Utf8String watchPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String watchPath(AFIRE_ASSETS_DIR);
     watchPath.AppendUtf8("/models/ChronographWatch.glb");
     if (!IsRegularFile(watchPath.CStr())) {
         GTEST_SKIP() << "ChronographWatch.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::GameObject* owner = world.CreateGameObject();
+    Afire::GameWorld world{};
+    Afire::GameObject* owner = world.CreateGameObject();
     ASSERT_NE(owner, nullptr);
-    ASSERT_TRUE(Spark::GltfAssetBinder::BindFromPathAsChild(*owner, watchPath.CStr()));
+    ASSERT_TRUE(Afire::GltfAssetBinder::BindFromPathAsChild(*owner, watchPath.CStr()));
 
     int meshCount = 0;
     int materialCount = 0;
     int multiMaterialCount = 0;
     int texturedMaterialCount = 0;
-    world.Entities().ForEach([&](Spark::GameObject* object) {
+    world.Entities().ForEach([&](Afire::GameObject* object) {
         if (object == nullptr) {
             return;
         }
-        if (object->GetComponent<Spark::MeshComponent>() != nullptr) {
+        if (object->GetComponent<Afire::MeshComponent>() != nullptr) {
             ++meshCount;
         }
-        if (const Spark::MaterialComponent* material = object->GetComponent<Spark::MaterialComponent>()) {
+        if (const Afire::MaterialComponent* material = object->GetComponent<Afire::MaterialComponent>()) {
             ++materialCount;
             if (static_cast<bool>(material->GetBaseColorTexture())) {
                 ++texturedMaterialCount;
             }
         }
-        if (object->GetComponent<Spark::MultiMaterialComponent>() != nullptr) {
+        if (object->GetComponent<Afire::MultiMaterialComponent>() != nullptr) {
             ++multiMaterialCount;
         }
     });
@@ -63,12 +63,12 @@ TEST(GltfVisualParityTest, ChronographWatchSceneImportBindsMaterials) {
     EXPECT_GT(texturedMaterialCount, 0);
 
     int meshesMissingMaterial = 0;
-    world.Entities().ForEach([&](Spark::GameObject* object) {
-        if (object == nullptr || object->GetComponent<Spark::MeshComponent>() == nullptr) {
+    world.Entities().ForEach([&](Afire::GameObject* object) {
+        if (object == nullptr || object->GetComponent<Afire::MeshComponent>() == nullptr) {
             return;
         }
-        if (object->GetComponent<Spark::MaterialComponent>() == nullptr &&
-            object->GetComponent<Spark::MultiMaterialComponent>() == nullptr) {
+        if (object->GetComponent<Afire::MaterialComponent>() == nullptr &&
+            object->GetComponent<Afire::MultiMaterialComponent>() == nullptr) {
             ++meshesMissingMaterial;
         }
     });
@@ -76,49 +76,49 @@ TEST(GltfVisualParityTest, ChronographWatchSceneImportBindsMaterials) {
 }
 
 TEST(GltfVisualParityTest, ChronographWatchRigidLoaderBindsMaterials) {
-    Spark::Utf8String watchPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String watchPath(AFIRE_ASSETS_DIR);
     watchPath.AppendUtf8("/models/ChronographWatch.glb");
     if (!IsRegularFile(watchPath.CStr())) {
         GTEST_SKIP() << "ChronographWatch.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::AssetLoadOutcome<Spark::GltfAsset> loaded = world.Assets().TryLoadGltf(watchPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::AssetLoadOutcome<Afire::GltfAsset> loaded = world.Assets().TryLoadGltf(watchPath.CStr());
     ASSERT_TRUE(loaded.ok) << loaded.errorMessage.CStr();
     ASSERT_TRUE(static_cast<bool>(loaded.value.mesh));
 
-    Spark::GameObject* owner = world.CreateGameObject();
-    Spark::GltfAssetBinder::BindRigidMesh(
-            *owner, loaded.value, Spark::SceneMeshSlot::Custom, Spark::Vector3::One, watchPath.CStr());
+    Afire::GameObject* owner = world.CreateGameObject();
+    Afire::GltfAssetBinder::BindRigidMesh(
+            *owner, loaded.value, Afire::SceneMeshSlot::Custom, Afire::Vector3::One, watchPath.CStr());
 
-    const Spark::MaterialComponent* material = owner->GetComponent<Spark::MaterialComponent>();
-    const Spark::MultiMaterialComponent* multi = owner->GetComponent<Spark::MultiMaterialComponent>();
+    const Afire::MaterialComponent* material = owner->GetComponent<Afire::MaterialComponent>();
+    const Afire::MultiMaterialComponent* multi = owner->GetComponent<Afire::MultiMaterialComponent>();
     EXPECT_TRUE(material != nullptr || multi != nullptr);
 }
 
 TEST(GltfVisualParityTest, SkeletonJointBudgetRaisedTo128) {
-    EXPECT_EQ(Spark::Skeleton::MaxJoints, 128U);
+    EXPECT_EQ(Afire::Skeleton::MaxJoints, 128U);
 }
 
 TEST(GltfVisualParityTest, UnlitShadingModelExists) {
-    EXPECT_EQ(static_cast<int>(Spark::SceneShadingModel::Unlit), 2);
+    EXPECT_EQ(static_cast<int>(Afire::SceneShadingModel::Unlit), 2);
 }
 
 TEST(GltfVisualParityTest, FoxBindFromPathUsesSceneSkinnedImport) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    Spark::GameObject* owner = world.CreateGameObject();
+    Afire::GameWorld world{};
+    Afire::GameObject* owner = world.CreateGameObject();
     ASSERT_NE(owner, nullptr);
-    ASSERT_TRUE(Spark::GltfAssetBinder::BindFromPath(*owner, foxPath.CStr()));
+    ASSERT_TRUE(Afire::GltfAssetBinder::BindFromPath(*owner, foxPath.CStr()));
 
     int skinnedCount = 0;
-    world.Entities().ForEach([&](Spark::GameObject* object) {
-        if (object != nullptr && object->GetComponent<Spark::SkinnedMeshComponent>() != nullptr) {
+    world.Entities().ForEach([&](Afire::GameObject* object) {
+        if (object != nullptr && object->GetComponent<Afire::SkinnedMeshComponent>() != nullptr) {
             ++skinnedCount;
         }
     });
@@ -126,14 +126,14 @@ TEST(GltfVisualParityTest, FoxBindFromPathUsesSceneSkinnedImport) {
 }
 
 TEST(GltfVisualParityTest, SceneDocumentLoadsSkinnedMeshesForFox) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    const Spark::AssetLoadOutcome<Spark::GltfSceneDocument> outcome =
-            Spark::GltfSceneLoader::TryLoadFromFile(foxPath.CStr());
+    const Afire::AssetLoadOutcome<Afire::GltfSceneDocument> outcome =
+            Afire::GltfSceneLoader::TryLoadFromFile(foxPath.CStr());
     ASSERT_TRUE(outcome.ok) << outcome.errorMessage.CStr();
     EXPECT_FALSE(outcome.value.skinnedMeshes.IsEmpty());
     EXPECT_FALSE(outcome.value.skeletons.IsEmpty());
@@ -141,7 +141,7 @@ TEST(GltfVisualParityTest, SceneDocumentLoadsSkinnedMeshesForFox) {
 }
 
 TEST(GltfVisualParityTest, DecodedPrimitiveSupportsColorAndSecondUv) {
-    Spark::GltfDecodedPrimitive primitive{};
+    Afire::GltfDecodedPrimitive primitive{};
     primitive.positions.PushBack({0.0F, 0.0F, 0.0F});
     primitive.texcoords.PushBack({0.1F, 0.2F});
     primitive.texcoords1.PushBack({0.3F, 0.4F});
@@ -151,7 +151,7 @@ TEST(GltfVisualParityTest, DecodedPrimitiveSupportsColorAndSecondUv) {
 }
 
 TEST(GltfVisualParityTest, GltfMaterialStoresPerMapUvMetadata) {
-    Spark::GltfMaterial material{};
+    Afire::GltfMaterial material{};
     material.baseColorUv.texCoordSet = 1;
     material.baseColorUv.uvScale = {2.0F, 3.0F};
     material.baseColorUv.uvOffset = {0.1F, 0.2F};

@@ -1,6 +1,6 @@
 # Assets and content pipeline
 
-Games resolve **meshes, textures, sounds, and glTF** through **`world.Assets()`** (`WorldAssets`) — registration, synchronous load, and async pump on the main thread. Built assets land under the CMake `SPARK_BUILD_ASSETS_DIR` at build time; keys are logical strings (not always absolute paths).
+Games resolve **meshes, textures, sounds, and glTF** through **`world.Assets()`** (`WorldAssets`) — registration, synchronous load, and async pump on the main thread. Built assets land under the CMake `AFIRE_BUILD_ASSETS_DIR` at build time; keys are logical strings (not always absolute paths).
 
 See also: [Building and running](03-building-and-running.md) · [Blender glTF export](../../BLENDER_GLTF_ANIMATION_EXPORT.md) · external [Materials and lighting](../../MATERIALS_AND_LIGHTING.md).
 
@@ -8,21 +8,21 @@ See also: [Building and running](03-building-and-running.md) · [Blender glTF ex
 
 | Mechanism | Use |
 |-----------|-----|
-| `SPARK_BUILD_ASSETS_DIR` | Runtime root for bundled `assets/` |
+| `AFIRE_BUILD_ASSETS_DIR` | Runtime root for bundled `assets/` |
 | Relative keys | `"sprites/foo.png"`, `"assets/models/Fox.glb"` in registrars |
-| `Utf8String(SPARK_BUILD_ASSETS_DIR).AppendUtf8(...)` | C++ absolute fallback |
+| `Utf8String(AFIRE_BUILD_ASSETS_DIR).AppendUtf8(...)` | C++ absolute fallback |
 
 ### C++
 
 ```cpp
-#include "spark/config.hpp"
-Utf8String path = Utf8String(SPARK_BUILD_ASSETS_DIR).AppendUtf8("/sprites/hero.png");
+#include "afire/config.hpp"
+Utf8String path = Utf8String(AFIRE_BUILD_ASSETS_DIR).AppendUtf8("/sprites/hero.png");
 ```
 
 ### C\#
 
 ```csharp
-// SparkScriptHost resolves asset roots from native bootstrap; use keys under assets/.
+// AfireScriptHost resolves asset roots from native bootstrap; use keys under assets/.
 world.Assets.RegisterTextureFromFile("game/hero", "assets/sprites/hero.png");
 ```
 
@@ -37,7 +37,7 @@ world.register_checkerboard_texture("game/tiles", c0, c1)
 
 When files are missing, demos often call `Texture2D::CreateCheckerboard`, `Mesh::CreateUnitCube`, or `ProceduralSoundPresets` — keep shipping paths and keys aligned before stripping procedural code.
 
-For **AI/agent-authored** meshes (ForgeLang → `.glb`), see [SparkForge](15-sparkforge.md) and [`docs/forge/forge-lang.md`](../../forge/forge-lang.md).
+For **AI/agent-authored** meshes (ForgeLang → `.glb`), see [AfireForge](15-afireforge.md) and [`docs/forge/forge-lang.md`](../../forge/forge-lang.md).
 
 ## Concept: mesh registration and lifetime
 
@@ -99,7 +99,7 @@ Always **pump** on the main thread while loads are in flight (`ThreeDDemo`, `Cha
 `IAssetStreamer` / `RegionAssetStreamer` load and unload **asset manifests per world region** on top of `AssetHandle` (no second cache).
 
 ```cpp
-#include "spark/scene/assets/streaming/RegionAssetStreamer.hpp"
+#include "afire/scene/assets/streaming/RegionAssetStreamer.hpp"
 
 RegionAssetStreamer streamer{world};
 
@@ -134,7 +134,7 @@ while (!World.Assets.IsGltfReady(foxPath))
 var fox = World.Assets.LoadSkinnedGltf(foxPath);
 ```
 
-> C# does not mirror `RequestGltf` yet — kick loads with `Assets.LoadGltf` / `LoadSkinnedGltf`, then **`Assets.Pump`** until `IsGltfReady` (see [spark-sharp `C_SHARP_API.md`](https://github.com/hoihky/spark-sharp/blob/main/docs/C_SHARP_API.md)).
+> C# does not mirror `RequestGltf` yet — kick loads with `Assets.LoadGltf` / `LoadSkinnedGltf`, then **`Assets.Pump`** until `IsGltfReady` (see [afire-sharp `C_SHARP_API.md`](https://github.com/hoihky/afire-sharp/blob/main/docs/C_SHARP_API.md)).
 
 ### Python
 
@@ -148,11 +148,11 @@ var fox = World.Assets.LoadSkinnedGltf(foxPath);
 |-------|-------------|
 | 2D texture | C++: `world.Assets().RegisterTexture` / `LoadTexture` · C#: `world.Assets.RegisterTextureFromFile` |
 | Sound | `SoundClip::TryLoadFromBundledAsset` — [Clips](../6-sound/02-clips.md) |
-| `.sparkvfx` | `VfxPlayerComponent` — [VFX](../3-3d-graphics/08-vfx-and-sparkvfx.md) |
+| `.afirevfx` | `VfxPlayerComponent` — [VFX](../3-3d-graphics/08-vfx-and-afirevfx.md) |
 
 ## Shipping checklist
 
-- [ ] Copy or install `assets/` next to the executable (CMake install rules / `SPARK_BUILD_ASSETS_DIR`).  
+- [ ] Copy or install `assets/` next to the executable (CMake install rules / `AFIRE_BUILD_ASSETS_DIR`).  
 - [ ] Register meshes/textures in `OnAttach` before entities reference keys.  
 - [ ] Pump (`Assets().Pump` / `Assets.Pump`) until `IsGltfReady` before attaching skinned meshes.  
 - [ ] Verify Release build paths (no debug-only relative `../` assumptions).  

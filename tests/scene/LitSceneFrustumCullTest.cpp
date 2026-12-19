@@ -1,146 +1,146 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/core/SharedPtr.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/engine/IEngineContext.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/math/AxisAlignedBox.hpp"
-#include "spark/math/Frustum.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/core/Scene.hpp"
-#include "spark/scene/core/ScenePartitionKind.hpp"
-#include "spark/scene/core/SceneDrawableFrustumSink.hpp"
-#include "spark/scene/core/world/WorldRendering.hpp"
-#include "spark/scene/submit/LitSceneSubmitOptions.hpp"
-#include "spark/scene/mesh/Mesh.hpp"
-#include "spark/render/scene/SceneGroundExtent.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/core/SharedPtr.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/engine/IEngineContext.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/math/AxisAlignedBox.hpp"
+#include "afire/math/Frustum.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/core/Scene.hpp"
+#include "afire/scene/core/ScenePartitionKind.hpp"
+#include "afire/scene/core/SceneDrawableFrustumSink.hpp"
+#include "afire/scene/core/world/WorldRendering.hpp"
+#include "afire/scene/submit/LitSceneSubmitOptions.hpp"
+#include "afire/scene/mesh/Mesh.hpp"
+#include "afire/render/scene/SceneGroundExtent.hpp"
 
 namespace {
 
-class NoOpEngineContext final : public Spark::IEngineContext {
+class NoOpEngineContext final : public Afire::IEngineContext {
 public:
-    Spark::Window& GetWindow() override { std::terminate(); }
-    Spark::IFramePresenter& GetFramePresenter() override { std::terminate(); }
-    Spark::IInput& GetInput() override { std::terminate(); }
+    Afire::Window& GetWindow() override { std::terminate(); }
+    Afire::IFramePresenter& GetFramePresenter() override { std::terminate(); }
+    Afire::IInput& GetInput() override { std::terminate(); }
     void GetFramebufferSize(int& outWidth, int& outHeight) const override {
         outWidth = 1280;
         outHeight = 720;
     }
-    void SetSceneRenderParams(const Spark::SceneRenderParams& /*params*/) override {}
-    Spark::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
-    Spark::Scene* TryGetScene() noexcept override { return nullptr; }
-    Spark::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
+    void SetSceneRenderParams(const Afire::SceneRenderParams& /*params*/) override {}
+    Afire::SoundEngine* TryGetSoundEngine() noexcept override { return nullptr; }
+    Afire::Scene* TryGetScene() noexcept override { return nullptr; }
+    Afire::IImGuiLayer* TryGetImGuiLayer() noexcept override { return nullptr; }
 };
 
-void AddCharacterStyleGround(Spark::GameWorld& world, const float uniformScale) {
-    Spark::GameObject* object = world.CreateGameObject();
-    Spark::TransformComponent* transform = object->AddComponent<Spark::TransformComponent>();
+void AddCharacterStyleGround(Afire::GameWorld& world, const float uniformScale) {
+    Afire::GameObject* object = world.CreateGameObject();
+    Afire::TransformComponent* transform = object->AddComponent<Afire::TransformComponent>();
     transform->SetUniformScale(uniformScale);
-    auto mesh = Spark::MakeShared<Spark::Mesh>();
-    *mesh = Spark::Mesh::CreateGroundPlane(Spark::kSceneGroundHalfExtent, 8.0F);
-    object->AddComponent<Spark::MeshComponent>(mesh, Spark::SceneMeshSlot::GroundPlane, Spark::Vector3::One);
+    auto mesh = Afire::MakeShared<Afire::Mesh>();
+    *mesh = Afire::Mesh::CreateGroundPlane(Afire::kSceneGroundHalfExtent, 8.0F);
+    object->AddComponent<Afire::MeshComponent>(mesh, Afire::SceneMeshSlot::GroundPlane, Afire::Vector3::One);
 }
 
-void AddUnitCube(Spark::GameWorld& world, const Spark::Vector3& position) {
-    Spark::GameObject* object = world.CreateGameObject();
+void AddUnitCube(Afire::GameWorld& world, const Afire::Vector3& position) {
+    Afire::GameObject* object = world.CreateGameObject();
     if (object == nullptr) {
         return;
     }
-    Spark::TransformComponent* transform = object->GetComponent<Spark::TransformComponent>();
+    Afire::TransformComponent* transform = object->GetComponent<Afire::TransformComponent>();
     if (transform == nullptr) {
-        transform = object->AddComponent<Spark::TransformComponent>();
+        transform = object->AddComponent<Afire::TransformComponent>();
     }
     transform->SetTranslation(position);
-    object->AddComponent<Spark::MeshComponent>(
-            Spark::SharedPtr<Spark::Mesh>{},
-            Spark::SceneMeshSlot::UnitCube,
-            Spark::Vector3{0.6F, 0.6F, 0.6F});
+    object->AddComponent<Afire::MeshComponent>(
+            Afire::SharedPtr<Afire::Mesh>{},
+            Afire::SceneMeshSlot::UnitCube,
+            Afire::Vector3{0.6F, 0.6F, 0.6F});
 }
 
-[[nodiscard]] std::size_t CountMeshDraws(const Spark::SceneRenderParams& params) {
+[[nodiscard]] std::size_t CountMeshDraws(const Afire::SceneRenderParams& params) {
     return params.draws.GetSize() + params.transparentDraws.GetSize();
 }
 
 struct LitSceneFrustumSetup {
-    Spark::Matrix4 viewProjection{};
-    Spark::Vector3 cameraPosition{};
+    Afire::Matrix4 viewProjection{};
+    Afire::Vector3 cameraPosition{};
 };
 
 [[nodiscard]] LitSceneFrustumSetup MakeLitSceneFrustumSetup() {
     LitSceneFrustumSetup out{};
     out.cameraPosition = {0.0F, 2.0F, 8.0F};
-    const Spark::Matrix4 proj = Spark::Matrix4::PerspectiveVulkan(1.0471975F, 16.0F / 9.0F, 0.1F, 500.0F);
-    const Spark::Matrix4 view = Spark::Matrix4::LookAt(out.cameraPosition, {0.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F});
+    const Afire::Matrix4 proj = Afire::Matrix4::PerspectiveVulkan(1.0471975F, 16.0F / 9.0F, 0.1F, 500.0F);
+    const Afire::Matrix4 view = Afire::Matrix4::LookAt(out.cameraPosition, {0.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F});
     out.viewProjection = proj * view;
     return out;
 }
 
 void FillLitScene(
-        Spark::GameWorld& world,
-        Spark::IEngineContext& context,
+        Afire::GameWorld& world,
+        Afire::IEngineContext& context,
         const LitSceneFrustumSetup& frustum,
-        const Spark::LitSceneSubmitOptions& options,
-        Spark::SceneRenderParams& outParams) {
+        const Afire::LitSceneSubmitOptions& options,
+        Afire::SceneRenderParams& outParams) {
     world.Rendering().FillLit(
             context, frustum.viewProjection, frustum.cameraPosition, options, outParams);
 }
 
 }  // namespace
 
-struct CountingDrawableSink final : Spark::DrawableFrustumSink {
+struct CountingDrawableSink final : Afire::DrawableFrustumSink {
     int count = 0;
     void OnDrawable(
-            Spark::GameObject* /*object*/,
-            const Spark::MeshComponent& /*mesh*/,
-            const Spark::MaterialComponent* /*material*/,
-            const Spark::Matrix4& /*worldMatrix*/) override {
+            Afire::GameObject* /*object*/,
+            const Afire::MeshComponent& /*mesh*/,
+            const Afire::MaterialComponent* /*material*/,
+            const Afire::Matrix4& /*worldMatrix*/) override {
         ++count;
     }
 };
 
 TEST(LitSceneFrustumCullTest, DispatchBruteForceDropsOutsideFrustum) {
     const LitSceneFrustumSetup frustum = MakeLitSceneFrustumSetup();
-    Spark::Scene scene;
-    scene.SetSpatialPartitionKind(Spark::ScenePartitionKind::BruteForce);
-    Spark::GameWorld& world = scene.GetWorld();
+    Afire::Scene scene;
+    scene.SetSpatialPartitionKind(Afire::ScenePartitionKind::BruteForce);
+    Afire::GameWorld& world = scene.GetWorld();
 
     AddUnitCube(world, {0.0F, 0.0F, 0.0F});
     AddUnitCube(world, {120.0F, 0.0F, 0.0F});
 
     CountingDrawableSink sink;
-    Spark::DispatchDrawableFrustumCull(
-            scene, frustum.viewProjection, Spark::ScenePartitionKind::BruteForce, sink);
+    Afire::DispatchDrawableFrustumCull(
+            scene, frustum.viewProjection, Afire::ScenePartitionKind::BruteForce, sink);
     EXPECT_EQ(sink.count, 1);
 }
 
-class LitSceneFrustumCullTest : public ::testing::TestWithParam<Spark::ScenePartitionKind> {};
+class LitSceneFrustumCullTest : public ::testing::TestWithParam<Afire::ScenePartitionKind> {};
 
 TEST_P(LitSceneFrustumCullTest, FrustumCullOmitsDrawablesBehindCamera) {
-    const Spark::ScenePartitionKind partition = GetParam();
-    ASSERT_NE(partition, Spark::ScenePartitionKind::None);
+    const Afire::ScenePartitionKind partition = GetParam();
+    ASSERT_NE(partition, Afire::ScenePartitionKind::None);
 
-    Spark::Scene scene;
+    Afire::Scene scene;
     scene.SetSpatialPartitionKind(partition);
-    Spark::GameWorld& world = scene.GetWorld();
+    Afire::GameWorld& world = scene.GetWorld();
 
     const LitSceneFrustumSetup frustum = MakeLitSceneFrustumSetup();
-    const Spark::Frustum viewFrustum = Spark::Frustum::FromColumnMajorViewProjection(frustum.viewProjection);
-    const Spark::AxisAlignedBox visible = Spark::AxisAlignedBox::FromMinMax(
+    const Afire::Frustum viewFrustum = Afire::Frustum::FromColumnMajorViewProjection(frustum.viewProjection);
+    const Afire::AxisAlignedBox visible = Afire::AxisAlignedBox::FromMinMax(
             {-0.5F, -0.5F, -0.5F},
             {0.5F, 0.5F, 0.5F});
-    Spark::Matrix4 farWorld = Spark::Matrix4::Identity;
+    Afire::Matrix4 farWorld = Afire::Matrix4::Identity;
     farWorld.m[12] = 120.0F;
-    Spark::Vector3 farMin{};
-    Spark::Vector3 farMax{};
-    Spark::AxisAlignedBox::EncapsulateTransformedLocal(
+    Afire::Vector3 farMin{};
+    Afire::Vector3 farMax{};
+    Afire::AxisAlignedBox::EncapsulateTransformedLocal(
             {-0.5F, -0.5F, -0.5F},
             {0.5F, 0.5F, 0.5F},
             farWorld,
             farMin,
             farMax);
-    const Spark::AxisAlignedBox culledOut = Spark::AxisAlignedBox::FromMinMax(farMin, farMax);
+    const Afire::AxisAlignedBox culledOut = Afire::AxisAlignedBox::FromMinMax(farMin, farMax);
     ASSERT_TRUE(viewFrustum.Intersects(visible));
     ASSERT_FALSE(viewFrustum.Intersects(culledOut));
 
@@ -149,13 +149,13 @@ TEST_P(LitSceneFrustumCullTest, FrustumCullOmitsDrawablesBehindCamera) {
 
     NoOpEngineContext context;
 
-    Spark::SceneRenderParams unculled{};
-    Spark::LitSceneSubmitOptions noScene{};
+    Afire::SceneRenderParams unculled{};
+    Afire::LitSceneSubmitOptions noScene{};
     noScene.WithSceneForCulling(nullptr);
     FillLitScene(world, context, frustum, noScene, unculled);
 
-    Spark::SceneRenderParams culled{};
-    Spark::LitSceneSubmitOptions withScene{};
+    Afire::SceneRenderParams culled{};
+    Afire::LitSceneSubmitOptions withScene{};
     withScene.WithSceneForCulling(&scene);
     FillLitScene(world, context, frustum, withScene, culled);
 
@@ -167,27 +167,27 @@ INSTANTIATE_TEST_SUITE_P(
         PartitionModes,
         LitSceneFrustumCullTest,
         ::testing::Values(
-                Spark::ScenePartitionKind::BoundingVolumeHierarchy,
-                Spark::ScenePartitionKind::Octree,
-                Spark::ScenePartitionKind::QuadTree));
+                Afire::ScenePartitionKind::BoundingVolumeHierarchy,
+                Afire::ScenePartitionKind::Octree,
+                Afire::ScenePartitionKind::QuadTree));
 
 TEST(LitSceneFrustumCullTest, ScaledGroundPlaneMeshSurvivesFrustumCull) {
-    Spark::Scene scene;
-    scene.SetSpatialPartitionKind(Spark::ScenePartitionKind::BoundingVolumeHierarchy);
-    Spark::GameWorld& world = scene.GetWorld();
+    Afire::Scene scene;
+    scene.SetSpatialPartitionKind(Afire::ScenePartitionKind::BoundingVolumeHierarchy);
+    Afire::GameWorld& world = scene.GetWorld();
 
     const LitSceneFrustumSetup frustum = MakeLitSceneFrustumSetup();
     AddCharacterStyleGround(world, 3.0F);
     AddUnitCube(world, {4.0F, 0.0F, -6.0F});
 
     NoOpEngineContext context;
-    Spark::SceneRenderParams unculled{};
-    Spark::LitSceneSubmitOptions noScene{};
+    Afire::SceneRenderParams unculled{};
+    Afire::LitSceneSubmitOptions noScene{};
     noScene.WithSceneForCulling(nullptr);
     FillLitScene(world, context, frustum, noScene, unculled);
 
-    Spark::SceneRenderParams culled{};
-    Spark::LitSceneSubmitOptions withScene{};
+    Afire::SceneRenderParams culled{};
+    Afire::LitSceneSubmitOptions withScene{};
     withScene.WithSceneForCulling(&scene);
     FillLitScene(world, context, frustum, withScene, culled);
 
@@ -196,26 +196,26 @@ TEST(LitSceneFrustumCullTest, ScaledGroundPlaneMeshSurvivesFrustumCull) {
 }
 
 TEST(LitSceneFrustumCullTest, ScenePartitionNoneMatchesUnculledWalk) {
-    Spark::Scene scene;
-    scene.SetSpatialPartitionKind(Spark::ScenePartitionKind::None);
-    Spark::GameWorld& world = scene.GetWorld();
+    Afire::Scene scene;
+    scene.SetSpatialPartitionKind(Afire::ScenePartitionKind::None);
+    Afire::GameWorld& world = scene.GetWorld();
 
     const LitSceneFrustumSetup frustum = MakeLitSceneFrustumSetup();
-    const Spark::Frustum viewFrustum = Spark::Frustum::FromColumnMajorViewProjection(frustum.viewProjection);
-    const Spark::AxisAlignedBox visible = Spark::AxisAlignedBox::FromMinMax(
+    const Afire::Frustum viewFrustum = Afire::Frustum::FromColumnMajorViewProjection(frustum.viewProjection);
+    const Afire::AxisAlignedBox visible = Afire::AxisAlignedBox::FromMinMax(
             {-0.5F, -0.5F, -0.5F},
             {0.5F, 0.5F, 0.5F});
-    Spark::Matrix4 farWorld = Spark::Matrix4::Identity;
+    Afire::Matrix4 farWorld = Afire::Matrix4::Identity;
     farWorld.m[12] = 120.0F;
-    Spark::Vector3 farMin{};
-    Spark::Vector3 farMax{};
-    Spark::AxisAlignedBox::EncapsulateTransformedLocal(
+    Afire::Vector3 farMin{};
+    Afire::Vector3 farMax{};
+    Afire::AxisAlignedBox::EncapsulateTransformedLocal(
             {-0.5F, -0.5F, -0.5F},
             {0.5F, 0.5F, 0.5F},
             farWorld,
             farMin,
             farMax);
-    const Spark::AxisAlignedBox culledOut = Spark::AxisAlignedBox::FromMinMax(farMin, farMax);
+    const Afire::AxisAlignedBox culledOut = Afire::AxisAlignedBox::FromMinMax(farMin, farMax);
     ASSERT_TRUE(viewFrustum.Intersects(visible));
     ASSERT_FALSE(viewFrustum.Intersects(culledOut));
 
@@ -224,13 +224,13 @@ TEST(LitSceneFrustumCullTest, ScenePartitionNoneMatchesUnculledWalk) {
 
     NoOpEngineContext context;
 
-    Spark::SceneRenderParams unculled{};
-    Spark::LitSceneSubmitOptions noScene{};
+    Afire::SceneRenderParams unculled{};
+    Afire::LitSceneSubmitOptions noScene{};
     noScene.WithSceneForCulling(nullptr);
     FillLitScene(world, context, frustum, noScene, unculled);
 
-    Spark::SceneRenderParams withScene{};
-    Spark::LitSceneSubmitOptions sceneOpt{};
+    Afire::SceneRenderParams withScene{};
+    Afire::LitSceneSubmitOptions sceneOpt{};
     sceneOpt.WithSceneForCulling(&scene);
     FillLitScene(world, context, frustum, sceneOpt, withScene);
 

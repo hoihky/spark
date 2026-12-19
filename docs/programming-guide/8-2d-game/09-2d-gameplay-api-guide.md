@@ -1,6 +1,6 @@
 # 2D gameplay API guide
 
-This chapter is a **practical catalog** of Spark APIs for 2D games: loading maps, collision, object spawns, camera, grid navigation, NPC behavior, pickups, minimap, and presentation FX. It aligns with `GameFlow2DProductPathDemo` (shell **F**) and `TilemapShowcase2DDemo` (**#19**).
+This chapter is a **practical catalog** of Afire APIs for 2D games: loading maps, collision, object spawns, camera, grid navigation, NPC behavior, pickups, minimap, and presentation FX. It aligns with `GameFlow2DProductPathDemo` (shell **F**) and `TilemapShowcase2DDemo` (**#19**).
 
 For a **component-by-component** index (all **~141** `ComponentKind` values excl. `Unknown`, 2D vs 3D), use [10 — Components handbook](10-2d-components-handbook.md) alongside the [full reference](../1-overview-architecture/07-game-component-reference.md). Cross-cutting teams, damage, interaction, and inventory conventions: [Gameplay kit](../1-overview-architecture/09-gameplay-kit.md).
 
@@ -12,7 +12,7 @@ For a **component-by-component** index (all **~141** `ComponentKind` values excl
 
 ### 1.1 Scene + TMX on the level root
 
-Author a minimal `.sparkscene` with a **Level** entity that references your TMX:
+Author a minimal `.afirescene` with a **Level** entity that references your TMX:
 
 - `TilemapMapSourceComponent` — path, pixels-per-world-unit, hot reload
 - `TilemapComponent` — created or filled by import
@@ -20,8 +20,8 @@ Author a minimal `.sparkscene` with a **Level** entity that references your TMX:
 #### C++
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
-#include "spark/ecs/components/rendering/TilemapComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
+#include "afire/ecs/components/rendering/TilemapComponent.hpp"
 
 GameObject* level = world.CreateGameObject();
 auto* source = level->AddComponent<TilemapMapSourceComponent>();
@@ -44,7 +44,7 @@ source.ImportNow(level, world);
 #### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 src = level.get_or_add_default_component(ComponentKind.TilemapMapSource)
 # set_tmx_path / import_now when bound — otherwise load level via native scene host
 ```
@@ -55,7 +55,7 @@ See [Tilemaps](../2-2d-graphics/03-tilemaps.md) for coordinate conventions (+Y u
 
 ### 1.2 Spawn point from the scene
 
-Use a named `spawn_point` entity in `.sparkscene` (e.g. `PlayerSpawn`) or a default cell when the map has no object layer yet. `GameFlow2DProductPathDemo` resolves `PlayerSpawn` and falls back to a known walkable cell on `sampleMap.tmx`.
+Use a named `spawn_point` entity in `.afirescene` (e.g. `PlayerSpawn`) or a default cell when the map has no object layer yet. `GameFlow2DProductPathDemo` resolves `PlayerSpawn` and falls back to a known walkable cell on `sampleMap.tmx`.
 
 ---
 
@@ -93,7 +93,7 @@ Decor layers: `contributeGameplayGrid = false`, `contributeCollision = false`.
 Attach on the **same** object as `TilemapComponent`:
 
 ```cpp
-#include "spark/ecs/components/physics/2d/TilemapCollider2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/TilemapCollider2DComponent.hpp"
 
 auto* tileCollider = level->AddComponent<TilemapCollider2DComponent>();
 // Uses layers with contributeCollision + tile collision shapes
@@ -126,7 +126,7 @@ For top-down grid games you can combine:
 ## 4. Gameplay grid and walkability
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
 
 auto* walkGrid = level->AddComponent<TilemapGameplayGridComponent>();
 walkGrid->SetWalkRule(TilemapGameplayWalkRule::DefinitionAndFlags);
@@ -152,9 +152,9 @@ const IGridWalkability& walk = walkGrid->GetWalkability();
 Object layers are **not** TMX tile layers; they are logical marker lists used for gameplay spawn.
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapObjectLayerComponent.hpp"
-#include "spark/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp"
-#include "spark/scene/tilemap/TilemapObjectSpawnRegistry.hpp"
+#include "afire/ecs/components/tilemap/TilemapObjectLayerComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp"
+#include "afire/scene/tilemap/TilemapObjectSpawnRegistry.hpp"
 
 auto* objects = level->AddComponent<TilemapObjectLayerComponent>();
 const std::uint32_t layerIndex = objects->AddObjectLayer("P0Objects");
@@ -177,7 +177,7 @@ TilemapObjectSpawnRegistry::Default().Register("p0_gem", &SpawnProductGem);
 
 Call **`RespawnAll`** on `TilemapObjectSpawnComponent` after markers are ready (P0 demo does this in `SetupGameplaySpawnAndMarkers`).
 
-**Seeding without TMX objects:** demos may call `SeedObjectMarkers` until a `.sparkmap` exports object layers from the editor.
+**Seeding without TMX objects:** demos may call `SeedObjectMarkers` until a `.afiremap` exports object layers from the editor.
 
 ---
 
@@ -186,7 +186,7 @@ Call **`RespawnAll`** on `TilemapObjectSpawnComponent` after markers are ready (
 ### 6.1 Code-driven `Camera2D` (P0 demo)
 
 ```cpp
-#include "spark/scene/camera/Camera2D.hpp"
+#include "afire/scene/camera/Camera2D.hpp"
 
 Camera2D camera{};
 camera.halfExtentY = 8.0F;
@@ -204,9 +204,9 @@ Scroll wheel / keys can adjust `halfExtentY` for zoom (clamped to map scale).
 ### 6.2 ECS rig (platformer / polish)
 
 ```cpp
-#include "spark/ecs/components/rendering/Camera2DComponent.hpp"
-#include "spark/ecs/components/rendering/Camera2DRigComponent.hpp"
-#include "spark/ecs/components/rendering/ScreenShakeComponent.hpp"
+#include "afire/ecs/components/rendering/Camera2DComponent.hpp"
+#include "afire/ecs/components/rendering/Camera2DRigComponent.hpp"
+#include "afire/ecs/components/rendering/ScreenShakeComponent.hpp"
 
 auto* camGo = world.CreateGameObject();
 camGo->AddComponent<Camera2DComponent>()->SetHalfExtentY(6.5F);
@@ -220,7 +220,7 @@ See [Camera and HUD](../8-2d-game/05-camera-hud.md).
 
 ### 6.3 Screen → world → grid cell (click-to-move)
 
-Use the same ray convention as other Spark 2D demos (framebuffer Y **down**). Unproject with `camera.ViewProjection`, intersect Z=0 plane, then:
+Use the same ray convention as other Afire 2D demos (framebuffer Y **down**). Unproject with `camera.ViewProjection`, intersect Z=0 plane, then:
 
 ```cpp
 GridPathfinder::Cell cell = frame.WorldXYToCell(worldXY);
@@ -270,7 +270,7 @@ Recommended loop (P0 product path):
 6. physics.Simulate2D()
 ```
 
-`ApplyGridNavAgent2DRigidbodyMotion` and `ApplyGridNavAgent2DSteeringMotion` live in `spark/ai/NavigationSubsystem.hpp`.
+`ApplyGridNavAgent2DRigidbodyMotion` and `ApplyGridNavAgent2DSteeringMotion` live in `afire/ai/NavigationSubsystem.hpp`.
 
 `SimulateGameAi` also calls `ProcessGridNavAgents2D` — if you run custom sim **before** `Game::OnUpdate`, avoid double-processing or pick one place for nav ticks.
 
@@ -304,7 +304,7 @@ Player should have `GridNavTarget2DComponent` if you rely on snap rules on the g
 
 ### 8.1 `GameplayDataTable`
 
-Load tuned constants from `assets/gameplay/p0_demo.sparkgameplay`:
+Load tuned constants from `assets/gameplay/p0_demo.afiregameplay`:
 
 | Key | Example | Purpose |
 |-----|---------|---------|
@@ -318,22 +318,22 @@ Load tuned constants from `assets/gameplay/p0_demo.sparkgameplay`:
 | `p0.gem_dissolve_seconds` | `0.45` | Pickup dissolve duration |
 
 ```cpp
-gameplayTable.LoadFromFile("gameplay/p0_demo.sparkgameplay");
+gameplayTable.LoadFromFile("gameplay/p0_demo.afiregameplay");
 int gemsRequired = gameplayTable.GetInt("p0.gems_required", 3);
 ```
 
 ### 8.2 `GameObjectPool` + prefab
 
 ```cpp
-#include "spark/scene/spawn/GameObjectPool.hpp"
+#include "afire/scene/spawn/GameObjectPool.hpp"
 
 gemPool = MakeUnique<GameObjectPool>();
-gemPool->Warm(world, sceneManager, "prefabs/p0_gem.sparkscene", poolSize);
+gemPool->Warm(world, sceneManager, "prefabs/p0_gem.afirescene", poolSize);
 
-GameObject* gem = gemPool->Acquire(world, "prefabs/p0_gem.sparkscene", nullptr);
+GameObject* gem = gemPool->Acquire(world, "prefabs/p0_gem.afirescene", nullptr);
 ConfigureSpawnedGem(*gem, worldXY, frame);  // reset transform, pickup callback, FX
 
-gemPool->Release("prefabs/p0_gem.sparkscene", gem);
+gemPool->Release("prefabs/p0_gem.afirescene", gem);
 ```
 
 Use pools when collectibles respawn or you want to avoid allocate/destroy churn.
@@ -345,7 +345,7 @@ Use pools when collectibles respawn or you want to avoid allocate/destroy churn.
 ### 9.1 `PickupComponent`
 
 ```cpp
-#include "spark/ecs/components/gameplay/PickupComponent.hpp"
+#include "afire/ecs/components/gameplay/PickupComponent.hpp"
 
 pickup->SetItemId("gem");
 pickup->SetDestroyOwnerOnCollect(false);  // true = destroy at end of physics step
@@ -361,7 +361,7 @@ Pair with `TriggerVolume2DComponent` (circle/box) on the gem. Proximity collect 
 
 ### 9.2 Sprite FX (`SpriteFx2D`)
 
-Helpers in `spark/render/sprites2d/SpriteFx2D.hpp` drive `SpriteLighting2DComponent` modes consumed by `sprite.frag`:
+Helpers in `afire/render/sprites2d/SpriteFx2D.hpp` drive `SpriteLighting2DComponent` modes consumed by `sprite.frag`:
 
 | Helper | Mode | Typical use |
 |--------|------|-------------|
@@ -378,8 +378,8 @@ Add or reuse `SpriteLighting2DComponent` on the sprite entity; scene submit copi
 ### 10.1 Authoring component
 
 ```cpp
-#include "spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp"
-#include "spark/render/sprites2d/Scene2DMinimap.hpp"
+#include "afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp"
+#include "afire/render/sprites2d/Scene2DMinimap.hpp"
 
 auto* view = flowObject->AddComponent<Scene2DCompositeViewComponent>();
 view->SetFeature(Scene2DCompositeFeature::Minimap);
@@ -419,7 +419,7 @@ See [Runtime limits & composite views](08-scene2d-runtime-limits.md).
 | `GameStateComponent` | Intro / Playing / Paused / Victory |
 | `GameFlowTriggerComponent` | Goal trigger → `Victory` |
 | `GameFlowCoordinator` | Reload level, sync gem count, additive UI scenes |
-| `GameFlowPersistentData` + `GameSave` | Cross-session progress (`spark_save_v1`) |
+| `GameFlowPersistentData` + `GameSave` | Cross-session progress (`afire_save_v1`) |
 
 P0 demo: **P** pause, **R** reload level, **Escape** menu.
 
@@ -442,7 +442,7 @@ Full signatures and signal IDs: [Game component reference](../1-overview-archite
 
 ## 13. Checklist for a new 2D grid level
 
-1. Add `.sparkscene` + TMX reference; load with `SceneLevelLoader` / `SceneLoadSession`.
+1. Add `.afirescene` + TMX reference; load with `SceneLevelLoader` / `SceneLoadSession`.
 2. On level root: `TilemapGameplayGridComponent`, `TilemapCollider2DComponent`, object layer + spawn + registry.
 3. Register spawn handlers; place markers or seed from layout.
 4. Spawn player with sprite, `Rigidbody2D`, `GridNavAgent2D` pointing at level root.

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>13 scripting and bindings · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>13 scripting and bindings · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Scripting and bindings</h1>
           </header>
           <div class="doc-body"><h1 id="scripting-and-bindings">Scripting and bindings</h1>
-<p>Spark gameplay is <strong>native C++ ECS first</strong>. Optional hosts run <strong>C#</strong> (<code>spark-sharp</code> + CoreCLR) and <strong>Python</strong> (<code>spark-python</code>) against the same components via generated interop.</p>
+<p>Afire gameplay is <strong>native C++ ECS first</strong>. Optional hosts run <strong>C#</strong> (<code>afire-sharp</code> + CoreCLR) and <strong>Python</strong> (<code>afire-python</code>) against the same components via generated interop.</p>
 <p>Deep docs (outside this part):</p>
 <table>
 <thead>
@@ -1110,12 +1110,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><a href="../../../site/docs/spark-sharp.html">SPARK_SHARP.md</a></td>
+<td><a href="../../../site/docs/afire-sharp.html">AFIRE_SHARP.md</a></td>
 <td>Repo layout, CMake presets</td>
 </tr>
 <tr>
 <td><a href="../../../site/docs/csharp-scripting.html">CSHARP_SCRIPTING.md</a></td>
-<td><code>SparkScriptHost</code>, <code>HelloCsGame</code></td>
+<td><code>AfireScriptHost</code>, <code>HelloCsGame</code></td>
 </tr>
 <tr>
 <td><a href="../../../site/docs/component-script-codegen.html">COMPONENT_SCRIPT_CODEGEN.md</a></td>
@@ -1131,17 +1131,17 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h2 id="single-source-of-truth">Single source of truth</h2>
 <pre class="mermaid">flowchart LR
     HDR[C++ components] --&gt; CAT[component-script-catalog.json]
-    CAT --&gt; ABI[SparkInterop C API]
-    CAT --&gt; CS[Spark.Bindings *.g.cs]
-    CAT --&gt; PY[spark-python wrappers]
+    CAT --&gt; ABI[AfireInterop C API]
+    CAT --&gt; CS[Afire.Bindings *.g.cs]
+    CAT --&gt; PY[afire-python wrappers]
 </pre>
 <ol>
 <li>Add or change a scriptable method in the catalog.  </li>
-<li>Regenerate (<code>spark-sharp/tools/generate-csharp-bindings.sh</code>, python stubs as documented in repos).  </li>
+<li>Regenerate (<code>afire-sharp/tools/generate-csharp-bindings.sh</code>, python stubs as documented in repos).  </li>
 <li>Update <a href="07-game-component-reference.html">component reference</a> and relevant <a href="../7-game-components-usage/00-introduction.html">Part 7</a> chapter.</li>
 </ol>
 <h2 id="gameworld-facets-c-and-c"><code>GameWorld</code> facets (C++ and C#)</h2>
-<p>C++ groups world services behind <strong>views</strong> returned from <code>GameWorld</code> (<code>include/spark/scene/core/world/*.hpp</code>). C# mirrors the same names on <code>Spark.Bindings.GameWorld</code> (see <a href="../../API_POLISH.html">API polish</a>).</p>
+<p>C++ groups world services behind <strong>views</strong> returned from <code>GameWorld</code> (<code>include/afire/scene/core/world/*.hpp</code>). C# mirrors the same names on <code>Afire.Bindings.GameWorld</code> (see <a href="../../API_POLISH.html">API polish</a>).</p>
 <table>
 <thead>
 <tr>
@@ -1189,15 +1189,15 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <p>Canonical <strong>2D C# loop</strong> (mirrors <code>Platformer2DDemo</code>): <code>Physics.Simulate2D</code> → <code>Simulation.RunGameplaySlice</code> → game rules / <code>Gameplay.InteractPress</code> → shell <code>OnUpdate</code> → <code>Simulation.RunDefaultSlice</code> → lit/2D submit. Use <code>Simulation.ProcessGridNav2D(dt)</code> when you need nav without a full <code>RunAi</code> frame.</p>
-<p><code>Spark.Scripting.SparkGame</code> exposes <code>protected WorldAssets Assets</code> (obsolete alias <code>AssetCache</code>) and <code>protected WorldGameplay Gameplay</code>. Prefer <strong><code>world.Assets.LoadGltf</code></strong>, <strong><code>world.Assets.Pump</code></strong>, <strong><code>world.Assets.RegisterTextureFromFile</code></strong> over deprecated <code>GameWorld.LoadGltf</code>.</p>
+<p><code>Afire.Scripting.AfireGame</code> exposes <code>protected WorldAssets Assets</code> (obsolete alias <code>AssetCache</code>) and <code>protected WorldGameplay Gameplay</code>. Prefer <strong><code>world.Assets.LoadGltf</code></strong>, <strong><code>world.Assets.Pump</code></strong>, <strong><code>world.Assets.RegisterTextureFromFile</code></strong> over deprecated <code>GameWorld.LoadGltf</code>.</p>
 <h2 id="concept-c-game-entry">Concept: C# game entry</h2>
 <h3 id="c">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-comment">// Native bootstrap only — your game may be entirely managed:</span>
-<span class="hljs-comment">// SparkScriptHost loads assembly and calls managed Game::OnAttach.</span>
+<span class="hljs-comment">// AfireScriptHost loads assembly and calls managed Game::OnAttach.</span>
 </code></pre>
 <h3 id="c_1">C#</h3>
-<p>Games are <strong>class libraries</strong> loaded by native <strong>SparkScriptHost</strong> (CoreCLR). There is no <code>SparkScriptHost.Run&lt;T&gt;()</code> — register a factory and export <code>GameEntry.Initialize</code>:</p>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MyGame</span> : <span class="hljs-title">SparkGame</span>  <span class="hljs-comment">// or Game</span>
+<p>Games are <strong>class libraries</strong> loaded by native <strong>AfireScriptHost</strong> (CoreCLR). There is no <code>AfireScriptHost.Run&lt;T&gt;()</code> — register a factory and export <code>GameEntry.Initialize</code>:</p>
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MyGame</span> : <span class="hljs-title">AfireGame</span>  <span class="hljs-comment">// or Game</span>
 {
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnAttach</span>(<span class="hljs-params">IEngineContext context</span>)</span>
     {
@@ -1214,9 +1214,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 [<span class="hljs-meta">UnmanagedCallersOnly</span>]
 <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">int</span> <span class="hljs-title">Initialize</span>(<span class="hljs-params">IntPtr hostApiPtr</span>)</span> =&gt; ScriptHostEntry.InitializeCore(hostApiPtr);
 </code></pre>
-<p>Launch with <code>spark-sharp/tools/run-spark-script-host.sh</code> (cwd = <code>SPARK_ENGINE_ROOT</code>). Full demo catalog: sibling <strong>spark-template</strong> <code>C#/</code>. Details: <a href="../../../site/docs/csharp-scripting.html">CSHARP_SCRIPTING.md</a>.</p>
+<p>Launch with <code>afire-sharp/tools/run-afire-script-host.sh</code> (cwd = <code>AFIRE_ENGINE_ROOT</code>). Full demo catalog: sibling <strong>afire-template</strong> <code>C#/</code>. Details: <a href="../../../site/docs/csharp-scripting.html">CSHARP_SCRIPTING.md</a>.</p>
 <h3 id="python">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> spark <span class="hljs-keyword">import</span> Game
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> afire <span class="hljs-keyword">import</span> Game
 
 <span class="hljs-keyword">class</span> <span class="hljs-title class_">MyGame</span>(<span class="hljs-title class_ inherited__">Game</span>):
     <span class="hljs-keyword">def</span> <span class="hljs-title function_">on_attach</span>(<span class="hljs-params">self, context</span>):
@@ -1253,7 +1253,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">player.AddCharacterController2D().SetMaxRunSpeed(<span class="hljs-number">7.5f</span>);
 </code></pre>
 <h3 id="python_1">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> spark._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> afire._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
 player.get_or_add_default_component(ComponentKind.CharacterController2D)
 </code></pre>
 <h2 id="intentionally-c-only-today">Intentionally C++-only (today)</h2>
@@ -1279,8 +1279,8 @@ player.get_or_add_default_component(ComponentKind.CharacterController2D)
 <td><code>world.Assets.RegisterMesh</code> / <code>AddMesh</code> mirrors in <code>CppMirrors.g.cs</code></td>
 </tr>
 <tr>
-<td>SparkForge / editor / ImGui / save ABI</td>
-<td>Deferred from C# Platformer milestone — see spark-sharp <code>C_SHARP_API.md</code></td>
+<td>AfireForge / editor / ImGui / save ABI</td>
+<td>Deferred from C# Platformer milestone — see afire-sharp <code>C_SHARP_API.md</code></td>
 </tr>
 <tr>
 <td>Async glTF ready callbacks</td>
@@ -1288,7 +1288,7 @@ player.get_or_add_default_component(ComponentKind.CharacterController2D)
 </tr>
 </tbody>
 </table>
-<p><strong>Reference sample:</strong> spark-sharp <code>scripting/samples/PlatformerCsGame</code> (Platformer-scope loop on <code>SparkScriptHost</code>).</p>
+<p><strong>Reference sample:</strong> afire-sharp <code>scripting/samples/PlatformerCsGame</code> (Platformer-scope loop on <code>AfireScriptHost</code>).</p>
 <h2 id="signals-vs-polling">Signals vs polling</h2>
 <p>Prefer <strong><code>PlayerInputComponent</code></strong> and semantic actions over raw GLFW in gameplay code — works the same in C++ <code>Simulate</code> and in C# <code>OnUpdate</code> when components are mirrored.</p>
 <h3 id="c_3">C++</h3>
@@ -1300,10 +1300,10 @@ player.get_or_add_default_component(ComponentKind.CharacterController2D)
     controller.RequestJump();
 </code></pre>
 <h3 id="python_2">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># Bindings for PlayerInput vary — check spark-python for generated methods.</span>
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># Bindings for PlayerInput vary — check afire-python for generated methods.</span>
 </code></pre>
 <h2 id="python-honesty">Python honesty</h2>
-<p><code>spark-python</code> exposes a <strong>subset</strong> of <code>add_*</code> helpers. For uncovered kinds, use <code>ComponentKind</code> + default component stubs, or host C++ demos for full P0/scene flows until bindings land.</p>
+<p><code>afire-python</code> exposes a <strong>subset</strong> of <code>add_*</code> helpers. For uncovered kinds, use <code>ComponentKind</code> + default component stubs, or host C++ demos for full P0/scene flows until bindings land.</p>
 <h2 id="where-examples-live-in-this-guide">Where examples live in this guide</h2>
 <ul>
 <li><strong>Part 7</strong> — per-family C++ / C# / Python attach recipes  </li>
@@ -1322,7 +1322,7 @@ player.get_or_add_default_component(ComponentKind.CharacterController2D)
                   <ul>
                     
                         <li class="toc-h1">
-                          <a href="#introduction-to-spark">Introduction to Spark</a>
+                          <a href="#introduction-to-afire">Introduction to Afire</a>
                         </li>
                         
                         <li class="toc-h2">

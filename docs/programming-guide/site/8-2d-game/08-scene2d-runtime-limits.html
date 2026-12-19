@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>08 scene2d runtime limits · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>08 scene2d runtime limits · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>2D runtime limits and composite views</h1>
           </header>
           <div class="doc-body"><h1 id="2d-runtime-limits-and-composite-views">2D runtime limits and composite views</h1>
-<p>Spark submits 2D draws through <code>SceneRenderParams</code>. External editors should treat these as <strong>hard per-frame budgets</strong> unless a platform build explicitly raises them.</p>
+<p>Afire submits 2D draws through <code>SceneRenderParams</code>. External editors should treat these as <strong>hard per-frame budgets</strong> unless a platform build explicitly raises them.</p>
 <p>P0 minimap wiring lives on <code>Scene2DCompositeViewComponent</code> — attach via Part 7 <a href="../7-game-components-usage/01-2d-rendering.html#scene2dcompositeviewcomponent">2D rendering</a> or the snippets in <a href="09-2d-gameplay-api-guide.html#10-minimap-and-composite-views">Gameplay API §10</a>.</p>
 <h2 id="caps-scene2druntimelimits">Caps (<code>Scene2DRuntimeLimits</code>)</h2>
 <table>
@@ -1149,7 +1149,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <h2 id="spill-behavior">Spill behavior</h2>
-<p>When a cap is hit during <code>world.Rendering().FillLit</code> / UI paint, Spark <strong>drops</strong> the overflow for that frame and prints <strong>one</strong> <code>stderr</code> warning per cap for the process (<code>Scene2DSubmitCaps</code>). There is no automatic spill buffer.</p>
+<p>When a cap is hit during <code>world.Rendering().FillLit</code> / UI paint, Afire <strong>drops</strong> the overflow for that frame and prints <strong>one</strong> <code>stderr</code> warning per cap for the process (<code>Scene2DSubmitCaps</code>). There is no automatic spill buffer.</p>
 <table>
 <thead>
 <tr>
@@ -1172,7 +1172,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p>Public headers for checks: <code>spark/scene/submit/Scene2DSubmitCaps.hpp</code> (same numbers as <code>Scene2DRuntimeLimits</code>).</p>
+<p>Public headers for checks: <code>afire/scene/submit/Scene2DSubmitCaps.hpp</code> (same numbers as <code>Scene2DRuntimeLimits</code>).</p>
 <h2 id="minimap-fog-outline">Minimap / fog / outline</h2>
 <h3 id="authoring-ecs">Authoring (ECS)</h3>
 <ol>
@@ -1222,7 +1222,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <p><strong>P0 wiring:</strong> <code>Scene2DCompositeViewComponent</code> on the flow object (<code>P0GameFlow</code>) with <code>target</code> + <code>hudTexture</code>; <code>SyncMinimapCompositeView()</code> updates world capture from the player and grid each frame.</p>
 <p>See <a href="09-2d-gameplay-api-guide.html#10-minimap-and-composite-views">2D gameplay API — minimap</a>.</p>
 <h2 id="parametric-sprite-fx">Parametric sprite FX</h2>
-<p>Use <code>SpriteLighting2DMode::HitFlash</code>, <code>Outline</code>, or <code>Dissolve</code> (13–15) or helpers in <code>spark/render/sprites2d/SpriteFx2D.hpp</code>. Params map to <code>SpriteLighting2DComponent::param0/param1</code> and the instance buffer consumed by <code>sprite.frag</code>.</p>
+<p>Use <code>SpriteLighting2DMode::HitFlash</code>, <code>Outline</code>, or <code>Dissolve</code> (13–15) or helpers in <code>afire/render/sprites2d/SpriteFx2D.hpp</code>. Params map to <code>SpriteLighting2DComponent::param0/param1</code> and the instance buffer consumed by <code>sprite.frag</code>.</p>
 <table>
 <thead>
 <tr>

@@ -2,13 +2,13 @@
 
 **Part 8** is the single home for **2D gameplay** walks and recipes. For per-component examples (C++ / C\# / Python), see **[Part 7 — Game components usage](../7-game-components-usage/00-introduction.md)**. side-view platformers, top-down tilemap games, grid navigation, combat, HUD, audio, and the P0 product path. **Part 2** (`2-2d-graphics/`) covers rendering primitives (sprites, tile drawing, cameras as math).
 
-## SparkDemo references
+## AfireDemo references
 
 | Demo | Key | Focus |
 |------|-----|-------|
 | `Platformer2DDemo` | **#6** | `CharacterController2D`, combat hitboxes, parallax, game flow |
 | `TilemapShowcase2DDemo` | **#19** | TMX, gameplay grid, click-to-move |
-| `GameFlow2DProductPathDemo` | **#26 / F** | `.sparkscene`, pools, patrol/chaser nav, GPU minimap, sprite FX |
+| `GameFlow2DProductPathDemo` | **#26 / F** | `.afirescene`, pools, patrol/chaser nav, GPU minimap, sprite FX |
 
 ## Chapters in this part
 

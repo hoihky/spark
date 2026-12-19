@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Open World Action Roadmap · Spark Game Engine</title>
+  <title>Open World Action Roadmap · Afire Game Engine</title>
   <meta name="description" content="Open-World Action — Engine & Game Feature Roadmap">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,18 +484,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
         <h1 id="open-world-action-engine-game-feature-roadmap">Open-World Action — Engine &amp; Game Feature Roadmap</h1>
-<p>This document is a <strong>detailed plan</strong> for evolving Spark toward <strong>open-world action</strong> games: large spaces, traversal, combat readability, streaming, and production discipline. It assumes Spark’s current architecture (ECS, <code>Scene</code> queries, <code>SceneRenderParams</code> → Vulkan forward path, lit meshes, skinning, terrain, sky, particles, UI) as described in <code>docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code>. For a focused gap analysis of animation, materials, and scene management for 3D action games, see <a href="3d-action-game-gaps.html"><code>3D_ACTION_GAME_GAPS.md</code></a>.</p>
+<p>This document is a <strong>detailed plan</strong> for evolving Afire toward <strong>open-world action</strong> games: large spaces, traversal, combat readability, streaming, and production discipline. It assumes Afire’s current architecture (ECS, <code>Scene</code> queries, <code>SceneRenderParams</code> → Vulkan forward path, lit meshes, skinning, terrain, sky, particles, UI) as described in <code>docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code>. For a focused gap analysis of animation, materials, and scene management for 3D action games, see <a href="3d-action-game-gaps.html"><code>3D_ACTION_GAME_GAPS.md</code></a>.</p>
 <p>Use this as a <strong>living spec</strong>: adjust phases when you lock decisions in §0.</p>
 <hr />
 <h2 id="0-lock-the-fantasy-decisions-that-steer-everything">0. Lock the fantasy (decisions that steer everything)</h2>
@@ -869,7 +869,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td>E5b</td>
-<td><strong>SparkForge</strong> — ForgeLang → skinned glTF (AI-agent modeling)</td>
+<td><strong>AfireForge</strong> — ForgeLang → skinned glTF (AI-agent modeling)</td>
 <td>P1</td>
 <td><strong>Done (v1.1)</strong> — Manifold <code>carve</code>/<code>keep</code>, <code>paint()</code> + UV projectors, <code>coat</code>, rigid/skinned glTF, <code>ForgeModelingSubsystem</code>, Passthrough provider, demo <strong>#33</strong>. <strong>Next:</strong> HTTPS HttpCloud, editor Forge panel, clip library, multi-material export, local LLM — see <a href="FORGE_ROADMAP.md"><code>FORGE_ROADMAP.md</code></a></td>
 </tr>
@@ -1282,7 +1282,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <hr />
-<h2 id="5-mapping-to-spark-today-honest-anchors">5. Mapping to Spark today (honest anchors)</h2>
+<h2 id="5-mapping-to-afire-today-honest-anchors">5. Mapping to Afire today (honest anchors)</h2>
 <ul>
 <li><strong>Use:</strong> ECS + <code>Scene</code> + <code>SceneRenderParams</code> snapshot model; existing lit path and skinning; terrain/sky/particles/UI.</li>
 <li><strong>Expect large engine bets:</strong> <strong>streaming</strong>, <strong>shadows + scaled lighting</strong>, and <strong>physics/query breadth</strong> are typical long poles for open-world action.</li>
@@ -1326,26 +1326,26 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <ul>
 <li><code>docs/ANIMATION_3D_ROADMAP.md</code> — tracked 3D animation milestones (M1–M7); maps to Phase F/G items below.</li>
 <li><code>docs/VFX_ROADMAP.md</code> — particles and motion trails (Phase D10).</li>
-<li><code>docs/FORGE_ROADMAP.md</code> — SparkForge / ForgeLang procedural modeling (Phase E5b).</li>
+<li><code>docs/FORGE_ROADMAP.md</code> — AfireForge / ForgeLang procedural modeling (Phase E5b).</li>
 <li><code>docs/forge/</code> — ForgeLang grammar + AI system prompt card.</li>
 <li><code>docs/FOLIAGE_ROADMAP.md</code> — grass, trees, wind, instancing, LOD (Phase C6 / D6 wind).</li>
 <li><code>docs/WATER_ROADMAP.md</code> — water surfaces, waves, buoyancy; shares wind field with foliage.</li>
-<li><code>docs/GUI_EDITOR_ROADMAP.md</code> — retained GUI inventory + Spark Editor milestones (E0–E6).</li>
+<li><code>docs/GUI_EDITOR_ROADMAP.md</code> — retained GUI inventory + Afire Editor milestones (E0–E6).</li>
 <li><code>docs/ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code> — ECS, rendering, physics summary, <code>SceneRenderParams</code>, Vulkan overview.</li>
-<li><code>include/spark/engine/SceneRenderParams.hpp</code> — GPU snapshot contract.</li>
-<li><code>include/spark/scene/core/Scene.hpp</code> — world queries and optional spatial policies.</li>
-<li><code>include/spark/physics/PhysicsWorld3D.hpp</code> — 3D simulation entry point.</li>
-<li>3D demos under <code>include/spark/demo/</code> / <code>src/spark/demo/</code> (e.g. <code>ThreeDDemo</code>, <code>GltfSamples3DDemo</code>, <code>Maze3DDemo</code>, <code>PhysicsBallThrow3DDemo</code>, <code>SceneEditor3DDemo</code>).</li>
+<li><code>include/afire/engine/SceneRenderParams.hpp</code> — GPU snapshot contract.</li>
+<li><code>include/afire/scene/core/Scene.hpp</code> — world queries and optional spatial policies.</li>
+<li><code>include/afire/physics/PhysicsWorld3D.hpp</code> — 3D simulation entry point.</li>
+<li>3D demos under <code>include/afire/demo/</code> / <code>src/afire/demo/</code> (e.g. <code>ThreeDDemo</code>, <code>GltfSamples3DDemo</code>, <code>Maze3DDemo</code>, <code>PhysicsBallThrow3DDemo</code>, <code>SceneEditor3DDemo</code>).</li>
 </ul>
 <hr />
-<p><em>Last updated: written for Spark open-world action planning; revise as product scope locks.</em></p>
+<p><em>Last updated: written for Afire open-world action planning; revise as product scope locks.</em></p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

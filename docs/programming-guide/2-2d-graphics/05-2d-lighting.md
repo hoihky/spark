@@ -25,7 +25,7 @@
 | `Outline` | Screen-space outline from alpha neighbors |
 | `Dissolve` | Noise dissolve (`param0.x` = progress) |
 
-Parametric helpers: `SpriteFx2D::ApplyOutline`, `ApplyHitFlashAtSceneTime`, `ApplyDissolveProgress` (`spark/render/sprites2d/SpriteFx2D.hpp`).
+Parametric helpers: `SpriteFx2D::ApplyOutline`, `ApplyHitFlashAtSceneTime`, `ApplyDissolveProgress` (`afire/render/sprites2d/SpriteFx2D.hpp`).
 
 ## Concept: normal-mapped sprite
 
@@ -34,7 +34,7 @@ Use a **second atlas** aligned to the albedo grid; keep `SetSyncNormalUvWithSpri
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/SpriteLighting2DComponent.hpp"
+#include "afire/ecs/components/rendering/SpriteLighting2DComponent.hpp"
 
 go->AddComponent<SpriteComponent>(albedo, tint, uvRect, sortOrder);
 SpriteLighting2DComponent* lit = go->AddComponent<SpriteLighting2DComponent>(
@@ -71,7 +71,7 @@ lit.set_sync_normal_uv_with_sprite(True)
 ### C++
 
 ```cpp
-#include "spark/render/sprites2d/SpriteFx2D.hpp"
+#include "afire/render/sprites2d/SpriteFx2D.hpp"
 
 SpriteFx2D::ApplyOutline(lighting, outlineColor, widthTexels, softness);
 SpriteFx2D::ApplyHitFlashAtSceneTime(lighting, flashColor, decaySeconds, sceneTimeSeconds);
@@ -101,7 +101,7 @@ Punctual light in the XY plane; Z from `worldZ` + transform.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/lighting/PointLight2DComponent.hpp"
+#include "afire/ecs/components/lighting/PointLight2DComponent.hpp"
 
 PointLight2DComponent* lamp = go->AddComponent<PointLight2DComponent>(
     Vector3{1, 0.9f, 0.7f}, 2.2f, 8.0f);
@@ -152,7 +152,7 @@ Sun/ambient usually come from the native game template; script games inherit lig
 
 ## 2D particles on the sprite layer
 
-`ParticleEmitterComponent::SetRenderSpace(ParticleRenderSpace::SpriteLayer)` composites with sprites/tilemaps (same sort domain). Built-in keys include `footstep_puff_2d`, `coin_pop_2d`, `slash_arc_2d` under `assets/vfx/*.sparkvfx`.
+`ParticleEmitterComponent::SetRenderSpace(ParticleRenderSpace::SpriteLayer)` composites with sprites/tilemaps (same sort domain). Built-in keys include `footstep_puff_2d`, `coin_pop_2d`, `slash_arc_2d` under `assets/vfx/*.afirevfx`.
 
 ### C++
 

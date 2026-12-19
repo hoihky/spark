@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>03 fsm · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>03 fsm · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,11 +1099,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>03 fsm</h1>
           </header>
           <div class="doc-body"><h1 id="finite-state-machines">Finite State Machines</h1>
-<p>FSM logic lives in <code>FsmStateMachine</code> (<code>spark/ai/fsm/</code>) attached to <code>AiAgentComponent</code> when <code>SetFsmEnabled(true)</code>.</p>
+<p>FSM logic lives in <code>FsmStateMachine</code> (<code>afire/ai/fsm/</code>) attached to <code>AiAgentComponent</code> when <code>SetFsmEnabled(true)</code>.</p>
 <p><strong>Also used for animation (non-AI):</strong> <code>Sprite2DCharacterAnimFsmComponent</code>, <code>Character3DAnimFsmComponent</code> — separate from AI FSM but same priority rules (<a href="../7-game-components-usage/08-animation.html">Animation guide</a>).</p>
 <h2 id="concept-attach-fsm-to-agent">Concept: attach FSM to agent</h2>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ai/fsm/FsmStateMachine.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ai/fsm/FsmStateMachine.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span> fsm = <span class="hljs-built_in">MakeUnique</span>&lt;FsmStateMachine&gt;();
 fsm-&gt;<span class="hljs-built_in">AddState</span>(<span class="hljs-string">&quot;Idle&quot;</span>, <span class="hljs-comment">/* onEnter, onTick, onExit */</span>);
@@ -1143,7 +1143,7 @@ agent.SetFsmEnabled(<span class="hljs-literal">true</span>);
 <ul>
 <li>Disable GOAP when prototyping: <code>agent-&gt;SetGoapEnabled(false)</code></li>
 <li>Log state name each transition</li>
-<li>SparkDemo <strong>Steering</strong> showcase visualizes velocity vectors</li>
+<li>AfireDemo <strong>Steering</strong> showcase visualizes velocity vectors</li>
 </ul>
 <p>Next: <a href="04-goap.html">GOAP</a>.</p></div>
           <footer class="doc-footer">

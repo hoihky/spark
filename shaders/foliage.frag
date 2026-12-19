@@ -15,7 +15,7 @@ layout(set = 0, binding = 1) uniform sampler2DArray sceneTextures;
 
 layout(location = 0) out vec4 outColor;
 
-float sparkFoliageInterleavedGradientNoise(vec2 screenPx) {
+float afireFoliageInterleavedGradientNoise(vec2 screenPx) {
     return fract(52.9829189 * fract(dot(screenPx, vec2(0.06711056, 0.00583715))));
 }
 
@@ -40,7 +40,7 @@ void main() {
     float fadeEnd = foliageBatch.fadeEndDistance;
     if (fadeEnd > fadeStart + 0.25) {
         float viewFade = 1.0 - smoothstep(fadeStart, fadeEnd, viewDist);
-        float dither = sparkFoliageInterleavedGradientNoise(gl_FragCoord.xy);
+        float dither = afireFoliageInterleavedGradientNoise(gl_FragCoord.xy);
         if (viewFade < dither) {
             discard;
         }

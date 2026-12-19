@@ -2,7 +2,7 @@
 
 Living plan for **realistic water surfaces**, **wave simulation**, **shoreline integration**, and **gameplay coupling** (buoyancy, swimming, splashes). It complements atmosphere/weather items in [`OPEN_WORLD_ACTION_ROADMAP.md`](OPEN_WORLD_ACTION_ROADMAP.md) (Phase D) and rendering gaps in [`SCENE_AND_RENDERING_GAPS.md`](SCENE_AND_RENDERING_GAPS.md).
 
-**Architecture anchors:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.7 (terrain/sky), [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md) (HDR frame flow, transparent pass), [`MATERIALS_AND_LIGHTING.md`](MATERIALS_AND_LIGHTING.md) (PBR / IBL), `include/spark/engine/SceneRenderParams.hpp`, `src/spark/scene/submit/` (`SceneWaterSubmit`, `SceneDrawListSorter`), `src/spark/render/core/VulkanRenderer.cpp`, `src/spark/render/scene/VulkanSceneOpaquePass.cpp`, `shaders/scene.frag`.
+**Architecture anchors:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.7 (terrain/sky), [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md) (HDR frame flow, transparent pass), [`MATERIALS_AND_LIGHTING.md`](MATERIALS_AND_LIGHTING.md) (PBR / IBL), `include/afire/engine/SceneRenderParams.hpp`, `src/afire/scene/submit/` (`SceneWaterSubmit`, `SceneDrawListSorter`), `src/afire/render/core/VulkanRenderer.cpp`, `src/afire/render/scene/VulkanSceneOpaquePass.cpp`, `shaders/scene.frag`.
 
 **Related gameplay systems:** `TerrainComponent` (shore height), `VfxLibrary::WaterSplash`, `PhysicsQueryWorld3D`, `CharacterController3DComponent`, `FogVolumeComponent`, `PostProcessVolumeComponent`.
 
@@ -92,7 +92,7 @@ Pick a tier per project; milestones below build toward **Tier B** (action-game r
 | WATER-W0-06 | **`VulkanWaterPass` skeleton** — dedicated render pass slot in `VulkanRenderer` after opaque (+ sky), before generic transparent; no-op clear initially | P0 | [x] |
 | WATER-W0-07 | **Shadow flags** — water does not cast; receive via `water_sun_shadow.glsl` when directional shadows enabled (`ResolveWaterShadowFlags` → `kSceneShadowReceive`) | P1 | [x] |
 | WATER-W0-08 | **Component reference + programming guide** stub under terrain/sky chapter | P1 | [x] |
-| WATER-W0-09 | **Scene serialization handler** — `water_body` snapshot in `spark_scene_v4` (level, extent, preset id) | P2 | [ ] |
+| WATER-W0-09 | **Scene serialization handler** — `water_body` snapshot in `afire_scene_v4` (level, extent, preset id) | P2 | [ ] |
 
 <details>
 <summary>Issue template — WATER-W0-05 (example)</summary>
@@ -114,9 +114,9 @@ After the opaque HDR pass (and sky if drawn in same pass), copy color + depth to
 - [ ] Documented in LIGHTING_AND_SHADOWS.md frame flow
 
 ## Files (expected)
-- src/spark/render/scene/VulkanSceneOpaquePass.cpp
-- include/spark/render/scene/VulkanSceneOpaqueBackground.hpp (extend or sibling)
-- src/spark/render/core/VulkanRenderer.cpp
+- src/afire/render/scene/VulkanSceneOpaquePass.cpp
+- include/afire/render/scene/VulkanSceneOpaqueBackground.hpp (extend or sibling)
+- src/afire/render/core/VulkanRenderer.cpp
 ```
 </details>
 
@@ -228,11 +228,11 @@ After the opaque HDR pass (and sky if drawn in same pass), copy color + depth to
 |----|------|---|--------|
 | WATER-W7-01 | **`docs/WATER_ARTIST_GUIDE.md`** — preset tuning, shore foam, performance budgets | P1 | [ ] |
 | WATER-W7-02 | **Programming guide** — extend [Terrain and Sky](programming-guide/3-3d-graphics/06-terrain-and-sky.md) with water section | P1 | [x] |
-| WATER-W7-03 | **`.sparkwater` preset file** — JSON round-trip (wave list, colors, foam, SSR flags) | P1 | [ ] |
+| WATER-W7-03 | **`.afirewater` preset file** — JSON round-trip (wave list, colors, foam, SSR flags) | P1 | [ ] |
 | WATER-W7-04 | **Debug draw** — water level grid, wave gizmos, foam mask heatmap (dev key) | P2 | [ ] |
 | WATER-W7-05 | **Editor inspector** — `WaterBodyComponent` fields in scene editor prototype | P2 | [ ] |
 | WATER-W7-06 | **CI smoke** — spawn water body + sample height + one draw submit without GPU validation layer | P2 | [ ] |
-| WATER-W7-07 | **Sample scene** — `assets/scenes/water_lake.sparkscene` | P2 | [ ] |
+| WATER-W7-07 | **Sample scene** — `assets/scenes/water_lake.afirescene` | P2 | [ ] |
 
 ---
 
@@ -330,7 +330,7 @@ VulkanRenderer
 | Task | API |
 |------|-----|
 | Add water | `WaterBodyComponent` + `world.Rendering().FillLit` |
-| Tune waves | `WaterWavePreset`, `.sparkwater` assets, `SetSsrSettings` |
+| Tune waves | `WaterWavePreset`, `.afirewater` assets, `SetSsrSettings` |
 | Lake + island demo | `WaterLakeDemo` — menu **23** / **W** |
 | Disable prop shadows | `mat->SetShadowCastOverride(false)` |
 | Widen CSM for big meshes | `params.shadowCascadeFar` on `SceneRenderParams` |
@@ -388,10 +388,10 @@ Implement Gerstner height/normal/displacement on CPU for gameplay and unit tests
 ## Acceptance
 - [ ] SampleHeight/Normal at (0,0,t) matches reference for single wave
 - [ ] Used by WaterSubsystem in W4
-- [ ] Header under include/spark/scene/water/ or include/spark/render/water/
+- [ ] Header under include/afire/scene/water/ or include/afire/render/water/
 
 ## Files (expected)
-- include/spark/scene/water/GerstnerWaveMath.hpp
+- include/afire/scene/water/GerstnerWaveMath.hpp
 - tests/scene/GerstnerWaveMathTest.cpp
 EOF
 )"
@@ -412,17 +412,17 @@ done
 
 | Path | Role |
 |------|------|
-| `include/spark/engine/SceneRenderParams.hpp` | Draw lists, fog, IBL, SSAO flags |
-| `src/spark/scene/submit/SceneDrawListSorter.cpp` | Opaque vs transparent partition |
-| `src/spark/render/scene/VulkanSceneOpaquePass.cpp` | Opaque HDR + transparent/transmission |
-| `src/spark/render/core/VulkanRenderer.cpp` | Pass composition |
-| `include/spark/render/post/VulkanScreenSpaceEffectsPass.hpp` | Depth copy pattern (SSAO) |
+| `include/afire/engine/SceneRenderParams.hpp` | Draw lists, fog, IBL, SSAO flags |
+| `src/afire/scene/submit/SceneDrawListSorter.cpp` | Opaque vs transparent partition |
+| `src/afire/render/scene/VulkanSceneOpaquePass.cpp` | Opaque HDR + transparent/transmission |
+| `src/afire/render/core/VulkanRenderer.cpp` | Pass composition |
+| `include/afire/render/post/VulkanScreenSpaceEffectsPass.hpp` | Depth copy pattern (SSAO) |
 | `shaders/scene.frag` | Lit opaque + transmission sampling |
 | `shaders/ibl.glsl` | Environment specular/diffuse |
-| `include/spark/ecs/components/rendering/TerrainComponent.hpp` | Shore height queries |
-| `include/spark/ecs/components/water/WaterBodyComponent.hpp` | Water body ECS component (W0-01) |
-| `include/spark/scene/water/WaterSurfaceMesh.hpp` | Clipmap / subdivided surface mesh (W0-02) |
-| `include/spark/scene/vfx/VfxLibrary.hpp` | `WaterSplash` preset |
+| `include/afire/ecs/components/rendering/TerrainComponent.hpp` | Shore height queries |
+| `include/afire/ecs/components/water/WaterBodyComponent.hpp` | Water body ECS component (W0-01) |
+| `include/afire/scene/water/WaterSurfaceMesh.hpp` | Clipmap / subdivided surface mesh (W0-02) |
+| `include/afire/scene/vfx/VfxLibrary.hpp` | `WaterSplash` preset |
 | `docs/SCENE_AND_RENDERING_GAPS.md` | Offscreen RT, reflection probes |
 | `docs/LIGHTING_AND_SHADOWS.md` | Current frame flow |
 | `docs/programming-guide/3-3d-graphics/06-terrain-and-sky.md` | Natural home for water guide (W7) |

@@ -1,5 +1,5 @@
-#ifndef SPARK_SCENE_UBO_GLSL
-#define SPARK_SCENE_UBO_GLSL
+#ifndef AFIRE_SCENE_UBO_GLSL
+#define AFIRE_SCENE_UBO_GLSL
 
 layout(std140, set = 0, binding = 0) uniform SceneUBO {
     mat4 viewProj;

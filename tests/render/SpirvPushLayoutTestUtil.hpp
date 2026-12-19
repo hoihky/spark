@@ -8,18 +8,18 @@
 #include <string>
 #include <vector>
 
-#if defined(SPARK_HAS_SPIRV_REFLECT) && SPARK_HAS_SPIRV_REFLECT
+#if defined(AFIRE_HAS_SPIRV_REFLECT) && AFIRE_HAS_SPIRV_REFLECT
 #include "spirv_reflect.h"
 #endif
 
-namespace Spark::SpirvPushLayoutTestUtil {
+namespace Afire::SpirvPushLayoutTestUtil {
 
 struct MemberOffset {
     const char* glslName;
     std::size_t cppOffset;
 };
 
-#if defined(SPARK_HAS_SPIRV_REFLECT) && SPARK_HAS_SPIRV_REFLECT
+#if defined(AFIRE_HAS_SPIRV_REFLECT) && AFIRE_HAS_SPIRV_REFLECT
 
 [[nodiscard]] inline std::vector<std::uint8_t> ReadBinaryFile(const char* path) {
     std::ifstream in(path, std::ios::binary | std::ios::ate);
@@ -102,6 +102,6 @@ inline void ExpectPushMatchesCppLayout(
     spvReflectDestroyShaderModule(&module);
 }
 
-#endif  // SPARK_HAS_SPIRV_REFLECT
+#endif  // AFIRE_HAS_SPIRV_REFLECT
 
-}  // namespace Spark::SpirvPushLayoutTestUtil
+}  // namespace Afire::SpirvPushLayoutTestUtil

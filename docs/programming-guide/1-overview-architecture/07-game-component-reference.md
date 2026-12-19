@@ -1,8 +1,8 @@
 # Game Component Reference
 
-Complete reference for built-in `GameComponent` types in Spark (`ComponentKind` in `GameComponent.hpp` — **142** enum values including `Unknown`, **~141** concrete kinds). Every component has exactly one `ComponentKind` value; lookup uses `GetComponent<T>()` which matches `T::TypeKind`. Keep `SparkInteropComponentKinds.h` / `SparkComponentKind.g.cs` in sync when adding kinds.
+Complete reference for built-in `GameComponent` types in Afire (`ComponentKind` in `GameComponent.hpp` — **142** enum values including `Unknown`, **~141** concrete kinds). Every component has exactly one `ComponentKind` value; lookup uses `GetComponent<T>()` which matches `T::TypeKind`. Keep `AfireInteropComponentKinds.h` / `AfireComponentKind.g.cs` in sync when adding kinds.
 
-**Includes:** `#include "spark/ecs/Ecs.hpp"` (umbrella) or the specific header under `spark/ecs/components/`.
+**Includes:** `#include "afire/ecs/Ecs.hpp"` (umbrella) or the specific header under `afire/ecs/components/`.
 
 **Subsystem tick order (typical frame):**
 
@@ -18,26 +18,26 @@ Complete reference for built-in `GameComponent` types in Spark (`ComponentKind` 
 
 Each built-in component has:
 
-- A **header** under `include/spark/ecs/components/` (C++ authoritative API).
+- A **header** under `include/afire/ecs/components/` (C++ authoritative API).
 - A **`ComponentKind`** constant used by `GetComponent<T>()`.
-- Optional **script mirrors** when listed in spark-sharp `component-script-catalog.json`.
+- Optional **script mirrors** when listed in afire-sharp `component-script-catalog.json`.
 
 ### Discovering APIs in C\# and Python
 
 | Step | C\# | Python |
 |------|-----|--------|
-| Find component | `Spark.Bindings` → `Components/FromInterop/*.g.cs` | `spark/components/` wrappers |
+| Find component | `Afire.Bindings` → `Components/FromInterop/*.g.cs` | `afire/components/` wrappers |
 | Add on object | `gameObject.Add<SpriteComponent>()` or `AddSprite(...)` shorthand in `CppMirrors.g.cs` | `go.add_sprite(...)` etc. |
-| Method surface | Catalog JSON → generated partial classes | Same catalog → `SparkInterop` exports |
+| Method surface | Catalog JSON → generated partial classes | Same catalog → `AfireInterop` exports |
 
-Regenerate after engine changes: `spark-sharp/tools/generate-csharp-bindings.sh` with `SPARK_ENGINE_ROOT` set.
+Regenerate after engine changes: `afire-sharp/tools/generate-csharp-bindings.sh` with `AFIRE_ENGINE_ROOT` set.
 
 ### Concept: attach and query
 
 ### C++
 
 ```cpp
-#include "spark/ecs/Ecs.hpp"
+#include "afire/ecs/Ecs.hpp"
 
 GameObject* go = world.CreateGameObject();
 auto* tr = go->AddComponent<TransformComponent>();
@@ -179,7 +179,7 @@ The sections below document **every** built-in component alphabetically by folde
 
 ---
 
-## Signals (`spark/ecs/Signal.hpp`)
+## Signals (`afire/ecs/Signal.hpp`)
 
 | `SignalId` | Payload | Emitted by |
 |------------|---------|------------|
@@ -231,7 +231,7 @@ void OnSignal(GameObject& owner, SignalId id, const SignalPayload& payload) over
 
 ### `TransformComponent`
 
-**Header:** `spark/ecs/components/core/TransformComponent.hpp`  
+**Header:** `afire/ecs/components/core/TransformComponent.hpp`  
 **Kind:** `ComponentKind::Transform`  
 **Consumed by:** Everything that needs pose (render, physics, audio, cameras).
 
@@ -274,7 +274,7 @@ mat->SetRoughness(0.7F);
 mat->SetNormalTexture(normalMap);
 mat->SetMetallicRoughnessTexture(ormMap);
 mat->SetOpacity(0.85F);  // → transparent pass
-mat->SetShadowParticipation(Spark::SceneShadowParticipation::ReceiveOnly());
+mat->SetShadowParticipation(Afire::SceneShadowParticipation::ReceiveOnly());
 // or: mat->SetShadowCastOverride(false);
 ```
 
@@ -387,7 +387,7 @@ grid->RebakeIfNeeded(*go);
 
 **Kind:** `TilemapMapSource` · **Sibling:** `TilemapComponent`
 
-Imports `.tmx` or `.sparkmap` via `ImportNow`, optional hot reload. Sets `pixelsPerWorldUnit` on `TilemapDocumentApplyOptions`.
+Imports `.tmx` or `.afiremap` via `ImportNow`, optional hot reload. Sets `pixelsPerWorldUnit` on `TilemapDocumentApplyOptions`.
 
 ```cpp
 auto* source = go->AddComponent<TilemapMapSourceComponent>();
@@ -440,7 +440,7 @@ go->AddComponent<MaterialComponent>(grassTex);
 **Kind:** `WaterBody` · **Consumed by:** dedicated water pass (`SceneRenderParams::waterDraws`)
 
 ```cpp
-#include "spark/ecs/components/water/WaterBodyComponent.hpp"
+#include "afire/ecs/components/water/WaterBodyComponent.hpp"
 
 WaterSurfaceMeshSettings mesh{};
 mesh.SetTileHalfExtent(64.0F);
@@ -457,7 +457,7 @@ water->SetFoamStrength(0.85F);
 water->RegenerateSurface(*go);
 ```
 
-Wave parameters resolve from `assets/water/<preset>.sparkwater` when available. See [Terrain and Sky](../3-3d-graphics/06-terrain-and-sky.md#water-bodies-waterbodycomponent).
+Wave parameters resolve from `assets/water/<preset>.afirewater` when available. See [Terrain and Sky](../3-3d-graphics/06-terrain-and-sky.md#water-bodies-waterbodycomponent).
 
 ### `ParticleEmitterComponent`
 
@@ -559,7 +559,7 @@ Scrolls a distant layer slower than the active camera. Point `SetCameraReference
 **Design:** Strategy via `ParallaxDriftMode` for optional procedural sway (clouds). Runs before `ScreenShakeComponent` (295) and `Camera2DRigComponent` (300) so shake applies to the final view, not the parallax math.
 
 ```cpp
-#include "spark/ecs/components/rendering/ParallaxLayerComponent.hpp"
+#include "afire/ecs/components/rendering/ParallaxLayerComponent.hpp"
 
 bgSky->AddComponent<SpriteComponent>(skyTex, ...);
 auto* parallax = bgSky->AddComponent<ParallaxLayerComponent>();
@@ -649,7 +649,7 @@ rig->SetLookAheadScale(0.15F);
 Place axis-aligned volumes in the level; when the rig follow target lies inside a volume, that volume's min/max override the rig's `boundsMin` / `boundsMax` for the frame (highest `priority` wins).
 
 ```cpp
-#include "spark/ecs/components/camera/CameraBounds2DComponent.hpp"
+#include "afire/ecs/components/camera/CameraBounds2DComponent.hpp"
 
 auto* room = zoneGo->AddComponent<CameraBounds2DComponent>();
 room->SetHalfExtents({24.0F, 14.0F});
@@ -662,7 +662,7 @@ room->SetPriority(1);
 **Design:** Composite pattern — multiple `CameraShakeImpulse` instances sum each frame; optional **trauma** accumulator for sustained rumble.
 
 ```cpp
-#include "spark/ecs/components/camera/ScreenShakeComponent.hpp"
+#include "afire/ecs/components/camera/ScreenShakeComponent.hpp"
 
 auto* shake = cameraGo->AddComponent<ScreenShakeComponent>();
 
@@ -709,7 +709,7 @@ follow->SetLookAtTarget(true);
 Call each frame from `OnUpdate` (after gameplay input, before render):
 
 ```cpp
-#include "spark/physics/PhysicsSubsystem.hpp"
+#include "afire/physics/PhysicsSubsystem.hpp"
 
 PhysicsSubsystem physics;  // member on your Game class
 physics.Simulate2D(world, timing);
@@ -784,7 +784,7 @@ hj->SetLocalAnchorB({0.0F, -0.5F});
 Platformer motor with coyote time, jump buffer, ground snap, slope limit, and one-way platform drop-through. Set horizontal intent and optional jump **before** `Simulate2D`.
 
 ```cpp
-#include "spark/ecs/components/physics/2d/CharacterController2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/CharacterController2DComponent.hpp"
 
 auto* rb = player->AddComponent<Rigidbody2DComponent>(RigidbodyBodyType2D::Dynamic, 1.0F);
 player->AddComponent<BoxCollider2DComponent>();
@@ -831,7 +831,7 @@ platform->AddComponent<OneWayPlatform2DComponent>();
 Non-blocking overlap volume with enter/stay/exit callbacks and sibling signals. Prefer this over `SetIsTrigger(true)` on solid colliders when you want dedicated gameplay volumes (goals, pickups, hazards).
 
 ```cpp
-#include "spark/ecs/components/physics/2d/TriggerVolume2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/TriggerVolume2DComponent.hpp"
 
 auto* trig = zone->AddComponent<TriggerVolume2DComponent>(
     TriggerVolume2DShape::Box,
@@ -855,7 +855,7 @@ Signals (`Physics2DTriggerEnter` / `Stay` / `Exit`) are delivered to **sibling**
 Passive damage receiver for query-based weapons. Syncs layer bits to a trigger collider and optional post-hit invulnerability (`NotifyDamageReceived` via `TryApplyCombatDamage2D`).
 
 ```cpp
-#include "spark/ecs/components/physics/2d/Hurtbox2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/Hurtbox2DComponent.hpp"
 
 auto* hurt = enemy->AddComponent<Hurtbox2DComponent>();
 hurt->SetShape(Hurtbox2DShape::Circle);
@@ -873,7 +873,7 @@ enemy->AddComponent<HealthComponent>(3.0F);
 Kinematic projectile with circle/box overlap queries each frame. Deactivate for pools; `destroyOwnerOnDeactivate` queues destroy via `DestroyGameObjectAtEndOfFrame` (flushed at the end of `PhysicsSubsystem::Simulate2D`).
 
 ```cpp
-#include "spark/ecs/components/physics/2d/Projectile2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/Projectile2DComponent.hpp"
 
 auto* shot = bulletGo->AddComponent<Projectile2DComponent>();
 shot->SetRadius(0.05F);
@@ -891,7 +891,7 @@ shot->Activate({originX, originY}, {speedX, speedY}, player);
 Axis-aligned or circular hazard volume. Overlap-queries each frame (`damagePerSecond * dt`) using the same filter model as projectiles. Optional trigger collider sync for editor visibility.
 
 ```cpp
-#include "spark/ecs/components/gameplay/DamageZone2DComponent.hpp"
+#include "afire/ecs/components/gameplay/DamageZone2DComponent.hpp"
 
 auto* lava = hazard->AddComponent<DamageZone2DComponent>();
 lava->SetHalfExtents({4.0F, 1.0F});
@@ -1088,7 +1088,7 @@ fsm->RequestHurt();
 Markers use **normalized time** (0..1 of clip duration), not frame indices. Reset when the clip loops or changes.
 
 ```cpp
-#include "spark/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp"
+#include "afire/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp"
 
 auto* recv = go->AddComponent<SpriteAnimationEventReceiverComponent>();
 recv->AddMarker(1, 0.25F, "Footstep");  // clip 1, 25% through
@@ -1114,7 +1114,7 @@ go->AddComponent<FootstepSfx>();
 **Design:** Strategy bindings — maps event names to `VfxLibrary` asset keys; queues one-shot VFX at owner world position on matching `SpriteAnimationEvent`.
 
 ```cpp
-#include "spark/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp"
+#include "afire/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp"
 
 auto* vfx = go->AddComponent<SpriteAnimationEventVfxComponent>();
 vfx->AddBinding("Footstep", "dust_puff");
@@ -1130,7 +1130,7 @@ vfx->SetWorldOffset({0.0F, -0.4F, 0.0F});
 Frame-synced combat hitbox: active while the animator's **local frame** is in `[startFrame, endFrame]` for `clipIndex`. Only fires once per target per swing.
 
 ```cpp
-#include "spark/ecs/components/animation/AnimationHitbox2DComponent.hpp"
+#include "afire/ecs/components/animation/AnimationHitbox2DComponent.hpp"
 
 auto* hitbox = player->AddComponent<AnimationHitbox2DComponent>();
 hitbox->SetClipIndex(2U);           // attack clip
@@ -1163,8 +1163,8 @@ Semantic input separates **hardware bindings** (Flyweight config) from **runtime
 **Kind:** `InputActionMap` · **Data-only** — no `OnUpdate`; consumed by `PlayerInputComponent` on the same entity.
 
 ```cpp
-#include "spark/ecs/components/input/InputActionMapComponent.hpp"
-#include "spark/input/InputActionTypes.hpp"
+#include "afire/ecs/components/input/InputActionMapComponent.hpp"
+#include "afire/input/InputActionTypes.hpp"
 
 auto* map = player->AddComponent<InputActionMapComponent>();
 map->BindAxis1D("MoveX", GLFW_KEY_A, GLFW_KEY_D, GLFW_KEY_LEFT, GLFW_KEY_RIGHT);
@@ -1186,7 +1186,7 @@ const InputActionDefinition* jump = map->FindAction("Jump");
 Emits `SignalId::InputActionTriggered` on action edges (`InputActionPhase::Started` / `Canceled`).
 
 ```cpp
-#include "spark/ecs/components/input/PlayerInputComponent.hpp"
+#include "afire/ecs/components/input/PlayerInputComponent.hpp"
 
 auto* input = player->AddComponent<PlayerInputComponent>();
 input->SetActionMap(map);
@@ -1236,10 +1236,10 @@ agent->SetFsmEnabled(true);
 **2D tilemap pathfinding** on the XY plane via sibling `TilemapGameplayGridComponent`. Run `ProcessGridNavAgents2D(world, deltaTime)` each frame (called automatically from `SimulateGameAi`).
 
 ```cpp
-#include "spark/ecs/components/ai/GridNavAgent2DComponent.hpp"
-#include "spark/ecs/components/ai/GridPathFollower2DComponent.hpp"
-#include "spark/ecs/components/ai/GridNavTarget2DComponent.hpp"
-#include "spark/ai/NavigationSubsystem.hpp"
+#include "afire/ecs/components/ai/GridNavAgent2DComponent.hpp"
+#include "afire/ecs/components/ai/GridPathFollower2DComponent.hpp"
+#include "afire/ecs/components/ai/GridNavTarget2DComponent.hpp"
+#include "afire/ai/NavigationSubsystem.hpp"
 
 // Tilemap board (already has TilemapGameplayGridComponent):
 mapGo->AddComponent<TilemapGameplayGridComponent>()->SetAutoRebake(true);
@@ -1369,7 +1369,7 @@ zone->SetPriority(3);
 ### `UiCanvasComponent`
 
 ```cpp
-#include "spark/ui/Ui.hpp"
+#include "afire/ui/Ui.hpp"
 
 auto canvas = uiRoot->AddComponent<UiCanvasComponent>();
 canvas->SetSortOrder(0);
@@ -1421,8 +1421,8 @@ tod->SetPriority(1);
 2D counterpart to `SpawnPointComponent`: world XY from the transform, planar facing from local Z rotation (or explicit radians), optional `teamId`.
 
 ```cpp
-#include "spark/ecs/components/world/SpawnPoint2DComponent.hpp"
-#include "spark/scene/core/spawn/SceneSpawn2D.hpp"
+#include "afire/ecs/components/world/SpawnPoint2DComponent.hpp"
+#include "afire/scene/core/spawn/SceneSpawn2D.hpp"
 
 auto* spawn = marker->AddComponent<SpawnPoint2DComponent>();
 spawn->SetSpawnName("PlayerStart");
@@ -1435,7 +1435,7 @@ const SceneSpawnPose2D pose = FindSpawnPoint2D(world, "PlayerStart");
 
 ## Gameplay
 
-Shared routing for teams, damage, interaction, and inventory lives in **`spark/gameplay/`** — see [Gameplay kit](09-gameplay-kit.md). Combat entry points: `Combat2DTarget` / `Combat3DTarget` (`spark/gameplay/Combat2D.hpp`, `Combat3D.hpp`).
+Shared routing for teams, damage, interaction, and inventory lives in **`afire/gameplay/`** — see [Gameplay kit](09-gameplay-kit.md). Combat entry points: `Combat2DTarget` / `Combat3DTarget` (`afire/gameplay/Combat2D.hpp`, `Combat3D.hpp`).
 
 ### `HealthComponent` + `DamageableComponent`
 
@@ -1469,7 +1469,7 @@ void OnSignal(GameObject& owner, SignalId id, const SignalPayload& payload) over
 Generic use/interact prompt. `TryInteract(instigator)` runs when the instigator is in range (2D/3D trigger overlap, else 3D radius around owner transform) and passes optional tag filter. Pair with **`Usable3DComponent`** for FPS **E** key polling on the same entity.
 
 ```cpp
-#include "spark/ecs/components/gameplay/InteractableComponent.hpp"
+#include "afire/ecs/components/gameplay/InteractableComponent.hpp"
 
 auto* chest = chestGo->AddComponent<InteractableComponent>();
 chest->SetPromptText("Open");
@@ -1492,7 +1492,7 @@ processor.ProcessInteractPress(world, *player);
 Assigns a `GameplayTeamId` used by `GameplayTeamPolicy` when applying damage through `Combat2DTarget` / `Combat3DTarget`.
 
 ```cpp
-#include "spark/ecs/components/gameplay/GameplayTeamComponent.hpp"
+#include "afire/ecs/components/gameplay/GameplayTeamComponent.hpp"
 
 player->AddComponent<GameplayTeamComponent>()->SetTeamId(1);
 ```
@@ -1504,7 +1504,7 @@ player->AddComponent<GameplayTeamComponent>()->SetTeamId(1);
 Default inventory hook on the collector object. Emits `SignalId::ItemCollected` and optional `SetOnItemReceived` callback. `PickupComponent` delivers here when no `SetOnCollected` callback is set.
 
 ```cpp
-#include "spark/ecs/components/gameplay/GameplayInventoryCollectorComponent.hpp"
+#include "afire/ecs/components/gameplay/GameplayInventoryCollectorComponent.hpp"
 
 player->AddComponent<GameplayInventoryCollectorComponent>();
 ```
@@ -1516,7 +1516,7 @@ player->AddComponent<GameplayInventoryCollectorComponent>();
 Collectible item. Auto-collects on `Physics2DTriggerEnter` when enabled, or via `InteractableComponent::TryInteract`. Defers owner destroy to end of physics step to avoid signal re-entrancy crashes.
 
 ```cpp
-#include "spark/ecs/components/gameplay/PickupComponent.hpp"
+#include "afire/ecs/components/gameplay/PickupComponent.hpp"
 
 gem->AddComponent<TriggerVolume2DComponent>(TriggerVolume2DShape::Circle);
 gem->GetComponent<TriggerVolume2DComponent>()->SetRadius(0.4F);
@@ -1546,7 +1546,7 @@ world.FlushPendingDestroyGameObjects();
 Authoring hook for minimap / fog / outline. Pairs `RenderTexture` (capture) with `Texture2D` (HUD atlas layer).
 
 ```cpp
-#include "spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp"
+#include "afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp"
 
 auto* view = flow->AddComponent<Scene2DCompositeViewComponent>();
 view->SetFeature(Scene2DCompositeFeature::Minimap);
@@ -1563,7 +1563,7 @@ Minimap RTs should use `RenderTextureFormat::Rgba8Unorm` when blitting to the UI
 **Kind:** `GameState` · **Design:** State pattern with optional push/pop stack for pause menus.
 
 ```cpp
-#include "spark/ecs/components/gameplay/GameStateComponent.hpp"
+#include "afire/ecs/components/gameplay/GameStateComponent.hpp"
 
 auto* flow = manager->AddComponent<GameStateComponent>(GameFlowState::Playing);
 flow->SetOnTransition([](GameFlowState prev, GameFlowState next, GameObject& owner) {
@@ -1598,7 +1598,7 @@ flow->RequestState(GameFlowState::Victory);  // emits GameStateChanged to siblin
 Attach to the object that **receives** the source signal (trigger volume owner for `TriggerEnter`, player for `Died`). Point `SetStateOwner` at the object that owns `GameStateComponent` when they differ.
 
 ```cpp
-#include "spark/ecs/components/gameplay/GameFlowTriggerComponent.hpp"
+#include "afire/ecs/components/gameplay/GameFlowTriggerComponent.hpp"
 
 // Goal zone on goalTriggerGo:
 goalTriggerGo->AddComponent<TriggerVolume2DComponent>(TriggerVolume2DShape::Box, {2.0F, 3.0F});
@@ -1703,7 +1703,7 @@ level->AddComponent<TilemapCollider2DComponent>();
 
 ## FPS campaign components (3D)
 
-Authored `.sparkscene` kinds for SparkDemo **#32 / U** (`FpsCampaignSession`). Field-level tables and snapshot payloads: [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) · roadmap: [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md).
+Authored `.afirescene` kinds for AfireDemo **#32 / U** (`FpsCampaignSession`). Field-level tables and snapshot payloads: [FPS campaign components](../9-3d-game/11-fps-campaign-components.md) · roadmap: [`FPS_CAMPAIGN_ROADMAP.md`](../../FPS_CAMPAIGN_ROADMAP.md).
 
 | Kind | Component | Role |
 |------|-----------|------|
@@ -1725,9 +1725,9 @@ Authored `.sparkscene` kinds for SparkDemo **#32 / U** (`FpsCampaignSession`). F
 
 ## Serialization
 
-Scene format **`spark_scene_v4`** captures a subset of components via `ComponentSnapshotRegistry`. Registered kinds include Transform, Mesh, Material, **`GltfSceneSource`** (`gltf_scene` — v1 path or **v2** with per-node mesh/material overrides), lights, cameras, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see `SceneSerializer.cpp` `kCaptureOrder`.
+Scene format **`afire_scene_v4`** captures a subset of components via `ComponentSnapshotRegistry`. Registered kinds include Transform, Mesh, Material, **`GltfSceneSource`** (`gltf_scene` — v1 path or **v2** with per-node mesh/material overrides), lights, cameras, 3D/2D physics, tilemap, gameplay, UI canvas, and more — see `SceneSerializer.cpp` `kCaptureOrder`.
 
-**glTF prefabs:** A placed prefab with `gltf_scene` expands at load into child nodes tagged with `GltfInstanceNodeComponent`. The editor saves only the root entity plus override records (not the full expanded subtree) to avoid duplicate meshes on reload. See [`SPARK_EDITOR_PLAN.md`](../../../SPARK_EDITOR_PLAN.md) §4.1.
+**glTF prefabs:** A placed prefab with `gltf_scene` expands at load into child nodes tagged with `GltfInstanceNodeComponent`. The editor saves only the root entity plus override records (not the full expanded subtree) to avoid duplicate meshes on reload. See [`AFIRE_EDITOR_PLAN.md`](../../../AFIRE_EDITOR_PLAN.md) §4.1.
 
 Components without handlers still work at runtime; they are omitted from saved scenes until a handler is added.
 

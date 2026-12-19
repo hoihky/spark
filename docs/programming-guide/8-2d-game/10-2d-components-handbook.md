@@ -1,8 +1,8 @@
 # 2D components handbook
 
-One **`###` section per `ComponentKind`** value in `include/spark/ecs/GameComponent.hpp` (**~141** kinds, excluding `Unknown`; **142** enum values incl. `Unknown`). Order below matches the enum. Full field-level API: [Game component reference](../1-overview-architecture/07-game-component-reference.md).
+One **`###` section per `ComponentKind`** value in `include/afire/ecs/GameComponent.hpp` (**~141** kinds, excluding `Unknown`; **142** enum values incl. `Unknown`). Order below matches the enum. Full field-level API: [Game component reference](../1-overview-architecture/07-game-component-reference.md).
 
-**Include:** `#include "spark/ecs/Ecs.hpp"` or the header listed on each row.
+**Include:** `#include "afire/ecs/Ecs.hpp"` or the header listed on each row.
 
 **2D role:** **Primary** — common in pure 2D games; **Optional** — useful in 2.5D or mixed scenes; **3D-only** — skip for flat sprite/tilemap games (see [Part 3](../3-3d-graphics/01-meshes-and-materials.md) / [Part 9](../9-3d-game/01-fps-intro.md)).
 
@@ -140,7 +140,7 @@ One **`###` section per `ComponentKind`** value in `include/spark/ecs/GameCompon
 ### `TransformComponent` {#transform}
 
 | **Kind** | `ComponentKind::Transform` |
-| **Header** | `spark/ecs/components/core/TransformComponent.hpp` |
+| **Header** | `afire/ecs/components/core/TransformComponent.hpp` |
 | **2D** | Primary — every drawable / physics object |
 
 Local TRS; Z translation and sprite `sortOrder` control draw order.
@@ -154,7 +154,7 @@ tr->SetRotation(Quaternion::FromAxisAngle(Vector3::UnitZ, angleRadians));
 ### `MeshComponent` {#mesh}
 
 | **Kind** | `ComponentKind::Mesh` |
-| **Header** | `spark/ecs/components/rendering/MeshComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/MeshComponent.hpp` |
 | **2D** | 3D-only |
 
 Static mesh draw in the lit 3D scene. Not used for sprite/tilemap games.
@@ -162,7 +162,7 @@ Static mesh draw in the lit 3D scene. Not used for sprite/tilemap games.
 ### `CollisionComponent` {#collision}
 
 | **Kind** | `ComponentKind::Collision` |
-| **Header** | `spark/ecs/components/physics/CollisionComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/CollisionComponent.hpp` |
 | **2D** | Optional — legacy world-space sphere bounds |
 
 Simple sphere probe; prefer `BoxCollider2D` / `CircleCollider2D` for gameplay.
@@ -174,7 +174,7 @@ go->AddComponent<CollisionComponent>(0.5F, Vector3::Zero);
 ### `MaterialComponent` {#material}
 
 | **Kind** | `ComponentKind::Material` |
-| **Header** | `spark/ecs/components/rendering/MaterialComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/MaterialComponent.hpp` |
 | **2D** | 3D-only |
 
 PBR/toon material on `MeshComponent` / `SkinnedMeshComponent`.
@@ -182,7 +182,7 @@ PBR/toon material on `MeshComponent` / `SkinnedMeshComponent`.
 ### `MultiMaterialComponent` {#multimaterial}
 
 | **Kind** | `ComponentKind::MultiMaterial` |
-| **Header** | `spark/ecs/components/rendering/MultiMaterialComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/MultiMaterialComponent.hpp` |
 | **2D** | 3D-only |
 
 Per-submesh material slots for multi-material glTF meshes (`PopulateFromGltfAsset`).
@@ -190,7 +190,7 @@ Per-submesh material slots for multi-material glTF meshes (`PopulateFromGltfAsse
 ### `PointLightComponent` {#pointlight}
 
 | **Kind** | `ComponentKind::PointLight` |
-| **Header** | `spark/ecs/components/lighting/PointLightComponent.hpp` |
+| **Header** | `afire/ecs/components/lighting/PointLightComponent.hpp` |
 | **2D** | Optional — lights 3D meshes; sprites use sun + `PointLight2D` |
 
 ```cpp
@@ -200,7 +200,7 @@ go->AddComponent<PointLightComponent>(Vector3{1,0.9,0.8}, 4.0F, 12.0F);
 ### `SkinnedMeshComponent` {#skinnedmesh}
 
 | **Kind** | `ComponentKind::SkinnedMesh` |
-| **Header** | `spark/ecs/components/rendering/SkinnedMeshComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SkinnedMeshComponent.hpp` |
 | **2D** | 3D-only |
 
 Skeletal mesh + joint palette. Pair with `AnimatorComponent`.
@@ -208,7 +208,7 @@ Skeletal mesh + joint palette. Pair with `AnimatorComponent`.
 ### `AnimatorComponent` {#animator}
 
 | **Kind** | `ComponentKind::Animator` |
-| **Header** | `spark/ecs/components/animation/AnimatorComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimatorComponent.hpp` |
 | **2D** | 3D-only — use `SpriteAnimatorComponent` for flipbooks |
 
 Clip playback on skeleton assets (priority 200).
@@ -216,7 +216,7 @@ Clip playback on skeleton assets (priority 200).
 ### `TextOverlayComponent` {#textoverlay}
 
 | **Kind** | `ComponentKind::TextOverlay` |
-| **Header** | `spark/ecs/components/rendering/TextOverlayComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/TextOverlayComponent.hpp` |
 | **2D** | Primary — screen HUD |
 
 Requires `GameWorld::SetUiFont`.
@@ -231,7 +231,7 @@ hud->SetScreenPosition({20.0F, 20.0F});
 ### `UiCanvasComponent` {#uicanvas}
 
 | **Kind** | `ComponentKind::UiCanvas` |
-| **Header** | `spark/ecs/components/ui/UiCanvasComponent.hpp` |
+| **Header** | `afire/ecs/components/ui/UiCanvasComponent.hpp` |
 | **2D** | Primary — retained UI |
 
 See [UI and toolkits](../1-overview-architecture/08-ui-and-toolkits.md).
@@ -244,7 +244,7 @@ canvas->SetSortOrder(0);
 ### `SkyComponent` {#sky}
 
 | **Kind** | `ComponentKind::Sky` |
-| **Header** | `spark/ecs/components/rendering/SkyComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SkyComponent.hpp` |
 | **2D** | 3D-only |
 
 Skybox mode on a sky mesh. 2D games use parallax sprites instead.
@@ -252,20 +252,20 @@ Skybox mode on a sky mesh. 2D games use parallax sprites instead.
 ### `ParticleEmitterComponent` {#particleemitter}
 
 | **Kind** | `ComponentKind::ParticleEmitter` |
-| **Header** | `spark/ecs/components/rendering/ParticleEmitterComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/ParticleEmitterComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
 auto* burst = go->AddComponent<ParticleEmitterComponent>();
 burst->SetRenderSpace(ParticleRenderSpace::SpriteLayer);
-burst->SetEffectId("hit_spark_2d");
+burst->SetEffectId("hit_afire_2d");
 burst->SetEmissionRate(40.0F);
 ```
 
 ### `VfxPlayerComponent` {#vfxplayer}
 
 | **Kind** | `ComponentKind::VfxPlayer` |
-| **Header** | `spark/ecs/components/rendering/VfxPlayerComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/VfxPlayerComponent.hpp` |
 | **2D** | Optional — plays `VfxAsset` (particles / prefab) |
 
 ```cpp
@@ -277,7 +277,7 @@ vfx->SetPlayOnStartOnce(true);
 ### `TerrainComponent` {#terrain}
 
 | **Kind** | `ComponentKind::Terrain` |
-| **Header** | `spark/ecs/components/rendering/TerrainComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/TerrainComponent.hpp` |
 | **2D** | 3D-only |
 
 Heightfield terrain mesh. Use `TilemapComponent` for 2D levels.
@@ -285,7 +285,7 @@ Heightfield terrain mesh. Use `TilemapComponent` for 2D levels.
 ### `SpriteComponent` {#sprite}
 
 | **Kind** | `ComponentKind::Sprite` |
-| **Header** | `spark/ecs/components/rendering/SpriteComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SpriteComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -295,7 +295,7 @@ go->AddComponent<SpriteComponent>(texture, Vector4{1,1,1,1}, uvRect, sortOrder);
 ### `TilemapComponent` {#tilemap}
 
 | **Kind** | `ComponentKind::Tilemap` |
-| **Header** | `spark/ecs/components/rendering/TilemapComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/TilemapComponent.hpp` |
 | **2D** | Primary |
 
 Layer grid + tileset. See [Tilemaps](../2-2d-graphics/03-tilemaps.md), [03 — Level design](03-level-design.md).
@@ -309,7 +309,7 @@ tm->BakeGameplayGrid(grid, TilemapGameplayWalkRule::DefinitionAndFlags);
 ### `TilemapCollider2DComponent` {#tilemapcollider2d}
 
 | **Kind** | `ComponentKind::TilemapCollider2D` |
-| **Header** | `spark/ecs/components/physics/2d/TilemapCollider2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/TilemapCollider2DComponent.hpp` |
 | **2D** | Primary — static collision from painted tiles |
 
 Sibling on the same object as `TilemapComponent`.
@@ -321,7 +321,7 @@ go->AddComponent<TilemapCollider2DComponent>();
 ### `BoxCollider2DComponent` {#boxcollider2d}
 
 | **Kind** | `ComponentKind::BoxCollider2D` |
-| **Header** | `spark/ecs/components/physics/2d/BoxCollider2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/BoxCollider2DComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -333,7 +333,7 @@ box->SetMaskBits(0xFFFF);
 ### `Rigidbody2DComponent` {#rigidbody2d}
 
 | **Kind** | `ComponentKind::Rigidbody2D` |
-| **Header** | `spark/ecs/components/physics/2d/Rigidbody2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/Rigidbody2DComponent.hpp` |
 | **2D** | Primary |
 
 Step with `PhysicsSubsystem::Simulate2D`. Grid-nav NPCs often use dynamic bodies.
@@ -346,7 +346,7 @@ rb->SetVelocity({vx, vy});
 ### `CharacterController2DComponent` {#charactercontroller2d}
 
 | **Kind** | `ComponentKind::CharacterController2D` |
-| **Header** | `spark/ecs/components/physics/2d/CharacterController2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/CharacterController2DComponent.hpp` |
 | **2D** | Primary — platformer motor |
 
 Set move/jump **before** `Simulate2D`. See [04 — Player controller](04-player-controller.md).
@@ -362,7 +362,7 @@ if (input->WasActionPressedThisFrame("Jump")) {
 ### `OneWayPlatform2DComponent` {#onewayplatform2d}
 
 | **Kind** | `ComponentKind::OneWayPlatform2D` |
-| **Header** | `spark/ecs/components/physics/2d/OneWayPlatform2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/OneWayPlatform2DComponent.hpp` |
 | **2D** | Primary |
 
 Marker on static platform colliders; works with `CharacterController2D`.
@@ -374,7 +374,7 @@ platform->AddComponent<OneWayPlatform2DComponent>();
 ### `TriggerVolume2DComponent` {#triggervolume2d}
 
 | **Kind** | `ComponentKind::TriggerVolume2D` |
-| **Header** | `spark/ecs/components/physics/2d/TriggerVolume2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/TriggerVolume2DComponent.hpp` |
 | **2D** | Primary — goals, pickups, zones |
 
 Emits `Physics2DTriggerEnter` / `Stay` / `Exit` to sibling components.
@@ -387,7 +387,7 @@ gem->GetComponent<TriggerVolume2DComponent>()->SetRadius(0.45F);
 ### `SpriteAnimatorComponent` {#spriteanimator}
 
 | **Kind** | `ComponentKind::SpriteAnimator` |
-| **Header** | `spark/ecs/components/animation/SpriteAnimatorComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/SpriteAnimatorComponent.hpp` |
 | **2D** | Primary — flipbook playback (priority 200) |
 
 ```cpp
@@ -399,7 +399,7 @@ sa->SetClipIndex(0);
 ### `CircleCollider2DComponent` {#circlecollider2d}
 
 | **Kind** | `ComponentKind::CircleCollider2D` |
-| **Header** | `spark/ecs/components/physics/2d/CircleCollider2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/CircleCollider2DComponent.hpp` |
 | **2D** | Primary |
 
 On a dynamic body, circle shape wins over box if both exist.
@@ -411,7 +411,7 @@ go->AddComponent<CircleCollider2DComponent>(0.45F);
 ### `SpriteLighting2DComponent` {#spritelighting2d}
 
 | **Kind** | `ComponentKind::SpriteLighting2D` |
-| **Header** | `spark/ecs/components/rendering/SpriteLighting2DComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SpriteLighting2DComponent.hpp` |
 | **2D** | Primary — outline, hit flash, dissolve |
 
 Same object as `SpriteComponent`. See [2D lighting](../2-2d-graphics/05-2d-lighting.md), [06 — Polish](06-polish.md).
@@ -424,7 +424,7 @@ go->AddComponent<SpriteLighting2DComponent>();
 ### `BlendModeComponent` {#blendmode}
 
 | **Kind** | `ComponentKind::BlendMode` |
-| **Header** | `spark/ecs/components/rendering/BlendModeComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/BlendModeComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -434,43 +434,43 @@ fx->AddComponent<BlendModeComponent>(SceneBlendMode::Additive);
 ### `BoxCollider3DComponent` {#boxcollider3d}
 
 | **Kind** | `ComponentKind::BoxCollider3D` |
-| **Header** | `spark/ecs/components/physics/3d/BoxCollider3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/BoxCollider3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `SphereCollider3DComponent` {#spherecollider3d}
 
 | **Kind** | `ComponentKind::SphereCollider3D` |
-| **Header** | `spark/ecs/components/physics/3d/SphereCollider3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/SphereCollider3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `CapsuleCollider3DComponent` {#capsulecollider3d}
 
 | **Kind** | `ComponentKind::CapsuleCollider3D` |
-| **Header** | `spark/ecs/components/physics/3d/CapsuleCollider3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/CapsuleCollider3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `Rigidbody3DComponent` {#rigidbody3d}
 
 | **Kind** | `ComponentKind::Rigidbody3D` |
-| **Header** | `spark/ecs/components/physics/3d/Rigidbody3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/Rigidbody3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `PhysicsMaterial3DComponent` {#physicsmaterial3d}
 
 | **Kind** | `ComponentKind::PhysicsMaterial3D` |
-| **Header** | `spark/ecs/components/physics/3d/PhysicsMaterial3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/PhysicsMaterial3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `DistanceJoint3DComponent` {#distancejoint3d}
 
 | **Kind** | `ComponentKind::DistanceJoint3D` |
-| **Header** | `spark/ecs/components/physics/3d/DistanceJoint3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/DistanceJoint3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `SceneSpatialPolicyComponent` {#scenespatialpolicy}
 
 | **Kind** | `ComponentKind::SceneSpatialPolicy` |
-| **Header** | `spark/ecs/components/world/SceneSpatialPolicyComponent.hpp` |
+| **Header** | `afire/ecs/components/world/SceneSpatialPolicyComponent.hpp` |
 | **2D** | Optional — scene partition for large worlds |
 
 ```cpp
@@ -480,7 +480,7 @@ go->AddComponent<SceneSpatialPolicyComponent>(ScenePartitionKind::BoundingVolume
 ### `AiAgentComponent` {#aiagent}
 
 | **Kind** | `ComponentKind::AiAgent` |
-| **Header** | `spark/ecs/components/ai/AiAgentComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/AiAgentComponent.hpp` |
 | **2D** | Primary — steering on XY (`AiSteeringPlane::XyRigidbody2D`) |
 
 Ticked in `SimulateGameAi`, not `OnUpdate`.
@@ -494,7 +494,7 @@ agent->SetMaxSpeed(4.0F);
 ### `SoundCueComponent` {#soundcue}
 
 | **Kind** | `ComponentKind::SoundCue` |
-| **Header** | `spark/ecs/components/audio/SoundCueComponent.hpp` |
+| **Header** | `afire/ecs/components/audio/SoundCueComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -504,7 +504,7 @@ go->AddComponent<SoundCueComponent>()->Queue(clip, 0.8F);
 ### `Sprite2DCharacterAnimFsmComponent` {#sprite2dcharacteranimfsm}
 
 | **Kind** | `ComponentKind::Sprite2DCharacterAnimFsm` |
-| **Header** | `spark/ecs/components/animation/Sprite2DCharacterAnimFsmComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/Sprite2DCharacterAnimFsmComponent.hpp` |
 | **2D** | Primary — idle/run/attack FSM (priority 100) |
 
 ```cpp
@@ -515,7 +515,7 @@ go->GetComponent<Sprite2DCharacterAnimFsmComponent>()->RequestAttack();
 ### `Character3DAnimFsmComponent` {#character3danimfsm}
 
 | **Kind** | `ComponentKind::Character3DAnimFsm` |
-| **Header** | `spark/ecs/components/animation/Character3DAnimFsmComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/Character3DAnimFsmComponent.hpp` |
 | **2D** | 3D-only |
 
 Locomotion/combat driver for `AnimatorComponent`.
@@ -523,7 +523,7 @@ Locomotion/combat driver for `AnimatorComponent`.
 ### `SpotLightComponent` {#spotlight}
 
 | **Kind** | `ComponentKind::SpotLight` |
-| **Header** | `spark/ecs/components/lighting/SpotLightComponent.hpp` |
+| **Header** | `afire/ecs/components/lighting/SpotLightComponent.hpp` |
 | **2D** | Optional |
 
 ```cpp
@@ -533,7 +533,7 @@ go->AddComponent<SpotLightComponent>(Vector3::One, 6.0F, 15.0F, 25.0F, 40.0F);
 ### `DirectionalLightComponent` {#directionallight}
 
 | **Kind** | `ComponentKind::DirectionalLight` |
-| **Header** | `spark/ecs/components/lighting/DirectionalLightComponent.hpp` |
+| **Header** | `afire/ecs/components/lighting/DirectionalLightComponent.hpp` |
 | **2D** | Optional — sun vector for lit sprites |
 
 Direction = owner transform local **+Z** in world space.
@@ -545,7 +545,7 @@ sunGo->AddComponent<DirectionalLightComponent>(Vector3{1,0.97,0.9}, 1.2F);
 ### `CameraComponent` {#camera}
 
 | **Kind** | `ComponentKind::Camera` |
-| **Header** | `spark/ecs/components/camera/CameraComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/CameraComponent.hpp` |
 | **2D** | 3D-only — use `Camera2DComponent` |
 
 Perspective / orthographic 3D main camera selection by `priority`.
@@ -553,7 +553,7 @@ Perspective / orthographic 3D main camera selection by `priority`.
 ### `Camera2DComponent` {#camera2d}
 
 | **Kind** | `ComponentKind::Camera2D` |
-| **Header** | `spark/ecs/components/camera/Camera2DComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/Camera2DComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -563,7 +563,7 @@ cameraGo->AddComponent<Camera2DComponent>()->SetHalfExtentY(6.0F);
 ### `Camera2DRigComponent` {#camera2drig}
 
 | **Kind** | `ComponentKind::Camera2DRig` |
-| **Header** | `spark/ecs/components/camera/Camera2DRigComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/Camera2DRigComponent.hpp` |
 | **2D** | Primary — follow, look-ahead, shake offset |
 
 ```cpp
@@ -577,7 +577,7 @@ See [05 — Camera and HUD](05-camera-hud.md).
 ### `RenderLayerComponent` {#renderlayer}
 
 | **Kind** | `ComponentKind::RenderLayer` |
-| **Header** | `spark/ecs/components/rendering/RenderLayerComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/RenderLayerComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -587,7 +587,7 @@ hero->AddComponent<RenderLayerComponent>("Characters", 10);
 ### `SortingGroupComponent` {#sortinggroup}
 
 | **Kind** | `ComponentKind::SortingGroup` |
-| **Header** | `spark/ecs/components/rendering/SortingGroupComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/SortingGroupComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -597,19 +597,19 @@ propsRoot->AddComponent<SortingGroupComponent>(50);
 ### `CharacterController3DComponent` {#charactercontroller3d}
 
 | **Kind** | `ComponentKind::CharacterController3D` |
-| **Header** | `spark/ecs/components/physics/3d/CharacterController3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/CharacterController3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `TriggerVolume3DComponent` {#triggervolume3d}
 
 | **Kind** | `ComponentKind::TriggerVolume3D` |
-| **Header** | `spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `AudioListenerComponent` {#audiolistener}
 
 | **Kind** | `ComponentKind::AudioListener` |
-| **Header** | `spark/ecs/components/audio/AudioListenerComponent.hpp` |
+| **Header** | `afire/ecs/components/audio/AudioListenerComponent.hpp` |
 | **2D** | Primary — attach to camera rig |
 
 ```cpp
@@ -619,7 +619,7 @@ cameraGo->AddComponent<AudioListenerComponent>()->SetPriority(10);
 ### `BillboardComponent` {#billboard}
 
 | **Kind** | `ComponentKind::Billboard` |
-| **Header** | `spark/ecs/components/rendering/BillboardComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/BillboardComponent.hpp` |
 | **2D** | Optional — 2.5D props face camera |
 
 ```cpp
@@ -630,19 +630,19 @@ sign->AddComponent<BillboardComponent>();
 ### `AnimationEventReceiverComponent` {#animationeventreceiver}
 
 | **Kind** | `ComponentKind::AnimationEventReceiver` |
-| **Header** | `spark/ecs/components/animation/AnimationEventReceiverComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimationEventReceiverComponent.hpp` |
 | **2D** | 3D-only — skeletal clip markers (`SignalId::AnimationEvent`) |
 
 ### `AnimationEventVfxComponent` {#animationeventvfx}
 
 | **Kind** | `ComponentKind::AnimationEventVfx` |
-| **Header** | `spark/ecs/components/animation/AnimationEventVfxComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimationEventVfxComponent.hpp` |
 | **2D** | 3D-only — maps animation events to VFX keys |
 
 ### `AnimationMeleeHitComponent` {#animationmeleehit}
 
 | **Kind** | `ComponentKind::AnimationMeleeHit` |
-| **Header** | `spark/ecs/components/animation/AnimationMeleeHitComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimationMeleeHitComponent.hpp` |
 | **2D** | 3D-only — `active_start` / `active_end` swing traces |
 
 ```cpp
@@ -654,55 +654,55 @@ melee->SetEndEventName("active_end");
 ### `RootMotionComponent` {#rootmotion}
 
 | **Kind** | `ComponentKind::RootMotion` |
-| **Header** | `spark/ecs/components/animation/RootMotionComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/RootMotionComponent.hpp` |
 | **2D** | 3D-only — applies skeletal root motion to transform |
 
 ### `AttachmentSocketComponent` {#attachmentsocket}
 
 | **Kind** | `ComponentKind::AttachmentSocket` |
-| **Header** | `spark/ecs/components/animation/AttachmentSocketComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AttachmentSocketComponent.hpp` |
 | **2D** | 3D-only — weapon bone parenting |
 
 ### `SkeletonDebugDrawComponent` {#skeletondebugdraw}
 
 | **Kind** | `ComponentKind::SkeletonDebugDraw` |
-| **Header** | `spark/ecs/components/animation/SkeletonDebugDrawComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/SkeletonDebugDrawComponent.hpp` |
 | **2D** | 3D-only — debug skeleton lines |
 
 ### `FootIkComponent` {#footik}
 
 | **Kind** | `ComponentKind::FootIk` |
-| **Header** | `spark/ecs/components/animation/FootIkComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/FootIkComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `AimIkComponent` {#aimik}
 
 | **Kind** | `ComponentKind::AimIk` |
-| **Header** | `spark/ecs/components/animation/AimIkComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AimIkComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `SkinnedAnimationBudgetComponent` {#skinnedanimationbudget}
 
 | **Kind** | `ComponentKind::SkinnedAnimationBudget` |
-| **Header** | `spark/ecs/components/animation/SkinnedAnimationBudgetComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/SkinnedAnimationBudgetComponent.hpp` |
 | **2D** | 3D-only — `MeshLodComponent` + `SkinnedAnimationBudgetComponent` |
 
 ### `CameraFollow3DComponent` {#camerafollow3d}
 
 | **Kind** | `ComponentKind::CameraFollow3D` |
-| **Header** | `spark/ecs/components/camera/CameraFollow3DComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/CameraFollow3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `SpringArm3DComponent` {#springarm3d}
 
 | **Kind** | `ComponentKind::SpringArm3D` |
-| **Header** | `spark/ecs/components/camera/SpringArm3DComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/SpringArm3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `PolygonCollider2DComponent` {#polygoncollider2d}
 
 | **Kind** | `ComponentKind::PolygonCollider2D` |
-| **Header** | `spark/ecs/components/physics/2d/PolygonCollider2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/PolygonCollider2DComponent.hpp` |
 | **2D** | Primary — convex static ramps (max 16 verts) |
 
 ```cpp
@@ -713,7 +713,7 @@ poly->SetVertices(verts);
 ### `HealthComponent` {#health}
 
 | **Kind** | `ComponentKind::Health` |
-| **Header** | `spark/ecs/components/gameplay/HealthComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/HealthComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -726,7 +726,7 @@ hp->SetOnDeath([](GameObject& self, GameObject* killer) {
 ### `DamageableComponent` {#damageable}
 
 | **Kind** | `ComponentKind::Damageable` |
-| **Header** | `spark/ecs/components/gameplay/DamageableComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/DamageableComponent.hpp` |
 | **2D** | Primary — damage multiplier / invuln hooks |
 
 ```cpp
@@ -736,7 +736,7 @@ enemy->AddComponent<DamageableComponent>()->SetDamageMultiplier(1.0F);
 ### `InteractableComponent` {#interactable}
 
 | **Kind** | `ComponentKind::Interactable` |
-| **Header** | `spark/ecs/components/gameplay/InteractableComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/InteractableComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -748,7 +748,7 @@ chest->SetOnInteract([](GameObject& player) { (void)player; });
 ### `PickupComponent` {#pickup}
 
 | **Kind** | `ComponentKind::Pickup` |
-| **Header** | `spark/ecs/components/gameplay/PickupComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/PickupComponent.hpp` |
 | **2D** | Primary — pair with `TriggerVolume2D` |
 
 ```cpp
@@ -761,7 +761,7 @@ pickup->SetAutoCollectOnTriggerEnter(true);
 ### `AnimationHitbox2DComponent` {#animationhitbox2d}
 
 | **Kind** | `ComponentKind::AnimationHitbox2D` |
-| **Header** | `spark/ecs/components/animation/AnimationHitbox2DComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/AnimationHitbox2DComponent.hpp` |
 | **2D** | Primary — melee windows on sprite frames |
 
 ```cpp
@@ -775,7 +775,7 @@ hitbox->SetDamagePerHit(10.0F);
 ### `Hurtbox2DComponent` {#hurtbox2d}
 
 | **Kind** | `ComponentKind::Hurtbox2D` |
-| **Header** | `spark/ecs/components/physics/2d/Hurtbox2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/Hurtbox2DComponent.hpp` |
 | **2D** | Primary — trigger receiver for combat queries |
 
 ```cpp
@@ -786,7 +786,7 @@ enemy->AddComponent<HealthComponent>(3.0F);
 ### `Projectile2DComponent` {#projectile2d}
 
 | **Kind** | `ComponentKind::Projectile2D` |
-| **Header** | `spark/ecs/components/physics/2d/Projectile2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/Projectile2DComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -799,7 +799,7 @@ shot->Activate({ox, oy}, {vx, vy}, owner);
 ### `DamageZone2DComponent` {#damagezone2d}
 
 | **Kind** | `ComponentKind::DamageZone2D` |
-| **Header** | `spark/ecs/components/gameplay/DamageZone2DComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/DamageZone2DComponent.hpp` |
 | **2D** | Primary — lava, poison tiles |
 
 ```cpp
@@ -809,7 +809,7 @@ hazard->AddComponent<DamageZone2DComponent>()->SetDamagePerSecond(25.0F);
 ### `SpawnPoint2DComponent` {#spawnpoint2d}
 
 | **Kind** | `ComponentKind::SpawnPoint2D` |
-| **Header** | `spark/ecs/components/world/SpawnPoint2DComponent.hpp` |
+| **Header** | `afire/ecs/components/world/SpawnPoint2DComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -819,7 +819,7 @@ spawn->AddComponent<SpawnPoint2DComponent>()->SetSpawnName("PlayerStart");
 ### `CameraBounds2DComponent` {#camerabounds2d}
 
 | **Kind** | `ComponentKind::CameraBounds2D` |
-| **Header** | `spark/ecs/components/camera/CameraBounds2DComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/CameraBounds2DComponent.hpp` |
 | **2D** | Primary — room camera boxes |
 
 ```cpp
@@ -829,7 +829,7 @@ zoneGo->AddComponent<CameraBounds2DComponent>()->SetHalfExtents({24.0F, 14.0F});
 ### `ParallaxLayerComponent` {#parallaxlayer}
 
 | **Kind** | `ComponentKind::ParallaxLayer` |
-| **Header** | `spark/ecs/components/rendering/ParallaxLayerComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/ParallaxLayerComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -841,7 +841,7 @@ parallax->SetCameraReference(cameraGo);
 ### `ScreenShakeComponent` {#screenshake}
 
 | **Kind** | `ComponentKind::ScreenShake` |
-| **Header** | `spark/ecs/components/camera/ScreenShakeComponent.hpp` |
+| **Header** | `afire/ecs/components/camera/ScreenShakeComponent.hpp` |
 | **2D** | Primary — on camera rig with `Camera2DRig` |
 
 ```cpp
@@ -851,7 +851,7 @@ cameraGo->AddComponent<ScreenShakeComponent>()->AddImpulse({0.15F, -0.1F}, 0.2F,
 ### `SpriteAnimationEventReceiverComponent` {#spriteanimationeventreceiver}
 
 | **Kind** | `ComponentKind::SpriteAnimationEventReceiver` |
-| **Header** | `spark/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp` |
 | **2D** | Primary — footstep markers |
 
 ```cpp
@@ -862,7 +862,7 @@ recv->AddMarker(1, 0.25F, "Footstep");
 ### `SpriteAnimationEventVfxComponent` {#spriteanimationeventvfx}
 
 | **Kind** | `ComponentKind::SpriteAnimationEventVfx` |
-| **Header** | `spark/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp` |
+| **Header** | `afire/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -872,7 +872,7 @@ go->AddComponent<SpriteAnimationEventVfxComponent>()->AddBinding("Footstep", "du
 ### `InputActionMapComponent` {#inputactionmap}
 
 | **Kind** | `ComponentKind::InputActionMap` |
-| **Header** | `spark/ecs/components/input/InputActionMapComponent.hpp` |
+| **Header** | `afire/ecs/components/input/InputActionMapComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -884,7 +884,7 @@ map->BindButton("Jump", GLFW_KEY_SPACE);
 ### `PlayerInputComponent` {#playerinput}
 
 | **Kind** | `ComponentKind::PlayerInput` |
-| **Header** | `spark/ecs/components/input/PlayerInputComponent.hpp` |
+| **Header** | `afire/ecs/components/input/PlayerInputComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -896,7 +896,7 @@ input->WasActionPressedThisFrame("Jump");
 ### `GameStateComponent` {#gamestate}
 
 | **Kind** | `ComponentKind::GameState` |
-| **Header** | `spark/ecs/components/gameplay/GameStateComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/GameStateComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -907,7 +907,7 @@ flow->RequestState(GameFlowState::Victory);
 ### `GameFlowTriggerComponent` {#gameflowtrigger}
 
 | **Kind** | `ComponentKind::GameFlowTrigger` |
-| **Header** | `spark/ecs/components/gameplay/GameFlowTriggerComponent.hpp` |
+| **Header** | `afire/ecs/components/gameplay/GameFlowTriggerComponent.hpp` |
 | **2D** | Primary — goal zones, death → defeat |
 
 ```cpp
@@ -918,13 +918,13 @@ goal->GetComponent<GameFlowTriggerComponent>()->SetTargetState(GameFlowState::Vi
 ### `DecalProjectorComponent` {#decalprojector}
 
 | **Kind** | `ComponentKind::DecalProjector` |
-| **Header** | `spark/ecs/components/rendering/DecalProjectorComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/DecalProjectorComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `PhysicsMaterial2DComponent` {#physicsmaterial2d}
 
 | **Kind** | `ComponentKind::PhysicsMaterial2D` |
-| **Header** | `spark/ecs/components/physics/2d/PhysicsMaterial2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/PhysicsMaterial2DComponent.hpp` |
 | **2D** | Primary — friction/restitution on static colliders |
 
 ```cpp
@@ -934,19 +934,19 @@ ice->AddComponent<PhysicsMaterial2DComponent>(0.15F, 0.35F);
 ### `MeshCollider3DComponent` {#meshcollider3d}
 
 | **Kind** | `ComponentKind::MeshCollider3D` |
-| **Header** | `spark/ecs/components/physics/3d/MeshCollider3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/MeshCollider3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `NavMeshAgentComponent` {#navmeshagent}
 
 | **Kind** | `ComponentKind::NavMeshAgent` |
-| **Header** | `spark/ecs/components/ai/NavMeshAgentComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/NavMeshAgentComponent.hpp` |
 | **2D** | 3D-only — for tilemaps use `GridNavAgent2D` |
 
 ### `GridNavAgent2DComponent` {#gridnavagent2d}
 
 | **Kind** | `ComponentKind::GridNavAgent2D` |
-| **Header** | `spark/ecs/components/ai/GridNavAgent2DComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/GridNavAgent2DComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -962,7 +962,7 @@ See [Pathfinding](../4-ai/05-pathfinding.md), [09 — Gameplay API](09-2d-gamepl
 ### `GridPathFollower2DComponent` {#gridpathfollower2d}
 
 | **Kind** | `ComponentKind::GridPathFollower2D` |
-| **Header** | `spark/ecs/components/ai/GridPathFollower2DComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/GridPathFollower2DComponent.hpp` |
 | **2D** | Primary — moves transform or `Rigidbody2D` along path |
 
 ```cpp
@@ -972,7 +972,7 @@ player->AddComponent<GridPathFollower2DComponent>()->SetMaxSpeed(7.0F);
 ### `GridNavTarget2DComponent` {#gridnavtarget2d}
 
 | **Kind** | `ComponentKind::GridNavTarget2D` |
-| **Header** | `spark/ecs/components/ai/GridNavTarget2DComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/GridNavTarget2DComponent.hpp` |
 | **2D** | Primary — chase target marker |
 
 ```cpp
@@ -982,7 +982,7 @@ player->AddComponent<GridNavTarget2DComponent>();
 ### `PatrolPathComponent` {#patrolpath}
 
 | **Kind** | `ComponentKind::PatrolPath` |
-| **Header** | `spark/ecs/components/ai/PatrolPathComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/PatrolPathComponent.hpp` |
 | **2D** | Optional — polyline waypoints (P0 demo uses grid goals + custom patrol) |
 
 ```cpp
@@ -994,7 +994,7 @@ path->SetLooping(true);
 ### `PerceptionSensorComponent` {#perceptionsensor}
 
 | **Kind** | `ComponentKind::PerceptionSensor` |
-| **Header** | `spark/ecs/components/ai/PerceptionSensorComponent.hpp` |
+| **Header** | `afire/ecs/components/ai/PerceptionSensorComponent.hpp` |
 | **2D** | Primary — sight/hearing lists |
 
 ```cpp
@@ -1004,7 +1004,7 @@ guard->AddComponent<PerceptionSensorComponent>()->SetSightRadius(18.0F);
 ### `AmbientZoneComponent` {#ambientzone}
 
 | **Kind** | `ComponentKind::AmbientZone` |
-| **Header** | `spark/ecs/components/audio/AmbientZoneComponent.hpp` |
+| **Header** | `afire/ecs/components/audio/AmbientZoneComponent.hpp` |
 | **2D** | Primary |
 
 ```cpp
@@ -1014,31 +1014,31 @@ cave->AddComponent<AmbientZoneComponent>()->SetVolumeScale(0.7F);
 ### `FogVolumeComponent` {#fogvolume}
 
 | **Kind** | `ComponentKind::FogVolume` |
-| **Header** | `spark/ecs/components/rendering/FogVolumeComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/FogVolumeComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `PostProcessVolumeComponent` {#postprocessvolume}
 
 | **Kind** | `ComponentKind::PostProcessVolume` |
-| **Header** | `spark/ecs/components/rendering/PostProcessVolumeComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/PostProcessVolumeComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `HingeJoint3DComponent` {#hingejoint3d}
 
 | **Kind** | `ComponentKind::HingeJoint3D` |
-| **Header** | `spark/ecs/components/physics/3d/HingeJoint3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/HingeJoint3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `SpringJoint3DComponent` {#springjoint3d}
 
 | **Kind** | `ComponentKind::SpringJoint3D` |
-| **Header** | `spark/ecs/components/physics/3d/SpringJoint3DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/3d/SpringJoint3DComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `DistanceJoint2DComponent` {#distancejoint2d}
 
 | **Kind** | `ComponentKind::DistanceJoint2D` |
-| **Header** | `spark/ecs/components/physics/2d/DistanceJoint2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/DistanceJoint2DComponent.hpp` |
 | **2D** | Primary — ropes, chains |
 
 ```cpp
@@ -1048,7 +1048,7 @@ chainA->AddComponent<DistanceJoint2DComponent>(chainB, 1.2F);
 ### `HingeJoint2DComponent` {#hingejoint2d}
 
 | **Kind** | `ComponentKind::HingeJoint2D` |
-| **Header** | `spark/ecs/components/physics/2d/HingeJoint2DComponent.hpp` |
+| **Header** | `afire/ecs/components/physics/2d/HingeJoint2DComponent.hpp` |
 | **2D** | Primary — pinned doors |
 
 ```cpp
@@ -1058,7 +1058,7 @@ hingeA->AddComponent<HingeJoint2DComponent>(hingeB);
 ### `TilemapGameplayGridComponent` {#tilemapgameplaygrid}
 
 | **Kind** | `ComponentKind::TilemapGameplayGrid` |
-| **Header** | `spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp` |
+| **Header** | `afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp` |
 | **2D** | Primary — walkability bake for A* |
 
 ```cpp
@@ -1070,7 +1070,7 @@ grid->RebakeIfNeeded(*mapGo);
 ### `TilemapTileAnimatorComponent` {#tilemaptileanimator}
 
 | **Kind** | `ComponentKind::TilemapTileAnimator` |
-| **Header** | `spark/ecs/components/tilemap/TilemapTileAnimatorComponent.hpp` |
+| **Header** | `afire/ecs/components/tilemap/TilemapTileAnimatorComponent.hpp` |
 | **2D** | Primary — animated tile cells |
 
 Sibling on tilemap root; drives tileset animation time.
@@ -1078,19 +1078,19 @@ Sibling on tilemap root; drives tileset animation time.
 ### `TilemapAutotileComponent` {#tilemapautotile}
 
 | **Kind** | `ComponentKind::TilemapAutotile` |
-| **Header** | `spark/ecs/components/tilemap/TilemapAutotileComponent.hpp` |
+| **Header** | `afire/ecs/components/tilemap/TilemapAutotileComponent.hpp` |
 | **2D** | Primary — terrain autotile rebuild |
 
 ### `TilemapObjectLayerComponent` {#tilemapobjectlayer}
 
 | **Kind** | `ComponentKind::TilemapObjectLayer` |
-| **Header** | `spark/ecs/components/tilemap/TilemapObjectLayerComponent.hpp` |
+| **Header** | `afire/ecs/components/tilemap/TilemapObjectLayerComponent.hpp` |
 | **2D** | Primary — Tiled object markers |
 
 ### `TilemapObjectSpawnComponent` {#tilemapobjectspawn}
 
 | **Kind** | `ComponentKind::TilemapObjectSpawn` |
-| **Header** | `spark/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp` |
+| **Header** | `afire/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp` |
 | **2D** | Primary — spawn registry from markers |
 
 ```cpp
@@ -1100,14 +1100,14 @@ mapGo->AddComponent<TilemapObjectSpawnComponent>()->SetRegistry(&spawnRegistry);
 ### `TilemapObjectGizmoComponent` {#tilemapobjectgizmo}
 
 | **Kind** | `ComponentKind::TilemapObjectGizmo` |
-| **Header** | `spark/ecs/components/tilemap/TilemapObjectGizmoComponent.hpp` |
+| **Header** | `afire/ecs/components/tilemap/TilemapObjectGizmoComponent.hpp` |
 | **2D** | Primary — debug draw for markers |
 
 ### `TilemapMapSourceComponent` {#tilemapmapsource}
 
 | **Kind** | `ComponentKind::TilemapMapSource` |
-| **Header** | `spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp` |
-| **2D** | Primary — `.tmx` / `.sparkmap` import |
+| **Header** | `afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp` |
+| **2D** | Primary — `.tmx` / `.afiremap` import |
 
 ```cpp
 auto* source = mapGo->AddComponent<TilemapMapSourceComponent>();
@@ -1118,7 +1118,7 @@ source->ImportNow(*mapGo, world);
 ### `TimeOfDayDriverComponent` {#timeofdaydriver}
 
 | **Kind** | `ComponentKind::TimeOfDayDriver` |
-| **Header** | `spark/ecs/components/world/TimeOfDayDriverComponent.hpp` |
+| **Header** | `afire/ecs/components/world/TimeOfDayDriverComponent.hpp` |
 | **2D** | Optional — sun color/time for lit sprites |
 
 ```cpp
@@ -1128,31 +1128,31 @@ root->AddComponent<TimeOfDayDriverComponent>()->SetTimeOfDay(0.35F);
 ### `SpawnPointComponent` {#spawnpoint}
 
 | **Kind** | `ComponentKind::SpawnPoint` |
-| **Header** | `spark/ecs/components/world/SpawnPointComponent.hpp` |
+| **Header** | `afire/ecs/components/world/SpawnPointComponent.hpp` |
 | **2D** | 3D-only — use `SpawnPoint2D` |
 
 ### `GltfSceneSourceComponent` {#gltfscenesource}
 
 | **Kind** | `ComponentKind::GltfSceneSource` |
-| **Header** | `spark/ecs/components/rendering/GltfSceneSourceComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/GltfSceneSourceComponent.hpp` |
 | **2D** | 3D-only — serialized glTF scene root |
 
 ### `GltfInstanceNodeComponent` {#gltfinstancenode}
 
 | **Kind** | `ComponentKind::GltfInstanceNode` |
-| **Header** | `spark/ecs/components/rendering/GltfInstanceNodeComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/GltfInstanceNodeComponent.hpp` |
 | **2D** | 3D-only — per-node glTF instance data |
 
 ### `WaterBodyComponent` {#waterbody}
 
 | **Kind** | `ComponentKind::WaterBody` |
-| **Header** | `spark/ecs/components/water/WaterBodyComponent.hpp` |
+| **Header** | `afire/ecs/components/water/WaterBodyComponent.hpp` |
 | **2D** | 3D-only |
 
 ### `PointLight2DComponent` {#pointlight2d}
 
 | **Kind** | `ComponentKind::PointLight2D` |
-| **Header** | `spark/ecs/components/lighting/PointLight2DComponent.hpp` |
+| **Header** | `afire/ecs/components/lighting/PointLight2DComponent.hpp` |
 | **2D** | Primary — local lamp on sprites |
 
 ```cpp
@@ -1162,7 +1162,7 @@ lamp->AddComponent<PointLight2DComponent>(Vector3{1,0.9,0.7}, 2.0F, 8.0F);
 ### `Scene2DCompositeViewComponent` {#scene2dcompositeview}
 
 | **Kind** | `ComponentKind::Scene2DCompositeView` |
-| **Header** | `spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp` |
+| **Header** | `afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp` |
 | **2D** | Primary — GPU minimap / composite HUD |
 
 ```cpp

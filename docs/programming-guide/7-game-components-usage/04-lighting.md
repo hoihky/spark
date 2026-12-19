@@ -15,7 +15,7 @@ Lights are **ECS components** gathered in `world.Rendering().FillLit` into `Scen
 
 ## DirectionalLightComponent
 
-**Header:** `spark/ecs/components/lighting/DirectionalLightComponent.hpp`
+**Header:** `afire/ecs/components/lighting/DirectionalLightComponent.hpp`
 
 #### C++
 
@@ -72,7 +72,7 @@ lamp.get_or_add_default_component(ComponentKind.PointLight)
 
 ## PointLight2DComponent
 
-**Header:** `spark/ecs/components/lighting/PointLight2DComponent.hpp`
+**Header:** `afire/ecs/components/lighting/PointLight2DComponent.hpp`
 
 #### C++
 

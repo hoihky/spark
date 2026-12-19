@@ -1,6 +1,6 @@
 # Project Setup
 
-Create a `Game` subclass and link `SparkEngine`. Copy patterns from `CharacterCameraDemo` and `PhysicsBallThrow3DDemo` under `src/spark/demo/`.
+Create a `Game` subclass and link `AfireEngine`. Copy patterns from `CharacterCameraDemo` and `PhysicsBallThrow3DDemo` under `src/afire/demo/`.
 
 ## Concept: CMake target
 
@@ -8,24 +8,24 @@ Create a `Game` subclass and link `SparkEngine`. Copy patterns from `CharacterCa
 
 ```cmake
 add_executable(MyFps src/main.cpp src/FpsGame.cpp)
-target_link_libraries(MyFps PRIVATE SparkEngine)
+target_link_libraries(MyFps PRIVATE AfireEngine)
 target_compile_features(MyFps PRIVATE cxx_std_23)
 ```
 
-### Shell (spark-sharp)
+### Shell (afire-sharp)
 
 ```bash
-cd ../spark-sharp
-cmake --preset debug -DSPARK_ENGINE_ROOT=/path/to/spark
-cmake --build build --target SparkRunHelloCsGameDebug
+cd ../afire-sharp
+cmake --preset debug -DAFIRE_ENGINE_ROOT=/path/to/afire
+cmake --build build --target AfireRunHelloCsGameDebug
 ```
 
 ### Python
 
 ```bash
-pip install -e ../spark-python
-export SPARK_ENGINE_ROOT=/path/to/spark
-python -m spark samples.hello_game
+pip install -e ../afire-python
+export AFIRE_ENGINE_ROOT=/path/to/afire
+python -m afire samples.hello_game
 ```
 
 ## Concept: `OnAttach` essentials

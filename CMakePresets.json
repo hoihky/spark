@@ -8,28 +8,28 @@
   "configurePresets": [
     {
       "name": "debug",
-      "displayName": "Debug (SparkDemo)",
-      "description": "Default CLion profile: SparkDemo + SparkGameplay",
+      "displayName": "Debug (AfireDemo)",
+      "description": "Default CLion profile: AfireDemo + AfireGameplay",
       "binaryDir": "${sourceDir}/cmake-build-debug",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SPARK_BUILD_DEMO": "ON",
-        "SPARK_BUILD_GAMEPLAY": "ON"
+        "AFIRE_BUILD_DEMO": "ON",
+        "AFIRE_BUILD_GAMEPLAY": "ON"
       }
     },
     {
       "name": "editor-debug",
-      "displayName": "Debug (SparkEditor)",
-      "description": "Shared SparkEngine + editor shell (no demos in engine lib)",
+      "displayName": "Debug (AfireEditor)",
+      "description": "Shared AfireEngine + editor shell (no demos in engine lib)",
       "binaryDir": "${sourceDir}/cmake-build-editor",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "SPARK_BUILD_ENGINE_SHARED": "OFF",
-        "SPARK_BUILD_ENGINE_DEMOS": "OFF",
-        "SPARK_BUILD_EDITOR": "ON",
-        "SPARK_BUILD_SPARK_EDITOR": "ON",
-        "SPARK_BUILD_DEMO": "OFF",
-        "SPARK_BUILD_GAMEPLAY": "ON"
+        "AFIRE_BUILD_ENGINE_SHARED": "OFF",
+        "AFIRE_BUILD_ENGINE_DEMOS": "OFF",
+        "AFIRE_BUILD_EDITOR": "ON",
+        "AFIRE_BUILD_AFIRE_EDITOR": "ON",
+        "AFIRE_BUILD_DEMO": "OFF",
+        "AFIRE_BUILD_GAMEPLAY": "ON"
       }
     }
   ],

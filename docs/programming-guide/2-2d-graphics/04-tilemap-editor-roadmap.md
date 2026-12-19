@@ -1,6 +1,6 @@
 # Tilemap editor roadmap
 
-Spark tilemaps already support rendering, TMX/`.sparkmap` import (`TilemapMapSourceComponent`), gameplay grid, collision bake, autotile, animation, and object markers. This document is the plan for **editor-ready APIs** without coupling to ImGui or the scene editor shell.
+Afire tilemaps already support rendering, TMX/`.afiremap` import (`TilemapMapSourceComponent`), gameplay grid, collision bake, autotile, animation, and object markers. This document is the plan for **editor-ready APIs** without coupling to ImGui or the scene editor shell.
 
 **Programming guide (use today):** [Tilemaps](03-tilemaps.md) · **[Tilemap level authoring](08-tilemap-level-authoring.md)** (end-to-end level) · [Part 7 — Tilemap](../7-game-components-usage/03-tilemap.md) · [Scenes & level load](../1-overview-architecture/11-scenes-and-saves.md) · [2D gameplay API](../8-2d-game/09-2d-gameplay-api-guide.md).
 
@@ -34,7 +34,7 @@ Spark tilemaps already support rendering, TMX/`.sparkmap` import (`TilemapMapSou
 - `TilemapCellRegion::FromRevision` — dirty rect + neighbor margin for autotile.
 - `BakeTilemapGameplayGridRegion`, `RebuildTilemapAutotileLayerRegion`.
 - `RebakeTilemapDerivedData` / `TilemapEditSession::RebakeDerivedDataForLastEdit` (optional `PhysicsSubsystem` query static rebuild).
-- **`TilemapEditValidator`** — orphan tile/paint ids, missing atlas paths, layer cell count vs map size, object markers off-map. Run after TMX import (`TilemapMapSourceComponent`), before `.sparkmap` save (`TilemapSparkMapExporter`), and optionally after `TilemapEditSession::EndGesture` (`validateAfterCommit`).
+- **`TilemapEditValidator`** — orphan tile/paint ids, missing atlas paths, layer cell count vs map size, object markers off-map. Run after TMX import (`TilemapMapSourceComponent`), before `.afiremap` save (`TilemapAfireMapExporter`), and optionally after `TilemapEditSession::EndGesture` (`validateAfterCommit`).
 
 ### Phase D — Editor UX & pipeline
 
@@ -44,7 +44,7 @@ Spark tilemaps already support rendering, TMX/`.sparkmap` import (`TilemapMapSou
 ## Phase A API reference
 
 ```cpp
-#include "spark/scene/tilemap/TilemapServices.hpp"
+#include "afire/scene/tilemap/TilemapServices.hpp"
 
 // Runtime → document (save, diff, editor model)
 const TilemapDocumentCapturer capturer{};
@@ -63,7 +63,7 @@ gameplayGrid->RebakeRegion(rev);  // Phase C
 ## Phase C API reference
 
 ```cpp
-#include "spark/scene/tilemap/TilemapServices.hpp"
+#include "afire/scene/tilemap/TilemapServices.hpp"
 
 TilemapDerivedDataRebaker::Options opts{};
 opts.neighborMargin = 1U;
@@ -82,15 +82,15 @@ opts.validateAfterCommit = true;
 session.Attach(*mapGo, opts);
 session.SetDerivedRebakeContext(&world, &physics);
 
-TilemapSparkMapExporter exporter{};
-const auto saved = exporter.Save(*mapGo, "levels/my_level.sparkmap");
+TilemapAfireMapExporter exporter{};
+const auto saved = exporter.Save(*mapGo, "levels/my_level.afiremap");
 ```
 
 ## Phase B API reference
 
 ```cpp
-#include "spark/scene/tilemap/TilemapEditSession.hpp"
-#include "spark/scene/tilemap/TilemapBrush.hpp"
+#include "afire/scene/tilemap/TilemapEditSession.hpp"
+#include "afire/scene/tilemap/TilemapBrush.hpp"
 
 TilemapEditSession session;
 session.Attach(*mapGo);
@@ -131,7 +131,7 @@ const TilemapEditRevision& rev = session.GetLastRevision();
 | `TilemapDocumentApplier` | Document → ECS |
 | `TilemapGameplayGridBaker` / `TilemapAutotileBaker` | Derived data |
 | `TilemapDerivedDataRebaker` | Revision-driven partial rebake |
-| `TilemapDocumentSerializer` / `TilemapSparkMapExporter` | `.sparkmap` I/O + validate-before-save |
+| `TilemapDocumentSerializer` / `TilemapAfireMapExporter` | `.afiremap` I/O + validate-before-save |
 | `TilemapEditValidator` | Document consistency checks |
 | `TmxImporter` (+ nested `Gid`) | Tiled `.tmx` → `TilemapDocument` |
 | `TileAnimationResolver` | Animated tile id at submit time |

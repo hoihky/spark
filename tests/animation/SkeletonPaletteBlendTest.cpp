@@ -1,8 +1,8 @@
-#include "spark/animation/Skeleton.hpp"
-#include "spark/config.hpp"
-#include "spark/ecs/components/animation/AnimatorComponent.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/animation/Skeleton.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/animation/AnimatorComponent.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 #include <cmath>
 #include <gtest/gtest.h>
@@ -15,7 +15,7 @@ bool IsRegularFile(const char* path) {
     return path != nullptr && stat(path, &st) == 0 && S_ISREG(st.st_mode);
 }
 
-float MaxPaletteDiff(const Spark::Matrix4* a, const Spark::Matrix4* b, const std::uint32_t count) {
+float MaxPaletteDiff(const Afire::Matrix4* a, const Afire::Matrix4* b, const std::uint32_t count) {
     float maxDiff = 0.0F;
     for (std::uint32_t j = 0; j < count; ++j) {
         for (int k = 0; k < 16; ++k) {
@@ -28,14 +28,14 @@ float MaxPaletteDiff(const Spark::Matrix4* a, const Spark::Matrix4* b, const std
 }  // namespace
 
 TEST(SkeletonPaletteBlendTest, BlendEndpointsMatchSingleClips) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
     const std::int32_t walkIdx = asset.skeleton->FindClipIndexIfNameContains("walk");
@@ -45,9 +45,9 @@ TEST(SkeletonPaletteBlendTest, BlendEndpointsMatchSingleClips) {
 
     const std::uint32_t jointCount = asset.skeleton->GetJointCount();
     const float sampleTime = 0.25F;
-    Spark::Matrix4 walkPalette[Spark::Skeleton::MaxJoints]{};
-    Spark::Matrix4 runPalette[Spark::Skeleton::MaxJoints]{};
-    Spark::Matrix4 blendedPalette[Spark::Skeleton::MaxJoints]{};
+    Afire::Matrix4 walkPalette[Afire::Skeleton::MaxJoints]{};
+    Afire::Matrix4 runPalette[Afire::Skeleton::MaxJoints]{};
+    Afire::Matrix4 blendedPalette[Afire::Skeleton::MaxJoints]{};
 
     asset.skeleton->ComputePalette(static_cast<std::uint32_t>(walkIdx), sampleTime, walkPalette, jointCount);
     asset.skeleton->ComputePalette(static_cast<std::uint32_t>(runIdx), sampleTime, runPalette, jointCount);
@@ -74,14 +74,14 @@ TEST(SkeletonPaletteBlendTest, BlendEndpointsMatchSingleClips) {
 }
 
 TEST(SkeletonPaletteBlendTest, AnimatorCrossfadeFromLocomotionBlend) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
 
     const std::int32_t walkIdx = asset.skeleton->FindClipIndexIfNameContains("walk");
@@ -89,7 +89,7 @@ TEST(SkeletonPaletteBlendTest, AnimatorCrossfadeFromLocomotionBlend) {
     ASSERT_GE(walkIdx, 0);
     ASSERT_GE(runIdx, 0);
 
-    Spark::AnimatorComponent animator(
+    Afire::AnimatorComponent animator(
             asset.skeleton, static_cast<std::uint32_t>(walkIdx), 1.0F);
     animator.SetLocomotionBlend(
             static_cast<std::uint32_t>(walkIdx),
@@ -98,10 +98,10 @@ TEST(SkeletonPaletteBlendTest, AnimatorCrossfadeFromLocomotionBlend) {
     animator.SetTimeSeconds(0.2F);
 
     const std::uint32_t jointCount = asset.skeleton->GetJointCount();
-    Spark::Matrix4 blendedPalette[Spark::Skeleton::MaxJoints]{};
+    Afire::Matrix4 blendedPalette[Afire::Skeleton::MaxJoints]{};
     animator.ComputeJointPalette(blendedPalette, jointCount);
 
-    Spark::Matrix4 expectedPalette[Spark::Skeleton::MaxJoints]{};
+    Afire::Matrix4 expectedPalette[Afire::Skeleton::MaxJoints]{};
     asset.skeleton->ComputeBlendedPalette(
             static_cast<std::uint32_t>(walkIdx),
             0.2F,
@@ -113,7 +113,7 @@ TEST(SkeletonPaletteBlendTest, AnimatorCrossfadeFromLocomotionBlend) {
     EXPECT_LT(MaxPaletteDiff(blendedPalette, expectedPalette, jointCount), 1.0e-3F);
 
     animator.SetClipIndexWithCrossfade(static_cast<std::uint32_t>(runIdx), 0.2F);
-    Spark::Matrix4 crossfadePalette[Spark::Skeleton::MaxJoints]{};
+    Afire::Matrix4 crossfadePalette[Afire::Skeleton::MaxJoints]{};
     animator.ComputeJointPalette(crossfadePalette, jointCount);
     EXPECT_LT(MaxPaletteDiff(crossfadePalette, expectedPalette, jointCount), 1.0e-2F);
 }

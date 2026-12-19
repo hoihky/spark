@@ -1,8 +1,8 @@
 # 2D Render Pipeline
 
-This chapter describes how ECS 2D content becomes GPU work in Spark's **standard lit scene** path. The same `world.Rendering().FillLit` entry point collects **3D meshes**, **sprites**, **tilemaps**, lights, particles, foliage, water, and UI — but the 2D-specific stages are sprite batching, tilemap chunking, 2D lighting in `sprite.frag`, and optional **2D composite** offscreen passes.
+This chapter describes how ECS 2D content becomes GPU work in Afire's **standard lit scene** path. The same `world.Rendering().FillLit` entry point collects **3D meshes**, **sprites**, **tilemaps**, lights, particles, foliage, water, and UI — but the 2D-specific stages are sprite batching, tilemap chunking, 2D lighting in `sprite.frag`, and optional **2D composite** offscreen passes.
 
-**Reference implementation:** `spark/scene/submit/SceneSubmit.cpp` (`world.Rendering().FillLit`), `VulkanSpritePass`, `VulkanTilemapPass`, `VulkanScene2DCompositeCapture`.
+**Reference implementation:** `afire/scene/submit/SceneSubmit.cpp` (`world.Rendering().FillLit`), `VulkanSpritePass`, `VulkanTilemapPass`, `VulkanScene2DCompositeCapture`.
 
 ## Pipeline overview
 

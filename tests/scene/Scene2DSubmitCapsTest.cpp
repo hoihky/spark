@@ -1,14 +1,14 @@
 #include <gtest/gtest.h>
 
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/render/sprites2d/Scene2DRuntimeLimits.hpp"
-#include "spark/scene/submit/Scene2DSubmitCaps.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/render/sprites2d/Scene2DRuntimeLimits.hpp"
+#include "afire/scene/submit/Scene2DSubmitCaps.hpp"
 
 namespace {
 
-using Spark::Scene2DRuntimeLimits;
-using Spark::Scene2DSubmitCaps;
-using Spark::SceneRenderParams;
+using Afire::Scene2DRuntimeLimits;
+using Afire::Scene2DSubmitCaps;
+using Afire::SceneRenderParams;
 
 }  // namespace
 

@@ -1,6 +1,6 @@
 # 3D Action Game — Gap Analysis
 
-Gap analysis across Spark's **animation**, **texture/material**, and **scene management** systems for shipping a **3D action game** (combat arenas, locomotion, weapons, level flow, multiple enemies).
+Gap analysis across Afire's **animation**, **texture/material**, and **scene management** systems for shipping a **3D action game** (combat arenas, locomotion, weapons, level flow, multiple enemies).
 
 Complements:
 
@@ -13,7 +13,7 @@ Complements:
 
 ## Executive summary
 
-Spark has a **solid prototype foundation**: skeletal playback, forward PBR, additive scene loading, and `spark_scene_v4` serialization. It is **not yet production-ready** for a shipping action title.
+Afire has a **solid prototype foundation**: skeletal playback, forward PBR, additive scene loading, and `afire_scene_v4` serialization. It is **not yet production-ready** for a shipping action title.
 
 | System | Maturity | Action-game verdict |
 |--------|----------|---------------------|
@@ -34,13 +34,13 @@ Spark has a **solid prototype foundation**: skeletal playback, forward PBR, addi
 
 | Capability | Evidence |
 |------------|----------|
-| glTF skinned import, GPU skinning (≤64 joints) | `src/spark/scene/skinned_mesh_gltf.cpp`, `shaders/scene.vert` |
-| `AnimatorComponent` — loop modes, crossfade, clip API | `include/spark/ecs/components/animation/AnimatorComponent.hpp`, `include/spark/animation/Skeleton.hpp` |
-| `Character3DAnimFsmComponent` — idle/walk/run + attack one-shot | `include/spark/ecs/components/animation/Character3DAnimFsmComponent.hpp` |
-| Manual animation events → signals | `include/spark/ecs/components/animation/AnimationEventReceiverComponent.hpp` |
-| Bone attachments by joint index | `include/spark/ecs/components/animation/AttachmentSocketComponent.hpp` |
-| C# bindings for animator + 3D FSM | **spark-sharp** `native/include/spark/scripting/SparkInterop.h`, `scripting/bindings/generated/Spark.Bindings/Components/FromInterop/` |
-| Scene save: skinned mesh + animator | `src/spark/scene/serialization/ComponentSnapshotRegistry.cpp` |
+| glTF skinned import, GPU skinning (≤64 joints) | `src/afire/scene/skinned_mesh_gltf.cpp`, `shaders/scene.vert` |
+| `AnimatorComponent` — loop modes, crossfade, clip API | `include/afire/ecs/components/animation/AnimatorComponent.hpp`, `include/afire/animation/Skeleton.hpp` |
+| `Character3DAnimFsmComponent` — idle/walk/run + attack one-shot | `include/afire/ecs/components/animation/Character3DAnimFsmComponent.hpp` |
+| Manual animation events → signals | `include/afire/ecs/components/animation/AnimationEventReceiverComponent.hpp` |
+| Bone attachments by joint index | `include/afire/ecs/components/animation/AttachmentSocketComponent.hpp` |
+| C# bindings for animator + 3D FSM | **afire-sharp** `native/include/afire/scripting/AfireInterop.h`, `scripting/bindings/generated/Afire.Bindings/Components/FromInterop/` |
+| Scene save: skinned mesh + animator | `src/afire/scene/serialization/ComponentSnapshotRegistry.cpp` |
 
 ### Gaps for 3D action
 
@@ -82,17 +82,17 @@ Spark has a **solid prototype foundation**: skeletal playback, forward PBR, addi
 
 | Capability | Evidence |
 |------------|----------|
-| Full PBR material model (albedo, normal, ORM, emissive, AO) | `include/spark/ecs/components/rendering/MaterialComponent.hpp`, `shaders/scene.frag` |
-| Per-draw texture layers via push constants + 32-layer array | `include/spark/render/scene/VulkanSceneDescriptors.hpp`, `src/spark/scene/submit/SceneSubmitMaterial.cpp` |
-| glTF PBR material import (base color, normal, ORM, emissive + factors) | `include/spark/scene/material/GltfMaterial.hpp`, `src/spark/scene/gltf_material.cpp` |
-| Mipmapped scene texture array (GPU blit or uploaded mips) | `src/spark/render/scene/VulkanSceneTextureUploader.cpp` |
-| BC7 runtime encode + ASTC via KTX2 (`Texture2D::TryLoadFromKtx2File`) | `src/spark/scene/texture_block_compression.cpp`, `src/spark/scene/texture_ktx2.cpp` |
-| glTF mesh UV import (`TEXCOORD_0`) | `src/spark/scene/mesh_gltf.cpp`, `include/spark/scene/mesh/SkinnedMesh.hpp` |
-| Sprite/tilemap atlas UV (2D) | `include/spark/ecs/components/rendering/SpriteComponent.hpp`, `src/spark/scene/SceneTileAtlas.cpp` |
-| Async texture decode | `include/spark/scene/assets/GameWorldAssetLoader.hpp` |
+| Full PBR material model (albedo, normal, ORM, emissive, AO) | `include/afire/ecs/components/rendering/MaterialComponent.hpp`, `shaders/scene.frag` |
+| Per-draw texture layers via push constants + 32-layer array | `include/afire/render/scene/VulkanSceneDescriptors.hpp`, `src/afire/scene/submit/SceneSubmitMaterial.cpp` |
+| glTF PBR material import (base color, normal, ORM, emissive + factors) | `include/afire/scene/material/GltfMaterial.hpp`, `src/afire/scene/gltf_material.cpp` |
+| Mipmapped scene texture array (GPU blit or uploaded mips) | `src/afire/render/scene/VulkanSceneTextureUploader.cpp` |
+| BC7 runtime encode + ASTC via KTX2 (`Texture2D::TryLoadFromKtx2File`) | `src/afire/scene/texture_block_compression.cpp`, `src/afire/scene/texture_ktx2.cpp` |
+| glTF mesh UV import (`TEXCOORD_0`) | `src/afire/scene/mesh_gltf.cpp`, `include/afire/scene/mesh/SkinnedMesh.hpp` |
+| Sprite/tilemap atlas UV (2D) | `include/afire/ecs/components/rendering/SpriteComponent.hpp`, `src/afire/scene/SceneTileAtlas.cpp` |
+| Async texture decode | `include/afire/scene/assets/GameWorldAssetLoader.hpp` |
 | IBL, SSAO, shadows, clustered lights | `shaders/ibl.glsl`, post passes |
 | glTF PBR + HDR IBL reference demo | `GltfSamples3DDemo` (launcher **#21**, key **Q**) — `DamagedHelmet.glb`, studio HDR sky |
-| Material showcase demo | `src/spark/demo/MaterialShowcase3DDemo.cpp` |
+| Material showcase demo | `src/afire/demo/MaterialShowcase3DDemo.cpp` |
 
 ### Architecture constraint
 
@@ -102,7 +102,7 @@ MaterialComponent → SceneDrawItem (up to 4 layers/draw)
                  → BC7 / ASTC 4x4 (device + build) or RGBA8 + GPU mip blit
 ```
 
-See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 64`), `include/spark/scene/submit/SceneTextureLayerOverflow.hpp`, and `include/spark/render/scene/VulkanSceneTextureUploader.hpp`.
+See `include/afire/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 64`), `include/afire/scene/submit/SceneTextureLayerOverflow.hpp`, and `include/afire/render/scene/VulkanSceneTextureUploader.hpp`.
 
 ### Gaps for 3D action
 
@@ -111,7 +111,7 @@ See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 64`), `inc
 | **P0** | **Texture layer overflow UX** | When `FindOrAddSceneTexture` drops a map, lit submit emits a **one-frame** `screenOverlayTexts` banner plus a single stderr summary (material key, texture name, lit draw count). Medium term: atlases or raise GPU layer count (memory). |
 | **P1** | **64 textures/frame at 1024²** | Large scenes still overflow the layer budget (BrainStem-scale multi-material) |
 | **P1** | **Runtime ASTC encode needs astc-encoder fetch** | Use `.ktx2` pre-bakes or BC7/RGBA8 fallback until CMake downloads succeed |
-| **P1** | ~~**No shared `MaterialAsset`**~~ | ✅ `MaterialAsset`, `.sparkmat`, glTF `#material/N` keys, `MultiMaterialComponent` parity |
+| **P1** | ~~**No shared `MaterialAsset`**~~ | ✅ `MaterialAsset`, `.afiremat`, glTF `#material/N` keys, `MultiMaterialComponent` parity |
 | **P1** | **Multi-material glTF meshes** | Import + library keys exist; per-slot editing workflow still maturing |
 | **P2** | **No GPU decals** | Bullet holes, blood, ability marks need mesh/sprite workarounds |
 | **P2** | **Single UV set** | No lightmaps or detail UV |
@@ -132,14 +132,14 @@ See `include/spark/engine/SceneRenderParams.hpp` (`MaxSceneTextures = 64`), `inc
 
 | Capability | Evidence |
 |------------|----------|
-| `GameWorld` + hierarchy, parenting, active flag | `include/spark/scene/core/GameWorld.hpp`, `include/spark/ecs/GameObject.hpp` |
-| `SceneManager` — additive/replace load, async assets | `include/spark/scene/core/load/SceneManager.hpp`, `include/spark/scene/assets/GameWorldAssetLoader.hpp` |
-| `spark_scene_v4` text serialization | `include/spark/scene/serialization/SceneDocument.hpp`, `SceneSerializer.hpp` |
-| ~28 component snapshot handlers | `src/spark/scene/serialization/ComponentSnapshotRegistry.cpp` |
-| Frustum spatial culling (BVH/octree/etc.) | `include/spark/scene/core/ScenePartitionKind.hpp`, `include/spark/scene/spatial/`, `src/spark/scene/submit/SceneSpatialCull.cpp` |
-| 3D trigger volumes | `include/spark/ecs/components/physics3d/TriggerVolume3DComponent.hpp` |
-| Editor prototype save/load | `src/spark/demo/SceneEditor3DDemo.cpp` |
-| Regional fog/post volumes | `include/spark/scene/volume/RenderVolumes.hpp` |
+| `GameWorld` + hierarchy, parenting, active flag | `include/afire/scene/core/GameWorld.hpp`, `include/afire/ecs/GameObject.hpp` |
+| `SceneManager` — additive/replace load, async assets | `include/afire/scene/core/load/SceneManager.hpp`, `include/afire/scene/assets/GameWorldAssetLoader.hpp` |
+| `afire_scene_v4` text serialization | `include/afire/scene/serialization/SceneDocument.hpp`, `SceneSerializer.hpp` |
+| ~28 component snapshot handlers | `src/afire/scene/serialization/ComponentSnapshotRegistry.cpp` |
+| Frustum spatial culling (BVH/octree/etc.) | `include/afire/scene/core/ScenePartitionKind.hpp`, `include/afire/scene/spatial/`, `src/afire/scene/submit/SceneSpatialCull.cpp` |
+| 3D trigger volumes | `include/afire/ecs/components/physics3d/TriggerVolume3DComponent.hpp` |
+| Editor prototype save/load | `src/afire/demo/SceneEditor3DDemo.cpp` |
+| Regional fog/post volumes | `include/afire/scene/volume/RenderVolumes.hpp` |
 
 ### Gaps for 3D action
 
@@ -187,7 +187,7 @@ DIY LevelManager
 
 ---
 
-## 4. Gameplay kit (`include/spark/gameplay/`)
+## 4. Gameplay kit (`include/afire/gameplay/`)
 
 ### What exists
 
@@ -198,7 +198,7 @@ DIY LevelManager
 | Damage signal helper | `GameplayDamageEvent` + `DamageSignalPayload` / `SignalId::DamageApplied` |
 | Nearest interactable | `GameplayInteractionProcessor`, `ProcessInteractables2D` |
 | Inventory collector hook | `GameplayInventoryCollectorComponent`, `IGameplayInventorySink`, `GameplayPickupDelivery`, `SignalId::ItemCollected` |
-| Umbrella include | `include/spark/gameplay/GameplayKit.hpp` |
+| Umbrella include | `include/afire/gameplay/GameplayKit.hpp` |
 | Tests | `tests/gameplay/GameplayKitTest.cpp` |
 
 ### Gaps for 3D action
@@ -278,7 +278,7 @@ DIY LevelManager
 
 - Single-arena action prototype with 1–2 animated characters
 - glTF characters with manual material setup after load
-- Level files via `spark_scene_v4` + `SceneManager`
+- Level files via `afire_scene_v4` + `SceneManager`
 - Ray pick + 3D physics (box/sphere/capsule)
 - Attack via `Character3DAnimFsmComponent::RequestAttack()`
 
@@ -297,13 +297,13 @@ DIY LevelManager
 
 | Area | Paths |
 |------|-------|
-| Animation components | `include/spark/ecs/components/animation/` |
-| glTF skinned import | `src/spark/scene/skinned_mesh_gltf.cpp` |
-| Materials | `include/spark/ecs/components/rendering/MaterialComponent.hpp` |
-| Texture upload | `include/spark/render/scene/VulkanSceneTextureUploader.hpp` |
-| Scene I/O | `include/spark/scene/serialization/`, `include/spark/scene/core/load/SceneManager.hpp` |
-| Scene submit | `include/spark/scene/submit/SceneSubmit.hpp` |
-| Editor prototype | `include/spark/demo/SceneEditor3DDemo.hpp` |
+| Animation components | `include/afire/ecs/components/animation/` |
+| glTF skinned import | `src/afire/scene/skinned_mesh_gltf.cpp` |
+| Materials | `include/afire/ecs/components/rendering/MaterialComponent.hpp` |
+| Texture upload | `include/afire/render/scene/VulkanSceneTextureUploader.hpp` |
+| Scene I/O | `include/afire/scene/serialization/`, `include/afire/scene/core/load/SceneManager.hpp` |
+| Scene submit | `include/afire/scene/submit/SceneSubmit.hpp` |
+| Editor prototype | `include/afire/demo/SceneEditor3DDemo.hpp` |
 | Demos | `CharacterCameraDemo.cpp`, `Maze3DDemo.cpp`, `MaterialShowcase3DDemo.cpp` |
 
 ---

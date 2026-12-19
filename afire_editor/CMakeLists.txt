@@ -1,0 +1,12 @@
+if (NOT AFIRE_BUILD_AFIRE_EDITOR)
+    return()
+endif ()
+if (NOT AFIRE_BUILD_EDITOR)
+    message(FATAL_ERROR "AFIRE_BUILD_AFIRE_EDITOR requires AFIRE_BUILD_EDITOR=ON")
+endif ()
+
+add_executable(AfireEditor main.cpp)
+target_link_libraries(AfireEditor PRIVATE AfireEngine)
+if (AFIRE_BUILD_GAMEPLAY)
+    target_link_libraries(AfireEditor PRIVATE AfireGameplay)
+endif ()

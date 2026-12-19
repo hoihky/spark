@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>2D ARPG Features · Spark Game Engine</title>
+  <title>2D ARPG Features · Afire Game Engine</title>
   <meta name="description" content="2D ARPG engine gaps — prioritized backlog">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,11 +484,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -529,7 +529,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td><strong>P0.4</strong></td>
 <td><strong>Dynamic-vs-dynamic</strong> resolution</td>
 <td>Implemented</td>
-<td>After static resolution, dynamic pairs are broad-phased with <code>SpatialHashGrid2D</code> (same 4-unit cell as statics), then narrow-tested (same layer rules). Overlapping <strong>triggers</strong> emit <code>Physics2DTriggerOverlap</code> (<code>payload.b</code> = <code>kPhysics2DTriggerOverlapNoStaticIndex</code>). Optional <code>PhysicsWorld2DSettings::resolveDynamicVsDynamic</code>: one shallow separation for solid–solid (circle–circle, box–box, box–circle); no second static pass. C: <code>spark_world_physics_simulate_2d_with_settings</code>.</td>
+<td>After static resolution, dynamic pairs are broad-phased with <code>SpatialHashGrid2D</code> (same 4-unit cell as statics), then narrow-tested (same layer rules). Overlapping <strong>triggers</strong> emit <code>Physics2DTriggerOverlap</code> (<code>payload.b</code> = <code>kPhysics2DTriggerOverlapNoStaticIndex</code>). Optional <code>PhysicsWorld2DSettings::resolveDynamicVsDynamic</code>: one shallow separation for solid–solid (circle–circle, box–box, box–circle); no second static pass. C: <code>afire_world_physics_simulate_2d_with_settings</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -548,7 +548,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <td><strong>P1.1</strong></td>
 <td><strong>Sorting policy for top-down</strong> (Y-sort / painter’s algorithm)</td>
 <td>Implemented</td>
-<td><c>SceneSpriteSortMode</c> on <c>SceneRenderParams</c> / <c>SubmitStandardLitSceneFromWorld</c>: <c>SortOrderThenWorldY</c> sorts by ascending <c>sortOrder</c>, then lower world Y on top (+Y-up). C API: last arg to <c>spark_context_submit_standard_lit_scene</c>.</td>
+<td><c>SceneSpriteSortMode</c> on <c>SceneRenderParams</c> / <c>SubmitStandardLitSceneFromWorld</c>: <c>SortOrderThenWorldY</c> sorts by ascending <c>sortOrder</c>, then lower world Y on top (+Y-up). C API: last arg to <c>afire_context_submit_standard_lit_scene</c>.</td>
 </tr>
 <tr>
 <td><strong>P1.2</strong></td>
@@ -651,15 +651,15 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li><strong>Dependency inversion</strong>: Higher-level combat/trigger systems depend on abstract overlap events, not raw collision internals.</li>
 </ul>
 <p>| <strong>P1.11</strong> | <strong>2D grid nav ECS</strong> | Implemented | <code>GridNavAgent2DComponent</code> (tilemap A* via <code>TilemapGameplayGridComponent</code>), <code>GridPathFollower2DComponent</code> (transform / rigidbody follow), <code>GridNavTarget2DComponent</code>, <code>ProcessGridNavAgents2D</code> in <code>SimulateGameAi</code>. |</p>
-<p><strong>P0 product path demo:</strong> <code>GameFlow2DProductPathDemo</code> (SparkDemo <strong>F</strong>) — TMX level, gameplay grid, object spawn registry, gem pool, grid nav patrol/chaser, sprite FX dissolve, GPU minimap. API walkthrough: <a href="../../programming-guide/site/8-2d-game/09-2d-gameplay-api-guide.html">2D gameplay API guide</a>.</p>
+<p><strong>P0 product path demo:</strong> <code>GameFlow2DProductPathDemo</code> (AfireDemo <strong>F</strong>) — TMX level, gameplay grid, object spawn registry, gem pool, grid nav patrol/chaser, sprite FX dissolve, GPU minimap. API walkthrough: <a href="../../programming-guide/site/8-2d-game/09-2d-gameplay-api-guide.html">2D gameplay API guide</a>.</p>
 <p>Next incremental steps: inventory/equipment (P2.1), dialogue/quests (P2.2), broader ECS save blob (P2.3).</p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

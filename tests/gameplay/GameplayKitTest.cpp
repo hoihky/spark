@@ -1,69 +1,69 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/gameplay/GameplayInventoryCollectorComponent.hpp"
-#include "spark/ecs/components/gameplay/GameplayTeamComponent.hpp"
-#include "spark/ecs/components/gameplay/HealthComponent.hpp"
-#include "spark/ecs/components/gameplay/InteractableComponent.hpp"
-#include "spark/ecs/components/gameplay/PickupComponent.hpp"
-#include "spark/ecs/Signal.hpp"
-#include "spark/gameplay/Combat3D.hpp"
-#include "spark/gameplay/DamageTypes.hpp"
-#include "spark/gameplay/FloatingCombatTextPresenter.hpp"
-#include "spark/gameplay/GameplayDamageEvent.hpp"
-#include "spark/scene/camera/Camera2D.hpp"
-#include "spark/scene/camera/WorldSpaceScreenProject.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/gameplay/GameplayInteractionProcessor.hpp"
-#include "spark/gameplay/GameplayItemStack.hpp"
-#include "spark/gameplay/GameplayPickupDelivery.hpp"
-#include "spark/gameplay/GameplayTeamId.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/gameplay/GameplayInventoryCollectorComponent.hpp"
+#include "afire/ecs/components/gameplay/GameplayTeamComponent.hpp"
+#include "afire/ecs/components/gameplay/HealthComponent.hpp"
+#include "afire/ecs/components/gameplay/InteractableComponent.hpp"
+#include "afire/ecs/components/gameplay/PickupComponent.hpp"
+#include "afire/ecs/Signal.hpp"
+#include "afire/gameplay/Combat3D.hpp"
+#include "afire/gameplay/DamageTypes.hpp"
+#include "afire/gameplay/FloatingCombatTextPresenter.hpp"
+#include "afire/gameplay/GameplayDamageEvent.hpp"
+#include "afire/scene/camera/Camera2D.hpp"
+#include "afire/scene/camera/WorldSpaceScreenProject.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/gameplay/GameplayInteractionProcessor.hpp"
+#include "afire/gameplay/GameplayItemStack.hpp"
+#include "afire/gameplay/GameplayPickupDelivery.hpp"
+#include "afire/gameplay/GameplayTeamId.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 TEST(GameplayKit, TeamPolicyBlocksFriendlyDamage) {
-    Spark::GameWorld world{};
-    Spark::GameObject* allyA = world.CreateGameObject();
-    allyA->AddComponent<Spark::HealthComponent>(10.0F);
-    allyA->AddComponent<Spark::GameplayTeamComponent>()->SetGameplayTeam(Spark::GameplayTeamId{1});
+    Afire::GameWorld world{};
+    Afire::GameObject* allyA = world.CreateGameObject();
+    allyA->AddComponent<Afire::HealthComponent>(10.0F);
+    allyA->AddComponent<Afire::GameplayTeamComponent>()->SetGameplayTeam(Afire::GameplayTeamId{1});
 
-    Spark::GameObject* allyB = world.CreateGameObject();
-    allyB->AddComponent<Spark::HealthComponent>(10.0F);
-    allyB->AddComponent<Spark::GameplayTeamComponent>()->SetGameplayTeam(Spark::GameplayTeamId{1});
+    Afire::GameObject* allyB = world.CreateGameObject();
+    allyB->AddComponent<Afire::HealthComponent>(10.0F);
+    allyB->AddComponent<Afire::GameplayTeamComponent>()->SetGameplayTeam(Afire::GameplayTeamId{1});
 
-    const float applied = Spark::Combat3DTarget{*allyB}.ApplyDamage(allyA, 5.0F);
+    const float applied = Afire::Combat3DTarget{*allyB}.ApplyDamage(allyA, 5.0F);
     EXPECT_FLOAT_EQ(applied, 0.0F);
-    EXPECT_FLOAT_EQ(allyB->GetComponent<Spark::HealthComponent>()->GetCurrent(), 10.0F);
+    EXPECT_FLOAT_EQ(allyB->GetComponent<Afire::HealthComponent>()->GetCurrent(), 10.0F);
 }
 
 TEST(GameplayKit, TeamPolicyAllowsEnemyDamage) {
-    Spark::GameWorld world{};
-    Spark::GameObject* player = world.CreateGameObject();
-    player->AddComponent<Spark::GameplayTeamComponent>()->SetGameplayTeam(Spark::GameplayTeamId{1});
+    Afire::GameWorld world{};
+    Afire::GameObject* player = world.CreateGameObject();
+    player->AddComponent<Afire::GameplayTeamComponent>()->SetGameplayTeam(Afire::GameplayTeamId{1});
 
-    Spark::GameObject* enemy = world.CreateGameObject();
-    enemy->AddComponent<Spark::HealthComponent>(10.0F);
-    enemy->AddComponent<Spark::GameplayTeamComponent>()->SetGameplayTeam(Spark::GameplayTeamId{2});
+    Afire::GameObject* enemy = world.CreateGameObject();
+    enemy->AddComponent<Afire::HealthComponent>(10.0F);
+    enemy->AddComponent<Afire::GameplayTeamComponent>()->SetGameplayTeam(Afire::GameplayTeamId{2});
 
-    const float applied = Spark::Combat3DTarget{*enemy}.ApplyDamage(player, 4.0F);
+    const float applied = Afire::Combat3DTarget{*enemy}.ApplyDamage(player, 4.0F);
     EXPECT_GT(applied, 0.0F);
 }
 
 TEST(GameplayKit, DamageEventParsesDamageAppliedSignal) {
-    Spark::GameWorld world{};
-    Spark::GameObject* target = world.CreateGameObject();
-    Spark::GameObject* instigator = world.CreateGameObject();
+    Afire::GameWorld world{};
+    Afire::GameObject* target = world.CreateGameObject();
+    Afire::GameObject* instigator = world.CreateGameObject();
 
-    Spark::DamageSignalPayload payload{};
+    Afire::DamageSignalPayload payload{};
     payload.amount = 7.0F;
     payload.applied = 5.0F;
     payload.instigator = instigator;
     payload.target = target;
 
-    Spark::SignalPayload signal{};
+    Afire::SignalPayload signal{};
     signal.ptr = &payload;
 
-    Spark::GameplayDamageEvent event{};
-    EXPECT_TRUE(Spark::GameplayDamageEvent::TryFromSignal(Spark::SignalId::DamageApplied, signal, event));
+    Afire::GameplayDamageEvent event{};
+    EXPECT_TRUE(Afire::GameplayDamageEvent::TryFromSignal(Afire::SignalId::DamageApplied, signal, event));
     EXPECT_FLOAT_EQ(event.GetRequestedAmount(), 7.0F);
     EXPECT_FLOAT_EQ(event.GetAppliedAmount(), 5.0F);
     EXPECT_EQ(event.GetInstigator(), instigator);
@@ -71,42 +71,42 @@ TEST(GameplayKit, DamageEventParsesDamageAppliedSignal) {
 }
 
 TEST(GameplayKit, InteractionProcessorPicksNearestInteractable) {
-    Spark::GameWorld world{};
-    Spark::GameObject* player = world.CreateGameObject();
-    player->AddComponent<Spark::TransformComponent>()->SetTranslation(Spark::Vector3{0.0F, 0.0F, 0.0F});
+    Afire::GameWorld world{};
+    Afire::GameObject* player = world.CreateGameObject();
+    player->AddComponent<Afire::TransformComponent>()->SetTranslation(Afire::Vector3{0.0F, 0.0F, 0.0F});
 
-    Spark::GameObject* farChest = world.CreateGameObject();
-    farChest->AddComponent<Spark::TransformComponent>()->SetTranslation(Spark::Vector3{50.0F, 0.0F, 0.0F});
-    auto* farInteract = farChest->AddComponent<Spark::InteractableComponent>();
+    Afire::GameObject* farChest = world.CreateGameObject();
+    farChest->AddComponent<Afire::TransformComponent>()->SetTranslation(Afire::Vector3{50.0F, 0.0F, 0.0F});
+    auto* farInteract = farChest->AddComponent<Afire::InteractableComponent>();
     farInteract->SetInteractionRadius(2.0F);
 
-    Spark::GameObject* nearChest = world.CreateGameObject();
-    nearChest->AddComponent<Spark::TransformComponent>()->SetTranslation(Spark::Vector3{0.5F, 0.0F, 0.0F});
-    auto* nearInteract = nearChest->AddComponent<Spark::InteractableComponent>();
+    Afire::GameObject* nearChest = world.CreateGameObject();
+    nearChest->AddComponent<Afire::TransformComponent>()->SetTranslation(Afire::Vector3{0.5F, 0.0F, 0.0F});
+    auto* nearInteract = nearChest->AddComponent<Afire::InteractableComponent>();
     nearInteract->SetInteractionRadius(2.0F);
 
     bool nearTriggered = false;
-    nearInteract->SetOnInteract([&](Spark::GameObject& /*instigator*/) { nearTriggered = true; });
+    nearInteract->SetOnInteract([&](Afire::GameObject& /*instigator*/) { nearTriggered = true; });
 
-    Spark::GameplayInteractionProcessor processor{};
+    Afire::GameplayInteractionProcessor processor{};
     EXPECT_TRUE(processor.ProcessInteractPress(world, *player));
     EXPECT_TRUE(nearTriggered);
 }
 
 TEST(GameplayKit, PickupDeliversToInventoryCollector) {
-    Spark::GameWorld world{};
-    Spark::GameObject* player = world.CreateGameObject();
-    player->AddComponent<Spark::GameplayInventoryCollectorComponent>();
+    Afire::GameWorld world{};
+    Afire::GameObject* player = world.CreateGameObject();
+    player->AddComponent<Afire::GameplayInventoryCollectorComponent>();
 
-    Spark::GameObject* gem = world.CreateGameObject();
-    auto* pickup = gem->AddComponent<Spark::PickupComponent>();
+    Afire::GameObject* gem = world.CreateGameObject();
+    auto* pickup = gem->AddComponent<Afire::PickupComponent>();
     pickup->SetItemId("gem");
     pickup->SetQuantity(3);
     pickup->SetAutoCollectOnTriggerEnter(false);
 
     int collectedQty = 0;
-    player->GetComponent<Spark::GameplayInventoryCollectorComponent>()->SetOnItemReceived(
-            [&](Spark::GameObject& /*owner*/, const Spark::GameplayItemStack& stack) {
+    player->GetComponent<Afire::GameplayInventoryCollectorComponent>()->SetOnItemReceived(
+            [&](Afire::GameObject& /*owner*/, const Afire::GameplayItemStack& stack) {
                 collectedQty = stack.GetQuantity();
             });
 
@@ -115,22 +115,22 @@ TEST(GameplayKit, PickupDeliversToInventoryCollector) {
 }
 
 TEST(GameplayKit, PickupDeliveryFindsCollectorOnChild) {
-    Spark::GameWorld world{};
-    Spark::GameObject* player = world.CreateGameObject();
-    Spark::GameObject* bag = world.CreateGameObject();
+    Afire::GameWorld world{};
+    Afire::GameObject* player = world.CreateGameObject();
+    Afire::GameObject* bag = world.CreateGameObject();
     bag->SetParent(player);
-    bag->AddComponent<Spark::GameplayInventoryCollectorComponent>();
+    bag->AddComponent<Afire::GameplayInventoryCollectorComponent>();
 
-    EXPECT_TRUE(Spark::GameplayPickupDelivery::TryDeliverToCollector(*player, "coin", 2, nullptr));
+    EXPECT_TRUE(Afire::GameplayPickupDelivery::TryDeliverToCollector(*player, "coin", 2, nullptr));
 }
 
 TEST(GameplayKit, WorldSpaceScreenProjectMatchesCamera2D) {
-    Spark::Camera2D cam{};
+    Afire::Camera2D cam{};
     cam.position = {4.0F, 2.0F, 0.0F};
     cam.halfExtentY = 5.0F;
     constexpr float fbW = 800.0F;
     constexpr float fbH = 600.0F;
-    const Spark::Matrix4 vp = cam.ViewProjection(fbW, fbH);
+    const Afire::Matrix4 vp = cam.ViewProjection(fbW, fbH);
 
     float sxCam = 0.0F;
     float syCam = 0.0F;
@@ -138,7 +138,7 @@ TEST(GameplayKit, WorldSpaceScreenProjectMatchesCamera2D) {
 
     float sx = 0.0F;
     float sy = 0.0F;
-    ASSERT_TRUE(Spark::TryWorldToScreenPixels(vp, {4.0F, 2.0F, 0.0F}, fbW, fbH, sx, sy));
+    ASSERT_TRUE(Afire::TryWorldToScreenPixels(vp, {4.0F, 2.0F, 0.0F}, fbW, fbH, sx, sy));
     EXPECT_NEAR(sx, sxCam, 0.5F);
     EXPECT_NEAR(sy, syCam, 0.5F);
     EXPECT_NEAR(sx, fbW * 0.5F, 1.0F);
@@ -146,16 +146,16 @@ TEST(GameplayKit, WorldSpaceScreenProjectMatchesCamera2D) {
 }
 
 TEST(GameplayKit, FloatingCombatTextPresenterAppendsOverlayText) {
-    Spark::FloatingCombatTextPresenter presenter{};
+    Afire::FloatingCombatTextPresenter presenter{};
     presenter.SpawnDamage({0.0F, 0.0F, 0.0F}, 12.0F);
 
-    Spark::SceneRenderParams params{};
-    Spark::Camera2D cam{};
+    Afire::SceneRenderParams params{};
+    Afire::Camera2D cam{};
     params.viewProjection = cam.ViewProjection(640.0F, 480.0F);
     presenter.AppendDraws(params, 640.0F, 480.0F);
 
     ASSERT_EQ(params.screenOverlayTexts.GetSize(), 1U);
-    EXPECT_EQ(params.screenOverlayTexts[0].text, Spark::Utf8String("12"));
+    EXPECT_EQ(params.screenOverlayTexts[0].text, Afire::Utf8String("12"));
     EXPECT_GT(params.screenOverlayTexts[0].alpha, 0.0F);
 
     presenter.Advance(2.0F);

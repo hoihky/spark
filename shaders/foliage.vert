@@ -17,7 +17,7 @@ layout(location = 5) out float vHeight01;
 
 void main() {
     FoliageInstanceGpu inst = foliageInstances.instances[foliageBatch.instanceBase + uint(gl_InstanceIndex)];
-    vec3 localPos = sparkWindBendLocalPosition(
+    vec3 localPos = afireWindBendLocalPosition(
             inPosition, foliageBatch.bladeHeight, foliageBatch.windBendScale, inst.windPhase);
     vec4 worldPos4 = inst.model * vec4(localPos, 1.0);
     vec3 worldPos = worldPos4.xyz;

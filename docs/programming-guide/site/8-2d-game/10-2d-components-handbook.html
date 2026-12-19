@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>10 2d components handbook · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>10 2d components handbook · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,8 +1099,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>2D components handbook</h1>
           </header>
           <div class="doc-body"><h1 id="2d-components-handbook">2D components handbook</h1>
-<p>One <strong><code>###</code> section per <code>ComponentKind</code></strong> value in <code>include/spark/ecs/GameComponent.hpp</code> (<strong>~141</strong> kinds, excluding <code>Unknown</code>; <strong>142</strong> enum values incl. <code>Unknown</code>). Order below matches the enum. Full field-level API: <a href="../1-overview-architecture/07-game-component-reference.html">Game component reference</a>.</p>
-<p><strong>Include:</strong> <code>#include "spark/ecs/Ecs.hpp"</code> or the header listed on each row.</p>
+<p>One <strong><code>###</code> section per <code>ComponentKind</code></strong> value in <code>include/afire/ecs/GameComponent.hpp</code> (<strong>~141</strong> kinds, excluding <code>Unknown</code>; <strong>142</strong> enum values incl. <code>Unknown</code>). Order below matches the enum. Full field-level API: <a href="../1-overview-architecture/07-game-component-reference.html">Game component reference</a>.</p>
+<p><strong>Include:</strong> <code>#include "afire/ecs/Ecs.hpp"</code> or the header listed on each row.</p>
 <p><strong>2D role:</strong> <strong>Primary</strong> — common in pure 2D games; <strong>Optional</strong> — useful in 2.5D or mixed scenes; <strong>3D-only</strong> — skip for flat sprite/tilemap games (see <a href="../3-3d-graphics/01-meshes-and-materials.html">Part 3</a> / <a href="../9-3d-game/01-fps-intro.html">Part 9</a>).</p>
 <h3 id="quick-jumps-part-7-chapters">Quick jumps (Part 7 chapters)</h3>
 <table>
@@ -1700,7 +1700,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h2 id="catalog-enum-order">Catalog (enum order)</h2>
 <h3 id="transformcomponent-transform"><code>TransformComponent</code> {#transform}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Transform</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/core/TransformComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/core/TransformComponent.hpp</code> |
 | <strong>2D</strong> | Primary — every drawable / physics object |</p>
 <p>Local TRS; Z translation and sprite <code>sortOrder</code> control draw order.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* tr = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;();
@@ -1709,45 +1709,45 @@ tr-&gt;<span class="hljs-built_in">SetRotation</span>(Quaternion::<span class="h
 </code></pre>
 <h3 id="meshcomponent-mesh"><code>MeshComponent</code> {#mesh}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Mesh</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/MeshComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/MeshComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>Static mesh draw in the lit 3D scene. Not used for sprite/tilemap games.</p>
 <h3 id="collisioncomponent-collision"><code>CollisionComponent</code> {#collision}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Collision</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/CollisionComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/CollisionComponent.hpp</code> |
 | <strong>2D</strong> | Optional — legacy world-space sphere bounds |</p>
 <p>Simple sphere probe; prefer <code>BoxCollider2D</code> / <code>CircleCollider2D</code> for gameplay.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;CollisionComponent&gt;(<span class="hljs-number">0.5F</span>, Vector3::Zero);
 </code></pre>
 <h3 id="materialcomponent-material"><code>MaterialComponent</code> {#material}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Material</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/MaterialComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/MaterialComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>PBR/toon material on <code>MeshComponent</code> / <code>SkinnedMeshComponent</code>.</p>
 <h3 id="multimaterialcomponent-multimaterial"><code>MultiMaterialComponent</code> {#multimaterial}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::MultiMaterial</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/MultiMaterialComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/MultiMaterialComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>Per-submesh material slots for multi-material glTF meshes (<code>PopulateFromGltfAsset</code>).</p>
 <h3 id="pointlightcomponent-pointlight"><code>PointLightComponent</code> {#pointlight}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PointLight</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/lighting/PointLightComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/lighting/PointLightComponent.hpp</code> |
 | <strong>2D</strong> | Optional — lights 3D meshes; sprites use sun + <code>PointLight2D</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PointLightComponent&gt;(Vector3{<span class="hljs-number">1</span>,<span class="hljs-number">0.9</span>,<span class="hljs-number">0.8</span>}, <span class="hljs-number">4.0F</span>, <span class="hljs-number">12.0F</span>);
 </code></pre>
 <h3 id="skinnedmeshcomponent-skinnedmesh"><code>SkinnedMeshComponent</code> {#skinnedmesh}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SkinnedMesh</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SkinnedMeshComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SkinnedMeshComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>Skeletal mesh + joint palette. Pair with <code>AnimatorComponent</code>.</p>
 <h3 id="animatorcomponent-animator"><code>AnimatorComponent</code> {#animator}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Animator</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimatorComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimatorComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — use <code>SpriteAnimatorComponent</code> for flipbooks |</p>
 <p>Clip playback on skeleton assets (priority 200).</p>
 <h3 id="textoverlaycomponent-textoverlay"><code>TextOverlayComponent</code> {#textoverlay}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TextOverlay</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/TextOverlayComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/TextOverlayComponent.hpp</code> |
 | <strong>2D</strong> | Primary — screen HUD |</p>
 <p>Requires <code>GameWorld::SetUiFont</code>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">world.<span class="hljs-built_in">SetUiFont</span>(font);
@@ -1757,7 +1757,7 @@ hud-&gt;<span class="hljs-built_in">SetScreenPosition</span>({<span class="hljs-
 </code></pre>
 <h3 id="uicanvascomponent-uicanvas"><code>UiCanvasComponent</code> {#uicanvas}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::UiCanvas</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ui/UiCanvasComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ui/UiCanvasComponent.hpp</code> |
 | <strong>2D</strong> | Primary — retained UI |</p>
 <p>See <a href="../1-overview-architecture/08-ui-and-toolkits.html">UI and toolkits</a>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* canvas = uiRoot-&gt;<span class="hljs-built_in">AddComponent</span>&lt;UiCanvasComponent&gt;();
@@ -1765,21 +1765,21 @@ canvas-&gt;<span class="hljs-built_in">SetSortOrder</span>(<span class="hljs-num
 </code></pre>
 <h3 id="skycomponent-sky"><code>SkyComponent</code> {#sky}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Sky</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SkyComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SkyComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>Skybox mode on a sky mesh. 2D games use parallax sprites instead.</p>
 <h3 id="particleemittercomponent-particleemitter"><code>ParticleEmitterComponent</code> {#particleemitter}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::ParticleEmitter</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/ParticleEmitterComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/ParticleEmitterComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* burst = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ParticleEmitterComponent&gt;();
 burst-&gt;<span class="hljs-built_in">SetRenderSpace</span>(ParticleRenderSpace::SpriteLayer);
-burst-&gt;<span class="hljs-built_in">SetEffectId</span>(<span class="hljs-string">&quot;hit_spark_2d&quot;</span>);
+burst-&gt;<span class="hljs-built_in">SetEffectId</span>(<span class="hljs-string">&quot;hit_afire_2d&quot;</span>);
 burst-&gt;<span class="hljs-built_in">SetEmissionRate</span>(<span class="hljs-number">40.0F</span>);
 </code></pre>
 <h3 id="vfxplayercomponent-vfxplayer"><code>VfxPlayerComponent</code> {#vfxplayer}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::VfxPlayer</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/VfxPlayerComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/VfxPlayerComponent.hpp</code> |
 | <strong>2D</strong> | Optional — plays <code>VfxAsset</code> (particles / prefab) |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* vfx = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;VfxPlayerComponent&gt;();
 vfx-&gt;<span class="hljs-built_in">SetVfxAssetKey</span>(<span class="hljs-string">&quot;collect_burst&quot;</span>);
@@ -1787,18 +1787,18 @@ vfx-&gt;<span class="hljs-built_in">SetPlayOnStartOnce</span>(<span class="hljs-
 </code></pre>
 <h3 id="terraincomponent-terrain"><code>TerrainComponent</code> {#terrain}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Terrain</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/TerrainComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/TerrainComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>Heightfield terrain mesh. Use <code>TilemapComponent</code> for 2D levels.</p>
 <h3 id="spritecomponent-sprite"><code>SpriteComponent</code> {#sprite}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Sprite</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SpriteComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SpriteComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(texture, Vector4{<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>}, uvRect, sortOrder);
 </code></pre>
 <h3 id="tilemapcomponent-tilemap"><code>TilemapComponent</code> {#tilemap}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Tilemap</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/TilemapComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/TilemapComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <p>Layer grid + tileset. See <a href="../2-2d-graphics/03-tilemaps.html">Tilemaps</a>, <a href="03-level-design.html">03 — Level design</a>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* tm = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapComponent&gt;(tileset, width, height, cellSize, <span class="hljs-number">0</span>);
@@ -1807,14 +1807,14 @@ tm-&gt;<span class="hljs-built_in">BakeGameplayGrid</span>(grid, TilemapGameplay
 </code></pre>
 <h3 id="tilemapcollider2dcomponent-tilemapcollider2d"><code>TilemapCollider2DComponent</code> {#tilemapcollider2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapCollider2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/TilemapCollider2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/TilemapCollider2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — static collision from painted tiles |</p>
 <p>Sibling on the same object as <code>TilemapComponent</code>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DComponent&gt;();
 </code></pre>
 <h3 id="boxcollider2dcomponent-boxcollider2d"><code>BoxCollider2DComponent</code> {#boxcollider2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::BoxCollider2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/BoxCollider2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/BoxCollider2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* box = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;BoxCollider2DComponent&gt;(Vector2{<span class="hljs-number">0.5F</span>, <span class="hljs-number">0.5F</span>});
 box-&gt;<span class="hljs-built_in">SetCategoryBits</span>(<span class="hljs-number">1u</span> &lt;&lt; <span class="hljs-number">0</span>);
@@ -1822,7 +1822,7 @@ box-&gt;<span class="hljs-built_in">SetMaskBits</span>(<span class="hljs-number"
 </code></pre>
 <h3 id="rigidbody2dcomponent-rigidbody2d"><code>Rigidbody2DComponent</code> {#rigidbody2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Rigidbody2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/Rigidbody2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/Rigidbody2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <p>Step with <code>PhysicsSubsystem::Simulate2D</code>. Grid-nav NPCs often use dynamic bodies.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* rb = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Rigidbody2DComponent&gt;(RigidbodyBodyType2D::Dynamic, <span class="hljs-number">1.0F</span>);
@@ -1830,7 +1830,7 @@ rb-&gt;<span class="hljs-built_in">SetVelocity</span>({vx, vy});
 </code></pre>
 <h3 id="charactercontroller2dcomponent-charactercontroller2d"><code>CharacterController2DComponent</code> {#charactercontroller2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CharacterController2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/CharacterController2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/CharacterController2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — platformer motor |</p>
 <p>Set move/jump <strong>before</strong> <code>Simulate2D</code>. See <a href="04-player-controller.html">04 — Player controller</a>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* cc = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;CharacterController2DComponent&gt;();
@@ -1841,14 +1841,14 @@ cc-&gt;<span class="hljs-built_in">SetMoveInputX</span>(input-&gt;<span class="h
 </code></pre>
 <h3 id="onewayplatform2dcomponent-onewayplatform2d"><code>OneWayPlatform2DComponent</code> {#onewayplatform2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::OneWayPlatform2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/OneWayPlatform2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/OneWayPlatform2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <p>Marker on static platform colliders; works with <code>CharacterController2D</code>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">platform-&gt;<span class="hljs-built_in">AddComponent</span>&lt;OneWayPlatform2DComponent&gt;();
 </code></pre>
 <h3 id="triggervolume2dcomponent-triggervolume2d"><code>TriggerVolume2DComponent</code> {#triggervolume2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TriggerVolume2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/TriggerVolume2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/TriggerVolume2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — goals, pickups, zones |</p>
 <p>Emits <code>Physics2DTriggerEnter</code> / <code>Stay</code> / <code>Exit</code> to sibling components.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">gem-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TriggerVolume2DComponent&gt;(TriggerVolume2DShape::Circle);
@@ -1856,7 +1856,7 @@ gem-&gt;<span class="hljs-built_in">GetComponent</span>&lt;TriggerVolume2DCompon
 </code></pre>
 <h3 id="spriteanimatorcomponent-spriteanimator"><code>SpriteAnimatorComponent</code> {#spriteanimator}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpriteAnimator</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/SpriteAnimatorComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/SpriteAnimatorComponent.hpp</code> |
 | <strong>2D</strong> | Primary — flipbook playback (priority 200) |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* sa = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteAnimatorComponent&gt;();
 sa-&gt;<span class="hljs-built_in">SetUniformGrid</span>(<span class="hljs-number">4</span>, <span class="hljs-number">4</span>);
@@ -1864,14 +1864,14 @@ sa-&gt;<span class="hljs-built_in">SetClipIndex</span>(<span class="hljs-number"
 </code></pre>
 <h3 id="circlecollider2dcomponent-circlecollider2d"><code>CircleCollider2DComponent</code> {#circlecollider2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CircleCollider2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/CircleCollider2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/CircleCollider2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <p>On a dynamic body, circle shape wins over box if both exist.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;CircleCollider2DComponent&gt;(<span class="hljs-number">0.45F</span>);
 </code></pre>
 <h3 id="spritelighting2dcomponent-spritelighting2d"><code>SpriteLighting2DComponent</code> {#spritelighting2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpriteLighting2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SpriteLighting2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SpriteLighting2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — outline, hit flash, dissolve |</p>
 <p>Same object as <code>SpriteComponent</code>. See <a href="../2-2d-graphics/05-2d-lighting.html">2D lighting</a>, <a href="06-polish.html">06 — Polish</a>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteLighting2DComponent&gt;();
@@ -1879,43 +1879,43 @@ sa-&gt;<span class="hljs-built_in">SetClipIndex</span>(<span class="hljs-number"
 </code></pre>
 <h3 id="blendmodecomponent-blendmode"><code>BlendModeComponent</code> {#blendmode}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::BlendMode</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/BlendModeComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/BlendModeComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">fx-&gt;<span class="hljs-built_in">AddComponent</span>&lt;BlendModeComponent&gt;(SceneBlendMode::Additive);
 </code></pre>
 <h3 id="boxcollider3dcomponent-boxcollider3d"><code>BoxCollider3DComponent</code> {#boxcollider3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::BoxCollider3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/BoxCollider3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/BoxCollider3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="spherecollider3dcomponent-spherecollider3d"><code>SphereCollider3DComponent</code> {#spherecollider3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SphereCollider3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/SphereCollider3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/SphereCollider3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="capsulecollider3dcomponent-capsulecollider3d"><code>CapsuleCollider3DComponent</code> {#capsulecollider3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CapsuleCollider3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/CapsuleCollider3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/CapsuleCollider3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="rigidbody3dcomponent-rigidbody3d"><code>Rigidbody3DComponent</code> {#rigidbody3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Rigidbody3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/Rigidbody3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/Rigidbody3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="physicsmaterial3dcomponent-physicsmaterial3d"><code>PhysicsMaterial3DComponent</code> {#physicsmaterial3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PhysicsMaterial3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/PhysicsMaterial3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/PhysicsMaterial3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="distancejoint3dcomponent-distancejoint3d"><code>DistanceJoint3DComponent</code> {#distancejoint3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::DistanceJoint3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/DistanceJoint3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/DistanceJoint3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="scenespatialpolicycomponent-scenespatialpolicy"><code>SceneSpatialPolicyComponent</code> {#scenespatialpolicy}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SceneSpatialPolicy</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/world/SceneSpatialPolicyComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/world/SceneSpatialPolicyComponent.hpp</code> |
 | <strong>2D</strong> | Optional — scene partition for large worlds |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SceneSpatialPolicyComponent&gt;(ScenePartitionKind::BoundingVolumeHierarchy);
 </code></pre>
 <h3 id="aiagentcomponent-aiagent"><code>AiAgentComponent</code> {#aiagent}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AiAgent</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/AiAgentComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/AiAgentComponent.hpp</code> |
 | <strong>2D</strong> | Primary — steering on XY (<code>AiSteeringPlane::XyRigidbody2D</code>) |</p>
 <p>Ticked in <code>SimulateGameAi</code>, not <code>OnUpdate</code>.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* agent = enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AiAgentComponent&gt;();
@@ -1924,49 +1924,49 @@ agent-&gt;<span class="hljs-built_in">SetMaxSpeed</span>(<span class="hljs-numbe
 </code></pre>
 <h3 id="soundcuecomponent-soundcue"><code>SoundCueComponent</code> {#soundcue}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SoundCue</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/audio/SoundCueComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/audio/SoundCueComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SoundCueComponent&gt;()-&gt;<span class="hljs-built_in">Queue</span>(clip, <span class="hljs-number">0.8F</span>);
 </code></pre>
 <h3 id="sprite2dcharacteranimfsmcomponent-sprite2dcharacteranimfsm"><code>Sprite2DCharacterAnimFsmComponent</code> {#sprite2dcharacteranimfsm}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Sprite2DCharacterAnimFsm</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/Sprite2DCharacterAnimFsmComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/Sprite2DCharacterAnimFsmComponent.hpp</code> |
 | <strong>2D</strong> | Primary — idle/run/attack FSM (priority 100) |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Sprite2DCharacterAnimFsmComponent&gt;();
 go-&gt;<span class="hljs-built_in">GetComponent</span>&lt;Sprite2DCharacterAnimFsmComponent&gt;()-&gt;<span class="hljs-built_in">RequestAttack</span>();
 </code></pre>
 <h3 id="character3danimfsmcomponent-character3danimfsm"><code>Character3DAnimFsmComponent</code> {#character3danimfsm}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Character3DAnimFsm</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/Character3DAnimFsmComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/Character3DAnimFsmComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <p>Locomotion/combat driver for <code>AnimatorComponent</code>.</p>
 <h3 id="spotlightcomponent-spotlight"><code>SpotLightComponent</code> {#spotlight}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpotLight</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/lighting/SpotLightComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/lighting/SpotLightComponent.hpp</code> |
 | <strong>2D</strong> | Optional |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpotLightComponent&gt;(Vector3::One, <span class="hljs-number">6.0F</span>, <span class="hljs-number">15.0F</span>, <span class="hljs-number">25.0F</span>, <span class="hljs-number">40.0F</span>);
 </code></pre>
 <h3 id="directionallightcomponent-directionallight"><code>DirectionalLightComponent</code> {#directionallight}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::DirectionalLight</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/lighting/DirectionalLightComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/lighting/DirectionalLightComponent.hpp</code> |
 | <strong>2D</strong> | Optional — sun vector for lit sprites |</p>
 <p>Direction = owner transform local <strong>+Z</strong> in world space.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">sunGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DirectionalLightComponent&gt;(Vector3{<span class="hljs-number">1</span>,<span class="hljs-number">0.97</span>,<span class="hljs-number">0.9</span>}, <span class="hljs-number">1.2F</span>);
 </code></pre>
 <h3 id="cameracomponent-camera"><code>CameraComponent</code> {#camera}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Camera</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/CameraComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/CameraComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — use <code>Camera2DComponent</code> |</p>
 <p>Perspective / orthographic 3D main camera selection by <code>priority</code>.</p>
 <h3 id="camera2dcomponent-camera2d"><code>Camera2DComponent</code> {#camera2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Camera2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/Camera2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/Camera2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">cameraGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Camera2DComponent&gt;()-&gt;<span class="hljs-built_in">SetHalfExtentY</span>(<span class="hljs-number">6.0F</span>);
 </code></pre>
 <h3 id="camera2drigcomponent-camera2drig"><code>Camera2DRigComponent</code> {#camera2drig}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Camera2DRig</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/Camera2DRigComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/Camera2DRigComponent.hpp</code> |
 | <strong>2D</strong> | Primary — follow, look-ahead, shake offset |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* rig = cameraGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Camera2DRigComponent&gt;();
 rig-&gt;<span class="hljs-built_in">SetTarget</span>(player);
@@ -1975,48 +1975,48 @@ rig-&gt;<span class="hljs-built_in">SetFollowSmoothRate</span>(<span class="hljs
 <p>See <a href="05-camera-hud.html">05 — Camera and HUD</a>.</p>
 <h3 id="renderlayercomponent-renderlayer"><code>RenderLayerComponent</code> {#renderlayer}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::RenderLayer</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/RenderLayerComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/RenderLayerComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">hero-&gt;<span class="hljs-built_in">AddComponent</span>&lt;RenderLayerComponent&gt;(<span class="hljs-string">&quot;Characters&quot;</span>, <span class="hljs-number">10</span>);
 </code></pre>
 <h3 id="sortinggroupcomponent-sortinggroup"><code>SortingGroupComponent</code> {#sortinggroup}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SortingGroup</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SortingGroupComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SortingGroupComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">propsRoot-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SortingGroupComponent&gt;(<span class="hljs-number">50</span>);
 </code></pre>
 <h3 id="charactercontroller3dcomponent-charactercontroller3d"><code>CharacterController3DComponent</code> {#charactercontroller3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CharacterController3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/CharacterController3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/CharacterController3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="triggervolume3dcomponent-triggervolume3d"><code>TriggerVolume3DComponent</code> {#triggervolume3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TriggerVolume3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="audiolistenercomponent-audiolistener"><code>AudioListenerComponent</code> {#audiolistener}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AudioListener</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/audio/AudioListenerComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/audio/AudioListenerComponent.hpp</code> |
 | <strong>2D</strong> | Primary — attach to camera rig |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">cameraGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AudioListenerComponent&gt;()-&gt;<span class="hljs-built_in">SetPriority</span>(<span class="hljs-number">10</span>);
 </code></pre>
 <h3 id="billboardcomponent-billboard"><code>BillboardComponent</code> {#billboard}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Billboard</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/BillboardComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/BillboardComponent.hpp</code> |
 | <strong>2D</strong> | Optional — 2.5D props face camera |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">sign-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(iconTex);
 sign-&gt;<span class="hljs-built_in">AddComponent</span>&lt;BillboardComponent&gt;();
 </code></pre>
 <h3 id="animationeventreceivercomponent-animationeventreceiver"><code>AnimationEventReceiverComponent</code> {#animationeventreceiver}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AnimationEventReceiver</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimationEventReceiverComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimationEventReceiverComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — skeletal clip markers (<code>SignalId::AnimationEvent</code>) |</p>
 <h3 id="animationeventvfxcomponent-animationeventvfx"><code>AnimationEventVfxComponent</code> {#animationeventvfx}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AnimationEventVfx</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimationEventVfxComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimationEventVfxComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — maps animation events to VFX keys |</p>
 <h3 id="animationmeleehitcomponent-animationmeleehit"><code>AnimationMeleeHitComponent</code> {#animationmeleehit}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AnimationMeleeHit</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimationMeleeHitComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimationMeleeHitComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — <code>active_start</code> / <code>active_end</code> swing traces |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* melee = character-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AnimationMeleeHitComponent&gt;();
 melee-&gt;<span class="hljs-built_in">SetStartEventName</span>(<span class="hljs-string">&quot;active_start&quot;</span>);
@@ -2024,46 +2024,46 @@ melee-&gt;<span class="hljs-built_in">SetEndEventName</span>(<span class="hljs-s
 </code></pre>
 <h3 id="rootmotioncomponent-rootmotion"><code>RootMotionComponent</code> {#rootmotion}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::RootMotion</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/RootMotionComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/RootMotionComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — applies skeletal root motion to transform |</p>
 <h3 id="attachmentsocketcomponent-attachmentsocket"><code>AttachmentSocketComponent</code> {#attachmentsocket}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AttachmentSocket</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AttachmentSocketComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AttachmentSocketComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — weapon bone parenting |</p>
 <h3 id="skeletondebugdrawcomponent-skeletondebugdraw"><code>SkeletonDebugDrawComponent</code> {#skeletondebugdraw}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SkeletonDebugDraw</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/SkeletonDebugDrawComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/SkeletonDebugDrawComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — debug skeleton lines |</p>
 <h3 id="footikcomponent-footik"><code>FootIkComponent</code> {#footik}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::FootIk</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/FootIkComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/FootIkComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="aimikcomponent-aimik"><code>AimIkComponent</code> {#aimik}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AimIk</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AimIkComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AimIkComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="skinnedanimationbudgetcomponent-skinnedanimationbudget"><code>SkinnedAnimationBudgetComponent</code> {#skinnedanimationbudget}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SkinnedAnimationBudget</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/SkinnedAnimationBudgetComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/SkinnedAnimationBudgetComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — <code>MeshLodComponent</code> + <code>SkinnedAnimationBudgetComponent</code> |</p>
 <h3 id="camerafollow3dcomponent-camerafollow3d"><code>CameraFollow3DComponent</code> {#camerafollow3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CameraFollow3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/CameraFollow3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/CameraFollow3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="springarm3dcomponent-springarm3d"><code>SpringArm3DComponent</code> {#springarm3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpringArm3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/SpringArm3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/SpringArm3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="polygoncollider2dcomponent-polygoncollider2d"><code>PolygonCollider2DComponent</code> {#polygoncollider2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PolygonCollider2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/PolygonCollider2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/PolygonCollider2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — convex static ramps (max 16 verts) |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* poly = ramp-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PolygonCollider2DComponent&gt;();
 poly-&gt;<span class="hljs-built_in">SetVertices</span>(verts);
 </code></pre>
 <h3 id="healthcomponent-health"><code>HealthComponent</code> {#health}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Health</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/HealthComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/HealthComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* hp = enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;HealthComponent&gt;(<span class="hljs-number">5.0F</span>);
 hp-&gt;<span class="hljs-built_in">SetOnDeath</span>([](GameObject&amp; self, GameObject* killer) {
@@ -2072,13 +2072,13 @@ hp-&gt;<span class="hljs-built_in">SetOnDeath</span>([](GameObject&amp; self, Ga
 </code></pre>
 <h3 id="damageablecomponent-damageable"><code>DamageableComponent</code> {#damageable}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Damageable</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/DamageableComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/DamageableComponent.hpp</code> |
 | <strong>2D</strong> | Primary — damage multiplier / invuln hooks |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DamageableComponent&gt;()-&gt;<span class="hljs-built_in">SetDamageMultiplier</span>(<span class="hljs-number">1.0F</span>);
 </code></pre>
 <h3 id="interactablecomponent-interactable"><code>InteractableComponent</code> {#interactable}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Interactable</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/InteractableComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/InteractableComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* chest = chestGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;InteractableComponent&gt;();
 chest-&gt;<span class="hljs-built_in">SetInteractionRadius</span>(<span class="hljs-number">1.2F</span>);
@@ -2086,7 +2086,7 @@ chest-&gt;<span class="hljs-built_in">SetOnInteract</span>([](GameObject&amp; pl
 </code></pre>
 <h3 id="pickupcomponent-pickup"><code>PickupComponent</code> {#pickup}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Pickup</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/PickupComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/PickupComponent.hpp</code> |
 | <strong>2D</strong> | Primary — pair with <code>TriggerVolume2D</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* pickup = gem-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PickupComponent&gt;();
 pickup-&gt;<span class="hljs-built_in">SetItemId</span>(<span class="hljs-string">&quot;gem&quot;</span>);
@@ -2095,7 +2095,7 @@ pickup-&gt;<span class="hljs-built_in">SetAutoCollectOnTriggerEnter</span>(<span
 </code></pre>
 <h3 id="animationhitbox2dcomponent-animationhitbox2d"><code>AnimationHitbox2DComponent</code> {#animationhitbox2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AnimationHitbox2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimationHitbox2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimationHitbox2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — melee windows on sprite frames |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* hitbox = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AnimationHitbox2DComponent&gt;();
 hitbox-&gt;<span class="hljs-built_in">SetClipIndex</span>(<span class="hljs-number">2U</span>);
@@ -2105,14 +2105,14 @@ hitbox-&gt;<span class="hljs-built_in">SetDamagePerHit</span>(<span class="hljs-
 </code></pre>
 <h3 id="hurtbox2dcomponent-hurtbox2d"><code>Hurtbox2DComponent</code> {#hurtbox2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Hurtbox2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/Hurtbox2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/Hurtbox2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — trigger receiver for combat queries |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Hurtbox2DComponent&gt;()-&gt;<span class="hljs-built_in">SetRadius</span>(<span class="hljs-number">0.68F</span>);
 enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;HealthComponent&gt;(<span class="hljs-number">3.0F</span>);
 </code></pre>
 <h3 id="projectile2dcomponent-projectile2d"><code>Projectile2DComponent</code> {#projectile2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Projectile2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/Projectile2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/Projectile2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* shot = bulletGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Projectile2DComponent&gt;();
 shot-&gt;<span class="hljs-built_in">SetDamage</span>(<span class="hljs-number">1.0F</span>);
@@ -2121,25 +2121,25 @@ shot-&gt;<span class="hljs-built_in">Activate</span>({ox, oy}, {vx, vy}, owner);
 </code></pre>
 <h3 id="damagezone2dcomponent-damagezone2d"><code>DamageZone2DComponent</code> {#damagezone2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::DamageZone2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/DamageZone2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/DamageZone2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — lava, poison tiles |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">hazard-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DamageZone2DComponent&gt;()-&gt;<span class="hljs-built_in">SetDamagePerSecond</span>(<span class="hljs-number">25.0F</span>);
 </code></pre>
 <h3 id="spawnpoint2dcomponent-spawnpoint2d"><code>SpawnPoint2DComponent</code> {#spawnpoint2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpawnPoint2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/world/SpawnPoint2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/world/SpawnPoint2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">spawn-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpawnPoint2DComponent&gt;()-&gt;<span class="hljs-built_in">SetSpawnName</span>(<span class="hljs-string">&quot;PlayerStart&quot;</span>);
 </code></pre>
 <h3 id="camerabounds2dcomponent-camerabounds2d"><code>CameraBounds2DComponent</code> {#camerabounds2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CameraBounds2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/CameraBounds2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/CameraBounds2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — room camera boxes |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">zoneGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;CameraBounds2DComponent&gt;()-&gt;<span class="hljs-built_in">SetHalfExtents</span>({<span class="hljs-number">24.0F</span>, <span class="hljs-number">14.0F</span>});
 </code></pre>
 <h3 id="parallaxlayercomponent-parallaxlayer"><code>ParallaxLayerComponent</code> {#parallaxlayer}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::ParallaxLayer</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/ParallaxLayerComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/ParallaxLayerComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* parallax = bg-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ParallaxLayerComponent&gt;();
 parallax-&gt;<span class="hljs-built_in">SetFactorX</span>(<span class="hljs-number">0.04F</span>);
@@ -2147,26 +2147,26 @@ parallax-&gt;<span class="hljs-built_in">SetCameraReference</span>(cameraGo);
 </code></pre>
 <h3 id="screenshakecomponent-screenshake"><code>ScreenShakeComponent</code> {#screenshake}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::ScreenShake</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/ScreenShakeComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/camera/ScreenShakeComponent.hpp</code> |
 | <strong>2D</strong> | Primary — on camera rig with <code>Camera2DRig</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">cameraGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ScreenShakeComponent&gt;()-&gt;<span class="hljs-built_in">AddImpulse</span>({<span class="hljs-number">0.15F</span>, <span class="hljs-number">-0.1F</span>}, <span class="hljs-number">0.2F</span>, <span class="hljs-number">30.0F</span>);
 </code></pre>
 <h3 id="spriteanimationeventreceivercomponent-spriteanimationeventreceiver"><code>SpriteAnimationEventReceiverComponent</code> {#spriteanimationeventreceiver}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpriteAnimationEventReceiver</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/SpriteAnimationEventReceiverComponent.hpp</code> |
 | <strong>2D</strong> | Primary — footstep markers |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* recv = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteAnimationEventReceiverComponent&gt;();
 recv-&gt;<span class="hljs-built_in">AddMarker</span>(<span class="hljs-number">1</span>, <span class="hljs-number">0.25F</span>, <span class="hljs-string">&quot;Footstep&quot;</span>);
 </code></pre>
 <h3 id="spriteanimationeventvfxcomponent-spriteanimationeventvfx"><code>SpriteAnimationEventVfxComponent</code> {#spriteanimationeventvfx}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpriteAnimationEventVfx</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/animation/SpriteAnimationEventVfxComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteAnimationEventVfxComponent&gt;()-&gt;<span class="hljs-built_in">AddBinding</span>(<span class="hljs-string">&quot;Footstep&quot;</span>, <span class="hljs-string">&quot;dust_puff&quot;</span>);
 </code></pre>
 <h3 id="inputactionmapcomponent-inputactionmap"><code>InputActionMapComponent</code> {#inputactionmap}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::InputActionMap</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/input/InputActionMapComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/input/InputActionMapComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* map = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;InputActionMapComponent&gt;();
 map-&gt;<span class="hljs-built_in">BindAxis1D</span>(<span class="hljs-string">&quot;MoveX&quot;</span>, GLFW_KEY_A, GLFW_KEY_D, GLFW_KEY_LEFT, GLFW_KEY_RIGHT);
@@ -2174,7 +2174,7 @@ map-&gt;<span class="hljs-built_in">BindButton</span>(<span class="hljs-string">
 </code></pre>
 <h3 id="playerinputcomponent-playerinput"><code>PlayerInputComponent</code> {#playerinput}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PlayerInput</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/input/PlayerInputComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/input/PlayerInputComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* input = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PlayerInputComponent&gt;();
 input-&gt;<span class="hljs-built_in">SetActionMap</span>(map);
@@ -2182,39 +2182,39 @@ input-&gt;<span class="hljs-built_in">WasActionPressedThisFrame</span>(<span cla
 </code></pre>
 <h3 id="gamestatecomponent-gamestate"><code>GameStateComponent</code> {#gamestate}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GameState</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/GameStateComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/GameStateComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* flow = manager-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameStateComponent&gt;(GameFlowState::Playing);
 flow-&gt;<span class="hljs-built_in">RequestState</span>(GameFlowState::Victory);
 </code></pre>
 <h3 id="gameflowtriggercomponent-gameflowtrigger"><code>GameFlowTriggerComponent</code> {#gameflowtrigger}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GameFlowTrigger</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/GameFlowTriggerComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/GameFlowTriggerComponent.hpp</code> |
 | <strong>2D</strong> | Primary — goal zones, death → defeat |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">goal-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameFlowTriggerComponent&gt;();
 goal-&gt;<span class="hljs-built_in">GetComponent</span>&lt;GameFlowTriggerComponent&gt;()-&gt;<span class="hljs-built_in">SetTargetState</span>(GameFlowState::Victory);
 </code></pre>
 <h3 id="decalprojectorcomponent-decalprojector"><code>DecalProjectorComponent</code> {#decalprojector}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::DecalProjector</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/DecalProjectorComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/DecalProjectorComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="physicsmaterial2dcomponent-physicsmaterial2d"><code>PhysicsMaterial2DComponent</code> {#physicsmaterial2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PhysicsMaterial2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/PhysicsMaterial2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/PhysicsMaterial2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — friction/restitution on static colliders |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">ice-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PhysicsMaterial2DComponent&gt;(<span class="hljs-number">0.15F</span>, <span class="hljs-number">0.35F</span>);
 </code></pre>
 <h3 id="meshcollider3dcomponent-meshcollider3d"><code>MeshCollider3DComponent</code> {#meshcollider3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::MeshCollider3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/MeshCollider3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/MeshCollider3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="navmeshagentcomponent-navmeshagent"><code>NavMeshAgentComponent</code> {#navmeshagent}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::NavMeshAgent</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/NavMeshAgentComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/NavMeshAgentComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — for tilemaps use <code>GridNavAgent2D</code> |</p>
 <h3 id="gridnavagent2dcomponent-gridnavagent2d"><code>GridNavAgent2DComponent</code> {#gridnavagent2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GridNavAgent2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/GridNavAgent2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/GridNavAgent2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* nav = npc-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GridNavAgent2DComponent&gt;();
 nav-&gt;<span class="hljs-built_in">SetGridSourceObject</span>(mapGo);
@@ -2225,19 +2225,19 @@ nav-&gt;<span class="hljs-built_in">SetGoalWorldPosition</span>({gx, gy});
 <p>See <a href="../4-ai/05-pathfinding.html">Pathfinding</a>, <a href="09-2d-gameplay-api-guide.html">09 — Gameplay API</a>.</p>
 <h3 id="gridpathfollower2dcomponent-gridpathfollower2d"><code>GridPathFollower2DComponent</code> {#gridpathfollower2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GridPathFollower2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/GridPathFollower2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/GridPathFollower2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — moves transform or <code>Rigidbody2D</code> along path |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GridPathFollower2DComponent&gt;()-&gt;<span class="hljs-built_in">SetMaxSpeed</span>(<span class="hljs-number">7.0F</span>);
 </code></pre>
 <h3 id="gridnavtarget2dcomponent-gridnavtarget2d"><code>GridNavTarget2DComponent</code> {#gridnavtarget2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GridNavTarget2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/GridNavTarget2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/GridNavTarget2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — chase target marker |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GridNavTarget2DComponent&gt;();
 </code></pre>
 <h3 id="patrolpathcomponent-patrolpath"><code>PatrolPathComponent</code> {#patrolpath}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PatrolPath</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/PatrolPathComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/PatrolPathComponent.hpp</code> |
 | <strong>2D</strong> | Optional — polyline waypoints (P0 demo uses grid goals + custom patrol) |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* path = pathObj-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PatrolPathComponent&gt;();
 path-&gt;<span class="hljs-built_in">GetWaypoints</span>().<span class="hljs-built_in">PushBack</span>({x0, y0, <span class="hljs-number">0.0F</span>});
@@ -2245,47 +2245,47 @@ path-&gt;<span class="hljs-built_in">SetLooping</span>(<span class="hljs-literal
 </code></pre>
 <h3 id="perceptionsensorcomponent-perceptionsensor"><code>PerceptionSensorComponent</code> {#perceptionsensor}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PerceptionSensor</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/PerceptionSensorComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/ai/PerceptionSensorComponent.hpp</code> |
 | <strong>2D</strong> | Primary — sight/hearing lists |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">guard-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PerceptionSensorComponent&gt;()-&gt;<span class="hljs-built_in">SetSightRadius</span>(<span class="hljs-number">18.0F</span>);
 </code></pre>
 <h3 id="ambientzonecomponent-ambientzone"><code>AmbientZoneComponent</code> {#ambientzone}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AmbientZone</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/audio/AmbientZoneComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/audio/AmbientZoneComponent.hpp</code> |
 | <strong>2D</strong> | Primary |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">cave-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AmbientZoneComponent&gt;()-&gt;<span class="hljs-built_in">SetVolumeScale</span>(<span class="hljs-number">0.7F</span>);
 </code></pre>
 <h3 id="fogvolumecomponent-fogvolume"><code>FogVolumeComponent</code> {#fogvolume}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::FogVolume</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/FogVolumeComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/FogVolumeComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="postprocessvolumecomponent-postprocessvolume"><code>PostProcessVolumeComponent</code> {#postprocessvolume}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PostProcessVolume</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/PostProcessVolumeComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/PostProcessVolumeComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="hingejoint3dcomponent-hingejoint3d"><code>HingeJoint3DComponent</code> {#hingejoint3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::HingeJoint3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/HingeJoint3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/HingeJoint3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="springjoint3dcomponent-springjoint3d"><code>SpringJoint3DComponent</code> {#springjoint3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpringJoint3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/SpringJoint3DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/SpringJoint3DComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="distancejoint2dcomponent-distancejoint2d"><code>DistanceJoint2DComponent</code> {#distancejoint2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::DistanceJoint2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/DistanceJoint2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/DistanceJoint2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — ropes, chains |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">chainA-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DistanceJoint2DComponent&gt;(chainB, <span class="hljs-number">1.2F</span>);
 </code></pre>
 <h3 id="hingejoint2dcomponent-hingejoint2d"><code>HingeJoint2DComponent</code> {#hingejoint2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::HingeJoint2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/2d/HingeJoint2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/physics/2d/HingeJoint2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — pinned doors |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">hingeA-&gt;<span class="hljs-built_in">AddComponent</span>&lt;HingeJoint2DComponent&gt;(hingeB);
 </code></pre>
 <h3 id="tilemapgameplaygridcomponent-tilemapgameplaygrid"><code>TilemapGameplayGridComponent</code> {#tilemapgameplaygrid}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapGameplayGrid</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp</code> |
 | <strong>2D</strong> | Primary — walkability bake for A* |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* grid = mapGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapGameplayGridComponent&gt;();
 grid-&gt;<span class="hljs-built_in">SetAutoRebake</span>(<span class="hljs-literal">true</span>);
@@ -2293,66 +2293,66 @@ grid-&gt;<span class="hljs-built_in">RebakeIfNeeded</span>(*mapGo);
 </code></pre>
 <h3 id="tilemaptileanimatorcomponent-tilemaptileanimator"><code>TilemapTileAnimatorComponent</code> {#tilemaptileanimator}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapTileAnimator</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapTileAnimatorComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapTileAnimatorComponent.hpp</code> |
 | <strong>2D</strong> | Primary — animated tile cells |</p>
 <p>Sibling on tilemap root; drives tileset animation time.</p>
 <h3 id="tilemapautotilecomponent-tilemapautotile"><code>TilemapAutotileComponent</code> {#tilemapautotile}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapAutotile</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapAutotileComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapAutotileComponent.hpp</code> |
 | <strong>2D</strong> | Primary — terrain autotile rebuild |</p>
 <h3 id="tilemapobjectlayercomponent-tilemapobjectlayer"><code>TilemapObjectLayerComponent</code> {#tilemapobjectlayer}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapObjectLayer</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapObjectLayerComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapObjectLayerComponent.hpp</code> |
 | <strong>2D</strong> | Primary — Tiled object markers |</p>
 <h3 id="tilemapobjectspawncomponent-tilemapobjectspawn"><code>TilemapObjectSpawnComponent</code> {#tilemapobjectspawn}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapObjectSpawn</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapObjectSpawnComponent.hpp</code> |
 | <strong>2D</strong> | Primary — spawn registry from markers |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">mapGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapObjectSpawnComponent&gt;()-&gt;<span class="hljs-built_in">SetRegistry</span>(&amp;spawnRegistry);
 </code></pre>
 <h3 id="tilemapobjectgizmocomponent-tilemapobjectgizmo"><code>TilemapObjectGizmoComponent</code> {#tilemapobjectgizmo}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapObjectGizmo</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapObjectGizmoComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapObjectGizmoComponent.hpp</code> |
 | <strong>2D</strong> | Primary — debug draw for markers |</p>
 <h3 id="tilemapmapsourcecomponent-tilemapmapsource"><code>TilemapMapSourceComponent</code> {#tilemapmapsource}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TilemapMapSource</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp</code> |
-| <strong>2D</strong> | Primary — <code>.tmx</code> / <code>.sparkmap</code> import |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp</code> |
+| <strong>2D</strong> | Primary — <code>.tmx</code> / <code>.afiremap</code> import |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* source = mapGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapMapSourceComponent&gt;();
 source-&gt;<span class="hljs-built_in">SetTmxPath</span>(<span class="hljs-string">&quot;level.tmx&quot;</span>);
 source-&gt;<span class="hljs-built_in">ImportNow</span>(*mapGo, world);
 </code></pre>
 <h3 id="timeofdaydrivercomponent-timeofdaydriver"><code>TimeOfDayDriverComponent</code> {#timeofdaydriver}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TimeOfDayDriver</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/world/TimeOfDayDriverComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/world/TimeOfDayDriverComponent.hpp</code> |
 | <strong>2D</strong> | Optional — sun color/time for lit sprites |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">root-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TimeOfDayDriverComponent&gt;()-&gt;<span class="hljs-built_in">SetTimeOfDay</span>(<span class="hljs-number">0.35F</span>);
 </code></pre>
 <h3 id="spawnpointcomponent-spawnpoint"><code>SpawnPointComponent</code> {#spawnpoint}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpawnPoint</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/world/SpawnPointComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/world/SpawnPointComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — use <code>SpawnPoint2D</code> |</p>
 <h3 id="gltfscenesourcecomponent-gltfscenesource"><code>GltfSceneSourceComponent</code> {#gltfscenesource}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GltfSceneSource</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/GltfSceneSourceComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/GltfSceneSourceComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — serialized glTF scene root |</p>
 <h3 id="gltfinstancenodecomponent-gltfinstancenode"><code>GltfInstanceNodeComponent</code> {#gltfinstancenode}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GltfInstanceNode</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/GltfInstanceNodeComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/GltfInstanceNodeComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only — per-node glTF instance data |</p>
 <h3 id="waterbodycomponent-waterbody"><code>WaterBodyComponent</code> {#waterbody}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::WaterBody</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/water/WaterBodyComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/water/WaterBodyComponent.hpp</code> |
 | <strong>2D</strong> | 3D-only |</p>
 <h3 id="pointlight2dcomponent-pointlight2d"><code>PointLight2DComponent</code> {#pointlight2d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PointLight2D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/lighting/PointLight2DComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/lighting/PointLight2DComponent.hpp</code> |
 | <strong>2D</strong> | Primary — local lamp on sprites |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">lamp-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PointLight2DComponent&gt;(Vector3{<span class="hljs-number">1</span>,<span class="hljs-number">0.9</span>,<span class="hljs-number">0.7</span>}, <span class="hljs-number">2.0F</span>, <span class="hljs-number">8.0F</span>);
 </code></pre>
 <h3 id="scene2dcompositeviewcomponent-scene2dcompositeview"><code>Scene2DCompositeViewComponent</code> {#scene2dcompositeview}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Scene2DCompositeView</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp</code> |
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp</code> |
 | <strong>2D</strong> | Primary — GPU minimap / composite HUD |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* view = flow-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Scene2DCompositeViewComponent&gt;();
 view-&gt;<span class="hljs-built_in">SetFeature</span>(Scene2DCompositeFeature::Minimap);

@@ -1,42 +1,42 @@
 #include <gtest/gtest.h>
 
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/rendering/MeshComponent.hpp"
-#include "spark/ecs/components/rendering/MeshLodComponent.hpp"
-#include "spark/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/math/Vector3.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/lod/MeshLodLevel.hpp"
-#include "spark/scene/submit/MeshInstancedSceneCollector.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/rendering/MeshComponent.hpp"
+#include "afire/ecs/components/rendering/MeshLodComponent.hpp"
+#include "afire/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/math/Vector3.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/lod/MeshLodLevel.hpp"
+#include "afire/scene/submit/MeshInstancedSceneCollector.hpp"
 
 TEST(MeshInstancedLodBucketTest, SplitsInstancesAcrossLodTemplates) {
-    Spark::GameWorld world{};
-    Spark::GameObject* root = world.CreateGameObject();
+    Afire::GameWorld world{};
+    Afire::GameObject* root = world.CreateGameObject();
 
-    root->AddComponent<Spark::MeshComponent>(
-            Spark::SharedPtr<Spark::Mesh>{}, Spark::SceneMeshSlot::UnitCube, Spark::Vector3::One);
-    auto* batch = root->AddComponent<Spark::RigidMeshInstancedBatchComponent>();
+    root->AddComponent<Afire::MeshComponent>(
+            Afire::SharedPtr<Afire::Mesh>{}, Afire::SceneMeshSlot::UnitCube, Afire::Vector3::One);
+    auto* batch = root->AddComponent<Afire::RigidMeshInstancedBatchComponent>();
     batch->ConfigureGrid(4, 1, 5.0F);
 
-    auto* lod = root->AddComponent<Spark::MeshLodComponent>();
-    Spark::MeshLodLevel nearLevel{};
+    auto* lod = root->AddComponent<Afire::MeshLodComponent>();
+    Afire::MeshLodLevel nearLevel{};
     nearLevel.minDistance = 0.0F;
-    nearLevel.meshSlot = Spark::SceneMeshSlot::UnitCube;
+    nearLevel.meshSlot = Afire::SceneMeshSlot::UnitCube;
     lod->GetLevels().PushBack(nearLevel);
-    Spark::MeshLodLevel farLevel{};
+    Afire::MeshLodLevel farLevel{};
     farLevel.minDistance = 5.0F;
-    farLevel.meshSlot = Spark::SceneMeshSlot::GroundPlane;
+    farLevel.meshSlot = Afire::SceneMeshSlot::GroundPlane;
     lod->GetLevels().PushBack(farLevel);
 
-    Spark::SceneRenderParams params{};
-    params.cameraPositionWorld = Spark::Vector3::Zero;
+    Afire::SceneRenderParams params{};
+    params.cameraPositionWorld = Afire::Vector3::Zero;
 
-    const auto findTexture = [](const Spark::SharedPtr<Spark::Texture2D>&, Spark::Vector2*,
-                                Spark::Vector2*) -> std::int32_t { return -1; };
+    const auto findTexture = [](const Afire::SharedPtr<Afire::Texture2D>&, Afire::Vector2*,
+                                Afire::Vector2*) -> std::int32_t { return -1; };
 
-    Spark::MeshInstancedSceneCollector collector{};
+    Afire::MeshInstancedSceneCollector collector{};
     collector.CollectInto(world, params, findTexture);
 
     ASSERT_EQ(params.meshInstances.GetSize(), 4U);
@@ -46,9 +46,9 @@ TEST(MeshInstancedLodBucketTest, SplitsInstancesAcrossLodTemplates) {
     std::uint32_t groundCount = 0U;
     for (std::size_t i = 0; i < params.meshInstancedBatches.GetSize(); ++i) {
         const auto& b = params.meshInstancedBatches[i];
-        if (b.GetDrawTemplate().mesh == Spark::SceneMeshSlot::UnitCube) {
+        if (b.GetDrawTemplate().mesh == Afire::SceneMeshSlot::UnitCube) {
             unitCubeCount += b.GetInstanceCount();
-        } else if (b.GetDrawTemplate().mesh == Spark::SceneMeshSlot::GroundPlane) {
+        } else if (b.GetDrawTemplate().mesh == Afire::SceneMeshSlot::GroundPlane) {
             groundCount += b.GetInstanceCount();
         }
     }
@@ -57,34 +57,34 @@ TEST(MeshInstancedLodBucketTest, SplitsInstancesAcrossLodTemplates) {
 }
 
 TEST(MeshInstancedLodBucketTest, CulledLodLevelDropsInstances) {
-    Spark::GameWorld world{};
-    Spark::GameObject* root = world.CreateGameObject();
-    root->AddComponent<Spark::MeshComponent>(
-            Spark::SharedPtr<Spark::Mesh>{}, Spark::SceneMeshSlot::UnitCube, Spark::Vector3::One);
-    auto* batch = root->AddComponent<Spark::RigidMeshInstancedBatchComponent>();
+    Afire::GameWorld world{};
+    Afire::GameObject* root = world.CreateGameObject();
+    root->AddComponent<Afire::MeshComponent>(
+            Afire::SharedPtr<Afire::Mesh>{}, Afire::SceneMeshSlot::UnitCube, Afire::Vector3::One);
+    auto* batch = root->AddComponent<Afire::RigidMeshInstancedBatchComponent>();
     batch->ConfigureGrid(1, 1, 1.0F);
 
-    Spark::TransformComponent* tr = root->GetComponent<Spark::TransformComponent>();
+    Afire::TransformComponent* tr = root->GetComponent<Afire::TransformComponent>();
     if (tr == nullptr) {
-        tr = root->AddComponent<Spark::TransformComponent>();
+        tr = root->AddComponent<Afire::TransformComponent>();
     }
     tr->SetTranslation({0.0F, 0.0F, 40.0F});
 
-    auto* lod = root->AddComponent<Spark::MeshLodComponent>();
-    lod->GetLevels().PushBack(Spark::MeshLodLevel{.minDistance = 0.0F, .meshSlot = Spark::SceneMeshSlot::UnitCube});
-    Spark::MeshLodLevel culledFar{};
+    auto* lod = root->AddComponent<Afire::MeshLodComponent>();
+    lod->GetLevels().PushBack(Afire::MeshLodLevel{.minDistance = 0.0F, .meshSlot = Afire::SceneMeshSlot::UnitCube});
+    Afire::MeshLodLevel culledFar{};
     culledFar.minDistance = 10.0F;
     culledFar.culled = true;
     lod->GetLevels().PushBack(culledFar);
     lod->SetHorizontalDistance(true);
 
-    Spark::SceneRenderParams params{};
-    params.cameraPositionWorld = Spark::Vector3::Zero;
+    Afire::SceneRenderParams params{};
+    params.cameraPositionWorld = Afire::Vector3::Zero;
 
-    const auto findTexture = [](const Spark::SharedPtr<Spark::Texture2D>&, Spark::Vector2*,
-                                Spark::Vector2*) -> std::int32_t { return -1; };
+    const auto findTexture = [](const Afire::SharedPtr<Afire::Texture2D>&, Afire::Vector2*,
+                                Afire::Vector2*) -> std::int32_t { return -1; };
 
-    Spark::MeshInstancedSceneCollector collector{};
+    Afire::MeshInstancedSceneCollector collector{};
     collector.CollectInto(world, params, findTexture);
 
     EXPECT_EQ(params.meshInstancedBatches.GetSize(), 0U);

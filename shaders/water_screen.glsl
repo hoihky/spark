@@ -1,5 +1,5 @@
-#ifndef SPARK_WATER_SCREEN_GLSL
-#define SPARK_WATER_SCREEN_GLSL
+#ifndef AFIRE_WATER_SCREEN_GLSL
+#define AFIRE_WATER_SCREEN_GLSL
 
 #include "scene_ubo.glsl"
 

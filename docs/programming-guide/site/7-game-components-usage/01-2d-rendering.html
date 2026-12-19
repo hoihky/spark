@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>01 2d rendering · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>01 2d rendering · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1101,7 +1101,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
           <div class="doc-body"><h1 id="component-guide-2d-rendering">Component Guide: 2D Rendering</h1>
 <p>This chapter explains <strong>ECS components that feed the 2D draw path</strong> (<code>SceneSpriteDraw</code>, tilemap passes, screen overlays, and sprite-layer particles). Pair each component with <code>TransformComponent</code> unless noted.</p>
 <p><strong>Related:</strong> <a href="../2-2d-graphics/01-sprites.html">Sprites</a>, <a href="../2-2d-graphics/06-2d-render-pipeline.html">2D render pipeline</a>, <a href="../1-overview-architecture/07-game-component-reference.html">Field reference</a>.</p>
-<p><strong>Python:</strong> <code>from spark._generated.component_kind import ComponentKind</code> for <code>get_or_add_default_component</code>; typed helpers live in <code>spark/game_object.py</code> and <code>spark/components/</code> (regenerate after catalog updates).</p>
+<p><strong>Python:</strong> <code>from afire._generated.component_kind import ComponentKind</code> for <code>get_or_add_default_component</code>; typed helpers live in <code>afire/game_object.py</code> and <code>afire/components/</code> (regenerate after catalog updates).</p>
 <table>
 <thead>
 <tr>
@@ -1152,20 +1152,20 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><code>VfxPlayerComponent</code></td>
-<td><code>.sparkvfx</code> one-shots</td>
+<td><code>.afirevfx</code> one-shots</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="transformcomponent">TransformComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/core/TransformComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/core/TransformComponent.hpp</code><br />
 Every drawable needs local TRS; parent chain composes <code>GameObject::GetWorldMatrix()</code>.</p>
 <p><strong>When to use:</strong> Always on entities that move, scale, or rotate in the scene.</p>
 <h4 id="c">C++</h4>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">TransformComponent* tr = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;();
 tr-&gt;<span class="hljs-built_in">SetTranslation</span>({<span class="hljs-number">2.0F</span>, <span class="hljs-number">1.0F</span>, <span class="hljs-number">0.05F</span>});
 tr-&gt;<span class="hljs-built_in">SetUniformScale</span>(<span class="hljs-number">1.5F</span>);
-tr-&gt;<span class="hljs-built_in">SetRotationEuler</span>({<span class="hljs-number">0.0F</span>, <span class="hljs-number">0.0F</span>, Spark::<span class="hljs-built_in">DegreesToRadians</span>(<span class="hljs-number">15.0F</span>)});
+tr-&gt;<span class="hljs-built_in">SetRotationEuler</span>({<span class="hljs-number">0.0F</span>, <span class="hljs-number">0.0F</span>, Afire::<span class="hljs-built_in">DegreesToRadians</span>(<span class="hljs-number">15.0F</span>)});
 </code></pre>
 <h4 id="c_1">C#</h4>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">var</span> tr = go.GetOrAddTransform();
@@ -1179,7 +1179,7 @@ tr.translation = Vector3(<span class="hljs-number">2.0</span>, <span class="hljs
 </code></pre>
 <hr />
 <h2 id="spritecomponent">SpriteComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/SpriteComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/SpriteComponent.hpp</code><br />
 Unlit alpha-blended unit quad; tint, UV rect, <code>sortOrder</code>. Texture via <code>SharedPtr&lt;Texture2D&gt;</code> or world-registered key at submit.</p>
 <p><strong>When to use:</strong> Characters, props, UI-in-world, VFX quads.</p>
 <p><strong>Pairs with:</strong> <code>SpriteLighting2DComponent</code>, <code>SpriteAnimatorComponent</code>, <code>BlendModeComponent</code>.</p>
@@ -1202,12 +1202,12 @@ sprite.set_sort_order(<span class="hljs-number">120</span>)
 </code></pre>
 <hr />
 <h2 id="spritelighting2dcomponent">SpriteLighting2DComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/SpriteLighting2DComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/SpriteLighting2DComponent.hpp</code><br />
 Selects <code>SpriteLighting2DMode</code> (normal map, ramp, rim, hit flash, outline, …). Consumed in <code>sprite.frag</code> during <code>world.Rendering().FillLit</code>.</p>
 <p><strong>When to use:</strong> Heroes, torches, gems with pickup flash — not flat background tiles.</p>
 <p><strong>Pairs with:</strong> <code>SpriteComponent</code> on the <strong>same</strong> object; optional <code>PointLight2DComponent</code> nearby.</p>
 <h4 id="c_4">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/SpriteLighting2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/SpriteLighting2DComponent.hpp&quot;</span></span>
 
 go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(tex, tint, uv, <span class="hljs-number">100</span>);
 <span class="hljs-keyword">auto</span>* lit = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteLighting2DComponent&gt;(
@@ -1225,17 +1225,17 @@ lit.SetSyncNormalUvWithSprite(<span class="hljs-literal">true</span>);
 </code></pre>
 <h4 id="python_2">Python</h4>
 <pre><code class="hljs language-python language-python" data-highlighted="yes">go.add_sprite(tex_key, tint, uv, sort_order=<span class="hljs-number">100</span>)
-<span class="hljs-keyword">from</span> spark._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
+<span class="hljs-keyword">from</span> afire._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
 lit = go.get_or_add_default_component(ComponentKind.SpriteLighting2D)
-<span class="hljs-comment"># Call generated sprite_lighting_* natives after regenerating spark-python bindings.</span>
+<span class="hljs-comment"># Call generated sprite_lighting_* natives after regenerating afire-python bindings.</span>
 </code></pre>
 <hr />
 <h2 id="blendmodecomponent">BlendModeComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/BlendModeComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/BlendModeComponent.hpp</code><br />
 Sets <code>SceneBlendMode</code> on the resulting <code>SceneSpriteDraw</code> (additive glow, multiply shadows).</p>
-<p><strong>When to use:</strong> Additive sparks, multiply ground marks; default alpha blend otherwise.</p>
+<p><strong>When to use:</strong> Additive afires, multiply ground marks; default alpha blend otherwise.</p>
 <h4 id="c_6">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/BlendModeComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/BlendModeComponent.hpp&quot;</span></span>
 
 go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(glowTex, Vector4{<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">1</span>,<span class="hljs-number">0.8F</span>}, fullUv, <span class="hljs-number">200</span>);
 go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;BlendModeComponent&gt;(SceneBlendMode::Additive);
@@ -1250,11 +1250,11 @@ go.get_or_add_default_component(ComponentKind.BlendMode)
 </code></pre>
 <hr />
 <h2 id="renderlayercomponent">RenderLayerComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/RenderLayerComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/RenderLayerComponent.hpp</code><br />
 Assigns a <strong>layer id</strong> used for batching and optional culling masks (with <code>SceneSpatialPolicyComponent</code> on the scene root).</p>
 <p><strong>When to use:</strong> Separate “background”, “gameplay”, “overlay” culling in large 2D scenes.</p>
 <h4 id="c_8">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/RenderLayerComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/RenderLayerComponent.hpp&quot;</span></span>
 
 go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;RenderLayerComponent&gt;()-&gt;<span class="hljs-built_in">SetLayerId</span>(<span class="hljs-number">1</span>);  <span class="hljs-comment">// gameplay layer</span>
 </code></pre>
@@ -1267,11 +1267,11 @@ go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;RenderLayerComponent&g
 </code></pre>
 <hr />
 <h2 id="sortinggroupcomponent">SortingGroupComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/SortingGroupComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/SortingGroupComponent.hpp</code><br />
 Adds a <strong>sort offset</strong> to all drawables on the subtree (children inherit effective order).</p>
 <p><strong>When to use:</strong> Parent “character” object groups body + weapon + shadow sprites with one base order.</p>
 <h4 id="c_10">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/SortingGroupComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/SortingGroupComponent.hpp&quot;</span></span>
 
 root-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SortingGroupComponent&gt;()-&gt;<span class="hljs-built_in">SetSortOrderOffset</span>(<span class="hljs-number">1000</span>);
 <span class="hljs-comment">// child sprites use sortOrder 0–10 relative to group</span>
@@ -1284,11 +1284,11 @@ root-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SortingGroupComponen
 </code></pre>
 <hr />
 <h2 id="textoverlaycomponent">TextOverlayComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/TextOverlayComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/TextOverlayComponent.hpp</code><br />
 Bitmap text in <strong>screen pixels</strong> or anchored to world. Requires <code>GameWorld::SetUiFont</code>.</p>
 <p><strong>When to use:</strong> Score, debug labels without full <code>UiCanvasComponent</code>.</p>
 <h4 id="c_12">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/TextOverlayComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/TextOverlayComponent.hpp&quot;</span></span>
 
 <span class="hljs-built_in">MountUiFont</span>(world);
 <span class="hljs-keyword">auto</span>* hud = world.<span class="hljs-built_in">CreateGameObject</span>();
@@ -1310,11 +1310,11 @@ go.get_or_add_default_component(ComponentKind.TextOverlay)
 </code></pre>
 <hr />
 <h2 id="parallaxlayercomponent">ParallaxLayerComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/ParallaxLayerComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/ParallaxLayerComponent.hpp</code><br />
 <strong>Update priority 290</strong> — adjusts transform from camera motion using <code>factorX</code> / <code>factorY</code> and optional sine drift.</p>
 <p><strong>When to use:</strong> Background hills, clouds behind <code>Camera2DRigComponent</code>.</p>
 <h4 id="c_14">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/ParallaxLayerComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/ParallaxLayerComponent.hpp&quot;</span></span>
 
 bg-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SpriteComponent&gt;(skyTex, tint, uv, <span class="hljs-number">5</span>);
 ParallaxLayerComponent* px = bg-&gt;<span class="hljs-built_in">AddComponent</span>&lt;ParallaxLayerComponent&gt;();
@@ -1331,11 +1331,11 @@ px = bg.get_or_add_default_component(ComponentKind.ParallaxLayer)
 </code></pre>
 <hr />
 <h2 id="scene2dcompositeviewcomponent">Scene2DCompositeViewComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp</code><br />
 Describes orthographic <strong>offscreen captures</strong> (minimap, fog-of-war). Triggers <code>VulkanScene2DCompositeCapture</code> after the main pass.</p>
 <p><strong>When to use:</strong> Minimap UI, fog reveal in grid ARPG (<code>GameFlow2DProductPathDemo</code>).</p>
 <h4 id="c_16">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/Scene2DCompositeViewComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/Scene2DCompositeViewComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* view = mapRoot-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Scene2DCompositeViewComponent&gt;();
 view-&gt;<span class="hljs-built_in">SetViewKind</span>(Scene2DCompositeViewKind::Minimap);
@@ -1349,11 +1349,11 @@ view-&gt;<span class="hljs-built_in">SetWorldHalfExtents</span>({<span class="hl
 </code></pre>
 <hr />
 <h2 id="particleemittercomponent-sprite-layer">ParticleEmitterComponent (sprite layer)</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/ParticleEmitterComponent.hpp</code><br />
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/ParticleEmitterComponent.hpp</code><br />
 CPU billboard particles; set <code>ParticleRenderSpace::SpriteLayer</code> to sort with sprites.</p>
 <h4 id="c_18">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/ParticleEmitterComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/vfx/VfxLibrary.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/ParticleEmitterComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/vfx/VfxLibrary.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* fx = world.<span class="hljs-built_in">CreateGameObject</span>();
 fx-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;()-&gt;<span class="hljs-built_in">SetTranslation</span>({x, y, <span class="hljs-number">0.1F</span>});
@@ -1375,10 +1375,10 @@ pe = fx.get_or_add_default_component(ComponentKind.ParticleEmitter)
 </code></pre>
 <hr />
 <h2 id="vfxplayercomponent">VfxPlayerComponent</h2>
-<p><strong>Header:</strong> <code>spark/ecs/components/rendering/VfxPlayerComponent.hpp</code><br />
-Plays <code>.sparkvfx</code> assets or builtin keys; pairs with transform for spawn origin.</p>
+<p><strong>Header:</strong> <code>afire/ecs/components/rendering/VfxPlayerComponent.hpp</code><br />
+Plays <code>.afirevfx</code> assets or builtin keys; pairs with transform for spawn origin.</p>
 <h4 id="c_20">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/VfxPlayerComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/VfxPlayerComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* player = fxGo-&gt;<span class="hljs-built_in">AddComponent</span>&lt;VfxPlayerComponent&gt;();
 player-&gt;<span class="hljs-built_in">SetVfxAssetKey</span>(<span class="hljs-string">&quot;footstep_puff_2d&quot;</span>);

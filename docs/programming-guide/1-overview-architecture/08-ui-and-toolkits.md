@@ -1,15 +1,15 @@
 # UI and Toolkits
 
-Spark UI lives in **`spark/ui/`** (`#include "spark/ui/Ui.hpp"`). The stack is **retained-mode**: build an **`IUiElement`** tree on **`UiCanvasComponent`**, route input each frame, paint into **`SceneRenderParams`** for the Vulkan screen-UI pass.
+Afire UI lives in **`afire/ui/`** (`#include "afire/ui/Ui.hpp"`). The stack is **retained-mode**: build an **`IUiElement`** tree on **`UiCanvasComponent`**, route input each frame, paint into **`SceneRenderParams`** for the Vulkan screen-UI pass.
 
 Two **backends** share factory interfaces:
 
 | Backend | `UiBackendKind` | Factory | Best for |
 |---------|-----------------|---------|----------|
-| **Spark native** | `SparkNative` | `SparkUiControlsFactory` | Shipped menus, themed HUD |
+| **Afire native** | `AfireNative` | `AfireUiControlsFactory` | Shipped menus, themed HUD |
 | **Dear ImGui retained** | `DearImGui` | `DearImguiControlsFactory` | Docking tools, rapid editors |
 
-Both compile when **`SPARK_ENABLE_IMGUI=ON`** (default). Use **`Ui::UiToolkitSettings`** to choose pointer/keyboard routing.
+Both compile when **`AFIRE_ENABLE_IMGUI=ON`** (default). Use **`Ui::UiToolkitSettings`** to choose pointer/keyboard routing.
 
 See also [`GUI_TOOLKIT_ARCHITECTURE.md`](../../../GUI_TOOLKIT_ARCHITECTURE.md), [`GUI_EDITOR_ROADMAP.md`](../../../GUI_EDITOR_ROADMAP.md).
 
@@ -20,7 +20,7 @@ flowchart TB
     ECS[UiCanvasComponent] --> Tree[IUiElement tree]
     Factory[IUiControlsFactory] --> Tree
     Router[UiInputRouter] --> ECS
-    System[UiSystem] --> Paint["SparkUiRenderer / ImguiUiRenderer"]
+    System[UiSystem] --> Paint["AfireUiRenderer / ImguiUiRenderer"]
     Paint --> SRP["screenRects / screenTexts"]
 ```
 
@@ -36,8 +36,8 @@ flowchart TB
 ### C++
 
 ```cpp
-#include "spark/ui/Ui.hpp"
-#include "spark/ecs/components/ui/UiCanvasComponent.hpp"
+#include "afire/ui/Ui.hpp"
+#include "afire/ecs/components/ui/UiCanvasComponent.hpp"
 
 Ui::IUiControlsFactory& factory =
     Ui::UiSystem::Get().GetActiveBackendPtr()->GetControlsFactory();
@@ -70,13 +70,13 @@ canvas->SetTheme(Ui::UiTheme::ClassicMint());
 // Use generated UiCanvasComponent mirror when available; otherwise build from native bootstrap in template.
 var uiRoot = world.CreateGameObject("UI");
 var canvas = uiRoot.AddUiCanvas();
-// Populate via UiSystem factory from Spark.Scripting helpers in spark-sharp samples.
+// Populate via UiSystem factory from Afire.Scripting helpers in afire-sharp samples.
 ```
 
 ### Python
 
 ```python
-# UiCanvas often mounted from native demo; extend when spark-python exposes Ui bindings.
+# UiCanvas often mounted from native demo; extend when afire-python exposes Ui bindings.
 ui_root = world.create_game_object("UI")
 ```
 
@@ -138,11 +138,11 @@ PaintUiCanvases(World, p, fbW, fbH);
 ### C++
 
 ```cpp
-#include "spark/ui/runtime/UiToolkitSettings.hpp"
+#include "afire/ui/runtime/UiToolkitSettings.hpp"
 
 Ui::UiToolkitSettings::SetPreferred(Ui::UiBackendKind::DearImGui);
 // tool work…
-Ui::UiToolkitSettings::SetPreferred(Ui::UiBackendKind::SparkNative);
+Ui::UiToolkitSettings::SetPreferred(Ui::UiBackendKind::AfireNative);
 ```
 
 ### C\#
@@ -159,7 +159,7 @@ UiToolkitSettings.SetPreferred(UiBackendKind.DearImGui);
 
 ## Dear ImGui immediate layer
 
-CMake **`SPARK_ENABLE_IMGUI`** links docking ImGui + Vulkan backend.
+CMake **`AFIRE_ENABLE_IMGUI`** links docking ImGui + Vulkan backend.
 
 ### C++
 
@@ -208,14 +208,14 @@ sequenceDiagram
 |------|------|-------|
 | Scene editor | **#10** | [Part 10](../10-tools-and-workflows/01-scene-editor-3d.md) |
 | ImGui docking | #20, key **G** | [Part 10](../10-tools-and-workflows/02-dear-imgui-and-tool-ui.md) |
-| Spark editor | **#24**, key **E** | [Editor direction](../10-tools-and-workflows/03-spark-editor-direction.md) |
+| Afire editor | **#24**, key **E** | [Editor direction](../10-tools-and-workflows/03-afire-editor-direction.md) |
 | Shell help HUD | **H** | `DemoHelpHud` → `screenTexts`, not `UiCanvas` |
 
-Disable ImGui: `cmake … -DSPARK_ENABLE_IMGUI=OFF` → `TryGetImGuiLayer()` is null.
+Disable ImGui: `cmake … -DAFIRE_ENABLE_IMGUI=OFF` → `TryGetImGuiLayer()` is null.
 
 ## Choosing a toolkit
 
-| Spark native | Dear ImGui |
+| Afire native | Dear ImGui |
 |--------------|------------|
 | Themed game menus | Profilers, temp editors |
 | Saved scenes with `UiCanvasComponent` | Docking IDE layouts |

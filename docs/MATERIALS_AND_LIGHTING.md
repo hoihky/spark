@@ -1,6 +1,6 @@
 # Materials & lighting — capabilities and gaps
 
-This note complements [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md) (shadows + punctual caps) and the feature catalog in [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md). For action-game material gaps (glTF import, texture budget, serialization), see [`3D_ACTION_GAME_GAPS.md`](3D_ACTION_GAME_GAPS.md) §2. It answers: **what composition Spark can express today**, **what lights exist**, and **what is still missing** if you want parity with larger engines or glTF feature sets.
+This note complements [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md) (shadows + punctual caps) and the feature catalog in [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md). For action-game material gaps (glTF import, texture budget, serialization), see [`3D_ACTION_GAME_GAPS.md`](3D_ACTION_GAME_GAPS.md) §2. It answers: **what composition Afire can express today**, **what lights exist**, and **what is still missing** if you want parity with larger engines or glTF feature sets.
 
 ---
 
@@ -20,7 +20,7 @@ This note complements [`LIGHTING_AND_SHADOWS.md`](LIGHTING_AND_SHADOWS.md) (shad
 
 **Texture budget:** `SceneRenderParams::sceneTextures` holds up to **16** RGBA8 layers (shared array texture). `sceneHdrTextures` holds up to **8** linear float layers (`.hdr` equirect via `StbHdrFloatTextureLoader`). `FindOrAddSceneTexture` deduplicates within a single submit and assigns dense indices 0…N−1 each frame.
 
-**Demonstrator:** shell menu item **“16 — Material ball…”** or **B** from the launcher — [`MaterialShowcase3DDemo`](../include/spark/demo/MaterialShowcase3DDemo.hpp) shows one **LitPbr** sphere whose maps, tint, metallic/roughness, and emissive settings are toggled and adjusted at runtime via keyboard. For a full glTF PBR + HDR IBL scene, see launcher **#21** / hotkey **Q** — [`GltfSamples3DDemo`](../include/spark/demo/GltfSamples3DDemo.hpp) (`DamagedHelmet.glb`, Poly Haven `studio_small_08_1k.hdr` sky dome).
+**Demonstrator:** shell menu item **“16 — Material ball…”** or **B** from the launcher — [`MaterialShowcase3DDemo`](../include/afire/demo/MaterialShowcase3DDemo.hpp) shows one **LitPbr** sphere whose maps, tint, metallic/roughness, and emissive settings are toggled and adjusted at runtime via keyboard. For a full glTF PBR + HDR IBL scene, see launcher **#21** / hotkey **Q** — [`GltfSamples3DDemo`](../include/afire/demo/GltfSamples3DDemo.hpp) (`DamagedHelmet.glb`, Poly Haven `studio_small_08_1k.hdr` sky dome).
 
 ---
 
@@ -62,8 +62,8 @@ Prioritized for a forward PBR renderer of this size:
 ## When you extend materials or lights
 
 1. **`SceneRenderParams` / `SceneDrawItem`** — public data model.  
-2. **`ModelPushConstants`** (`include/spark/render/scene/VulkanSceneOpaquePass.hpp`) + **`SceneUniformGpu`** (`include/spark/render/scene/VulkanSceneUniformGpu.hpp`) — alignment and `static_assert`s.  
-3. **`src/spark/render/core/VulkanRenderer.cpp`** — push / memcpy packing.  
+2. **`ModelPushConstants`** (`include/afire/render/scene/VulkanSceneOpaquePass.hpp`) + **`SceneUniformGpu`** (`include/afire/render/scene/VulkanSceneUniformGpu.hpp`) — alignment and `static_assert`s.  
+3. **`src/afire/render/core/VulkanRenderer.cpp`** — push / memcpy packing.  
 4. **`shaders/scene.vert` / `scene.frag`** — matching `layout` and UBO.  
 5. **Recompile SPIR-V** (`glslangValidator` per `CMakeLists.txt`).  
 6. **Managed / C ABI** — only if you expose new `ComponentKind` or params through bindings.

@@ -49,7 +49,7 @@ static GameObject AddSolidPlatform(GameWorld w, Texture2D tex,
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 
 def add_solid_platform(world, tex_key, x0, y0, x1, y1, sort_order, tint):
     go = world.create_game_object()
@@ -97,7 +97,7 @@ world.register_checkerboard_texture(
 
 ## Tilemap levels (production path)
 
-For grid-based levels, use `TilemapComponent` with stacked layers, `TilemapCollider2DComponent`, and optional `TilemapGameplayGridComponent` for AI pathfinding. SparkDemo **#19** loads Kenney `sampleMap.tmx` at runtime.
+For grid-based levels, use `TilemapComponent` with stacked layers, `TilemapCollider2DComponent`, and optional `TilemapGameplayGridComponent` for AI pathfinding. AfireDemo **#19** loads Kenney `sampleMap.tmx` at runtime.
 
 **Full level pipeline (TMX → play):** [Tilemap level authoring](../2-2d-graphics/08-tilemap-level-authoring.md). Primitives: [Tilemaps](../2-2d-graphics/03-tilemaps.md).
 
@@ -147,7 +147,7 @@ grid.SetAutoRebake(true);
 
 ```python
 grid = level_root.get_or_add_default_component(ComponentKind.TilemapGameplayGrid)
-# set_walk_rule / set_auto_rebake when bound in spark-python
+# set_walk_rule / set_auto_rebake when bound in afire-python
 ```
 
 Use `GetGridFrame()` for cell ↔ world conversion when placing markers or validating spawn cells.
@@ -184,8 +184,8 @@ Full walkthrough: [Gameplay API — object layers](09-2d-gameplay-api-guide.md#5
 #### C++
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapAutotileComponent.hpp"
-#include "spark/ecs/components/tilemap/TilemapTileAnimatorComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapAutotileComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapTileAnimatorComponent.hpp"
 
 auto* autotile = level->AddComponent<TilemapAutotileComponent>();
 autotile->SetTerrainLayerIndex(0U);

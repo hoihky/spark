@@ -9,7 +9,7 @@ Production platformers should use the ECS rig so follow smoothing, bounds, shake
 
 ## Class design: `Camera2D` (math)
 
-`spark/scene/camera/Camera2D.hpp`
+`afire/scene/camera/Camera2D.hpp`
 
 | Field | Default | Meaning |
 |-------|---------|---------|

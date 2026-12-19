@@ -2,14 +2,14 @@
 
 3D simulation handles **rigidbodies**, **character controllers**, **joints**, **CCD**, and **trigger volumes**. Entry: `PhysicsSubsystem::SimulateAll3D` or `Simulate3D`.
 
-**Demo:** SparkDemo **#29** (`PhysicsShowcase3DDemo`) — replay key **P**.
+**Demo:** AfireDemo **#29** (`PhysicsShowcase3DDemo`) — replay key **P**.
 
 ## Concept: rigidbody stack
 
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/3d/Rigidbody3DComponent.hpp"
+#include "afire/ecs/components/physics/3d/Rigidbody3DComponent.hpp"
 
 crate->AddComponent<Rigidbody3DComponent>()->SetMass(2.5F);
 crate->AddComponent<BoxCollider3DComponent>(Vector3{0.5F, 0.5F, 0.5F});

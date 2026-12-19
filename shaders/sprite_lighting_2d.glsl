@@ -1,9 +1,9 @@
-#ifndef SPARK_SPRITE_LIGHTING_2D_GLSL
-#define SPARK_SPRITE_LIGHTING_2D_GLSL
+#ifndef AFIRE_SPRITE_LIGHTING_2D_GLSL
+#define AFIRE_SPRITE_LIGHTING_2D_GLSL
 
 #include "clustered_lights.glsl"
 
-vec3 sparkSpriteDecodeNormal(vec2 normalUv, int normalLayer, float strength) {
+vec3 afireSpriteDecodeNormal(vec2 normalUv, int normalLayer, float strength) {
     if (normalLayer < 0) {
         return vec3(0.0, 0.0, 1.0);
     }
@@ -13,7 +13,7 @@ vec3 sparkSpriteDecodeNormal(vec2 normalUv, int normalLayer, float strength) {
     return normalize(vec3(nxy, sqrt(nz2)));
 }
 
-vec3 sparkSpriteAccumDirectional(vec3 albedo, vec3 n, float ambScale, float dirScale) {
+vec3 afireSpriteAccumDirectional(vec3 albedo, vec3 n, float ambScale, float dirScale) {
     vec3 ldir = normalize(vec3(ubo.lightDir.xy, 0.0));
     float ndl = max(0.0, dot(n, ldir));
     vec3 amb = ubo.ambientColor.rgb * clamp(ambScale, 0.0, 1.0);
@@ -21,7 +21,7 @@ vec3 sparkSpriteAccumDirectional(vec3 albedo, vec3 n, float ambScale, float dirS
     return albedo * (amb + sun);
 }
 
-vec3 sparkSpriteAccumPointLights(vec3 albedo, vec3 n, vec3 worldPos, float difScale) {
+vec3 afireSpriteAccumPointLights(vec3 albedo, vec3 n, vec3 worldPos, float difScale) {
     vec3 acc = vec3(0.0);
     if (ubo.clusterDepth.w < 0.5) {
         return acc;
@@ -34,7 +34,7 @@ vec3 sparkSpriteAccumPointLights(vec3 albedo, vec3 n, vec3 worldPos, float difSc
         float intens = clusterLights.pointColorIntensity[i].w;
         vec3 toL = p - worldPos;
         float d = length(toL);
-        float att = sparkPointAttenuation(d, range);
+        float att = afirePointAttenuation(d, range);
         float ndl = max(0.0, dot(n, normalize(toL)));
         acc += albedo * lc * intens * att * ndl * max(0.0, difScale);
     }

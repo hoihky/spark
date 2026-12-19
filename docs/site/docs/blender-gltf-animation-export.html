@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blender glTF Animation Export · Spark Game Engine</title>
-  <meta name="description" content="Blender → glTF animation export (Spark)">
+  <title>Blender glTF Animation Export · Afire Game Engine</title>
+  <meta name="description" content="Blender → glTF animation export (Afire)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,18 +484,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
-        <h1 id="blender-gltf-animation-export-spark">Blender → glTF animation export (Spark)</h1>
-<p>Spark reads <strong>animation gameplay events</strong>, <strong>locomotion clips</strong>, and <strong>root-motion joints</strong> from glTF plus optional sidecar JSON. This page is the artist/engine checklist for 3D character export.</p>
+        <h1 id="blender-gltf-animation-export-afire">Blender → glTF animation export (Afire)</h1>
+<p>Afire reads <strong>animation gameplay events</strong>, <strong>locomotion clips</strong>, and <strong>root-motion joints</strong> from glTF plus optional sidecar JSON. This page is the artist/engine checklist for 3D character export.</p>
 <h2 id="quick-checklist">Quick checklist</h2>
 <table>
 <thead>
@@ -532,13 +532,13 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <h2 id="gltf-animation-extras-reserved">glTF animation extras (reserved)</h2>
-<p>When the bundled cgltf build exposes animation extras JSON, Spark will read:</p>
-<pre><code class="language-json">{ &quot;sparkEvents&quot;: [ { &quot;time&quot;: 0.18, &quot;name&quot;: &quot;active_start&quot; } ] }
+<p>When the bundled cgltf build exposes animation extras JSON, Afire will read:</p>
+<pre><code class="language-json">{ &quot;afireEvents&quot;: [ { &quot;time&quot;: 0.18, &quot;name&quot;: &quot;active_start&quot; } ] }
 </code></pre>
 <p>Until then, use the <strong>sidecar file</strong> below (works today).</p>
 <h2 id="sidecar-file-recommended-for-events">Sidecar file (recommended for events)</h2>
 <p>Place next to the model:</p>
-<p><code>MyCharacter.glb</code> → <code>MyCharacter.spark-anim-events.json</code></p>
+<p><code>MyCharacter.glb</code> → <code>MyCharacter.afire-anim-events.json</code></p>
 <pre><code class="language-json">{
   &quot;version&quot;: 1,
   &quot;clips&quot;: [
@@ -611,11 +611,11 @@ rootMotion-&gt;SetInPlace(true);  // toggle false to drive transform from clip
     Console.WriteLine($&quot;Event {payload.EventName} clip {payload.ClipIndex} @ {payload.TimeSeconds}&quot;);
 });
 </code></pre>
-<p>See <code>AnimationEventReceiverComponent</code> in <code>Spark.Bindings</code>.</p>
+<p>See <code>AnimationEventReceiverComponent</code> in <code>Afire.Bindings</code>.</p>
 <h2 id="root-motion-notes">Root motion notes</h2>
 <ul>
 <li>Export locomotion with motion on the <strong>hips/root</strong> joint (not only on a child mesh).</li>
-<li>Spark extracts per-frame translation from the resolved motion joint and applies it to a target transform.</li>
+<li>Afire extracts per-frame translation from the resolved motion joint and applies it to a target transform.</li>
 <li>Use <code>SetInPlace(true)</code> when gameplay code (WASD / character controller) owns world movement.</li>
 </ul>
 <h2 id="attachment-sockets">Attachment sockets</h2>
@@ -679,15 +679,15 @@ rootMotion-&gt;SetInPlace(true);  // toggle false to drive transform from clip
 <li><strong>M</strong> — switch Fox ↔ CesiumMan</li>
 <li>Yellow cube on head/hip socket shows attachment follow</li>
 </ul>
-<p>Sample sidecars: <code>assets/models/Fox.spark-anim-events.json</code>, <code>CesiumMan.spark-anim-events.json</code>.</p>
+<p>Sample sidecars: <code>assets/models/Fox.afire-anim-events.json</code>, <code>CesiumMan.afire-anim-events.json</code>.</p>
 <p><strong>Sample asset catalog:</strong> see <a href="animation-sample-assets.html"><code>ANIMATION_SAMPLE_ASSETS.md</code></a> for Fox / CesiumMan clip tables and FSM resolve behavior.</p>
       </article>
     </main>
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

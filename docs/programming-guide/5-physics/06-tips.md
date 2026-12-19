@@ -7,7 +7,7 @@
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/2d/DistanceJoint2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/DistanceJoint2DComponent.hpp"
 
 bridge->AddComponent<DistanceJoint2DComponent>()
     ->SetConnectedBody(otherRb)

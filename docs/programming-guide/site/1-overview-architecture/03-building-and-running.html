@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>03 building and running · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>03 building and running · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>03 building and running</h1>
           </header>
           <div class="doc-body"><h1 id="building-and-running">Building and Running</h1>
-<p>Spark builds as a <strong>CMake superproject</strong>: the engine library (<code>SparkEngine</code>), optional tests, and <strong>SparkDemo</strong> launcher. C# and Python hosts live in sibling repositories but consume the same installed headers and <code>SPARK_BUILD_ASSETS_DIR</code>.</p>
+<p>Afire builds as a <strong>CMake superproject</strong>: the engine library (<code>AfireEngine</code>), optional tests, and <strong>AfireDemo</strong> launcher. C# and Python hosts live in sibling repositories but consume the same installed headers and <code>AFIRE_BUILD_ASSETS_DIR</code>.</p>
 <h2 id="requirements">Requirements</h2>
 <table>
 <thead>
@@ -1128,32 +1128,32 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <p>macOS: MoltenVK via the Vulkan SDK. Linux/Windows: install the LunarG SDK and ensure <code>glslc</code> is on <code>PATH</code>.</p>
-<h2 id="concept-build-the-engine-sparkdemo">Concept: build the engine + SparkDemo</h2>
+<h2 id="concept-build-the-engine-afiredemo">Concept: build the engine + AfireDemo</h2>
 <h3 id="shell-all-platforms">Shell (all platforms)</h3>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> /path/to/spark
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> /path/to/afire
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-./build/SparkDemo
+./build/AfireDemo
 </code></pre>
 <p>Debug iteration:</p>
 <pre><code class="hljs language-bash language-bash" data-highlighted="yes">cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug
 cmake --build build-debug -j
-./build-debug/SparkDemo
+./build-debug/AfireDemo
 </code></pre>
 <h3 id="c">C++</h3>
-<p>Your game target links <code>SparkEngine</code> (see below). No separate step beyond CMake.</p>
+<p>Your game target links <code>AfireEngine</code> (see below). No separate step beyond CMake.</p>
 <h3 id="c_1">C#</h3>
-<p>From <strong>spark-sharp</strong> (engine path required):</p>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> ../spark-sharp
-cmake --preset debug -DSPARK_ENGINE_ROOT=<span class="hljs-string">&quot;<span class="hljs-subst">$(cd ../spark &amp;&amp; pwd)</span>&quot;</span>
-cmake --build build --target SparkInterop SparkScriptHost SparkRunHelloCsGameDebug
+<p>From <strong>afire-sharp</strong> (engine path required):</p>
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> ../afire-sharp
+cmake --preset debug -DAFIRE_ENGINE_ROOT=<span class="hljs-string">&quot;<span class="hljs-subst">$(cd ../afire &amp;&amp; pwd)</span>&quot;</span>
+cmake --build build --target AfireInterop AfireScriptHost AfireRunHelloCsGameDebug
 </code></pre>
-<p>Details: <a href="../../../site/docs/spark-sharp.html">SPARK_SHARP.md</a>, spark-sharp <code>README.md</code>.</p>
+<p>Details: <a href="../../../site/docs/afire-sharp.html">AFIRE_SHARP.md</a>, afire-sharp <code>README.md</code>.</p>
 <h3 id="python">Python</h3>
-<p>Build <strong>spark</strong> first, then <strong>spark-python</strong> against the same <code>SPARK_ENGINE_ROOT</code>. Run samples:</p>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> ../spark-python
-<span class="hljs-comment"># follow spark-python README for cmake preset + pip install -e .</span>
-python -m spark samples.hello_game
+<p>Build <strong>afire</strong> first, then <strong>afire-python</strong> against the same <code>AFIRE_ENGINE_ROOT</code>. Run samples:</p>
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">cd</span> ../afire-python
+<span class="hljs-comment"># follow afire-python README for cmake preset + pip install -e .</span>
+python -m afire samples.hello_game
 </code></pre>
 <h2 id="cmake-options-selected">CMake options (selected)</h2>
 <table>
@@ -1166,50 +1166,50 @@ python -m spark samples.hello_game
 </thead>
 <tbody>
 <tr>
-<td><code>SPARK_BUILD_DEMO</code></td>
+<td><code>AFIRE_BUILD_DEMO</code></td>
 <td>ON</td>
-<td>Builds <code>SparkDemo</code> launcher</td>
+<td>Builds <code>AfireDemo</code> launcher</td>
 </tr>
 <tr>
-<td><code>SPARK_ENABLE_IMGUI</code></td>
+<td><code>AFIRE_ENABLE_IMGUI</code></td>
 <td>ON</td>
 <td>Dear ImGui + Vulkan/GLFW backends</td>
 </tr>
 <tr>
-<td><code>SPARK_BUILD_GAMEPLAY</code></td>
+<td><code>AFIRE_BUILD_GAMEPLAY</code></td>
 <td>ON</td>
-<td><code>SparkGameplay</code> kit linked by demos</td>
+<td><code>AfireGameplay</code> kit linked by demos</td>
 </tr>
 <tr>
-<td><code>SPARK_BUILD_TESTS</code></td>
+<td><code>AFIRE_BUILD_TESTS</code></td>
 <td>OFF</td>
 <td>Unit tests (<code>ctest</code>)</td>
 </tr>
 <tr>
-<td><code>SPARK_FETCHCONTENT_FAST_RECONFIGURE</code></td>
+<td><code>AFIRE_FETCHCONTENT_FAST_RECONFIGURE</code></td>
 <td>ON</td>
 <td>Skip FetchContent network/update checks when deps are already populated (faster IDE reload)</td>
 </tr>
 </tbody>
 </table>
-<p>With <code>SPARK_BUILD_TESTS=ON</code>, gtest registration uses <strong>PRE_TEST</strong> discovery so CMake configure does not run <code>SparkPhysicsTests</code> up front (configure stays near ~1s instead of ~60–90s). The first <code>ctest</code> or IDE test run discovers cases from the built binary.</p>
+<p>With <code>AFIRE_BUILD_TESTS=ON</code>, gtest registration uses <strong>PRE_TEST</strong> discovery so CMake configure does not run <code>AfirePhysicsTests</code> up front (configure stays near ~1s instead of ~60–90s). The first <code>ctest</code> or IDE test run discovers cases from the built binary.</p>
 <p>Disable ImGui for shipping builds without tools:</p>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes">cmake -S . -B build -DSPARK_ENABLE_IMGUI=OFF
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes">cmake -S . -B build -DAFIRE_ENABLE_IMGUI=OFF
 </code></pre>
 <h2 id="generated-config">Generated config</h2>
-<p><code>build/include/spark/config.hpp</code> defines runtime paths:</p>
+<p><code>build/include/afire/config.hpp</code> defines runtime paths:</p>
 <ul>
-<li><code>SPARK_BUILD_ASSETS_DIR</code> — content root at run time</li>
-<li><code>SPARK_UI_FONT_PATH</code> — bundled Roboto paths</li>
-<li><code>SPARK_ENABLE_IMGUI</code> — <code>0</code> or <code>1</code></li>
+<li><code>AFIRE_BUILD_ASSETS_DIR</code> — content root at run time</li>
+<li><code>AFIRE_UI_FONT_PATH</code> — bundled Roboto paths</li>
+<li><code>AFIRE_ENABLE_IMGUI</code> — <code>0</code> or <code>1</code></li>
 </ul>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/config.hpp&quot;</span></span>
-<span class="hljs-function">Utf8String <span class="hljs-title">path</span><span class="hljs-params">(SPARK_BUILD_ASSETS_DIR)</span></span>;
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/config.hpp&quot;</span></span>
+<span class="hljs-function">Utf8String <span class="hljs-title">path</span><span class="hljs-params">(AFIRE_BUILD_ASSETS_DIR)</span></span>;
 path.<span class="hljs-built_in">AppendUtf8</span>(<span class="hljs-string">&quot;/fonts/Roboto-Regular.ttf&quot;</span>);
 </code></pre>
 <h3 id="c_3">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// SparkScriptHost sets asset roots from native bootstrap; use relative keys under assets/.</span>
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// AfireScriptHost sets asset roots from native bootstrap; use relative keys under assets/.</span>
 world.Assets.RegisterTextureFromFile(<span class="hljs-string">&quot;ui/icon&quot;</span>, <span class="hljs-string">&quot;assets/sprites/icon.png&quot;</span>);
 </code></pre>
 <h3 id="python_1">Python</h3>
@@ -1218,35 +1218,35 @@ world.load_texture(<span class="hljs-string">&quot;assets/sprites/player.png&quo
 </code></pre>
 <h2 id="concept-your-own-c-executable">Concept: your own C++ executable</h2>
 <pre><code class="hljs language-cmake language-makefile" data-highlighted="yes">add_executable(MyGame src/main.cpp src/MyGame.cpp)
-target_link_libraries(MyGame PRIVATE SparkEngine)
+target_link_libraries(MyGame PRIVATE AfireEngine)
 target_compile_features(MyGame PRIVATE cxx_std_23)
 </code></pre>
-<p>Mirror <code>src/spark/demo/Platformer2DDemo</code> for 2D or <code>CharacterCameraDemo</code> for 3D — both show correct physics order and render submit.</p>
+<p>Mirror <code>src/afire/demo/Platformer2DDemo</code> for 2D or <code>CharacterCameraDemo</code> for 3D — both show correct physics order and render submit.</p>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/engine/Engine.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/engine/Engine.hpp&quot;</span></span>
 
 <span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
-    <span class="hljs-function">Spark::Engine <span class="hljs-title">engine</span><span class="hljs-params">(Spark::Engine::NewGame&lt;MyGame&gt;())</span></span>;
+    <span class="hljs-function">Afire::Engine <span class="hljs-title">engine</span><span class="hljs-params">(Afire::Engine::NewGame&lt;MyGame&gt;())</span></span>;
     engine.<span class="hljs-built_in">Run</span>();
     <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
 }
 </code></pre>
 <h3 id="c_5">C#</h3>
-<p>Managed entry is <code>SparkScriptHost</code> loading your <code>Game</code> subclass — see spark-sharp template project.</p>
+<p>Managed entry is <code>AfireScriptHost</code> loading your <code>Game</code> subclass — see afire-sharp template project.</p>
 <h3 id="python_2">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> spark.host <span class="hljs-keyword">import</span> run_game
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> afire.host <span class="hljs-keyword">import</span> run_game
 <span class="hljs-keyword">from</span> my_game <span class="hljs-keyword">import</span> MyGame
 
 run_game(MyGame())
 </code></pre>
 <h2 id="regenerate-script-bindings">Regenerate script bindings</h2>
-<p>After adding or changing components in the engine, refresh the catalog in <strong>spark-sharp</strong>:</p>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">export</span> SPARK_ENGINE_ROOT=/path/to/spark
-<span class="hljs-built_in">cd</span> /path/to/spark-sharp
+<p>After adding or changing components in the engine, refresh the catalog in <strong>afire-sharp</strong>:</p>
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes"><span class="hljs-built_in">export</span> AFIRE_ENGINE_ROOT=/path/to/afire
+<span class="hljs-built_in">cd</span> /path/to/afire-sharp
 ./tools/generate-csharp-bindings.sh
 </code></pre>
-<p>Python interop is regenerated from the same catalog in <strong>spark-python</strong> (see its README).</p>
-<h2 id="sparkdemo-built-in-scenes-selected">SparkDemo built-in scenes (selected)</h2>
+<p>Python interop is regenerated from the same catalog in <strong>afire-python</strong> (see its README).</p>
+<h2 id="afiredemo-built-in-scenes-selected">AfireDemo built-in scenes (selected)</h2>
 <table>
 <thead>
 <tr>
@@ -1288,8 +1288,8 @@ run_game(MyGame())
 </tr>
 </tbody>
 </table>
-<p>Full list: <code>DemoCatalog</code> in <code>include/spark/demo/DemoCatalog.hpp</code>.</p>
-<h2 id="shell-shortcuts-global-in-sparkdemo">Shell shortcuts (global in SparkDemo)</h2>
+<p>Full list: <code>DemoCatalog</code> in <code>include/afire/demo/DemoCatalog.hpp</code>.</p>
+<h2 id="shell-shortcuts-global-in-afiredemo">Shell shortcuts (global in AfireDemo)</h2>
 <table>
 <thead>
 <tr>
@@ -1332,7 +1332,7 @@ run_game(MyGame())
 <tbody>
 <tr>
 <td>Missing assets at runtime</td>
-<td>Run from build dir or set cwd so <code>SPARK_BUILD_ASSETS_DIR</code> resolves</td>
+<td>Run from build dir or set cwd so <code>AFIRE_BUILD_ASSETS_DIR</code> resolves</td>
 </tr>
 <tr>
 <td>Vulkan instance fail</td>
@@ -1340,7 +1340,7 @@ run_game(MyGame())
 </tr>
 <tr>
 <td>C# host can't find engine</td>
-<td>Pass <code>-DSPARK_ENGINE_ROOT</code> at spark-sharp configure</td>
+<td>Pass <code>-DAFIRE_ENGINE_ROOT</code> at afire-sharp configure</td>
 </tr>
 <tr>
 <td>Script method missing</td>
@@ -1384,7 +1384,7 @@ run_game(MyGame())
                         </li>
                         
                         <li class="toc-h2">
-                          <a href="#sparkdemo-built-in-scenes-selected">SparkDemo built-in scenes (selected)</a>
+                          <a href="#afiredemo-built-in-scenes-selected">AfireDemo built-in scenes (selected)</a>
                         </li>
                         
                   </ul>

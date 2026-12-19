@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>09 environment stack · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>09 environment stack · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>3D environment stack</h1>
           </header>
           <div class="doc-body"><h1 id="3d-environment-stack">3D environment stack</h1>
-<p>Outdoor and open-world scenes stack <strong>terrain</strong>, <strong>sky / IBL</strong>, <strong>water</strong>, <strong>foliage</strong>, and optional <strong>time-of-day</strong> drivers. SparkDemo covers each vertical slice:</p>
+<p>Outdoor and open-world scenes stack <strong>terrain</strong>, <strong>sky / IBL</strong>, <strong>water</strong>, <strong>foliage</strong>, and optional <strong>time-of-day</strong> drivers. AfireDemo covers each vertical slice:</p>
 <table>
 <thead>
 <tr>
@@ -1160,8 +1160,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h2 id="concept-terrain-island-game-level-ground">Concept: terrain island (game level ground)</h2>
 <p>Pair <strong><code>TerrainComponent</code></strong> with PBR ground material. <code>WaterLakeDemo</code> builds a smaller island inside an ocean.</p>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/TerrainComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/mesh/TerrainGeneratorSettings.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/TerrainComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/mesh/TerrainGeneratorSettings.hpp&quot;</span></span>
 
 TerrainGeneratorSettings ts{};
 ts.subdivX = <span class="hljs-number">128</span>;
@@ -1214,7 +1214,7 @@ island.AddMaterial(groundTex).SetRoughness(<span class="hljs-number">0.9f</span>
 </tbody>
 </table>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/SkyComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/SkyComponent.hpp&quot;</span></span>
 
 GameObject* sky = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;Sky&quot;</span>);
 sky-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TransformComponent&gt;();
@@ -1234,8 +1234,8 @@ sky.AddMesh(SceneMeshSlot.Custom, Vector3.One, skyMeshKey);
 <h2 id="concept-infinite-ocean-lake-shoreline-waterlakedemo">Concept: infinite ocean + lake shoreline (<code>WaterLakeDemo</code>)</h2>
 <p><code>WaterBodyComponent</code> supports <strong>finite lake</strong> and <strong><code>WaterBodyMode::InfiniteOcean</code></strong> with tiled mesh, wave presets, foam, and optional SSR.</p>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/water/WaterBodyComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/water/WaterBodyMode.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/water/WaterBodyComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/water/WaterBodyMode.hpp&quot;</span></span>
 
 WaterSurfaceMeshSettings meshSettings{};
 meshSettings.<span class="hljs-built_in">SetSubdivisionsPerAxis</span>(<span class="hljs-number">96</span>);
@@ -1274,7 +1274,7 @@ water.GetComponent&lt;WaterBodyComponent&gt;()?.SetWaveAmplitudeScale(<span clas
 <h2 id="concept-time-of-day-driver-sun-only">Concept: time-of-day driver (sun only)</h2>
 <p><code>TimeOfDayDriverComponent</code> writes normalized time into <code>SceneRenderParams</code> before lighting resolve — pairs with outdoor profile sun arc.</p>
 <h3 id="c_6">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/world/TimeOfDayDriverComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/world/TimeOfDayDriverComponent.hpp&quot;</span></span>
 
 GameObject* driver = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;TimeOfDay&quot;</span>);
 <span class="hljs-keyword">auto</span>* tod = driver-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TimeOfDayDriverComponent&gt;();
@@ -1297,7 +1297,7 @@ params.timeOfDay = normalized0to1;
 <h2 id="concept-foliage-wind-foliagewinddemo-27">Concept: foliage wind (<code>FoliageWindDemo</code> <strong>#27</strong>)</h2>
 <p>Instanced cards on terrain with wind UBO — <code>FoliageInstancedMeshComponent</code> rebuilds instance cache when transforms change.</p>
 <h3 id="c_8">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/foliage/FoliageInstancedMeshComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/foliage/FoliageInstancedMeshComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* inst = meadow-&gt;<span class="hljs-built_in">AddComponent</span>&lt;FoliageInstancedMeshComponent&gt;();
 inst-&gt;<span class="hljs-built_in">SetBladeMesh</span>(bladeMesh);
@@ -1315,7 +1315,7 @@ inst-&gt;<span class="hljs-built_in">ConfigureGridWithinSquare</span>(<span clas
 <h2 id="concept-grass-field-on-terrain-grassfieldterraindemo-28">Concept: grass field on terrain (<code>GrassFieldTerrainDemo</code> <strong>#28</strong>)</h2>
 <p>Chunked grass scattered on heightfield with slope culling and streaming policy.</p>
 <h3 id="c_10">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/foliage/GrassFieldComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/foliage/GrassFieldComponent.hpp&quot;</span></span>
 
 GameObject* grass = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;GrassField&quot;</span>);
 <span class="hljs-keyword">auto</span>* field = grass-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GrassFieldComponent&gt;();

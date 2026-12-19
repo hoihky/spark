@@ -1,10 +1,10 @@
 # UI System & Game Editor — Roadmap & Tracked Tasks
 
-Plan for evolving Spark’s **retained-mode UI** (`spark/ui/`) into **in-engine authoring tools** (scene, material, animation, scripting) and an **integrated editor** comparable in *workflow* to Unity, Unreal Editor, or Godot 4.5+ — built on Spark’s Vulkan forward renderer and ECS.
+Plan for evolving Afire’s **retained-mode UI** (`afire/ui/`) into **in-engine authoring tools** (scene, material, animation, scripting) and an **integrated editor** comparable in *workflow* to Unity, Unreal Editor, or Godot 4.5+ — built on Afire’s Vulkan forward renderer and ECS.
 
-> **Migration complete (Phase 6):** Legacy `spark/gui/` (`Widget`, `GuiCanvasComponent`, `GuiControls.hpp`) was removed. All demos and `SparkEditor` use **`UiCanvasComponent`**, **`IUiElement`**, and **`IUiControlsFactory`** under `spark/ui/`. See [`GUI_TOOLKIT_ARCHITECTURE.md`](GUI_TOOLKIT_ARCHITECTURE.md).
+> **Migration complete (Phase 6):** Legacy `afire/gui/` (`Widget`, `GuiCanvasComponent`, `GuiControls.hpp`) was removed. All demos and `AfireEditor` use **`UiCanvasComponent`**, **`IUiElement`**, and **`IUiControlsFactory`** under `afire/ui/`. See [`GUI_TOOLKIT_ARCHITECTURE.md`](GUI_TOOLKIT_ARCHITECTURE.md).
 
-**Dear ImGui** (`SPARK_ENABLE_IMGUI`) remains available as an **optional layer** (`DearImguiControlsFactory` + raw `ImGui::` windows) for internal tools and the docking demo (**#20**); Spark native (`SparkUiControlsFactory`) is the default for shipped menus and `SparkEditor`.
+**Dear ImGui** (`AFIRE_ENABLE_IMGUI`) remains available as an **optional layer** (`DearImguiControlsFactory` + raw `ImGui::` windows) for internal tools and the docking demo (**#20**); Afire native (`AfireUiControlsFactory`) is the default for shipped menus and `AfireEditor`.
 
 **Related:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.9–§5.10 / §12, [`programming-guide/1-overview-architecture/08-ui-and-toolkits.md`](programming-guide/1-overview-architecture/08-ui-and-toolkits.md), [`SCENE_AND_RENDERING_GAPS.md`](SCENE_AND_RENDERING_GAPS.md), [`ANIMATION_3D_ROADMAP.md`](ANIMATION_3D_ROADMAP.md), demo **#10** `SceneEditor3DDemo`.
 
@@ -34,7 +34,7 @@ Plan for evolving Spark’s **retained-mode UI** (`spark/ui/`) into **in-engine 
 | `PaintUiCanvases` | Emits `ScreenRectDraw` / `ScreenTextDraw` into `SceneRenderParams` |
 | `UiPaintContext` | Solid/gradient/rounded rects, strokes, drop shadow, text; overlay + late layers |
 | `UiTheme` / `UiThemeCatalog` | Semantic colors per canvas; presets (`ClassicMint` default, `TwilightSlate`, high-contrast variants, `SceneEditorDark`) |
-| `UiSystem` | Facade: active backend (`SparkNative` \| `DearImGui`), `ProcessInput` / `Paint` |
+| `UiSystem` | Facade: active backend (`AfireNative` \| `DearImGui`), `ProcessInput` / `Paint` |
 
 **Rendering:** CPU-drawn 2D (no GPU widget atlas). Text via `Font` / stb. **Not** retained mesh UI.
 
@@ -43,10 +43,10 @@ Plan for evolving Spark’s **retained-mode UI** (`spark/ui/`) into **in-engine 
 | Category | Controls |
 |----------|----------|
 | **Layout** | Panels, scroll panels, separators, dock workspaces |
-| **Docking** | `IDockWorkspace`, `SparkDockWorkspace`, `ImguiDockWorkspace` |
+| **Docking** | `IDockWorkspace`, `AfireDockWorkspace`, `ImguiDockWorkspace` |
 | **Chrome** | Collapsible panels, group-style layouts |
 | **Input** | Buttons, checkboxes, sliders, numeric fields |
-| **Lists** | `IList`, `IMultiSelectList`, `ITreeView` (Spark + ImGui backends) |
+| **Lists** | `IList`, `IMultiSelectList`, `ITreeView` (Afire + ImGui backends) |
 | **Display** | Labels, progress indicators |
 
 **Also:** `UiContextMenu` for right-click menus; `UiTheme::SceneEditorDark()` for editor chrome.
@@ -55,19 +55,19 @@ Plan for evolving Spark’s **retained-mode UI** (`spark/ui/`) into **in-engine 
 
 | Consumer | What it proves |
 |----------|----------------|
-| **Shell menu** | `SparkShellDemo` — launcher list + theme picker on `UiCanvasComponent` |
+| **Shell menu** | `AfireShellDemo` — launcher list + theme picker on `UiCanvasComponent` |
 | **Scene editor (#10)** | `SceneEditor3DDemo` — left strip UI + 3D pick/place (prototype) |
 | **Dear ImGui (#20)** | `ImGuiShowcaseDemo` — docking tool panels, hotkey **G** |
-| **SparkEditor** | `SparkEditor` — dock shell, hierarchy/inspector/project panels, ImGui file menu, scene save/load, play mode (`EditorApplication`) |
+| **AfireEditor** | `AfireEditor` — dock shell, hierarchy/inspector/project panels, ImGui file menu, scene save/load, play mode (`EditorApplication`) |
 
 ### 1.4 Scene editor prototype (not a general editor)
 
 `SceneEditor3DDemo` already combines UI + 3D:
 
 - Configurable left strip (`GetSceneEditorSidebarWidthPx`, `editor_layout.ini`); 3D input gated by `UiConsumesGamePointer()`.
-- Place meshes (3 presets) / user point lights; drag on ground plane; text **save/load** (`scene_editor/scene.txt`, **`spark_scene_v3`**).
+- Place meshes (3 presets) / user point lights; drag on ground plane; text **save/load** (`scene_editor/scene.txt`, **`afire_scene_v3`**).
 - Light inspector sliders; tool mode list; translate gizmo.
-- **SparkEditor** (separate exe) supersedes this for product work — see [`SPARK_EDITOR_PLAN.md`](SPARK_EDITOR_PLAN.md).
+- **AfireEditor** (separate exe) supersedes this for product work — see [`AFIRE_EDITOR_PLAN.md`](AFIRE_EDITOR_PLAN.md).
 
 ---
 
@@ -78,8 +78,8 @@ Plan for evolving Spark’s **retained-mode UI** (`spark/ui/`) into **in-engine 
 | Gap | Status / notes |
 |-----|----------------|
 | **No flex/grid measure pass** | Layout is mostly explicit heights or simple stacks; no `*` star sizing |
-| **Docking** | **Partial:** `SparkDockWorkspace` / `IDockWorkspace` (left/center/right, collapse, gutters); no float windows or tab drag between dock areas |
-| **Menu bar / toolbar** | **Partial:** top chrome in SparkEditor; not a reusable editor chrome package |
+| **Docking** | **Partial:** `AfireDockWorkspace` / `IDockWorkspace` (left/center/right, collapse, gutters); no float windows or tab drag between dock areas |
+| **Menu bar / toolbar** | **Partial:** top chrome in AfireEditor; not a reusable editor chrome package |
 | **No icon font / SVG** | Buttons support glyph string + optional texture; no standard icon set |
 | **Context menu** | **Implemented:** `UiContextMenu` |
 | **Tooltip** | **Partial:** hover tooltip in input router; not wired to all controls |
@@ -104,16 +104,16 @@ Plan for evolving Spark’s **retained-mode UI** (`spark/ui/`) into **in-engine 
 
 ### 2.3 Editor-specific (missing vs Unity / Unreal / Godot)
 
-| Capability | Spark today |
+| Capability | Afire today |
 |------------|-------------|
-| **Project / asset database** | `project.spark` JSON + `SceneEditorAssetCatalog`; no GUID DB yet |
+| **Project / asset database** | `project.afire` JSON + `SceneEditorAssetCatalog`; no GUID DB yet |
 | **Scene hierarchy** | `HierarchyPanel` + `TreeView` bound to `GameWorld`; CRUD via command stack |
 | **Inspector / property grid** | Transform, Mesh, Material, PointLight widgets; scrollable inspector |
 | **Viewport (Scene)** | `EditorViewport` fly camera + scissor + translate gizmo + toolbar |
 | **Transform gizmo** | Translate in `EditorViewport`; rotate/scale pending |
 | **Play mode / edit mode** | `EditorMode::Play` with scene reload on exit |
 | **Undo/redo** | `EditorCommandStack` — transform, hierarchy, mesh/material/light properties |
-| **Serialization** | `spark_scene_v4`; **28+** component kinds; glTF prefab **v2** instance overrides |
+| **Serialization** | `afire_scene_v4`; **28+** component kinds; glTF prefab **v2** instance overrides |
 | **Material editor** | Runtime `MaterialComponent` inspector (tint, PBR, textures) |
 | **Animation editor** | See [`ANIMATION_3D_ROADMAP.md`](ANIMATION_3D_ROADMAP.md) |
 | **Script editor** | C# host exists; no in-engine IDE |
@@ -136,7 +136,7 @@ These are **documented risks** to fix in milestone **E0** (not an exhaustive bug
 
 ---
 
-## 3. North star: “Spark Editor”
+## 3. North star: “Afire Editor”
 
 A single executable (or shell mode) with:
 
@@ -167,7 +167,7 @@ A single executable (or shell mode) with:
 | **E3** | Material editor | 4–6 weeks |
 | **E4** | Animation editor | 6–10 weeks (depends on ANIMATION_3D M1–M3) |
 | **E5** | Script editor + debug console | 8–12 weeks |
-| **E6** | Integrated Spark Editor + polish | 8–16 weeks |
+| **E6** | Integrated Afire Editor + polish | 8–16 weeks |
 
 **Parallel:** E0→E1→E2 is the critical path; E3–E5 can start after E2 inspector exists; E6 merges.
 
@@ -213,7 +213,7 @@ A single executable (or shell mode) with:
 
 ## E2 — Scene editor
 
-**Exit criteria:** Author `.sparkscene` (or equivalent) with hierarchy, transforms, components; viewport select/move/rotate; play-in-scene optional stub.
+**Exit criteria:** Author `.afirescene` (or equivalent) with hierarchy, transforms, components; viewport select/move/rotate; play-in-scene optional stub.
 
 | ID | Task | P | Status |
 |----|------|---|--------|
@@ -241,7 +241,7 @@ A single executable (or shell mode) with:
 
 | ID | Task | P | Status |
 |----|------|---|--------|
-| GUI-E3-01 | **Material asset** — `.sparkmat` or embedded in scene; reference by path | P0 | [ ] |
+| GUI-E3-01 | **Material asset** — `.afiremat` or embedded in scene; reference by path | P0 | [ ] |
 | GUI-E3-02 | **Material inspector** — tint, metallic, roughness, emissive, shading model, toon params | P0 | [~] |
 | GUI-E3-03 | **Texture slots** — base, normal, ORM, emissive (`TileSwatch` + picker) | P0 | [~] |
 | GUI-E3-04 | **Preview panel** — lit sphere + optional custom mesh | P0 | [ ] |
@@ -288,13 +288,13 @@ Depends on [`ANIMATION_3D_ROADMAP.md`](ANIMATION_3D_ROADMAP.md) **M1–M3** mini
 
 ---
 
-## E6 — Integrated Spark Editor
+## E6 — Integrated Afire Editor
 
-**Exit criteria:** One “Spark Editor” binary; default layout; new project wizard; documentation for designers.
+**Exit criteria:** One “Afire Editor” binary; default layout; new project wizard; documentation for designers.
 
 | ID | Task | P | Status |
 |----|------|---|--------|
-| GUI-E6-01 | **`SparkEditor` target** — links E1–E5 panels | P0 | [ ] |
+| GUI-E6-01 | **`AfireEditor` target** — links E1–E5 panels | P0 | [ ] |
 | GUI-E6-02 | **New project wizard** — folder, template (empty / 3D / 2D) | P0 | [ ] |
 | GUI-E6-03 | **Default workspace** — Hierarchy | Viewport | Inspector | Project | Console | Animation | Material | Script tabs | P0 | [ ] |
 | GUI-E6-04 | **Global shortcuts** — Save, Undo, Focus viewport, Play/Stop | P0 | [ ] |
@@ -306,9 +306,9 @@ Depends on [`ANIMATION_3D_ROADMAP.md`](ANIMATION_3D_ROADMAP.md) **M1–M3** mini
 
 ## 5. Comparison matrix (honest scope)
 
-| Feature | Unity | Unreal | Godot 4.5 | Spark (target) |
+| Feature | Unity | Unreal | Godot 4.5 | Afire (target) |
 |---------|-------|--------|-----------|----------------|
-| Retained UI toolkit | UIElements | Slate | Control nodes | **Custom `spark/ui`** |
+| Retained UI toolkit | UIElements | Slate | Control nodes | **Custom `afire/ui`** |
 | Visual scene tree | Yes | Yes | Yes | **E2** |
 | Viewport + gizmos | Yes | Yes | Yes | **E2** |
 | Material graph | Shader Graph | Material Editor | VisualShader | **E3 numeric + textures first** (no node graph in v1) |
@@ -368,16 +368,16 @@ Adjust if team size > 3 or if editor is **tools-only** (no ship-as-product).
 
 | Path | Role |
 |------|------|
-| `include/spark/ui/core/IUiElement.hpp` | Element contract |
-| `include/spark/ui/runtime/UiScene.hpp` | Input + paint entry points |
-| `include/spark/ui/core/UiPaintContext.hpp` | Draw API |
-| `include/spark/ui/runtime/UiSystem.hpp` | Backend facade |
-| `src/spark/demo/SceneEditor3DDemo.cpp` | Editor prototype |
-| `src/spark/demo/SparkShellDemo.cpp` | Demo launcher shell |
-| `src/spark/demo/ImGuiShowcaseDemo.cpp` | Dear ImGui docking demo (#20) |
-| `include/spark/ecs/components/ui/UiCanvasComponent.hpp` | Canvas ECS |
+| `include/afire/ui/core/IUiElement.hpp` | Element contract |
+| `include/afire/ui/runtime/UiScene.hpp` | Input + paint entry points |
+| `include/afire/ui/core/UiPaintContext.hpp` | Draw API |
+| `include/afire/ui/runtime/UiSystem.hpp` | Backend facade |
+| `src/afire/demo/SceneEditor3DDemo.cpp` | Editor prototype |
+| `src/afire/demo/AfireShellDemo.cpp` | Demo launcher shell |
+| `src/afire/demo/ImGuiShowcaseDemo.cpp` | Dear ImGui docking demo (#20) |
+| `include/afire/ecs/components/ui/UiCanvasComponent.hpp` | Canvas ECS |
 | `docs/GUI_TOOLKIT_ARCHITECTURE.md` | Phase 6 migration notes |
 
 ---
 
-*Last updated: UI (`spark/ui/`) + game editor roadmap E0–E6. Legacy `spark/gui/` migration complete. Check boxes or link GitHub issues as work lands.*
+*Last updated: UI (`afire/ui/`) + game editor roadmap E0–E6. Legacy `afire/gui/` migration complete. Check boxes or link GitHub issues as work lands.*

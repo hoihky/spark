@@ -14,11 +14,11 @@ Gameplay and tools should submit the standard lit pipeline through the **`GameWo
 Always bundle lighting, particles, sprite sort, and optional frustum culling in **`LitSceneSubmitOptions`** (`WithDirectionalLight`, `WithSceneForCulling(&scene)`, …).
 
 ```cpp
-Spark::LitSceneSubmitOptions opts{};
+Afire::LitSceneSubmitOptions opts{};
 opts.WithDirectionalLight(sunDir, sunColor, 1.0F)
     .WithAmbient(ambient)
-    .WithSpriteSortMode(Spark::SceneSpriteSortMode::SortOrderThenWorldY);
-if (Spark::Scene* scene = context.TryGetScene()) {
+    .WithSpriteSortMode(Afire::SceneSpriteSortMode::SortOrderThenWorldY);
+if (Afire::Scene* scene = context.TryGetScene()) {
     opts.WithSceneForCulling(scene);
 }
 world.Rendering().SubmitLit(context, viewProjection, cameraPos, opts);

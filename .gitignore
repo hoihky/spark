@@ -1,4 +1,4 @@
-# Spark Game Engine — local build artifacts, IDE state, secrets.
+# Afire Game Engine — local build artifacts, IDE state, secrets.
 # Source to commit: include/, src/, shaders/*.glsl, assets/, samples/, CMakeLists.txt, etc.
 
 # --- OS / editor ---
@@ -69,16 +69,16 @@ compile_commands.json
 *.out
 *.app
 
-# Spark editor output (adjust if your target name differs)
-spark_editor/SparkEditor
-**/SparkEditor
+# Afire editor output (adjust if your target name differs)
+afire_editor/AfireEditor
+**/AfireEditor
 
 # --- Generated shaders (SPIR-V; keep GLSL sources under shaders/) ---
 *.spv
 shaders/*.spv
 
 # --- Copied / staged runtime assets in build trees ---
-**/spark_runtime_assets/
+**/afire_runtime_assets/
 
 # --- Logs / captures / temp ---
 *.log
@@ -96,9 +96,9 @@ shaders/*.spv
 credentials.json
 secrets.json
 
-# C# / interop lives in sibling spark-sharp (do not re-add under this tree)
+# C# / interop lives in sibling afire-sharp (do not re-add under this tree)
 /scripting/
-/src/spark/scripting/
+/src/afire/scripting/
 
 # --- Package managers (if used under bindings or tools) ---
 node_modules/

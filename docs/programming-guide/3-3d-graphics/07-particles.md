@@ -38,7 +38,7 @@ Emission origin = owner `TransformComponent` world translation. `SetUseLocalEmis
 ### C++
 
 ```cpp
-#include "spark/scene/vfx/VfxLibrary.hpp"
+#include "afire/scene/vfx/VfxLibrary.hpp"
 
 GameObject* fxGo = world.CreateGameObject();
 fxGo->AddComponent<TransformComponent>()->SetTranslation({0, 1, 0});
@@ -87,7 +87,7 @@ emitter.apply_builtin_explosion()
 emitter.burst(96)
 ```
 
-## Concept: `VfxPlayerComponent` + `.sparkvfx`
+## Concept: `VfxPlayerComponent` + `.afirevfx`
 
 ### C++
 
@@ -99,7 +99,7 @@ player->PlayOnce(*fxGo);
 world.GetVfxSubsystem().Queue("explosion", hitPosition);
 ```
 
-Asset format (`sparkvfx_v1`):
+Asset format (`afirevfx_v1`):
 
 ```text
 builtin explosion
@@ -110,8 +110,8 @@ burst 112
 
 ```csharp
 fxGo.AddVfxPlayer().SetVfxAssetKey("vfx/explosion").PlayOnce(fxGo);
-Native.spark_vfx_play(world, "explosion", hitX, hitY, hitZ);
-Native.spark_world_process_vfx(world);
+Native.afire_vfx_play(world, "explosion", hitX, hitY, hitZ);
+Native.afire_world_process_vfx(world);
 ```
 
 ### Python
@@ -192,4 +192,4 @@ struct SceneParticleInstance {
 };
 ```
 
-Next: [VFX and `.sparkvfx`](08-vfx-and-sparkvfx.md) → [Environment stack](09-environment-stack.md) → [Post-process & volumes](10-post-process-fog-volumes.md).
+Next: [VFX and `.afirevfx`](08-vfx-and-afirevfx.md) → [Environment stack](09-environment-stack.md) → [Post-process & volumes](10-post-process-fog-volumes.md).

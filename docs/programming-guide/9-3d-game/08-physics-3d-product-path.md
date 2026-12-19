@@ -1,6 +1,6 @@
 # Physics 3D product path
 
-SparkDemo **#29 / hotkey P** (`PhysicsShowcase3DDemo`) is the blessed reference for **3D physics integration**: layer masks, triggers, character controller handoff, queries, CCD, and optional replay.
+AfireDemo **#29 / hotkey P** (`PhysicsShowcase3DDemo`) is the blessed reference for **3D physics integration**: layer masks, triggers, character controller handoff, queries, CCD, and optional replay.
 
 **Part 5:** [Physics 3D](../5-physics/05-physics-3d.md) · **Part 7:** [Physics 3D components](../7-game-components-usage/07-physics-3d.md).
 
@@ -57,7 +57,7 @@ context.physics.simulate_all_3d(self.world, timing)
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
+#include "afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
 
 zone->AddComponent<TriggerVolume3DComponent>(
     TriggerVolume3DShape::Box, Vector3{2.0F, 2.0F, 2.0F});

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>10 3d components handbook · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>10 3d components handbook · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1101,7 +1101,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
           <div class="doc-body"><h1 id="3d-components-handbook">3D components handbook</h1>
 <p>One page <strong>oriented at 3D action / FPS / open slices</strong> — mirror of <a href="../8-2d-game/10-2d-components-handbook.html">2D components handbook</a>, which still lists <strong>all ~141</strong> kinds in enum order.</p>
 <p><strong>Field API:</strong> <a href="../1-overview-architecture/07-game-component-reference.html">Game component reference</a> · <strong>Attach recipes:</strong> <a href="../7-game-components-usage/02-3d-rendering.html">Part 7</a>.</p>
-<p><strong>Include:</strong> <code>#include "spark/ecs/Ecs.hpp"</code> or per-header under <code>spark/ecs/components/</code>.</p>
+<p><strong>Include:</strong> <code>#include "afire/ecs/Ecs.hpp"</code> or per-header under <code>afire/ecs/components/</code>.</p>
 <h3 id="quick-jumps-3d-stacks">Quick jumps (3D stacks)</h3>
 <table>
 <thead>
@@ -1209,7 +1209,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><code>VfxPlayer</code></td>
 <td><code>VfxPlayerComponent</code></td>
-<td><code>.sparkvfx</code> bursts</td>
+<td><code>.afirevfx</code> bursts</td>
 </tr>
 <tr>
 <td><code>DirectionalLight</code></td>
@@ -1374,20 +1374,20 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h2 id="catalog-3d-focused">Catalog (3D-focused)</h2>
 <h3 id="transformcomponent-transform"><code>TransformComponent</code> {#transform}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Transform</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/core/TransformComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/core/TransformComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">tr-&gt;<span class="hljs-built_in">SetTranslation</span>({x, y, z});
 tr-&gt;<span class="hljs-built_in">SetRotation</span>(Quaternion::<span class="hljs-built_in">FromEulerY</span>(yaw));
 tr-&gt;<span class="hljs-built_in">SetUniformScale</span>(<span class="hljs-number">1.0F</span>);
 </code></pre>
 <h3 id="meshcomponent-mesh"><code>MeshComponent</code> {#mesh}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Mesh</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/MeshComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/MeshComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;MeshComponent&gt;(meshAsset, SceneMeshSlot::Custom, tint);
 </code></pre>
 <p>Register assets: <code>world.Assets().RegisterMesh(sharedMesh, key)</code> (C#: <code>world.Assets.RegisterMesh</code>).</p>
 <h3 id="materialcomponent-material"><code>MaterialComponent</code> {#material}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Material</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/MaterialComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/MaterialComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* mat = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;MaterialComponent&gt;();
 mat-&gt;<span class="hljs-built_in">SetRoughness</span>(<span class="hljs-number">0.4F</span>);
 mat-&gt;<span class="hljs-built_in">SetBaseColorTexture</span>(albedo);
@@ -1395,49 +1395,49 @@ mat-&gt;<span class="hljs-built_in">SetEmissive</span>({<span class="hljs-number
 </code></pre>
 <h3 id="skinnedmeshcomponent-skinnedmesh"><code>SkinnedMeshComponent</code> {#skinnedmesh}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SkinnedMesh</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SkinnedMeshComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SkinnedMeshComponent.hpp</code> |</p>
 <p>Pair with <code>AnimatorComponent</code> + skeleton asset. See <a href="../3-3d-graphics/05-skinned-characters.html">Skinned characters</a>.</p>
 <h3 id="animatorcomponent-animator"><code>AnimatorComponent</code> {#animator}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Animator</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimatorComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimatorComponent.hpp</code> |</p>
 <p>Priority <strong>200</strong> — runs after animation drivers (100). Locomotion blend: <code>SetLocomotionBlend</code>.</p>
 <h3 id="character3danimfsmcomponent-character3danimfsm"><code>Character3DAnimFsmComponent</code> {#character3danimfsm}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Character3DAnimFsm</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/Character3DAnimFsmComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/animation/Character3DAnimFsmComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* fsm = body-&gt;<span class="hljs-built_in">AddComponent</span>&lt;Character3DAnimFsmComponent&gt;();
 fsm-&gt;<span class="hljs-built_in">RequestAttack</span>();
 </code></pre>
 <p>Blackboard slot: <code>kAiBlackboardIntCharacter3DCombatCommand</code>.</p>
 <h3 id="animationlayerstackcomponent-animationlayerstack"><code>AnimationLayerStackComponent</code> {#animationlayerstack}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::AnimationLayerStack</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/AnimationLayerStackComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/animation/AnimationLayerStackComponent.hpp</code> |</p>
 <p>Upper-body overlay while locomotion runs on base animator.</p>
 <h3 id="rootmotioncomponent-rootmotion"><code>RootMotionComponent</code> {#rootmotion}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::RootMotion</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/animation/RootMotionComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/animation/RootMotionComponent.hpp</code> |</p>
 <p>Feed into <code>Character3DBody</code> motor arbitration — demo <strong>#5</strong>.</p>
 <h3 id="terraincomponent-terrain"><code>TerrainComponent</code> {#terrain}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Terrain</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/TerrainComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/TerrainComponent.hpp</code> |</p>
 <p>Sculpt + <code>RegenerateMesh</code> — <a href="../3-3d-graphics/06-terrain-and-sky.html">Terrain &amp; sky</a>.</p>
 <h3 id="waterbodycomponent-waterbody"><code>WaterBodyComponent</code> {#waterbody}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::WaterBody</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/water/WaterBodyComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/water/WaterBodyComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;WaterBodyComponent&gt;(
     WaterBodyMode::InfiniteOcean, <span class="hljs-number">0.0F</span>, extent, preset, meshSettings, surfaceColor);
 </code></pre>
 <p><a href="../3-3d-graphics/09-environment-stack.html">Environment stack</a>.</p>
 <h3 id="skycomponent-sky"><code>SkyComponent</code> {#sky}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Sky</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/SkyComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/SkyComponent.hpp</code> |</p>
 <p><code>SceneSkyMode::Dome</code> + HDR texture optional.</p>
 <h3 id="directionallightcomponent-directionallight"><code>DirectionalLightComponent</code> {#directionallight}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::DirectionalLight</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/lighting/DirectionalLightComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/lighting/DirectionalLightComponent.hpp</code> |</p>
 <p>Sun for CSM — <a href="../3-3d-graphics/03-lighting.html">Lighting</a>.</p>
 <h3 id="charactercontroller3dcomponent-charactercontroller3d"><code>CharacterController3DComponent</code> {#charactercontroller3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CharacterController3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/CharacterController3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/CharacterController3DComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* cc = player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;CharacterController3DComponent&gt;();
 cc-&gt;<span class="hljs-built_in">SetHeight</span>(<span class="hljs-number">1.8F</span>);
 cc-&gt;<span class="hljs-built_in">SetRadius</span>(<span class="hljs-number">0.35F</span>);
@@ -1445,62 +1445,62 @@ cc-&gt;<span class="hljs-built_in">SetRadius</span>(<span class="hljs-number">0.
 <p>Motor via <code>PhysicsSubsystem::GetCharacterController3D()</code> — not a full <code>Rigidbody3D</code>.</p>
 <h3 id="character3dbodycomponent-character3dbody"><code>Character3DBodyComponent</code> {#character3dbody}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Character3DBody</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/character/Character3DBodyComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/character/Character3DBodyComponent.hpp</code> |</p>
 <p>Physics root + <code>MotionArbitrator</code> + motor. Child visual uses <code>Character3DVisualComponent</code>.</p>
 <h3 id="camerafollow3dcomponent-camerafollow3d"><code>CameraFollow3DComponent</code> {#camerafollow3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::CameraFollow3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/CameraFollow3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/camera/CameraFollow3DComponent.hpp</code> |</p>
 <p>Follow target transform each frame — <a href="07-character-and-third-person.html">Character camera</a>.</p>
 <h3 id="springarm3dcomponent-springarm3d"><code>SpringArm3DComponent</code> {#springarm3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::SpringArm3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/camera/SpringArm3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/camera/SpringArm3DComponent.hpp</code> |</p>
 <p>Collision-aware camera offset; pairs with <code>CameraComponent</code> on child.</p>
 <h3 id="boxcollider3dcomponent-boxcollider3d"><code>BoxCollider3DComponent</code> {#boxcollider3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::BoxCollider3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/BoxCollider3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/BoxCollider3DComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">box-&gt;<span class="hljs-built_in">SetCategoryBits</span>(CollisionFilter3D::<span class="hljs-built_in">LayerBit</span>(PhysicsLayers3D::Environment));
 box-&gt;<span class="hljs-built_in">SetMaskBits</span>(CollisionFilter3D::<span class="hljs-built_in">AllLayersMask</span>());
 </code></pre>
 <p><a href="../5-physics/08-collision-layers-and-filters.html">Layers</a>.</p>
 <h3 id="rigidbody3dcomponent-rigidbody3d"><code>Rigidbody3DComponent</code> {#rigidbody3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::Rigidbody3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/Rigidbody3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/Rigidbody3DComponent.hpp</code> |</p>
 <p>Dynamic spheres/capsules — minimal solver; see <a href="../5-physics/05-physics-3d.html">Physics 3D</a>.</p>
 <h3 id="triggervolume3dcomponent-triggervolume3d"><code>TriggerVolume3DComponent</code> {#triggervolume3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TriggerVolume3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp</code> |</p>
 <p>Enter/stay/exit — <a href="../5-physics/09-triggers-contacts-and-showcase.html">Triggers</a>.</p>
 <h3 id="physicslayer3dcomponent-physicslayer3d"><code>PhysicsLayer3DComponent</code> {#physicslayer3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PhysicsLayer3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/physics/3d/PhysicsLayer3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/physics/3d/PhysicsLayer3DComponent.hpp</code> |</p>
 <p>Overrides category/mask for all colliders on object.</p>
 <h3 id="fogvolumecomponent-fogvolume"><code>FogVolumeComponent</code> {#fogvolume}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::FogVolume</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/FogVolumeComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/FogVolumeComponent.hpp</code> |</p>
 <p><a href="../3-3d-graphics/10-post-process-fog-volumes.html">Post-process &amp; volumes</a>.</p>
 <h3 id="timeofdaydrivercomponent-timeofdaydriver"><code>TimeOfDayDriverComponent</code> {#timeofdaydriver}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::TimeOfDayDriver</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/world/TimeOfDayDriverComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/world/TimeOfDayDriverComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">driver-&gt;<span class="hljs-built_in">SetDayLengthSeconds</span>(<span class="hljs-number">120.0F</span>);
 driver-&gt;<span class="hljs-built_in">SetTimeOfDay</span>(<span class="hljs-number">0.35F</span>);
 </code></pre>
 <h3 id="gltfscenesourcecomponent-gltfscenesource"><code>GltfSceneSourceComponent</code> {#gltfscenesource}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GltfSceneSource</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/GltfSceneSourceComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/GltfSceneSourceComponent.hpp</code> |</p>
 <p>Root for imported glTF hierarchy — pump assets before instantiate.</p>
 <h3 id="navmeshagentcomponent-navmeshagent"><code>NavMeshAgentComponent</code> {#navmeshagent}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::NavMeshAgent</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/NavMeshAgentComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/ai/NavMeshAgentComponent.hpp</code> |</p>
 <p>Patrol polyline → <code>AiAgent</code> path — <a href="../4-ai/06-perception-nav-and-blackboard.html">Perception &amp; nav</a>.</p>
 <h3 id="perceptionsensorcomponent-perceptionsensor"><code>PerceptionSensorComponent</code> {#perceptionsensor}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::PerceptionSensor</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/ai/PerceptionSensorComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/ai/PerceptionSensorComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">sensor-&gt;<span class="hljs-built_in">SetSightRadius</span>(<span class="hljs-number">10.0F</span>);
 sensor-&gt;<span class="hljs-built_in">SetSightFovDegrees</span>(<span class="hljs-number">120.0F</span>);
 </code></pre>
 <h3 id="foliageinstancedmeshcomponent-foliageinstancedmesh"><code>FoliageInstancedMeshComponent</code> {#foliageinstancedmesh}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::FoliageInstancedMesh</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/foliage/FoliageInstancedMeshComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/foliage/FoliageInstancedMeshComponent.hpp</code> |</p>
 <p>Wind-driven <strong>foliage pass</strong> instances (binding 15) — not the opaque <code>RigidMeshInstancedBatch</code> path.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* grass = meadow-&gt;<span class="hljs-built_in">AddComponent</span>&lt;FoliageInstancedMeshComponent&gt;();
 grass-&gt;<span class="hljs-built_in">SetBladeMesh</span>(bladeMesh);
@@ -1510,7 +1510,7 @@ grass-&gt;<span class="hljs-built_in">ConfigureGridWithinSquare</span>(halfExten
 <p>Demo <strong>#27</strong> (<code>FoliageWindDemo</code>): dense near + sparse far rings under <code>MaxFoliageInstances</code> (32768).</p>
 <h3 id="grassfieldcomponent-grassfield"><code>GrassFieldComponent</code> {#grassfield}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::GrassField</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/foliage/GrassFieldComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/foliage/GrassFieldComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">field-&gt;<span class="hljs-built_in">SetTerrainObject</span>(terrainGo);
 field-&gt;<span class="hljs-built_in">SetViewTargetObject</span>(cameraRig);  <span class="hljs-comment">// or SetStreamingViewWorld each frame</span>
 field-&gt;<span class="hljs-built_in">GetScatterSettings</span>().<span class="hljs-built_in">SetDensityPerSquareMeter</span>(<span class="hljs-number">24.0F</span>);
@@ -1520,7 +1520,7 @@ field-&gt;<span class="hljs-built_in">GetScatterSettings</span>().<span class="h
 <p>Demo <strong>#28</strong>: see constants in <code>GrassFieldTerrainDemo.cpp</code> (14k frame budget in demo).</p>
 <h3 id="rigidmeshinstancedbatchcomponent-rigidmeshinstancedbatch"><code>RigidMeshInstancedBatchComponent</code> {#rigidmeshinstancedbatch}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::RigidMeshInstancedBatch</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/RigidMeshInstancedBatchComponent.hpp</code> |</p>
 <p>Same object needs <code>MeshComponent</code> (+ optional <code>MaterialComponent</code>). Collected on the <strong>opaque lit</strong> pass (<code>scene_instanced.vert</code>, SSBO binding <strong>16</strong>).</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;MeshComponent&gt;(<span class="hljs-literal">nullptr</span>, SceneMeshSlot::UnitCube, Vector3::One);
 <span class="hljs-keyword">auto</span>* batch = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;RigidMeshInstancedBatchComponent&gt;();
@@ -1528,7 +1528,7 @@ batch-&gt;<span class="hljs-built_in">ConfigureGrid</span>(<span class="hljs-num
 </code></pre>
 <h3 id="meshlodcomponent-meshlod"><code>MeshLodComponent</code> {#meshlod}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::MeshLod</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/rendering/MeshLodComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/rendering/MeshLodComponent.hpp</code> |</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* lod = go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;MeshLodComponent&gt;();
 lod-&gt;<span class="hljs-built_in">SetHorizontalDistance</span>(<span class="hljs-literal">true</span>);  <span class="hljs-comment">// XZ distance for open worlds</span>
 lod-&gt;<span class="hljs-built_in">GetLevels</span>().<span class="hljs-built_in">PushBack</span>({.minDistance = <span class="hljs-number">0.0F</span>, .meshSlot = SceneMeshSlot::UnitCube});
@@ -1536,7 +1536,7 @@ lod-&gt;<span class="hljs-built_in">GetLevels</span>().<span class="hljs-built_i
 </code></pre>
 <p>Submit calls <code>MeshLodResolveRigidDraw</code> / <code>MeshLodResolveSkinnedDraw</code>. Skinned tiers may set <code>paletteUpdateStride</code> on <code>MeshLodLevel</code> (animation LOD, M7-07). Query: <code>Scene::ForEachDrawableLod</code>, <code>ForEachSkinnedDrawableLod</code> (+ frustum variants).</p>
 <h3 id="particleemittercomponent-vfxplayercomponent-vfx"><code>ParticleEmitterComponent</code> / <code>VfxPlayerComponent</code> {#vfx}</h3>
-<p>Emitters for local FX; <code>VfxPlayer</code> plays <code>.sparkvfx</code> assets — <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html">VFX chapter</a>.</p>
+<p>Emitters for local FX; <code>VfxPlayer</code> plays <code>.afirevfx</code> assets — <a href="../3-3d-graphics/08-vfx-and-afirevfx.html">VFX chapter</a>.</p>
 <hr />
 <h2 id="checklist-minimal-fps-arena">Checklist: minimal FPS arena</h2>
 <table>
@@ -1572,12 +1572,12 @@ lod-&gt;<span class="hljs-built_in">GetLevels</span>().<span class="hljs-built_i
 <p>Walkthrough: <a href="01-fps-intro.html">FPS intro</a>. Authored multi-map path: <a href="11-fps-campaign-components.html">FPS campaign</a>.</p>
 <h3 id="hitscanweapon3dcomponent-hitscanweapon3d"><code>HitscanWeapon3DComponent</code> {#hitscanweapon3d}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::HitscanWeapon3D</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/gameplay/HitscanWeapon3DComponent.hpp</code> |</p>
+| <strong>Header</strong> | <code>afire/ecs/components/gameplay/HitscanWeapon3DComponent.hpp</code> |</p>
 <p>On-player raycast weapon; pairs with <code>WeaponLoadout3DComponent</code> for <strong>Q</strong> swap. Scene tag <code>hitscan_weapon_3d</code>.</p>
 <h3 id="levelportalcomponent-levelportal"><code>LevelPortalComponent</code> {#levelportal}</h3>
 <p>| <strong>Kind</strong> | <code>ComponentKind::LevelPortal</code> |
-| <strong>Header</strong> | <code>spark/ecs/components/world/LevelPortalComponent.hpp</code> |</p>
-<p>Target <code>.sparkscene</code> path + spawn name; use <code>LevelPortal::TryResolve</code> and <code>LevelTransitionDirector</code> in session code.</p>
+| <strong>Header</strong> | <code>afire/ecs/components/world/LevelPortalComponent.hpp</code> |</p>
+<p>Target <code>.afirescene</code> path + spawn name; use <code>LevelPortal::TryResolve</code> and <code>LevelTransitionDirector</code> in session code.</p>
 <h2 id="checklist-third-person-character">Checklist: third-person character</h2>
 <table>
 <thead>

@@ -24,7 +24,7 @@ NAV_END = "</ul>\n        </nav>"
 
 # Top-level docs/*.md rendered under docs/site/docs/ (not programming-guide/site/).
 ENGINE_DOC_HTML: dict[str, str] = {
-    "SPARK_SHARP": "spark-sharp.html",
+    "AFIRE_SHARP": "afire-sharp.html",
     "CSHARP_SCRIPTING": "csharp-scripting.html",
     "COMPONENT_SCRIPT_CODEGEN": "component-script-codegen.html",
 }
@@ -144,7 +144,7 @@ def scaffold_html(md_path: Path, template_path: Path) -> str:
     html_rel = Path(part) / f"{stem}.html"
     title = title_from_md(md_path)
     page = template_path.read_text(encoding="utf-8")
-    page = re.sub(r"<title>[^<]*</title>", f"<title>{nav_label(stem)} · Spark Game Engine Programming Guide</title>", page)
+    page = re.sub(r"<title>[^<]*</title>", f"<title>{nav_label(stem)} · Afire Game Engine Programming Guide</title>", page)
     page = re.sub(r"<h1>[^<]*</h1>", f"<h1>{title}</h1>", page, count=1)
     if BODY_START in page and BODY_END in page:
         start = page.find(BODY_START)

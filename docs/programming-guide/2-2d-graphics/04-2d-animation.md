@@ -1,6 +1,6 @@
 # 2D Animation
 
-2D animation in Spark spans **UV-based sprite sheets**, **`SpriteAnimatorComponent`** clips, **FSM-driven character states**, **animation events**, **2D hitboxes**, and juice on `TransformComponent`. Update priorities matter: FSM (100) → animator (200) → event receiver (215) → camera rig (300).
+2D animation in Afire spans **UV-based sprite sheets**, **`SpriteAnimatorComponent`** clips, **FSM-driven character states**, **animation events**, **2D hitboxes**, and juice on `TransformComponent`. Update priorities matter: FSM (100) → animator (200) → event receiver (215) → camera rig (300).
 
 ## Pipeline
 
@@ -60,7 +60,7 @@ def tick_sprite_anim(dt: float, sprite, loop: list, frame: list, accum: list) ->
 
 ## Concept: `SpriteAnimatorComponent`
 
-Grid-atlas clips with optional crossfade (`spark/ecs/components/animation/SpriteAnimatorComponent.hpp`).
+Grid-atlas clips with optional crossfade (`afire/ecs/components/animation/SpriteAnimatorComponent.hpp`).
 
 ### C++
 

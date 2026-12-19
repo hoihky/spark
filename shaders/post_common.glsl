@@ -1,5 +1,5 @@
-#ifndef SPARK_POST_COMMON_GLSL
-#define SPARK_POST_COMMON_GLSL
+#ifndef AFIRE_POST_COMMON_GLSL
+#define AFIRE_POST_COMMON_GLSL
 
 #include "scene_ubo.glsl"
 

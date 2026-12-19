@@ -30,8 +30,8 @@ layout(set = 0, binding = 11) uniform sampler2DArray sceneHdrTextures;
 
 layout(location = 0) out vec4 outColor;
 
-vec2 sparkMapUv(int mapIndex) {
-    return sparkGltfMapUv(
+vec2 afireMapUv(int mapIndex) {
+    return afireGltfMapUv(
             vTexCoord0,
             vTexCoord1,
             push.mapTexCoordSet[mapIndex],
@@ -267,11 +267,11 @@ vec3 evalSpotBrdfFromData(
     vec3 toL = lightPos - vWorldPos;
     float dist = length(toL);
     vec3 L = toL / max(dist, 1e-4);
-    float ang = sparkSpotAngularAttenuation(L, spotDir, cosOuter, cosInner);
+    float ang = afireSpotAngularAttenuation(L, spotDir, cosOuter, cosInner);
     if (ang <= 1e-5) {
         return vec3(0.0);
     }
-    float att = sparkPointAttenuation(dist, lightRange) * ang;
+    float att = afirePointAttenuation(dist, lightRange) * ang;
     vec3 rad = lightColor * lightIntensity * att * shadow;
     return evalBRDF(N, V, L, baseColor, metallic, roughness, rad, 0.0);
 }
@@ -286,7 +286,7 @@ void accumulatePunctualPbr(vec3 N, vec3 V, vec3 base, float met, float rough, in
         vec3 toL = clusterLights.pointPositionRange[i].xyz - vWorldPos;
         float dist = length(toL);
         vec3 Lp = toL / max(dist, 1e-4);
-        float att = sparkPointAttenuation(dist, clusterLights.pointPositionRange[i].w);
+        float att = afirePointAttenuation(dist, clusterLights.pointPositionRange[i].w);
         vec3 rad = clusterLights.pointColorIntensity[i].rgb * clusterLights.pointColorIntensity[i].w * att;
         float sh = 1.0;
         if (receiveShadow && punctualShadow.punctualShadowEnabled > 0u) {
@@ -344,7 +344,7 @@ void accumulatePunctualToon(
         vec3 toL = clusterLights.pointPositionRange[i].xyz - vWorldPos;
         float dist = length(toL);
         vec3 Lp = toL / max(dist, 1e-4);
-        float att = sparkPointAttenuation(dist, clusterLights.pointPositionRange[i].w);
+        float att = afirePointAttenuation(dist, clusterLights.pointPositionRange[i].w);
         vec3 rad = clusterLights.pointColorIntensity[i].rgb * clusterLights.pointColorIntensity[i].w * att;
         float sh = 1.0;
         if (receiveShadow && punctualShadow.punctualShadowEnabled > 0u) {
@@ -368,7 +368,7 @@ void accumulatePunctualToon(
         vec3 toS = clusterLights.spotPositionRange[si].xyz - vWorldPos;
         float dS = length(toS);
         vec3 Ls = toS / max(dS, 1e-4);
-        float cTh = sparkSpotAngularAttenuation(
+        float cTh = afireSpotAngularAttenuation(
                 Ls,
                 clusterLights.spotDirectionCosOuter[si].xyz,
                 clusterLights.spotDirectionCosOuter[si].w,
@@ -377,7 +377,7 @@ void accumulatePunctualToon(
         if (angS <= 1e-5) {
             continue;
         }
-        float aS = sparkPointAttenuation(dS, clusterLights.spotPositionRange[si].w) * angS;
+        float aS = afirePointAttenuation(dS, clusterLights.spotPositionRange[si].w) * angS;
         vec3 radS = clusterLights.spotColorIntensity[si].rgb * clusterLights.spotColorIntensity[si].w * aS;
         float sh = 1.0;
         if (receiveShadow && punctualShadow.punctualShadowEnabled > 0u) {
@@ -417,13 +417,13 @@ void main() {
         // usually at the file top → map zenith (mu=0) to v=1 via vEq = 1 - mu.
         if (vTextureLayer >= 0) {
             int layer = clamp(vTextureLayer, 0, 63);
-            vec2 eqUv = sparkEquirectDirectionUv(dir, push.mapUvScale[0].xy);
+            vec2 eqUv = afireEquirectDirectionUv(dir, push.mapUvScale[0].xy);
             if (push.albedoHdrLinear != 0) {
                 int hl = clamp(vTextureLayer, 0, 7);
                 skyCol = textureLod(sceneHdrTextures, vec3(eqUv.x, eqUv.y, float(hl)), 0.0).rgb * push.albedoTint.rgb;
             } else {
                 vec4 tex = textureLod(sceneTextures, vec3(eqUv.x, eqUv.y, float(layer)), 0.0);
-                skyCol = sparkSrgbToLinear(tex.rgb) * push.albedoTint.rgb;
+                skyCol = afireSrgbToLinear(tex.rgb) * push.albedoTint.rgb;
             }
         } else if (push.skyMode == 1) {
             vec3 horizon = push.albedoTint.rgb;
@@ -449,13 +449,13 @@ void main() {
     if (vTextureLayer >= 0) {
         if (push.albedoHdrLinear != 0) {
             int hl = clamp(vTextureLayer, 0, 7);
-            vec4 tex = texture(sceneHdrTextures, vec3(sparkMapUv(0), float(hl)));
+            vec4 tex = texture(sceneHdrTextures, vec3(afireMapUv(0), float(hl)));
             base *= tex.rgb;
             alpha *= tex.a;
         } else {
             int layer = clamp(vTextureLayer, 0, 63);
-            vec4 tex = texture(sceneTextures, vec3(sparkMapUv(0), float(layer)));
-            base *= sparkSrgbToLinear(tex.rgb);
+            vec4 tex = texture(sceneTextures, vec3(afireMapUv(0), float(layer)));
+            base *= afireSrgbToLinear(tex.rgb);
             alpha *= tex.a;
         }
     }
@@ -470,7 +470,7 @@ void main() {
     float occlusion = 1.0;
     if (push.metallicRoughnessMapLayer >= 0) {
         int mrl = clamp(push.metallicRoughnessMapLayer, 0, 63);
-        vec3 orm = texture(sceneTextures, vec3(sparkMapUv(2), float(mrl))).rgb;
+        vec3 orm = texture(sceneTextures, vec3(afireMapUv(2), float(mrl))).rgb;
         if (push.metallic >= 0.999 && push.roughness >= 0.999) {
             rough = clamp(orm.g * push.roughnessFactor, 0.04, 1.0);
             met = clamp(orm.b * push.metallicFactor, 0.0, 1.0);
@@ -484,7 +484,7 @@ void main() {
     vec3 N = nGeom;
     if (push.normalMapLayer >= 0) {
         int nl = clamp(push.normalMapLayer, 0, 63);
-        vec3 tN = texture(sceneTextures, vec3(sparkMapUv(1), float(nl))).xyz * 2.0 - 1.0;
+        vec3 tN = texture(sceneTextures, vec3(afireMapUv(1), float(nl))).xyz * 2.0 - 1.0;
         tN.y = -tN.y;
         tN.xy *= max(push.normalScale, 0.0);
         tN = normalize(tN);
@@ -540,7 +540,7 @@ void main() {
 
     /** KHR_materials_unlit: base * texture + emissive, no lighting. */
     if (push.shadingModel == 2) {
-        vec3 emissiveU = sparkComputeEmissive(vEmissive, push.emissiveMapLayer);
+        vec3 emissiveU = afireComputeEmissive(vEmissive, push.emissiveMapLayer);
         outColor = vec4(base + emissiveU, alpha);
         return;
     }
@@ -584,7 +584,7 @@ void main() {
         float aoT = mix(0.78, 1.0, pow(clamp(dot(N, V), 0.0, 1.0), 0.55));
         ambientT *= aoT * occlusion;
 
-        vec3 emissiveT = sparkComputeEmissive(vEmissive, push.emissiveMapLayer);
+        vec3 emissiveT = afireComputeEmissive(vEmissive, push.emissiveMapLayer);
         outColor = vec4(ambientT + Lo + emissiveT, alpha);
         return;
     }
@@ -606,23 +606,23 @@ void main() {
     float aoAmb = mix(0.74, 1.0, pow(clamp(dot(N, V), 0.0, 1.0), 0.58));
     ambient *= aoAmb * occlusion;
 
-    vec3 iblSpecular = sparkEvalSpecularIbl(sceneTextures, sceneHdrTextures, N, V, base, met, rough, occlusion);
-    vec3 iblDiffuse = sparkEvalDiffuseIbl(sceneTextures, sceneHdrTextures, N, base, met, aoAmb * occlusion);
+    vec3 iblSpecular = afireEvalSpecularIbl(sceneTextures, sceneHdrTextures, N, V, base, met, rough, occlusion);
+    vec3 iblDiffuse = afireEvalDiffuseIbl(sceneTextures, sceneHdrTextures, N, base, met, aoAmb * occlusion);
     if (ubo.iblParams.w > 0.5) {
         ambient = mix(ambient, iblDiffuse, mix(0.55, 0.92, met));
         ambient *= mix(1.0, 0.12, met);
     }
 
-    sparkAccumulateClearcoat(nGeom, V, Ld, sunRad, sunShadow, occlusion, Lo, iblSpecular);
-    sparkAccumulateSheen(nGeom, V, Ld, sunRad, sunShadow, occlusion, Lo, iblSpecular);
+    afireAccumulateClearcoat(nGeom, V, Ld, sunRad, sunShadow, occlusion, Lo, iblSpecular);
+    afireAccumulateSheen(nGeom, V, Ld, sunRad, sunShadow, occlusion, Lo, iblSpecular);
 
-    vec3 iridSpecTint = sparkEvalIridescenceSpecTint(N, V, base);
+    vec3 iridSpecTint = afireEvalIridescenceSpecTint(N, V, base);
     Lo = mix(Lo, Lo * iridSpecTint, clamp(push.iridescenceFactor * mix(0.45, 0.9, met), 0.0, 1.0));
     iblSpecular *= iridSpecTint;
 
-    vec3 emissive = sparkComputeEmissive(vEmissive, push.emissiveMapLayer);
+    vec3 emissive = afireComputeEmissive(vEmissive, push.emissiveMapLayer);
 
     vec3 color = ambient + Lo + iblSpecular + emissive;
-    sparkApplyTransmission(vWorldPos, N, V, base, met, color, alpha);
+    afireApplyTransmission(vWorldPos, N, V, base, met, color, alpha);
     outColor = vec4(color, alpha);
 }

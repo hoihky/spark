@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>09 triggers contacts and showcase · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>09 triggers contacts and showcase · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Triggers, contacts, and showcase patterns</h1>
           </header>
           <div class="doc-body"><h1 id="triggers-contacts-and-showcase-patterns">Triggers, contacts, and showcase patterns</h1>
-<p>SparkDemo <strong>#29 / P</strong> exercises <strong>3D triggers (enter/stay/exit)</strong>, <strong>contact reports</strong>, <strong>joints</strong>, <strong>CCD</strong>, and <strong>replay</strong> hooks. SparkDemo <strong>#7</strong> adds <strong>2D joints</strong> and broad-phase stress.</p>
+<p>AfireDemo <strong>#29 / P</strong> exercises <strong>3D triggers (enter/stay/exit)</strong>, <strong>contact reports</strong>, <strong>joints</strong>, <strong>CCD</strong>, and <strong>replay</strong> hooks. AfireDemo <strong>#7</strong> adds <strong>2D joints</strong> and broad-phase stress.</p>
 <p><strong>Contract summary:</strong> <a href="07-physics-3d-contract.html">Physics 3D contract</a> · <strong>Layers:</strong> <a href="08-collision-layers-and-filters.html">Collision layers</a>.</p>
 <h2 id="trigger-volumes-3d">Trigger volumes (3D)</h2>
 <p><code>TriggerVolume3DComponent</code> is non-blocking. <code>PhysicsSubsystem::SimulateAll3D</code> runs <code>SimulateTriggerVolumes3D</code>, which fires <strong>callbacks</strong> and <strong>signals</strong> when probe bodies overlap (layer-filtered).</p>
@@ -1133,7 +1133,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <hr />
 <h2 id="concept-goal-zone-showcase">Concept: goal zone (showcase)</h2>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* goalTrigger = goal-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TriggerVolume3DComponent&gt;(
     TriggerVolume3DShape::Box, Vector3{<span class="hljs-number">1.5F</span>, <span class="hljs-number">2.0F</span>, <span class="hljs-number">1.5F</span>});
@@ -1158,7 +1158,7 @@ goalTrigger-&gt;<span class="hljs-built_in">SetOnEnter</span>([](GameObject&amp;
 <h2 id="concept-contact-listener-3d">Concept: contact listener (3D)</h2>
 <p><code>PhysicsContactListener3DComponent</code> receives <code>PhysicsContactReport3D</code> when the broad-phase resolver generates contacts. Useful for impact SFX, damage, or breakables without polling overlap every frame.</p>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/3d/PhysicsContactListener3DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/3d/PhysicsContactListener3DComponent.hpp&quot;</span></span>
 
 crate-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PhysicsContactListener3DComponent&gt;()
     -&gt;<span class="hljs-built_in">SetContactHandler</span>([](<span class="hljs-type">const</span> PhysicsContactReport3D&amp; report) {
@@ -1178,7 +1178,7 @@ crate-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PhysicsContactListe
 <h2 id="concept-carry-attach-handoff">Concept: carry / attach handoff</h2>
 <p><code>PhysicsAttachedBody3DComponent</code> + <code>PhysicsBodyHandoff3D</code> move a dynamic body between <strong>simulated</strong> and <strong>kinematic carry</strong> states (showcase <strong>P</strong>). Release applies impulse for throws.</p>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/3d/PhysicsAttachedBody3DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/3d/PhysicsAttachedBody3DComponent.hpp&quot;</span></span>
 
 carriedCrate-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PhysicsAttachedBody3DComponent&gt;();
 <span class="hljs-comment">// Handoff API on PhysicsSubsystem — see PhysicsShowcase3DDemo input bindings.</span>
@@ -1194,7 +1194,7 @@ carriedCrate-&gt;<span class="hljs-built_in">AddComponent</span>&lt;PhysicsAttac
 <h2 id="concept-2d-joints-7">Concept: 2D joints (<strong>#7</strong>)</h2>
 <p><code>BroadPhase2DDemo</code> / platformer bridges use <strong><code>DistanceJoint2DComponent</code></strong> and <strong><code>HingeJoint2DComponent</code></strong> between <code>Rigidbody2D</code> bodies.</p>
 <h3 id="c_6">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/DistanceJoint2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/DistanceJoint2DComponent.hpp&quot;</span></span>
 
 rope-&gt;<span class="hljs-built_in">AddComponent</span>&lt;DistanceJoint2DComponent&gt;()
     -&gt;<span class="hljs-built_in">SetConnectedBody</span>(otherBody)

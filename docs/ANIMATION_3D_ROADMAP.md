@@ -2,7 +2,7 @@
 
 Living plan for **skeletal mesh playback**, **gameplay-driven clip control**, **blending**, **events**, and **scale**. It complements the high-level traversal/combat items in [`OPEN_WORLD_ACTION_ROADMAP.md`](OPEN_WORLD_ACTION_ROADMAP.md) (Phase F) with concrete engine work items, and the cross-system gap summary in [`3D_ACTION_GAME_GAPS.md`](3D_ACTION_GAME_GAPS.md).
 
-**Architecture anchors:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.8, [`ANIMATION_SAMPLE_ASSETS.md`](ANIMATION_SAMPLE_ASSETS.md), `include/spark/animation/Skeleton.hpp`, `include/spark/ecs/components/animation/AnimatorComponent.hpp`, `include/spark/ecs/components/animation/Character3DAnimFsmComponent.hpp`, `src/spark/scene/skinned_mesh_gltf.cpp`, `src/spark/scene/submit/` (`LitSceneSubmitter`, `SceneMeshSubmitCollectors`), `shaders/scene.vert`.
+**Architecture anchors:** [`ARCHITECTURE_AND_DEVELOPER_GUIDE.md`](ARCHITECTURE_AND_DEVELOPER_GUIDE.md) §5.8, [`ANIMATION_SAMPLE_ASSETS.md`](ANIMATION_SAMPLE_ASSETS.md), `include/afire/animation/Skeleton.hpp`, `include/afire/ecs/components/animation/AnimatorComponent.hpp`, `include/afire/ecs/components/animation/Character3DAnimFsmComponent.hpp`, `src/afire/scene/skinned_mesh_gltf.cpp`, `src/afire/scene/submit/` (`LitSceneSubmitter`, `SceneMeshSubmitCollectors`), `shaders/scene.vert`.
 
 **2D reference (target parity for gameplay drivers):** `SpriteAnimatorComponent`, `Sprite2DCharacterAnimFsmComponent` — see [`2D_ARPG_FEATURES.md`](2D_ARPG_FEATURES.md).
 
@@ -70,7 +70,7 @@ Copy the **Issue body** block under each task when filing issues (or use the bul
 | AN3D-M1-03 | **`IsClipFinished()`** for `Once` (mirror `SpriteAnimatorComponent`) | P0 | [x] |
 | AN3D-M1-04 | **Clip change:** `SetClipIndex` resets time (configurable); optional `SetClipIndexWithCrossfade(index, durationSec)` | P0 | [x] |
 | AN3D-M1-05 | **Crossfade v1:** two-clip palette lerp (fixed duration, e.g. 0.15–0.25 s) — lerp TRS per joint then solve hierarchy | P0 | [x] |
-| AN3D-M1-06 | **C API:** `spark_animator_set_clip`, `get/set_time`, `get/set_speed`, `get_loop_mode`, `is_finished`, clip count/name | P0 | [x] |
+| AN3D-M1-06 | **C API:** `afire_animator_set_clip`, `get/set_time`, `get/set_speed`, `get_loop_mode`, `is_finished`, clip count/name | P0 | [x] |
 | AN3D-M1-07 | **C# bindings:** expose M1 API on `AnimatorComponent` (not only `Create`) | P0 | [x] |
 | AN3D-M1-08 | **`SceneSubmit`:** skinned collection via `ForEachSkinnedDrawableInViewFrustum` when `Scene` has spatial partition (match rigid cull path) | P1 | [x] |
 | AN3D-M1-09 | **Tests / demo:** Character or ThreeDDemo — switch idle/walk/run by key; one-shot clip with finished callback | P1 | [x] |
@@ -96,8 +96,8 @@ Add loop mode to AnimatorComponent and stop unconditional fmod looping in Skelet
 - [ ] C# + C API exposed
 
 ## Files (expected)
-- include/spark/ecs/components/animation/AnimatorComponent.hpp
-- src/spark/animation/Skeleton.cpp
+- include/afire/ecs/components/animation/AnimatorComponent.hpp
+- src/afire/animation/Skeleton.cpp
 - bindings (C API + C#)
 ```
 </details>
@@ -118,7 +118,7 @@ Add loop mode to AnimatorComponent and stop unconditional fmod looping in Skelet
 | AN3D-M2-06 | **`RequestAttack` / `RequestHurt` / `RequestStagger` / `RequestDeath`** public API | P1 | [x] |
 | AN3D-M2-07 | **Component order:** `UpdatePriority` + `GameObject` stable-sort documented | P1 | [x] |
 | AN3D-M2-08 | **Refactor demos:** `Maze3DDemo`, `CharacterCameraDemo`, `ThreeDDemo` use FSM + skeleton clip resolve | P0 | [x] |
-| AN3D-M2-09 | **C# + C API:** `spark_char_3d_fsm_*`, `AddCharacter3DAnimFsm()` | P1 | [x] |
+| AN3D-M2-09 | **C# + C API:** `afire_char_3d_fsm_*`, `AddCharacter3DAnimFsm()` | P1 | [x] |
 | AN3D-M2-10 | **Docs:** programming guide skinned-characters + component reference | P1 | [x] |
 
 ---
@@ -186,7 +186,7 @@ Add loop mode to AnimatorComponent and stop unconditional fmod looping in Skelet
 |----|------|---|--------|
 | AN3D-M7-01 | **2D blend evaluator** — two parameters → clip weights (Cartesian or polar) on `Skeleton` / `Animator` | P0 | [ ] |
 | AN3D-M7-02 | **`AnimationGraphComponent`** — serializable states, transitions, conditions (game fills clip names) | P0 | [ ] |
-| AN3D-M7-03 | **Layer stack snapshot handlers** — masks + stack persist in `spark_scene_v4` | P1 | [ ] |
+| AN3D-M7-03 | **Layer stack snapshot handlers** — masks + stack persist in `afire_scene_v4` | P1 | [ ] |
 | AN3D-M7-04 | **Joint lookup by name** — stable across glTF assets on `Skeleton` | P1 | [ ] |
 | AN3D-M7-05 | **Root motion arbitration API** — motor vs clip ownership flags documented + enforced in `Character3DBody` path | P1 | [ ] |
 | AN3D-M7-06 | **Reach IK extension** — two-hand / carry target hooks on IK service | P2 | [ ] |
@@ -294,18 +294,18 @@ done
 
 | Path | Role |
 |------|------|
-| `include/spark/animation/Skeleton.hpp` | Clips, palette, joint limit |
-| `src/spark/scene/skinned_mesh_gltf.cpp` | glTF import |
-| `include/spark/ecs/components/animation/AnimatorComponent.hpp` | Runtime playback |
-| `include/spark/ecs/components/animation/Sprite2DCharacterAnimFsmComponent.hpp` | 2D FSM pattern to mirror |
-| `src/spark/scene/submit/SceneSubmit.cpp` | Thin wrappers to `LitSceneSubmitter` |
-| `src/spark/scene/submit/LitSceneSubmitter.cpp` | Skinned + rigid collect inside full-world fill |
-| `src/spark/scene/submit/SceneSubmitLighting.cpp` | Directional light / profile overrides during submit |
-| `src/spark/scene/submit/SceneSubmitMaterial.cpp` | Material texture resolve into `sceneTextures` |
-| `src/spark/scene/submit/SceneDrawListSorter.cpp` | Opaque vs transparent draw partition |
+| `include/afire/animation/Skeleton.hpp` | Clips, palette, joint limit |
+| `src/afire/scene/skinned_mesh_gltf.cpp` | glTF import |
+| `include/afire/ecs/components/animation/AnimatorComponent.hpp` | Runtime playback |
+| `include/afire/ecs/components/animation/Sprite2DCharacterAnimFsmComponent.hpp` | 2D FSM pattern to mirror |
+| `src/afire/scene/submit/SceneSubmit.cpp` | Thin wrappers to `LitSceneSubmitter` |
+| `src/afire/scene/submit/LitSceneSubmitter.cpp` | Skinned + rigid collect inside full-world fill |
+| `src/afire/scene/submit/SceneSubmitLighting.cpp` | Directional light / profile overrides during submit |
+| `src/afire/scene/submit/SceneSubmitMaterial.cpp` | Material texture resolve into `sceneTextures` |
+| `src/afire/scene/submit/SceneDrawListSorter.cpp` | Opaque vs transparent draw partition |
 | `shaders/scene.vert` | GPU skinning |
-| `src/spark/demo/Maze3DDemo.cpp` | Skinned character integration |
-| **spark-sharp** `scripting/bindings/generated/Spark.Bindings/` | C# animator API (`AnimatorComponent`, loop modes, crossfade) |
+| `src/afire/demo/Maze3DDemo.cpp` | Skinned character integration |
+| **afire-sharp** `scripting/bindings/generated/Afire.Bindings/` | C# animator API (`AnimatorComponent`, loop modes, crossfade) |
 
 ---
 

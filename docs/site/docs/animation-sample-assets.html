@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>3D Animation Sample Assets · Spark Game Engine</title>
+  <title>3D Animation Sample Assets · Afire Game Engine</title>
   <meta name="description" content="3D animation sample assets">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,18 +484,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
         <h1 id="3d-animation-sample-assets">3D animation sample assets</h1>
-<p>Reference skinned glTF characters shipped with Spark for demos, tests, and export validation. See also <a href="blender-gltf-animation-export.html"><code>BLENDER_GLTF_ANIMATION_EXPORT.md</code></a> for artist rules.</p>
+<p>Reference skinned glTF characters shipped with Afire for demos, tests, and export validation. See also <a href="blender-gltf-animation-export.html"><code>BLENDER_GLTF_ANIMATION_EXPORT.md</code></a> for artist rules.</p>
 <h2 id="summary">Summary</h2>
 <table>
 <thead>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p>Sidecar event files (optional): <code>*.spark-anim-events.json</code> next to each <code>.glb</code>.</p>
+<p>Sidecar event files (optional): <code>*.afire-anim-events.json</code> next to each <code>.glb</code>.</p>
 <hr />
 <h2 id="fox-foxglb">Fox (<code>Fox.glb</code>)</h2>
 <p>Khronos sample quadruped. Default avatar in <strong>Character camera</strong> and <strong>ThreeDDemo</strong>.</p>
@@ -562,7 +562,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <p><strong>Joint highlights:</strong> <code>_rootJoint</code> → <code>b_Hip_01</code> (hips). Root-motion pattern resolver matches <code>hip</code>.</p>
-<p><strong>Events:</strong> <code>Fox.spark-anim-events.json</code> — <code>Run</code> clip:
+<p><strong>Events:</strong> <code>Fox.afire-anim-events.json</code> — <code>Run</code> clip:
 - <code>footstep</code> @ 0.10 s
 - <code>active_start</code> @ 0.18 s
 - <code>active_end</code> @ 0.42 s</p>
@@ -594,7 +594,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 - <strong>Walk</strong> → clip 0
 - <strong>Run</strong> → <code>kInvalidAnimClipIndex</code> (no <code>run</code> match — FSM reuses walk clip at runtime when sprinting)</p>
 <p><strong>Joint highlights:</strong> <code>Skeleton_torso_joint_1</code>, <code>torso_joint_3</code> — no <code>hip</code> substring; root motion uses pattern fallback or explicit joint index.</p>
-<p><strong>Events:</strong> <code>CesiumMan.spark-anim-events.json</code> — unnamed walk clip matched by sidecar name <code>Walk</code>:
+<p><strong>Events:</strong> <code>CesiumMan.afire-anim-events.json</code> — unnamed walk clip matched by sidecar name <code>Walk</code>:
 - <code>active_start</code> @ 0.25 s
 - <code>active_end</code> @ 0.55 s</p>
 <p><strong><code>walkClipIndex</code>:</strong> <code>0</code>.</p>
@@ -698,8 +698,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

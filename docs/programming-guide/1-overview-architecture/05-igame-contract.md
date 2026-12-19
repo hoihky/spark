@@ -39,7 +39,7 @@ public:
 ### C++
 
 ```cpp
-class LitCubeGame final : public Spark::Game {
+class LitCubeGame final : public Afire::Game {
     FlyCamera camera{};
 public:
     void OnAttach(IEngineContext&) override {

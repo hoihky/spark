@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>09 gameplay kit · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>09 gameplay kit · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1096,11 +1096,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
       <main class="content">
         <article class="doc">
           <header class="doc-header">
-            <h1>Gameplay kit (`spark/gameplay/`)</h1>
+            <h1>Gameplay kit (`afire/gameplay/`)</h1>
           </header>
-          <div class="doc-body"><h1 id="gameplay-kit-sparkgameplay">Gameplay kit (<code>spark/gameplay/</code>)</h1>
+          <div class="doc-body"><h1 id="gameplay-kit-afiregameplay">Gameplay kit (<code>afire/gameplay/</code>)</h1>
 <p>The gameplay kit is <strong>plain C++</strong> helpers shared by demos — not a scripting VM. Components own state (<code>HealthComponent</code>, <code>PickupComponent</code>, …); the kit routes <strong>damage</strong>, <strong>interaction</strong>, and <strong>inventory</strong> with consistent team policy.</p>
-<p><strong>Umbrella include:</strong> <code>#include "spark/gameplay/GameplayKit.hpp"</code><br />
+<p><strong>Umbrella include:</strong> <code>#include "afire/gameplay/GameplayKit.hpp"</code><br />
 <strong>Tests:</strong> <code>tests/gameplay/GameplayKitTest.cpp</code></p>
 <p>C# can call the same logic through component methods and signals; Python uses mirrored components where generated.</p>
 <h2 id="module-map">Module map</h2>
@@ -1137,8 +1137,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <p><code>Combat2DTarget</code> / <code>Combat3DTarget</code> apply damage through <code>GameplayDamageDeal</code> (friendly fire <strong>off</strong> by default).</p>
 <h3 id="concept-team-tagged-combatants">Concept: team-tagged combatants</h3>
 <h4 id="c">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/gameplay/GameplayTeamComponent.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/gameplay/Combat3D.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/gameplay/GameplayTeamComponent.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/gameplay/Combat3D.hpp&quot;</span></span>
 
 player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameplayTeamComponent&gt;()-&gt;<span class="hljs-built_in">SetTeamId</span>(<span class="hljs-number">1</span>);
 enemy-&gt;<span class="hljs-built_in">AddComponent</span>&lt;GameplayTeamComponent&gt;()-&gt;<span class="hljs-built_in">SetTeamId</span>(<span class="hljs-number">2</span>);
@@ -1188,7 +1188,7 @@ enemy.add_gameplay_team().set_team_id(<span class="hljs-number">2</span>)
 <p>Components still emit <strong><code>SignalId::DamageApplied</code></strong> and <strong><code>SignalId::Died</code></strong>.</p>
 <h3 id="concept-listen-for-damage">Concept: listen for damage</h3>
 <h4 id="c_2">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/gameplay/GameplayDamageEvent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/gameplay/GameplayDamageEvent.hpp&quot;</span></span>
 
 <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnSignal</span><span class="hljs-params">(GameObject&amp; owner, SignalId id, <span class="hljs-type">const</span> SignalPayload&amp; payload)</span> <span class="hljs-keyword">override</span> </span>{
     GameplayDamageEvent evt{};
@@ -1258,7 +1258,7 @@ enemy.add_gameplay_team().set_team_id(<span class="hljs-number">2</span>)
 <p>Pair <code>InteractableComponent</code> with <code>TriggerVolume2DComponent</code> or <code>TriggerVolume3DComponent</code> for overlap range, or set <code>SetInteractionRadius</code> when no trigger is present. FPS maps often add <code>Usable3DComponent</code> for <strong>E</strong> — see <a href="../9-3d-game/11-fps-campaign-components.html">FPS campaign</a>.</p>
 <h3 id="concept-press-to-interact">Concept: press to interact</h3>
 <h4 id="c_4">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/gameplay/GameplayInteractionProcessor.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/gameplay/GameplayInteractionProcessor.hpp&quot;</span></span>
 
 <span class="hljs-keyword">if</span> (context.<span class="hljs-built_in">GetInput</span>().<span class="hljs-built_in">IsKeyPressedThisFrame</span>(GLFW_KEY_E)) {
     GameplayInteractionProcessor::<span class="hljs-built_in">ProcessInteractPress</span>(world, player);
@@ -1341,7 +1341,7 @@ gem.add_pickup().set_item_id(<span class="hljs-string">&quot;gem&quot;</span>)
                   <ul>
                     
                         <li class="toc-h1">
-                          <a href="#introduction-to-spark">Introduction to Spark</a>
+                          <a href="#introduction-to-afire">Introduction to Afire</a>
                         </li>
                         
                         <li class="toc-h2">

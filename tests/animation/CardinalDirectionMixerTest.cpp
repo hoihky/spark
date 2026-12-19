@@ -1,14 +1,14 @@
 #include <gtest/gtest.h>
 
-#include "spark/animation/locomotion/CardinalDirectionMixer.hpp"
-#include "spark/animation/locomotion/DirectionalLocomotionClipCatalog.hpp"
+#include "afire/animation/locomotion/CardinalDirectionMixer.hpp"
+#include "afire/animation/locomotion/DirectionalLocomotionClipCatalog.hpp"
 
 TEST(CardinalDirectionMixer, ForwardUsesForwardClip) {
-    Spark::DirectionalLocomotionClipCatalog catalog{};
+    Afire::DirectionalLocomotionClipCatalog catalog{};
     catalog.SetForwardWalkClip(10);
     catalog.SetStrafeRightWalkClip(11);
 
-    Spark::CardinalDirectionMixer mixer{};
+    Afire::CardinalDirectionMixer mixer{};
     mixer.SetCatalog(catalog);
 
     std::uint32_t clipA = 0;

@@ -31,10 +31,10 @@ Prefer checking `se->IsRunning()` when starting BGM from code that might run bef
 
 ### C\#
 
-There is no managed `SoundEngine` handle. Use context helpers (SparkInterop → `IEngineContext`):
+There is no managed `SoundEngine` handle. Use context helpers (AfireInterop → `IEngineContext`):
 
 ```csharp
-// Preferred for demos (spark-template SparkDemoFoundation.DemoAudio):
+// Preferred for demos (afire-template AfireDemoFoundation.DemoAudio):
 DemoAudio.TryStartAdventureBgm(context);           // time_for_adventure.mp3 then .wav
 DemoAudio.TryStartBgm(context, "assets/audio/LivelyCity.wav", 0.30f);
 DemoAudio.StopBgm(context);
@@ -44,7 +44,7 @@ context.TrySetBackgroundMusic("assets/audio/JDSherbert-LinkCable.wav", 0.30f, lo
 context.ClearBackgroundMusic();
 ```
 
-Paths are resolved like C++ `TryLoadSoundClipFromBundledAsset` (`SPARK_ASSETS_DIR` / build assets / relative to `SPARK_ENGINE_ROOT` cwd).
+Paths are resolved like C++ `TryLoadSoundClipFromBundledAsset` (`AFIRE_ASSETS_DIR` / build assets / relative to `AFIRE_ENGINE_ROOT` cwd).
 
 ### Python
 
@@ -60,7 +60,7 @@ def on_attach(self, context):
 ### C++
 
 ```cpp
-#include "spark/ecs/components/audio/SoundCueComponent.hpp"
+#include "afire/ecs/components/audio/SoundCueComponent.hpp"
 
 player->AddComponent<SoundCueComponent>()->Queue(jumpSfx, 0.9F);
 // Game::OnUpdate → ProcessSoundCues → ProcessAudioListeners → spatial pan

@@ -1,6 +1,6 @@
 # GOAP
 
-Goal-Oriented Action Planning (`spark/ai/goap/`) plans sequences of actions to satisfy world/goal bitmasks on `AiAgentComponent`.
+Goal-Oriented Action Planning (`afire/ai/goap/`) plans sequences of actions to satisfy world/goal bitmasks on `AiAgentComponent`.
 
 Enable with `SetGoapEnabled(true)` and register actions with preconditions/effects.
 

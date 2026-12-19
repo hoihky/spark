@@ -1,6 +1,6 @@
 # Render layers and sorting (top-down 2D)
 
-SparkDemo **#18 — 2D render layers** (`RenderLayers2DDemo`) shows how to stack **background / characters / effects** using named render layers, optional **sorting groups**, and **`SceneSpriteSortMode::SortOrderThenWorldY`** for ARPG-style depth.
+AfireDemo **#18 — 2D render layers** (`RenderLayers2DDemo`) shows how to stack **background / characters / effects** using named render layers, optional **sorting groups**, and **`SceneSpriteSortMode::SortOrderThenWorldY`** for ARPG-style depth.
 
 Related: [Sprites](01-sprites.md) · [2D render pipeline](06-2d-render-pipeline.md) · [2D ARPG features](../../2D_ARPG_FEATURES.md) (P1.1 Y-sort).
 
@@ -23,8 +23,8 @@ Layer names are registered once (demo registers in `Load`):
 ### C++
 
 ```cpp
-#include "spark/render/sprites2d/RenderLayerRegistry.hpp"
-#include "spark/ecs/components/rendering/RenderLayerComponent.hpp"
+#include "afire/render/sprites2d/RenderLayerRegistry.hpp"
+#include "afire/ecs/components/rendering/RenderLayerComponent.hpp"
 
 RenderLayerRegistry& layers = RenderLayerRegistry::Instance();
 const RenderLayerId bgId = layers.FindLayerIdByName("Background");
@@ -46,7 +46,7 @@ farmer.AddRenderLayer(charId);
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 go.get_or_add_default_component(ComponentKind.RenderLayer)
 ```
 
@@ -59,7 +59,7 @@ Without a group, shadow, body, and hat sprites each participate in **global** Y-
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/SortingGroupComponent.hpp"
+#include "afire/ecs/components/rendering/SortingGroupComponent.hpp"
 
 GameObject* groupedRoot = world.CreateGameObject();
 groupedRoot->AddComponent<RenderLayerComponent>(charactersLayer);
@@ -126,7 +126,7 @@ Terrain tilemaps usually sit in **Background** with low `sortOrderBase`. Charact
 | Ground tiles | Tilemap layer 0 | `sortOrderBase` low |
 | Props (sprites) | `RenderLayerComponent` Background | Y-sort |
 | Player / NPC | Characters + optional `SortingGroup` | Y-sort |
-| Hit sparks | Effects | Y-sort or high `sortOrder` |
+| Hit afires | Effects | Y-sort or high `sortOrder` |
 
 ## Debugging draw order
 

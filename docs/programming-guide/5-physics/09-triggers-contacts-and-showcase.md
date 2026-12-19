@@ -1,6 +1,6 @@
 # Triggers, contacts, and showcase patterns
 
-SparkDemo **#29 / P** exercises **3D triggers (enter/stay/exit)**, **contact reports**, **joints**, **CCD**, and **replay** hooks. SparkDemo **#7** adds **2D joints** and broad-phase stress.
+AfireDemo **#29 / P** exercises **3D triggers (enter/stay/exit)**, **contact reports**, **joints**, **CCD**, and **replay** hooks. AfireDemo **#7** adds **2D joints** and broad-phase stress.
 
 **Contract summary:** [Physics 3D contract](07-physics-3d-contract.md) · **Layers:** [Collision layers](08-collision-layers-and-filters.md).
 
@@ -23,7 +23,7 @@ Payload: `payload.ptr` = other `GameObject*`.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
+#include "afire/ecs/components/physics/3d/TriggerVolume3DComponent.hpp"
 
 auto* goalTrigger = goal->AddComponent<TriggerVolume3DComponent>(
     TriggerVolume3DShape::Box, Vector3{1.5F, 2.0F, 1.5F});
@@ -62,7 +62,7 @@ goal.get_or_add_default_component(ComponentKind.TriggerVolume3D)
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/3d/PhysicsContactListener3DComponent.hpp"
+#include "afire/ecs/components/physics/3d/PhysicsContactListener3DComponent.hpp"
 
 crate->AddComponent<PhysicsContactListener3DComponent>()
     ->SetContactHandler([](const PhysicsContactReport3D& report) {
@@ -95,7 +95,7 @@ crate.get_or_add_default_component(ComponentKind.PhysicsContactListener3D)
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/3d/PhysicsAttachedBody3DComponent.hpp"
+#include "afire/ecs/components/physics/3d/PhysicsAttachedBody3DComponent.hpp"
 
 carriedCrate->AddComponent<PhysicsAttachedBody3DComponent>();
 // Handoff API on PhysicsSubsystem — see PhysicsShowcase3DDemo input bindings.
@@ -124,7 +124,7 @@ pass
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/2d/DistanceJoint2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/DistanceJoint2DComponent.hpp"
 
 rope->AddComponent<DistanceJoint2DComponent>()
     ->SetConnectedBody(otherBody)

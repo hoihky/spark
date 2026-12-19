@@ -1,6 +1,6 @@
 # Arcade demos — complete games in one module
 
-SparkDemo **#11–#13** are **self-contained arcade loops** — no `.sparkscene`, no external level files. Each game lives in a tight **`.hpp` + `.cpp` pair** registered in `DemoCatalog.cpp`, loaded by `SparkShellDemo` through `Load` / `Unload` / `Simulate` / `Render`.
+AfireDemo **#11–#13** are **self-contained arcade loops** — no `.afirescene`, no external level files. Each game lives in a tight **`.hpp` + `.cpp` pair** registered in `DemoCatalog.cpp`, loaded by `AfireShellDemo` through `Load` / `Unload` / `Simulate` / `Render`.
 
 They are the fastest way to learn “whole game in code” before Parts **8–9** product paths.
 
@@ -10,13 +10,13 @@ They are the fastest way to learn “whole game in code” before Parts **8–9*
 | **12** | **C** | `Connect3Demo` | Match-3 grid, swap, combo FX |
 | **13** | **I** | `SpaceInvaders2DDemo` | Alien grid, player shot, wave motion |
 
-**Catalog:** [SparkDemo catalog](10-sparkdemo-catalog.md) · **2D submit:** [2D render pipeline](../2-2d-graphics/06-2d-render-pipeline.md).
+**Catalog:** [AfireDemo catalog](10-afiredemo-catalog.md) · **2D submit:** [2D render pipeline](../2-2d-graphics/06-2d-render-pipeline.md).
 
 ## Shared architecture
 
 ```mermaid
 flowchart LR
-  Shell[SparkShellDemo]
+  Shell[AfireShellDemo]
   Mod[Arcade Demo class]
   ECS[GameWorld ECS roots]
   Sim[Simulate rules + input]
@@ -48,7 +48,7 @@ Unlike `Platformer2DDemo` (**#6**), arcade modules **do not** own a full `Game` 
 void Tetris2DDemo::Load(GameWorld& w, IEngineContext& context) {
     roots.Clear();
     atlasTex = Detail::MakeTetrisBlockAtlas();
-    w.Assets().RegisterTexture(atlasTex, "spark/tetris/blocks");
+    w.Assets().RegisterTexture(atlasTex, "afire/tetris/blocks");
     // board tilemap, HUD, help overlay ...
 }
 
@@ -84,7 +84,7 @@ pass
 
 ## Mini-part A — Tetris (**#11 / T**)
 
-**Source:** `src/spark/demo/Tetris2DDemo.cpp` · `Tetris2DDemo.hpp`
+**Source:** `src/afire/demo/Tetris2DDemo.cpp` · `Tetris2DDemo.hpp`
 
 ### Game model
 
@@ -137,7 +137,7 @@ Call after lock and line clear so rendering reflects simulation.
 
 ## Mini-part B — Match-3 (**#12 / C**)
 
-**Source:** `src/spark/demo/Connect3Demo.cpp`
+**Source:** `src/afire/demo/Connect3Demo.cpp`
 
 ### Game model
 
@@ -184,7 +184,7 @@ pass
 
 ## Mini-part C — Space Invaders (**#13 / I**)
 
-**Source:** `src/spark/demo/SpaceInvaders2DDemo.cpp`
+**Source:** `src/afire/demo/SpaceInvaders2DDemo.cpp`
 
 ### Game model
 

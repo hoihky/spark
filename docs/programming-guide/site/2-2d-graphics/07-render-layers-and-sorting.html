@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>07 render layers and sorting · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>07 render layers and sorting · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Render layers and sorting (top-down 2D)</h1>
           </header>
           <div class="doc-body"><h1 id="render-layers-and-sorting-top-down-2d">Render layers and sorting (top-down 2D)</h1>
-<p>SparkDemo <strong>#18 — 2D render layers</strong> (<code>RenderLayers2DDemo</code>) shows how to stack <strong>background / characters / effects</strong> using named render layers, optional <strong>sorting groups</strong>, and <strong><code>SceneSpriteSortMode::SortOrderThenWorldY</code></strong> for ARPG-style depth.</p>
+<p>AfireDemo <strong>#18 — 2D render layers</strong> (<code>RenderLayers2DDemo</code>) shows how to stack <strong>background / characters / effects</strong> using named render layers, optional <strong>sorting groups</strong>, and <strong><code>SceneSpriteSortMode::SortOrderThenWorldY</code></strong> for ARPG-style depth.</p>
 <p>Related: <a href="01-sprites.html">Sprites</a> · <a href="06-2d-render-pipeline.html">2D render pipeline</a> · <a href="../../2D_ARPG_FEATURES.html">2D ARPG features</a> (P1.1 Y-sort).</p>
 <h2 id="when-to-use-what">When to use what</h2>
 <table>
@@ -1136,8 +1136,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h2 id="concept-register-render-layers">Concept: register render layers</h2>
 <p>Layer names are registered once (demo registers in <code>Load</code>):</p>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/render/sprites2d/RenderLayerRegistry.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/RenderLayerComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/render/sprites2d/RenderLayerRegistry.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/RenderLayerComponent.hpp&quot;</span></span>
 
 RenderLayerRegistry&amp; layers = RenderLayerRegistry::<span class="hljs-built_in">Instance</span>();
 <span class="hljs-type">const</span> RenderLayerId bgId = layers.<span class="hljs-built_in">FindLayerIdByName</span>(<span class="hljs-string">&quot;Background&quot;</span>);
@@ -1153,14 +1153,14 @@ sparkle-&gt;<span class="hljs-built_in">AddComponent</span>&lt;RenderLayerCompon
 farmer.AddRenderLayer(charId);
 </code></pre>
 <h3 id="python">Python</h3>
-<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> spark._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
+<pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> afire._generated.component_kind <span class="hljs-keyword">import</span> ComponentKind
 go.get_or_add_default_component(ComponentKind.RenderLayer)
 </code></pre>
 <p>If a name is missing, register it in your bootstrap before attaching components (see demo <code>RenderLayers2DDemo::Load</code>).</p>
 <h2 id="concept-sorting-group-character-stack">Concept: sorting group (character stack)</h2>
 <p>Without a group, shadow, body, and hat sprites each participate in <strong>global</strong> Y-sort — feet and hat can interleave with props incorrectly.</p>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/rendering/SortingGroupComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/rendering/SortingGroupComponent.hpp&quot;</span></span>
 
 GameObject* groupedRoot = world.<span class="hljs-built_in">CreateGameObject</span>();
 groupedRoot-&gt;<span class="hljs-built_in">AddComponent</span>&lt;RenderLayerComponent&gt;(charactersLayer);
@@ -1225,7 +1225,7 @@ hatGo-&gt;<span class="hljs-built_in">SetParent</span>(groupedRoot);
 <td>Y-sort</td>
 </tr>
 <tr>
-<td>Hit sparks</td>
+<td>Hit afires</td>
 <td>Effects</td>
 <td>Y-sort or high <code>sortOrder</code></td>
 </tr>

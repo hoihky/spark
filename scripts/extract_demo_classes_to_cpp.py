@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Split Spark demo headers: class definitions stay in .hpp (declarations only),
-implementations go to src/spark/demo/<Base>.cpp with Spark::<Class>::method.
+Split Afire demo headers: class definitions stay in .hpp (declarations only),
+implementations go to src/afire/demo/<Base>.cpp with Afire::<Class>::method.
 
 Handles: public/private sections, nested braces, [[nodiscard]] static, multi-line params.
 Skips lines that are only member variable declarations (contain ';' before any '{' from '=').
@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
-INC = ROOT / "include" / "spark" / "demo"
-SRC_DEMO = ROOT / "src" / "spark" / "demo"
+INC = ROOT / "include" / "afire" / "demo"
+SRC_DEMO = ROOT / "src" / "afire" / "demo"
 
 
 def find_matching_brace(s: str, open_idx: int) -> int:
@@ -233,9 +233,9 @@ def process_file(rel_hpp: str, class_name: str) -> None:
     before, after, new_class, cpp_methods_src = extract_class(text, class_name)
 
     # Re-assemble hpp: before + new_class + after (trim duplicate closing namespace if needed)
-    m_ns = re.search(r"namespace\s+Spark\s*\{", before)
+    m_ns = re.search(r"namespace\s+Afire\s*\{", before)
     if not m_ns:
-        raise ValueError("namespace Spark not found")
+        raise ValueError("namespace Afire not found")
     # 'before' should include everything up to class; 'after' should be }; namespace close
     new_text = before + new_class + after
     path.write_text(new_text)
@@ -243,10 +243,10 @@ def process_file(rel_hpp: str, class_name: str) -> None:
     base = Path(rel_hpp).stem
     cpp_path = SRC_DEMO / f"{base}.cpp"
     cpp = (
-        f'#include "spark/demo/{rel_hpp}"\n\n'
-        f"namespace Spark {{\n"
+        f'#include "afire/demo/{rel_hpp}"\n\n'
+        f"namespace Afire {{\n"
         f"{cpp_methods_src}"
-        f"}}  // namespace Spark\n"
+        f"}}  // namespace Afire\n"
     )
     cpp_path.write_text(cpp)
     print(f"Wrote {cpp_path}")

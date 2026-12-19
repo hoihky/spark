@@ -1,5 +1,5 @@
-#ifndef SPARK_WATER_SSR_GLSL
-#define SPARK_WATER_SSR_GLSL
+#ifndef AFIRE_WATER_SSR_GLSL
+#define AFIRE_WATER_SSR_GLSL
 
 #include "water_background.glsl"
 #include "water_push.glsl"

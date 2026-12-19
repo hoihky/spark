@@ -1,6 +1,6 @@
 # 3D environment stack
 
-Outdoor and open-world scenes stack **terrain**, **sky / IBL**, **water**, **foliage**, and optional **time-of-day** drivers. SparkDemo covers each vertical slice:
+Outdoor and open-world scenes stack **terrain**, **sky / IBL**, **water**, **foliage**, and optional **time-of-day** drivers. AfireDemo covers each vertical slice:
 
 | Demo | Key | Focus |
 |------|-----|--------|
@@ -40,8 +40,8 @@ Pair **`TerrainComponent`** with PBR ground material. `WaterLakeDemo` builds a s
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/TerrainComponent.hpp"
-#include "spark/scene/mesh/TerrainGeneratorSettings.hpp"
+#include "afire/ecs/components/rendering/TerrainComponent.hpp"
+#include "afire/scene/mesh/TerrainGeneratorSettings.hpp"
 
 TerrainGeneratorSettings ts{};
 ts.subdivX = 128;
@@ -87,7 +87,7 @@ island.add_terrain(subdiv_x=128, subdiv_z=128, half_extent_x=48.0, height_scale=
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/SkyComponent.hpp"
+#include "afire/ecs/components/rendering/SkyComponent.hpp"
 
 GameObject* sky = world.CreateGameObject("Sky");
 sky->AddComponent<TransformComponent>();
@@ -120,8 +120,8 @@ Load HDR from `assets/textures/sky/` when bundled; demos fall back to flat tint 
 ### C++
 
 ```cpp
-#include "spark/ecs/components/water/WaterBodyComponent.hpp"
-#include "spark/scene/water/WaterBodyMode.hpp"
+#include "afire/ecs/components/water/WaterBodyComponent.hpp"
+#include "afire/scene/water/WaterBodyMode.hpp"
 
 WaterSurfaceMeshSettings meshSettings{};
 meshSettings.SetSubdivisionsPerAxis(96);
@@ -174,7 +174,7 @@ Tune live: demo **#23** keys for wave preset, time scale, fly camera.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/world/TimeOfDayDriverComponent.hpp"
+#include "afire/ecs/components/world/TimeOfDayDriverComponent.hpp"
 
 GameObject* driver = world.CreateGameObject("TimeOfDay");
 auto* tod = driver->AddComponent<TimeOfDayDriverComponent>();
@@ -213,7 +213,7 @@ Instanced cards on terrain with wind UBO — `FoliageInstancedMeshComponent` reb
 ### C++
 
 ```cpp
-#include "spark/ecs/components/foliage/FoliageInstancedMeshComponent.hpp"
+#include "afire/ecs/components/foliage/FoliageInstancedMeshComponent.hpp"
 
 auto* inst = meadow->AddComponent<FoliageInstancedMeshComponent>();
 inst->SetBladeMesh(bladeMesh);
@@ -243,7 +243,7 @@ Chunked grass scattered on heightfield with slope culling and streaming policy.
 ### C++
 
 ```cpp
-#include "spark/ecs/components/foliage/GrassFieldComponent.hpp"
+#include "afire/ecs/components/foliage/GrassFieldComponent.hpp"
 
 GameObject* grass = world.CreateGameObject("GrassField");
 auto* field = grass->AddComponent<GrassFieldComponent>();

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>02 dear imgui and tool ui · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>02 dear imgui and tool ui · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,13 +1099,13 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Dear ImGui and tool UI (demo #20)</h1>
           </header>
           <div class="doc-body"><h1 id="dear-imgui-and-tool-ui-demo-20">Dear ImGui and tool UI (demo #20)</h1>
-<p>SparkDemo <strong>#20 / hotkey G</strong> (<code>ImGuiShowcaseDemo</code>) enables <strong>docking</strong>, multi-viewport-style panels, and rapid parameter tweakers. Dear ImGui complements — does not replace — retained <strong><code>UiCanvasComponent</code></strong> for shipping HUDs.</p>
+<p>AfireDemo <strong>#20 / hotkey G</strong> (<code>ImGuiShowcaseDemo</code>) enables <strong>docking</strong>, multi-viewport-style panels, and rapid parameter tweakers. Dear ImGui complements — does not replace — retained <strong><code>UiCanvasComponent</code></strong> for shipping HUDs.</p>
 <p><strong>Architecture:</strong> <a href="../../GUI_TOOLKIT_ARCHITECTURE.html"><code>GUI_TOOLKIT_ARCHITECTURE.md</code></a> · <strong>Retained UI:</strong> <a href="../1-overview-architecture/08-ui-and-toolkits.html">UI and toolkits</a>.</p>
 <h2 id="decision-matrix">Decision matrix</h2>
 <table>
 <thead>
 <tr>
-<th>Choose <strong>Spark retained UI</strong></th>
+<th>Choose <strong>Afire retained UI</strong></th>
 <th>Choose <strong>Dear ImGui</strong></th>
 </tr>
 </thead>
@@ -1128,7 +1128,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p>SparkShell disables some global overlays while ImGui showcase runs (no help HUD clash) — see <code>SparkShellDemo</code> mode checks.</p>
+<p>AfireShell disables some global overlays while ImGui showcase runs (no help HUD clash) — see <code>AfireShellDemo</code> mode checks.</p>
 <h2 id="concept-imgui-only-in-onrender">Concept: ImGui only in <code>OnRender</code></h2>
 <h4 id="c">C++</h4>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">MyToolGame::OnRender</span><span class="hljs-params">(IRenderFrame&amp;, IEngineContext&amp; context)</span> <span class="hljs-keyword">override</span> </span>{
@@ -1157,14 +1157,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </code></pre>
 <h2 id="concept-prefer-toolkit-settings-for-hybrid-games">Concept: prefer toolkit settings for hybrid games</h2>
 <h4 id="c_2">C++</h4>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ui/Ui.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ui/Ui.hpp&quot;</span></span>
 
-Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(UiBackendKind::SparkNative);
+Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(UiBackendKind::AfireNative);
 <span class="hljs-comment">// Tooling build may switch to DearImGui for specific canvases via UiSystem.</span>
 </code></pre>
 <p>Gameplay pointer routing: if <code>UiConsumesGamePointer()</code> returns true, skip weapon raycasts that frame.</p>
 <h4 id="c_3">C#</h4>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">UiToolkitSettings.SetPreferred(UiBackendKind.SparkNative);
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">UiToolkitSettings.SetPreferred(UiBackendKind.AfireNative);
 </code></pre>
 <h4 id="python_1">Python</h4>
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">pass</span>
@@ -1177,10 +1177,10 @@ Ui::UiToolkitSettings::<span class="hljs-built_in">SetPreferred</span>(UiBackend
 </ol>
 <p>Use ImGui to prototype sliders for values you later bind to <code>MaterialComponent</code> or <code>ParticleEmitterComponent</code> fields in a retained panel.</p>
 <h2 id="build-ship">Build / ship</h2>
-<pre><code class="hljs language-bash language-bash" data-highlighted="yes">cmake -S . -B build -DSPARK_ENABLE_IMGUI=OFF
+<pre><code class="hljs language-bash language-bash" data-highlighted="yes">cmake -S . -B build -DAFIRE_ENABLE_IMGUI=OFF
 </code></pre>
-<p>Strip tool code behind <code>#if SPARK_ENABLE_IMGUI</code> or separate CMake target so Release player builds stay lean.</p>
-<p>Next: <a href="03-spark-editor-direction.html">Spark editor direction</a>.</p></div>
+<p>Strip tool code behind <code>#if AFIRE_ENABLE_IMGUI</code> or separate CMake target so Release player builds stay lean.</p>
+<p>Next: <a href="03-afire-editor-direction.html">Afire editor direction</a>.</p></div>
           <footer class="doc-footer">
             <p>Generated by <strong>MDWeb</strong></p>
           </footer>

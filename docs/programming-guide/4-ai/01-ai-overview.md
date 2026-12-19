@@ -1,6 +1,6 @@
 # AI Overview
 
-Spark AI is **ECS-driven**: `AiAgentComponent` hosts steering, optional FSM/GOAP/fuzzy modules, and path polylines. The engine does **not** auto-tick AI — call `SimulateGameAi` after physics (or before, per your demo) from `OnUpdate`.
+Afire AI is **ECS-driven**: `AiAgentComponent` hosts steering, optional FSM/GOAP/fuzzy modules, and path polylines. The engine does **not** auto-tick AI — call `SimulateGameAi` after physics (or before, per your demo) from `OnUpdate`.
 
 **Component usage:** [AI chapter](../7-game-components-usage/10-ai-audio-world.md) · **Demos:** `Maze3DDemo` (#9), `SteeringShowcase3DDemo`, `GameFlow2DProductPathDemo` (grid nav).
 
@@ -32,7 +32,7 @@ flowchart TB
 ### C++
 
 ```cpp
-#include "spark/ai/GameAiSubsystem.hpp"
+#include "afire/ai/GameAiSubsystem.hpp"
 
 void OnUpdate(const FrameTiming& timing, IEngineContext& context) override {
     Game::OnUpdate(timing, context);

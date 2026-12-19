@@ -7,16 +7,16 @@ cd "$ROOT"
 
 move_hpp() {
     local sub="$1" file="$2"
-    git mv "include/spark/scene/${file}" "include/spark/scene/${sub}/${file}"
+    git mv "include/afire/scene/${file}" "include/afire/scene/${sub}/${file}"
 }
 
 move_cpp() {
     local sub="$1" file="$2"
-    git mv "src/spark/scene/${file}" "src/spark/scene/${sub}/${file}"
+    git mv "src/afire/scene/${file}" "src/afire/scene/${sub}/${file}"
 }
 
-mkdir -p include/spark/scene/{core,camera,mesh,material,assets/gltf,texture,submit/detail,query,volume}
-mkdir -p src/spark/scene/{core,camera,mesh,material,assets/gltf,texture,submit,query,volume}
+mkdir -p include/afire/scene/{core,camera,mesh,material,assets/gltf,texture,submit/detail,query,volume}
+mkdir -p src/afire/scene/{core,camera,mesh,material,assets/gltf,texture,submit,query,volume}
 
 # core
 for f in Scene.hpp SceneManager.hpp GameWorld.hpp SceneInstanceId.hpp ScenePartitionKind.hpp SceneDrawableFrustumSink.hpp; do
@@ -85,7 +85,7 @@ for f in SceneSubmit.hpp SceneTilemapSubmit.hpp SceneSpriteTileCull.hpp Drawable
     move_hpp submit "$f"
 done
 for f in SceneSubmitDetail.hpp SceneSubmitLighting.hpp; do
-    git mv "include/spark/scene/detail/${f}" "include/spark/scene/submit/detail/${f}"
+    git mv "include/afire/scene/detail/${f}" "include/afire/scene/submit/detail/${f}"
 done
 for f in SceneSubmit.cpp SceneSubmitMaterial.cpp SceneSubmitLighting.cpp SceneSubmitDrawPartition.cpp \
          SceneTilemapSubmit.cpp SceneSpatialCull.cpp SceneSpriteTileCull.cpp DrawableSortResolver.cpp \
@@ -108,6 +108,6 @@ for f in RenderVolumes.cpp VolumeRegions.cpp; do
 done
 
 # remove empty detail folder if present
-rmdir include/spark/scene/detail 2>/dev/null || true
+rmdir include/afire/scene/detail 2>/dev/null || true
 
 echo "Scene file moves complete."

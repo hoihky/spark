@@ -1,12 +1,12 @@
-#ifndef SPARK_WATER_REFLECTION_GLSL
-#define SPARK_WATER_REFLECTION_GLSL
+#ifndef AFIRE_WATER_REFLECTION_GLSL
+#define AFIRE_WATER_REFLECTION_GLSL
 
 #include "ibl.glsl"
 
 /** Water uses a sharper env LOD than dielectric PBR (no 6.0 floor meant for walls/ground). */
-float sparkWaterSpecularEnvLod(float roughness) {
+float afireWaterSpecularEnvLod(float roughness) {
     float r = clamp(roughness, 0.02, 1.0);
-    return clamp(r * r * SPARK_HDR_ENV_MAX_LOD, 0.5, SPARK_HDR_ENV_MAX_LOD);
+    return clamp(r * r * AFIRE_HDR_ENV_MAX_LOD, 0.5, AFIRE_HDR_ENV_MAX_LOD);
 }
 
 /** Legacy W1 sky reflection (diffuse + specular mix) used when SSR is disabled. */
@@ -14,19 +14,19 @@ vec3 waterLegacySkyReflection(vec3 N, vec3 V, float roughness) {
     int iblLayer = int(round(ubo.iblParams.x));
     bool hdrEnv = ubo.iblParams.z > 0.5;
     float iblIntensity = ubo.iblParams.y;
-    vec2 envUvScale = sparkIblEnvLayerUvScale();
+    vec2 envUvScale = afireIblEnvLayerUvScale();
     vec3 R = reflect(-normalize(V), normalize(N));
-    float specLod = sparkWaterSpecularEnvLod(roughness);
-    vec3 skySpecular = sparkSampleEnvironment(
+    float specLod = afireWaterSpecularEnvLod(roughness);
+    vec3 skySpecular = afireSampleEnvironment(
             sceneTextures, sceneHdrTextures, R, iblLayer, hdrEnv, envUvScale, specLod);
-    vec3 skyDiffuse = sparkSampleEnvironment(
+    vec3 skyDiffuse = afireSampleEnvironment(
             sceneTextures,
             sceneHdrTextures,
             N,
             iblLayer,
             hdrEnv,
             envUvScale,
-            SPARK_HDR_DIFFUSE_IBL_LOD);
+            AFIRE_HDR_DIFFUSE_IBL_LOD);
     return mix(skyDiffuse, skySpecular, 0.68) * iblIntensity;
 }
 

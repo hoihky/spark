@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spark 遊戲引擎 — C++23、Vulkan、可選 C#</title>
-  <meta name="description" content="Spark 是一款基於 C++23 與 Vulkan 的桌面遊戲引擎：前向 PBR、140+ ECS 元件、自訂 2D/3D 物理、AI 與音訊。SparkDemo 內建 33 種示範模式；十部分程式指南涵蓋 2D/3D 遊戲、工具與可選 C# 腳本。">
+  <title>Afire 遊戲引擎 — C++23、Vulkan、可選 C#</title>
+  <meta name="description" content="Afire 是一款基於 C++23 與 Vulkan 的桌面遊戲引擎：前向 PBR、140+ ECS 元件、自訂 2D/3D 物理、AI 與音訊。AfireDemo 內建 33 種示範模式；十部分程式指南涵蓋 2D/3D 遊戲、工具與可選 C# 腳本。">
   <link rel="alternate" hreflang="en" href="index.html">
   <link rel="alternate" hreflang="zh-Hans" href="index.zh-Hans.html">
   <link rel="alternate" hreflang="zh-Hant" href="index.zh-Hant.html">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="site/css/site.css">
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -499,14 +499,14 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="index.zh-Hant.html" class="brand">Spark 遊戲引擎</a>
+      <a href="index.zh-Hant.html" class="brand">Afire 遊戲引擎</a>
       <nav class="topbar-nav" aria-label="主導覽">
         <a href="#overview">概覽</a>
         <a href="#architecture">架構</a>
         <a href="#features">特性</a>
         <a href="#programming-guide">指南</a>
         <a href="#showcase">展示</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
       <div class="lang-switch" aria-label="Language">
           <a href="index.html" hreflang="en" lang="en">EN</a>
@@ -520,26 +520,26 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
         <section class="hero" id="top">
           <img
             class="hero-logo"
-            src="media/spark-engine-logo.jpg"
-            alt="Spark 遊戲引擎標誌"
+            src="media/afire-engine-logo.jpg"
+            alt="Afire 遊戲引擎標誌"
             width="120"
             height="120"
           >
           <div class="hero-text">
-            <h1>Spark 遊戲引擎</h1>
+            <h1>Afire 遊戲引擎</h1>
             <p class="hero-tagline">
-              Spark 是一款基於 <strong>C++23</strong> 與 <strong>Vulkan</strong> 的桌面遊戲引擎，採用顯式幀契約：在
+              Afire 是一款基於 <strong>C++23</strong> 與 <strong>Vulkan</strong> 的桌面遊戲引擎，採用顯式幀契約：在
               <code>OnUpdate</code> 中執行模擬與規則，以不可變的 <code>SceneRenderParams</code> 快照驅動渲染。玩法透過
               <strong>140+</strong> 種 <code>GameComponent</code> 附著在輕量 <code>GameObject</code> 實體上表達——而非渲染器繼承。引擎提供
               2D 精靈與瓦片地圖、前向 PBR 與蒙皮 glTF、地形、水面、植被、自訂 2D/3D 物理、網格與巡邏 AI、空間音訊、保留式
               UI，以及可選的 <strong>Dear ImGui</strong> 工具層。
-              <strong>SparkDemo</strong> 是覆蓋 33 個示例的啟動器，各示例與
+              <strong>AfireDemo</strong> 是覆蓋 33 個示例的啟動器，各示例與
               <a href="programming-guide/site/index.html">十部分程式指南</a> 章節對應（可從
-              <a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">示範目錄</a> 入手）。
-              可選 <strong>C#</strong> 玩法透過生成式繫結與 CoreCLR 宿主（<code>spark-sharp</code>）執行。
+              <a href="programming-guide/site/1-overview-architecture/10-afiredemo-catalog.html">示範目錄</a> 入手）。
+              可選 <strong>C#</strong> 玩法透過生成式繫結與 CoreCLR 宿主（<code>afire-sharp</code>）執行。
             </p>
             <div class="hero-links">
-              <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
+              <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub 倉庫 ↗</a>
               <a href="#quick-start">快速上手</a>
               <a href="programming-guide/site/index.html">程式指南</a>
               <a href="site/docs/csharp-scripting.html">C# 腳本</a>
@@ -548,11 +548,16 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
           </div>
         </section>
 
+        <blockquote>
+          <strong>更名說明（2026 年 12 月 19 日）：</strong>本遊戲引擎已由 <strong>Spark</strong> 更名為
+          <strong>Afire</strong>。配套儲存庫現為 <code>afire-sharp</code> 與 <code>afire-template</code>。
+        </blockquote>
+
         <section id="overview">
           <h2 class="section-title">概覽</h2>
           <p>
-            Spark 是面向教學的開源引擎，旨在展示現代 C++ 遊戲架構：清晰的幀契約、依賴倒置而非與 Vulkan 緊耦合，以及透過元件而非深層繼承表達行為。參考應用
-            <code>SparkDemo</code> 提供帶 <strong>33 種內建模式</strong> 的互動啟動器——從 3D PBR、角色相機與物理展示，到 2D 平臺、瓦片地圖編輯、場景編輯器原型、glTF
+            Afire 是面向教學的開源引擎，旨在展示現代 C++ 遊戲架構：清晰的幀契約、依賴倒置而非與 Vulkan 緊耦合，以及透過元件而非深層繼承表達行為。參考應用
+            <code>AfireDemo</code> 提供帶 <strong>33 種內建模式</strong> 的互動啟動器——從 3D PBR、角色相機與物理展示，到 2D 平臺、瓦片地圖編輯、場景編輯器原型、glTF
             檢視、水面/植被切片，以及單檔案街機遊戲（俄羅斯方塊、三消、小蜜蜂）。每個主要子系統都有對應示範與指南章節。選單中標有 <code>*</code> 的條目為推薦入門項。
           </p>
 
@@ -571,7 +576,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             </article>
             <article class="pillar-card">
               <h3>示範即文件</h3>
-              <p>每個主要子系統在 <code>src/spark/demo/</code> 下有可執行示範，並在程式指南中有對應章節。</p>
+              <p>每個主要子系統在 <code>src/afire/demo/</code> 下有可執行示範，並在程式指南中有對應章節。</p>
             </article>
           </div>
 
@@ -593,7 +598,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
         <section id="architecture">
           <h2 class="section-title">引擎架構</h2>
           <p class="section-lead">
-            Spark 透過小介面與逐幀資料交接分離應用邏輯、模擬與渲染。本節概括
+            Afire 透過小介面與逐幀資料交接分離應用邏輯、模擬與渲染。本節概括
             <a href="site/docs/architecture-and-developer-guide.html">架構與開發者指南</a>。
           </p>
 
@@ -691,14 +696,14 @@ flowchart LR
               <tr><th>路徑</th><th>內容</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>include/spark/</code></td><td>公開 API——引擎、ECS、場景、渲染、物理、UI、示範。</td></tr>
-              <tr><td><code>src/spark/</code></td><td>與公開標頭檔案對應的實現。</td></tr>
-              <tr><td><code>src/Engine.cpp</code></td><td>主引擎迴圈（不在 <code>spark/engine/</code> 下）。</td></tr>
-              <tr><td><code>shaders/</code></td><td>GLSL 原始碼，經 CMake <code>SparkShaders</code> 目標編譯為 SPIR-V。</td></tr>
+              <tr><td><code>include/afire/</code></td><td>公開 API——引擎、ECS、場景、渲染、物理、UI、示範。</td></tr>
+              <tr><td><code>src/afire/</code></td><td>與公開標頭檔案對應的實現。</td></tr>
+              <tr><td><code>src/Engine.cpp</code></td><td>主引擎迴圈（不在 <code>afire/engine/</code> 下）。</td></tr>
+              <tr><td><code>shaders/</code></td><td>GLSL 原始碼，經 CMake <code>AfireShaders</code> 目標編譯為 SPIR-V。</td></tr>
               <tr><td><code>assets/</code></td><td>示範與樣例的執行時字型、模型、紋理。</td></tr>
               <tr><td><code>docs/</code></td><td>架構指南、程式指南、路線圖、光照說明。</td></tr>
-              <tr><td><code>spark_editor/</code></td><td><code>SparkEditor</code>——可停靠 3D 編輯器外殼。</td></tr>
-              <tr><td><code>samples/</code></td><td>將 Spark 作為庫連結的獨立遊戲模板。</td></tr>
+              <tr><td><code>afire_editor/</code></td><td><code>AfireEditor</code>——可停靠 3D 編輯器外殼。</td></tr>
+              <tr><td><code>samples/</code></td><td>將 Afire 作為庫連結的獨立遊戲模板。</td></tr>
             </tbody>
           </table>
         </section>
@@ -763,7 +768,7 @@ flowchart LR
               <tr><td><strong>音訊</strong></td><td>混音器、空間單次播放、<code>AudioListener</code>、環境區、BGM、程式化回退。</td></tr>
               <tr><td><strong>UI（保留式）</strong></td><td><code>UiCanvasComponent</code> 樹、主題控制元件、輸入路由、螢幕繪製到引數。</td></tr>
               <tr><td><strong>Dear ImGui</strong></td><td>可選停靠工具；<code>UiToolkitSettings</code> 切換原生與 ImGui 後端。</td></tr>
-              <tr><td><strong>場景創作</strong></td><td><code>.sparkscene</code> v4、物件池、場景編輯器示範（#10）、Spark 編輯器原型（#24）——<a href="programming-guide/site/10-tools-and-workflows/00-tools-and-workflows-map.html">第 10 部分</a>。</td></tr>
+              <tr><td><strong>場景創作</strong></td><td><code>.afirescene</code> v4、物件池、場景編輯器示範（#10）、Afire 編輯器原型（#24）——<a href="programming-guide/site/10-tools-and-workflows/00-tools-and-workflows-map.html">第 10 部分</a>。</td></tr>
             </tbody>
           </table>
         </section>
@@ -771,9 +776,9 @@ flowchart LR
         <section id="programming-guide">
           <h2 class="section-title">程式指南</h2>
           <p class="section-lead">
-            <a href="programming-guide/site/index.html">Spark 程式指南</a> 是一套
+            <a href="programming-guide/site/index.html">Afire 程式指南</a> 是一套
             <strong>十部分</strong>課程（約 90 章），用於以 C++ 構建 2D/3D 遊戲，在存在繫結時附 C# 與 Python 示例。含
-            <strong>SparkDemo 目錄</strong>、場景/資源管線、深度專題（瓦片關卡、環境棧、感知、物理層、空間音訊）、街機小遊戲、除錯清單、2D/3D
+            <strong>AfireDemo 目錄</strong>、場景/資源管線、深度專題（瓦片關卡、環境棧、感知、物理層、空間音訊）、街機小遊戲、除錯清單、2D/3D
             元件手冊與引擎內工具工作流。靜態 HTML：
             <a href="programming-guide/site/index.html">docs/programming-guide/site/</a>。
           </p>
@@ -831,32 +836,32 @@ flowchart LR
               <tr>
                 <td><strong>10</strong></td>
                 <td><code>10-tools-and-workflows/</code></td>
-                <td>3D 場景編輯器、Dear ImGui 展示、Spark 編輯器方向。</td>
+                <td>3D 場景編輯器、Dear ImGui 展示、Afire 編輯器方向。</td>
               </tr>
             </tbody>
           </table>
 
           <h3 class="subsection-title">最小引導</h3>
-          <pre><code>#include "spark/engine/Engine.hpp"
-#include "spark/engine/Game.hpp"
+          <pre><code>#include "afire/engine/Engine.hpp"
+#include "afire/engine/Game.hpp"
 
-class HelloSpark final : public Spark::Game {
+class HelloAfire final : public Afire::Game {
 public:
-    void OnAttach(Spark::IEngineContext&amp; ctx) override {
+    void OnAttach(Afire::IEngineContext&amp; ctx) override {
         auto* go = GetWorld().CreateGameObject();
-        go-&gt;GetName() = Spark::Utf8String("Root");
-        go-&gt;AddComponent&lt;Spark::TransformComponent&gt;();
+        go-&gt;GetName() = Afire::Utf8String("Root");
+        go-&gt;AddComponent&lt;Afire::TransformComponent&gt;();
     }
 };
 
 int main() {
-    Spark::Engine engine(Spark::Engine::NewGame&lt;HelloSpark&gt;());
+    Afire::Engine engine(Afire::Engine::NewGame&lt;HelloAfire&gt;());
     engine.Run();
     return 0;
 }</code></pre>
 
           <h3 class="subsection-title">標準光照場景提交</h3>
-          <pre><code>Spark::SubmitStandardLitSceneFromWorldWithCamera(
+          <pre><code>Afire::SubmitStandardLitSceneFromWorldWithCamera(
     world, context,
     lightDirection, lightColor, lightIntensity,
     ambientColor,
@@ -869,79 +874,79 @@ int main() {
         </section>
 
         <section id="showcase">
-          <h2 class="section-title">SparkDemo 展示</h2>
+          <h2 class="section-title">AfireDemo 展示</h2>
           <p class="section-lead">
-            來自 <strong>SparkDemo</strong> 的引擎內截圖——互動啟動器與內建示範模式。
+            來自 <strong>AfireDemo</strong> 的引擎內截圖——互動啟動器與內建示範模式。
             遊戲中按 <kbd>F12</kbd> 截圖、<kbd>F9</kbd> 錄製影片。
             按 <kbd>TAB</kbd> 返回啟動器。按 <kbd>H</kbd> 檢視示範幫助、<kbd>F3</kbd> 顯示 FPS 疊加層（預設隱藏）。
           </p>
 
           <div class="showcase-grid">
             <figure class="showcase-item">
-              <img src="media/showcase-01.png" alt="Spark 示範截圖 1" loading="lazy">
+              <img src="media/showcase-01.png" alt="Afire 示範截圖 1" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-02.png" alt="Spark 示範截圖 2" loading="lazy">
+              <img src="media/showcase-02.png" alt="Afire 示範截圖 2" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-03.png" alt="Spark 示範截圖 3" loading="lazy">
+              <img src="media/showcase-03.png" alt="Afire 示範截圖 3" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-04.png" alt="Spark 示範截圖 4" loading="lazy">
+              <img src="media/showcase-04.png" alt="Afire 示範截圖 4" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-05.png" alt="Spark 示範截圖 5" loading="lazy">
+              <img src="media/showcase-05.png" alt="Afire 示範截圖 5" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-06.png" alt="Spark 示範截圖 6" loading="lazy">
+              <img src="media/showcase-06.png" alt="Afire 示範截圖 6" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-07.png" alt="Spark 示範截圖 7" loading="lazy">
+              <img src="media/showcase-07.png" alt="Afire 示範截圖 7" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-08.png" alt="Spark 示範截圖 8" loading="lazy">
+              <img src="media/showcase-08.png" alt="Afire 示範截圖 8" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-09.png" alt="Spark 示範截圖 9" loading="lazy">
+              <img src="media/showcase-09.png" alt="Afire 示範截圖 9" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-10.png" alt="Spark 示範截圖 10" loading="lazy">
+              <img src="media/showcase-10.png" alt="Afire 示範截圖 10" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-11.png" alt="Spark 示範截圖 11" loading="lazy">
+              <img src="media/showcase-11.png" alt="Afire 示範截圖 11" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-12.png" alt="Spark 示範截圖 12" loading="lazy">
+              <img src="media/showcase-12.png" alt="Afire 示範截圖 12" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-13.png" alt="Spark 示範截圖 13" loading="lazy">
+              <img src="media/showcase-13.png" alt="Afire 示範截圖 13" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-14.png" alt="Spark 示範截圖 14" loading="lazy">
+              <img src="media/showcase-14.png" alt="Afire 示範截圖 14" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-15.png" alt="Spark 示範截圖 15" loading="lazy">
+              <img src="media/showcase-15.png" alt="Afire 示範截圖 15" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-16.png" alt="Spark 示範截圖 16" loading="lazy">
+              <img src="media/showcase-16.png" alt="Afire 示範截圖 16" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-17.png" alt="Spark 示範截圖 17" loading="lazy">
+              <img src="media/showcase-17.png" alt="Afire 示範截圖 17" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-18.png" alt="Spark 示範截圖 18" loading="lazy">
+              <img src="media/showcase-18.png" alt="Afire 示範截圖 18" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-19.png" alt="Spark 示範截圖 19" loading="lazy">
+              <img src="media/showcase-19.png" alt="Afire 示範截圖 19" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-20.png" alt="Spark 示範截圖 20" loading="lazy">
+              <img src="media/showcase-20.png" alt="Afire 示範截圖 20" loading="lazy">
             </figure>
              <figure class="showcase-item">
-              <img src="media/showcase-21.png" alt="Spark 示範截圖 21" loading="lazy">
+              <img src="media/showcase-21.png" alt="Afire 示範截圖 21" loading="lazy">
             </figure>
             <figure class="showcase-item">
-              <img src="media/showcase-22.png" alt="Spark 示範截圖 22" loading="lazy">
+              <img src="media/showcase-22.png" alt="Afire 示範截圖 22" loading="lazy">
             </figure>
           </div>
 
@@ -969,10 +974,10 @@ int main() {
             <li>3D 模型檢視器——輪換捆綁 Khronos glTF 樣例（熱鍵 V）</li>
             <li>湖泊水面、植被風場草甸、草地地形</li>
             <li>VFX 展示（3D 與 2D）、3D 物理展示（熱鍵 P）</li>
-            <li>2D P0 產品路徑（熱鍵 F）、Spark 編輯器原型（熱鍵 E）</li>
+            <li>2D P0 產品路徑（熱鍵 F）、Afire 編輯器原型（熱鍵 E）</li>
           </ul>
           <p class="section-lead" style="margin-top: 1rem;">
-            含熱鍵的完整列表：<a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">SparkDemo 目錄</a>（第 1 部分）。
+            含熱鍵的完整列表：<a href="programming-guide/site/1-overview-architecture/10-afiredemo-catalog.html">AfireDemo 目錄</a>（第 1 部分）。
           </p>
         </section>
 
@@ -981,23 +986,23 @@ int main() {
           <p><strong>環境要求：</strong>CMake ≥ 3.28、C++23、<a href="https://vulkan.lunarg.com/">Vulkan SDK</a>（<code>glslangValidator</code> 須在 <code>PATH</code> 中），首次配置需聯網。C# 宿主與繫結需 <a href="https://dotnet.microsoft.com/download">.NET 8 SDK</a>。</p>
           <pre><code>cmake --preset debug
 cmake --build cmake-build-debug -j
-./cmake-build-debug/SparkDemo</code></pre>
+./cmake-build-debug/AfireDemo</code></pre>
 
           <table>
             <thead>
               <tr><th>目標</th><th>用途</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>SparkDemo</code></td><td>互動啟動器 + 33 種內建示範（<kbd>TAB</kbd>，目錄見第 1 部分）</td></tr>
-              <tr><td><code>SparkEditor</code></td><td>帶停靠 UI 的 3D 編輯器外殼（<code>editor-debug</code> 預設）</td></tr>
-              <tr><td><code>SparkGameplay</code></td><td>可選玩法套件（<code>debug</code> 預設中 <code>SPARK_BUILD_GAMEPLAY=ON</code>）</td></tr>
+              <tr><td><code>AfireDemo</code></td><td>互動啟動器 + 33 種內建示範（<kbd>TAB</kbd>，目錄見第 1 部分）</td></tr>
+              <tr><td><code>AfireEditor</code></td><td>帶停靠 UI 的 3D 編輯器外殼（<code>editor-debug</code> 預設）</td></tr>
+              <tr><td><code>AfireGameplay</code></td><td>可選玩法套件（<code>debug</code> 預設中 <code>AFIRE_BUILD_GAMEPLAY=ON</code>）</td></tr>
             </tbody>
           </table>
 
           <p>
-            <strong>C# / interop</strong> lives in the sibling <a href="site/docs/spark-sharp.html">spark-sharp</a> repo
-            (<code>SparkInterop</code>, <code>Spark.Bindings</code>, <code>SparkScriptHost</code>, HelloCsGame).
-            See <a href="site/docs/spark-sharp.html">SPARK_SHARP</a> and <a href="site/docs/csharp-scripting.html">C# 腳本</a>.
+            <strong>C# / interop</strong> lives in the sibling <a href="site/docs/afire-sharp.html">afire-sharp</a> repo
+            (<code>AfireInterop</code>, <code>Afire.Bindings</code>, <code>AfireScriptHost</code>, HelloCsGame).
+            See <a href="site/docs/afire-sharp.html">AFIRE_SHARP</a> and <a href="site/docs/csharp-scripting.html">C# 腳本</a>.
           </p>
         </section>
 
@@ -1017,12 +1022,12 @@ cmake --build cmake-build-debug -j
                 <td>引擎迴圈、ECS、繪製資料路徑、特性一覽</td>
               </tr>
               <tr>
-                <td><a href="site/docs/spark-sharp.html">spark-sharp（C# 倉庫）</a></td>
+                <td><a href="site/docs/afire-sharp.html">afire-sharp（C# 倉庫）</a></td>
                 <td>同級倉庫：構建互操作、繫結再生、HelloCsGame、CLion 執行配置</td>
               </tr>
               <tr>
                 <td><a href="site/docs/csharp-scripting.html">C# 腳本</a></td>
-                <td>互操作架構、<code>SparkScriptHost</code>、除錯託管遊戲</td>
+                <td>互操作架構、<code>AfireScriptHost</code>、除錯託管遊戲</td>
               </tr>
               <tr>
                 <td><a href="site/docs/component-script-codegen.html">元件腳本繫結</a></td>
@@ -1034,7 +1039,7 @@ cmake --build cmake-build-debug -j
               </tr>
               <tr>
                 <td><a href="site/docs/clion.html">CLion</a></td>
-                <td>CMake 預設、SparkEditor 與 SparkScriptHost 執行配置</td>
+                <td>CMake 預設、AfireEditor 與 AfireScriptHost 執行配置</td>
               </tr>
               <tr>
                 <td><a href="site/docs/lighting-and-shadows.html">光照與陰影</a></td>
@@ -1045,7 +1050,7 @@ cmake --build cmake-build-debug -j
                 <td>PBR 通道、IBL、紋理陣列上限</td>
               </tr>
               <tr>
-                <td><a href="site/docs/spark-editor-plan.html">Spark 編輯器計劃</a></td>
+                <td><a href="site/docs/afire-editor-plan.html">Afire 編輯器計劃</a></td>
                 <td>編輯器里程碑與資源工作流</td>
               </tr>
               <tr>
@@ -1091,8 +1096,8 @@ cmake --build cmake-build-debug -j
 
         <footer class="site-footer">
           <p>
-            <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub 上的 Spark</a>
-            · <a href="https://github.com/hoihky/spark-studio" target="_blank" rel="noopener">Spark Studio</a>
+            <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub 上的 Afire</a>
+            · <a href="https://github.com/hoihky/afire-studio" target="_blank" rel="noopener">Afire Studio</a>
             · <a href="https://hoihky.github.io/" target="_blank" rel="noopener">Hoi Kwan Yeung</a>
           </p>
         </footer>

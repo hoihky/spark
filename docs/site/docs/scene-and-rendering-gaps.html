@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scene & Rendering Gaps · Spark Game Engine</title>
+  <title>Scene & Rendering Gaps · Afire Game Engine</title>
   <meta name="description" content="Engine C++ API — Gap Analysis (Scene & 3D Rendering)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
   <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
   <script src="../../programming-guide/site/assets/vendor/highlight.min.js"></script>
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -484,18 +484,18 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <body>
   <div class="site">
     <header class="topbar">
-      <a href="../../index.html" class="brand">Spark Game Engine</a>
+      <a href="../../index.html" class="brand">Afire Game Engine</a>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
     <main class="doc-page">
       <article class="doc-body">
         <h1 id="engine-c-api-gap-analysis-scene-3d-rendering">Engine C++ API — Gap Analysis (Scene &amp; 3D Rendering)</h1>
-<p>Gap analysis for Spark’s <strong>public C++ API</strong> under <code>include/spark/</code>. This document is for <strong>gameplay and engine contributors</strong> building with <code>IGame</code>, <code>GameWorld</code>, <code>Scene</code>, and <code>SceneRenderParams</code> — <strong>not</strong> editor tooling (<code>spark/editor/</code> is out of scope).</p>
+<p>Gap analysis for Afire’s <strong>public C++ API</strong> under <code>include/afire/</code>. This document is for <strong>gameplay and engine contributors</strong> building with <code>IGame</code>, <code>GameWorld</code>, <code>Scene</code>, and <code>SceneRenderParams</code> — <strong>not</strong> editor tooling (<code>afire/editor/</code> is out of scope).</p>
 <p>Complements <a href="architecture-and-developer-guide.html"><code>ARCHITECTURE_AND_DEVELOPER_GUIDE.md</code></a> (feature catalog), material/lighting notes in <a href="materials-and-lighting.html"><code>MATERIALS_AND_LIGHTING.md</code></a>, and the cross-system action-game view in <a href="3d-action-game-gaps.html"><code>3D_ACTION_GAME_GAPS.md</code></a>.</p>
 <hr />
 <h2 id="1-api-surface-today">1. API surface today</h2>
@@ -604,7 +604,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td><code>SceneSerializer</code> / <code>SceneDeserializer</code></td>
-<td>Text format <strong><code>spark_scene_v4</code></strong> (reads v3)</td>
+<td>Text format <strong><code>afire_scene_v4</code></strong> (reads v3)</td>
 </tr>
 <tr>
 <td><code>SceneDocument</code> / <code>SceneDocumentHeader</code></td>
@@ -625,7 +625,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tbody>
 </table>
 <p><strong>v4 file layout:</strong></p>
-<pre><code>spark_scene_v4
+<pre><code>afire_scene_v4
 &lt;entity_count&gt;
 H name &quot;My Level&quot;
 H assets_root &quot;assets&quot;
@@ -882,7 +882,7 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 </tbody>
 </table>
-<h3 id="25-physics-api-sparkphysics">2.5 Physics API (<code>spark/physics/</code>)</h3>
+<h3 id="25-physics-api-afirephysics">2.5 Physics API (<code>afire/physics/</code>)</h3>
 <table>
 <thead>
 <tr>
@@ -949,12 +949,12 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Procedural / AI modeling</strong></td>
-<td>~~none~~ → <strong>SparkForge v1.1</strong> (<code>ForgeLang</code>, Manifold <code>carve</code>/<code>keep</code>, <code>paint()</code> + embedded albedo, <code>GltfBinaryWriter</code>, <code>ForgeModelingSubsystem</code>, Passthrough <code>IForgePromptProvider</code>; demo #33)</td>
+<td>~~none~~ → <strong>AfireForge v1.1</strong> (<code>ForgeLang</code>, Manifold <code>carve</code>/<code>keep</code>, <code>paint()</code> + embedded albedo, <code>GltfBinaryWriter</code>, <code>ForgeModelingSubsystem</code>, Passthrough <code>IForgePromptProvider</code>; demo #33)</td>
 <td>HTTPS cloud prompt transport; editor Forge panel; clip library; multi-material glTF export; local LLM provider — see <a href="FORGE_ROADMAP.md"><code>FORGE_ROADMAP.md</code></a></td>
 </tr>
 </tbody>
 </table>
-<h3 id="26-animation-api-sparkanimation-animatorcomponent">2.6 Animation API (<code>spark/animation/</code>, <code>AnimatorComponent</code>)</h3>
+<h3 id="26-animation-api-afireanimation-animatorcomponent">2.6 Animation API (<code>afire/animation/</code>, <code>AnimatorComponent</code>)</h3>
 <p><strong>Baseline (implemented):</strong> 1D speed blend tree, crossfade, <code>Character3DAnimFsmComponent</code>, directional locomotion (<code>LocomotionController</code>), animation layers (<code>AnimationLayerStackComponent</code>), root motion (<code>RootMotionComponent</code>), clip events (<code>AnimationEventReceiverComponent</code>), attachments, foot IK + aim IK — see <a href="animation-3d-roadmap.html"><code>ANIMATION_3D_ROADMAP.md</code></a> M1–M5.</p>
 <table>
 <thead>
@@ -1012,7 +1012,7 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 </tbody>
 </table>
-<h3 id="28-ai-api-sparkai-simulategameai">2.8 AI API (<code>spark/ai/</code>, <code>SimulateGameAi</code>)</h3>
+<h3 id="28-ai-api-afireai-simulategameai">2.8 AI API (<code>afire/ai/</code>, <code>SimulateGameAi</code>)</h3>
 <table>
 <thead>
 <tr>
@@ -1076,7 +1076,7 @@ C &lt;kind&gt; &lt;payload&gt;
 </thead>
 <tbody>
 <tr>
-<td><strong><code>spark/gameplay/</code> kit</strong></td>
+<td><strong><code>afire/gameplay/</code> kit</strong></td>
 <td><code>GameplayKit.hpp</code> — teams (<code>GameplayTeamComponent</code>, <code>GameplayTeamPolicy</code>), damage (<code>GameplayDamageDeal</code>, <code>GameplayDamageApplier</code>, <code>GameplayDamageEvent</code>), interaction (<code>GameplayInteractionProcessor</code>, <code>ProcessInteractables2D</code>), inventory hooks (<code>GameplayInventoryCollectorComponent</code>, <code>GameplayPickupDelivery</code>, <code>SignalId::ItemCollected</code>)</td>
 <td>No built-in <strong>inventory UI</strong>, item defs, equipment slots, or quest graph; damage <strong>types</strong>/armor/crit/status are game-specific; team/collector <strong>serialization</strong> not guaranteed in all snapshot handlers</td>
 </tr>
@@ -1536,7 +1536,7 @@ C &lt;kind&gt; &lt;payload&gt;
 <li><strong><code>SceneRenderParams</code> snapshot</strong> — simulation and GPU stay decoupled; easy to test fill logic.</li>
 <li><strong><code>Scene</code> iterators + <code>SceneSubmit</code></strong> — opt-in manual path or one-call submit.</li>
 <li><strong><code>ComponentSnapshotRegistry</code></strong> — extend serialization without changing <code>SceneSerializer</code> signature.</li>
-<li><strong>Header modularization</strong> — <code>spark/ecs/components/&lt;domain&gt;/</code>, <code>spark/scene/</code>, <code>spark/engine/</code> compose without monolithic include.</li>
+<li><strong>Header modularization</strong> — <code>afire/ecs/components/&lt;domain&gt;/</code>, <code>afire/scene/</code>, <code>afire/engine/</code> compose without monolithic include.</li>
 </ul>
 <hr />
 <h2 id="7-related-documents">7. Related documents</h2>
@@ -1593,8 +1593,8 @@ C &lt;kind&gt; &lt;payload&gt;
 
     <footer class="site-footer doc-page-footer">
       <p>
-        <a href="../../index.html">← Back to Spark home</a>
-        · <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+        <a href="../../index.html">← Back to Afire home</a>
+        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

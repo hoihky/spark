@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "spark/config.hpp"
-#include "spark/math/Matrix4.hpp"
-#include "spark/scene/assets/gltf/GltfSkinnedLoadValidator.hpp"
-#include "spark/scene/core/GameWorld.hpp"
+#include "afire/config.hpp"
+#include "afire/math/Matrix4.hpp"
+#include "afire/scene/assets/gltf/GltfSkinnedLoadValidator.hpp"
+#include "afire/scene/core/GameWorld.hpp"
 
 #include <cmath>
 #include <sys/stat.h>
@@ -15,7 +15,7 @@ bool IsRegularFile(const char* path) {
     return path != nullptr && stat(path, &st) == 0 && S_ISREG(st.st_mode);
 }
 
-[[nodiscard]] bool MatrixHasFiniteEntries(const Spark::Matrix4& matrix) {
+[[nodiscard]] bool MatrixHasFiniteEntries(const Afire::Matrix4& matrix) {
     for (int i = 0; i < 16; ++i) {
         if (!std::isfinite(matrix.m[i])) {
             return false;
@@ -27,14 +27,14 @@ bool IsRegularFile(const char* path) {
 }  // namespace
 
 TEST(GltfSkinnedLoadValidationTest, FoxLoadsWithJointPaletteSample) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
     ASSERT_TRUE(static_cast<bool>(asset.mesh));
     const std::uint32_t jointCount = asset.skeleton->GetJointCount();
@@ -43,25 +43,25 @@ TEST(GltfSkinnedLoadValidationTest, FoxLoadsWithJointPaletteSample) {
     EXPECT_TRUE(asset.skeleton->WasGltfInverseBindProvided());
     EXPECT_TRUE(asset.skeleton->HasValidInverseBindData());
 
-    Spark::Array<Spark::Matrix4> palette;
+    Afire::Array<Afire::Matrix4> palette;
     palette.Resize(jointCount);
     asset.skeleton->ComputePalette(0, 0.0F, palette.GetData(), jointCount);
     EXPECT_TRUE(MatrixHasFiniteEntries(palette[0]));
 }
 
 TEST(GltfSkinnedLoadValidationTest, ValidatorAcceptsFoxAsset) {
-    Spark::Utf8String foxPath(SPARK_ASSETS_DIR);
+    Afire::Utf8String foxPath(AFIRE_ASSETS_DIR);
     foxPath.AppendUtf8("/models/Fox.glb");
     if (!IsRegularFile(foxPath.CStr())) {
         GTEST_SKIP() << "Fox.glb not available";
     }
 
-    Spark::GameWorld world{};
-    const Spark::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
+    Afire::GameWorld world{};
+    const Afire::SkinnedGltfAsset asset = world.Assets().LoadSkinnedGltf(foxPath.CStr());
     ASSERT_TRUE(static_cast<bool>(asset.skeleton));
     ASSERT_TRUE(static_cast<bool>(asset.mesh));
 
-    Spark::GltfSkinnedLoadValidator validator(false);
+    Afire::GltfSkinnedLoadValidator validator(false);
     validator.ValidateSkinnedLoad(*asset.skeleton, *asset.mesh, foxPath.CStr());
     EXPECT_TRUE(validator.GetWarnings().IsEmpty());
 }

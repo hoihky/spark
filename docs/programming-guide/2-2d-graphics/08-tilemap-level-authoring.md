@@ -1,16 +1,16 @@
 # Tilemap level authoring
 
-This chapter is an **end-to-end recipe** for turning tile data into a playable 2D level: import or paint tiles, bake walkability and collision, place spawns, register object handlers, and load through `.sparkscene` or runtime session.
+This chapter is an **end-to-end recipe** for turning tile data into a playable 2D level: import or paint tiles, bake walkability and collision, place spawns, register object handlers, and load through `.afirescene` or runtime session.
 
 **Prerequisites:** [Tilemaps](03-tilemaps.md) · [Scenes and saves](../1-overview-architecture/11-scenes-and-saves.md) · [Part 7 — Tilemap](../7-game-components-usage/03-tilemap.md).
 
-**References:** SparkDemo **#19** (`TilemapShowcase2DDemo`), **#26 / F** (`GameFlow2DProductPathDemo`).
+**References:** AfireDemo **#19** (`TilemapShowcase2DDemo`), **#26 / F** (`GameFlow2DProductPathDemo`).
 
 ## Two authoring pipelines
 
 | Pipeline | Best for | Entry |
 |----------|----------|--------|
-| **A — Tiled TMX + `.sparkscene`** | Designer-owned maps, versioned levels | `TilemapMapSourceComponent::ImportNow` |
+| **A — Tiled TMX + `.afirescene`** | Designer-owned maps, versioned levels | `TilemapMapSourceComponent::ImportNow` |
 | **B — Code / edit session** | Tools, generators, in-game editor | `TilemapEditSession` + `TilemapBrush` |
 
 Both converge on the same **runtime component stack** on the level root.
@@ -73,7 +73,7 @@ tileset.Definition(wallId).Flags = TileDefinitionFlags.BlocksPathfinding;
 ### C++
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp"
 
 GameObject* level = world.CreateGameObject("Level");
 auto* source = level->AddComponent<TilemapMapSourceComponent>();
@@ -105,7 +105,7 @@ source = level.get_or_add_default_component(ComponentKind.TilemapMapSource)
 # import_now when bound
 ```
 
-**Coordinates:** TMX rows map to Spark **bottom-left** cell origin — see [Tilemaps — coordinate system](03-tilemaps.md#coordinate-system).
+**Coordinates:** TMX rows map to Afire **bottom-left** cell origin — see [Tilemaps — coordinate system](03-tilemaps.md#coordinate-system).
 
 ---
 
@@ -146,7 +146,7 @@ Mis-flagged decor on the terrain layer is the most common cause of “blocked”
 ### C++
 
 ```cpp
-#include "spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
+#include "afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp"
 
 auto* grid = level->AddComponent<TilemapGameplayGridComponent>();
 grid->SetWalkRule(TilemapGameplayWalkRule::DefinitionAndFlags);
@@ -184,7 +184,7 @@ Use `GetGridFrame().WorldXYToCell` / `CellCenterToWorldXY` for click-to-move and
 ### C++
 
 ```cpp
-#include "spark/ecs/components/physics/2d/TilemapCollider2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/TilemapCollider2DComponent.hpp"
 
 auto* collider = level->AddComponent<TilemapCollider2DComponent>();
 collider->Rebuild(*level);
@@ -217,7 +217,7 @@ Markers are **not** painted tiles — they live in `TilemapObjectLayerComponent`
 ### C++
 
 ```cpp
-#include "spark/scene/tilemap/TilemapObjectSpawnRegistry.hpp"
+#include "afire/scene/tilemap/TilemapObjectSpawnRegistry.hpp"
 
 void RegisterLevelSpawns() {
     TilemapObjectSpawnRegistry::Default().Register("p0_gem", &SpawnGemHandler);
@@ -236,7 +236,7 @@ spawn->AddMarker(li, m);
 level->AddComponent<TilemapObjectSpawnComponent>()->RespawnAll(*level, world);
 ```
 
-Handlers receive marker data and create pooled entities (gems, enemies). P0 uses `GameObjectPool` + `prefabs/p0_gem.sparkscene`.
+Handlers receive marker data and create pooled entities (gems, enemies). P0 uses `GameObjectPool` + `prefabs/p0_gem.afirescene`.
 
 ### C\#
 
@@ -250,13 +250,13 @@ TilemapObjectSpawnRegistry.Default.Register("p0_gem", SpawnGemHandler);
 # Registry handlers are C++ function pointers today — register from native module.
 ```
 
-If TMX has no object layer yet, **seed markers in code** (P0 bridge) until `.sparkmap` exports include objects.
+If TMX has no object layer yet, **seed markers in code** (P0 bridge) until `.afiremap` exports include objects.
 
 ---
 
 ## Step 7 — Player spawn and scene file
 
-Author `levels/my_level.sparkscene` with:
+Author `levels/my_level.afirescene` with:
 
 - **Level** entity — components or `tilemap_map_source` pointing at TMX  
 - **PlayerSpawn** — `spawn_point` named `Player`
@@ -264,12 +264,12 @@ Author `levels/my_level.sparkscene` with:
 ### C++
 
 ```cpp
-#include "spark/scene/editor/SceneLevelLoader.hpp"
+#include "afire/scene/editor/SceneLevelLoader.hpp"
 
 SceneLoadSession session(sceneManager);
 SceneLevelLoadResult r = SceneLevelLoader(session).Load(
     world,
-    "levels/my_level.sparkscene",
+    "levels/my_level.afirescene",
     [](GameWorld& w, SceneInstanceId) { return w.FindGameObjectByName("Level"); },
     "PlayerSpawn");
 
@@ -296,8 +296,8 @@ For tools and procedural maps without TMX, mutate through **`TilemapEditSession`
 ### C++
 
 ```cpp
-#include "spark/scene/tilemap/TilemapEditSession.hpp"
-#include "spark/scene/tilemap/TilemapBrush.hpp"
+#include "afire/scene/tilemap/TilemapEditSession.hpp"
+#include "afire/scene/tilemap/TilemapBrush.hpp"
 
 TilemapEditSession session;
 TilemapEditSessionOptions opts{};
@@ -345,15 +345,15 @@ Before checking in a level:
 ### C++
 
 ```cpp
-#include "spark/scene/tilemap/TilemapEditValidator.hpp"
-#include "spark/scene/tilemap/TilemapSparkMapExporter.hpp"
+#include "afire/scene/tilemap/TilemapEditValidator.hpp"
+#include "afire/scene/tilemap/TilemapAfireMapExporter.hpp"
 
 TilemapEditValidator validator{};
 const auto report = validator.ValidateOwner(*level);
 // fix orphan tile ids, layer size mismatches
 
-TilemapSparkMapExporter exporter{};
-exporter.Save(*level, "levels/my_level.sparkmap");
+TilemapAfireMapExporter exporter{};
+exporter.Save(*level, "levels/my_level.afiremap");
 ```
 
 Run validator after TMX import and after edit-session gestures when `validateAfterCommit` is enabled.

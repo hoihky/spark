@@ -1,6 +1,6 @@
 # Pathfinding
 
-Spark provides **grid pathfinding** for 2D tilemaps and **nav mesh** agents for 3D. Both feed movement targets into `AiAgentComponent` or `GridPathFollower2DComponent`.
+Afire provides **grid pathfinding** for 2D tilemaps and **nav mesh** agents for 3D. Both feed movement targets into `AiAgentComponent` or `GridPathFollower2DComponent`.
 
 **Deep dive:** [Tilemap gameplay API](../8-2d-game/09-2d-gameplay-api-guide.md), [Tilemap components](../7-game-components-usage/03-tilemap.md).
 
@@ -11,7 +11,7 @@ Bake walkability with `TilemapGameplayGridComponent`, then query A* on the grid 
 ### C++
 
 ```cpp
-#include "spark/scene/tilemap/GridPathfinder.hpp"
+#include "afire/scene/tilemap/GridPathfinder.hpp"
 
 const TilemapGridFrame& frame = grid->GetGridFrame();
 GridPathfinder::Cell start = frame.WorldXYToCell(playerPos);

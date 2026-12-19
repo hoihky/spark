@@ -1,0 +1,25 @@
+#pragma once
+
+/** Umbrella include for the new retained UI stack (<c>afire/ui/</c>). */
+
+#include "afire/ui/controls/IUiControls.hpp"
+#include "afire/ui/factory/ControlDesc.hpp"
+#include "afire/ui/core/IUiElement.hpp"
+#include "afire/ui/core/IUiRenderer.hpp"
+#include "afire/ui/core/IUiStateStore.hpp"
+#include "afire/ui/core/UiTheme.hpp"
+#include "afire/ui/core/UiThemeCatalog.hpp"
+#include "afire/ui/core/UiTypes.hpp"
+#include "afire/ui/core/UiLayoutMetrics.hpp"
+#include "afire/ui/afire/UiChild.hpp"
+#include "afire/ui/factory/IUiControlsFactory.hpp"
+#include "afire/ui/runtime/EditorLayoutStore.hpp"
+#include "afire/ui/runtime/IUiBackend.hpp"
+#include "afire/ui/runtime/UiBackendKind.hpp"
+#include "afire/ui/runtime/UiContext.hpp"
+#include "afire/ui/runtime/UiContextMenu.hpp"
+#include "afire/ui/runtime/UiFrameContext.hpp"
+#include "afire/ui/runtime/UiScene.hpp"
+#include "afire/ui/runtime/UiSystem.hpp"
+#include "afire/ui/runtime/UiToolkitSettings.hpp"
+#include "afire/ecs/components/ui/UiCanvasComponent.hpp"

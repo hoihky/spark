@@ -1,16 +1,16 @@
 #include <gtest/gtest.h>
 
-#include "spark/config.hpp"
-#include "spark/ecs/components/core/TransformComponent.hpp"
-#include "spark/ecs/components/rendering/ParticleEmitterComponent.hpp"
-#include "spark/ecs/components/rendering/VfxPlayerComponent.hpp"
-#include "spark/ecs/GameObject.hpp"
-#include "spark/engine/FrameTiming.hpp"
-#include "spark/scene/assets/GameWorldAssetCache.hpp"
-#include "spark/scene/core/GameWorld.hpp"
-#include "spark/scene/vfx/VfxAsset.hpp"
-#include "spark/scene/vfx/VfxAssetLoader.hpp"
-#include "spark/scene/vfx/VfxEffectDefinition.hpp"
+#include "afire/config.hpp"
+#include "afire/ecs/components/core/TransformComponent.hpp"
+#include "afire/ecs/components/rendering/ParticleEmitterComponent.hpp"
+#include "afire/ecs/components/rendering/VfxPlayerComponent.hpp"
+#include "afire/ecs/GameObject.hpp"
+#include "afire/engine/FrameTiming.hpp"
+#include "afire/scene/assets/GameWorldAssetCache.hpp"
+#include "afire/scene/core/GameWorld.hpp"
+#include "afire/scene/vfx/VfxAsset.hpp"
+#include "afire/scene/vfx/VfxAssetLoader.hpp"
+#include "afire/scene/vfx/VfxEffectDefinition.hpp"
 
 #include <cstdio>
 
@@ -25,15 +25,15 @@ void RemoveIfExists(const char* path) {
 }  // namespace
 
 TEST(VfxCompositeTest, FireworksBuiltinIsComposite) {
-    Spark::VfxAsset asset = Spark::VfxAsset::FromBuiltin("fireworks");
+    Afire::VfxAsset asset = Afire::VfxAsset::FromBuiltin("fireworks");
     EXPECT_TRUE(asset.IsComposite());
     EXPECT_EQ(asset.definition.emitters.GetSize(), 3u);
 }
 
 TEST(VfxCompositeTest, LoadsFireworksAssetFile) {
-    Spark::GameWorldAssetCache cache{};
-    const Spark::AssetLoadOutcome<Spark::VfxAsset> outcome =
-            Spark::VfxAssetLoader::TryLoadFromFile("vfx/fireworks", cache);
+    Afire::GameWorldAssetCache cache{};
+    const Afire::AssetLoadOutcome<Afire::VfxAsset> outcome =
+            Afire::VfxAssetLoader::TryLoadFromFile("vfx/fireworks", cache);
     ASSERT_TRUE(outcome.ok);
     EXPECT_TRUE(outcome.value.IsComposite());
     EXPECT_EQ(outcome.value.definition.emitters.GetSize(), 3u);
@@ -42,17 +42,17 @@ TEST(VfxCompositeTest, LoadsFireworksAssetFile) {
 }
 
 TEST(VfxCompositeTest, PlayOnceSpawnsTrailImmediately) {
-    Spark::GameWorld world{};
-    Spark::GameObject* go = world.CreateGameObject();
-    go->AddComponent<Spark::TransformComponent>();
-    Spark::VfxPlayerComponent* player = go->AddComponent<Spark::VfxPlayerComponent>();
+    Afire::GameWorld world{};
+    Afire::GameObject* go = world.CreateGameObject();
+    go->AddComponent<Afire::TransformComponent>();
+    Afire::VfxPlayerComponent* player = go->AddComponent<Afire::VfxPlayerComponent>();
     player->SetVfxAssetKey("fireworks");
     player->PlayOnce(*go);
 
     bool trailActive = false;
     for (std::size_t i = 0; i < go->GetChildren().GetSize(); ++i) {
-        Spark::GameObject* child = go->GetChildren()[i];
-        if (const Spark::ParticleEmitterComponent* pe = child->GetComponent<Spark::ParticleEmitterComponent>()) {
+        Afire::GameObject* child = go->GetChildren()[i];
+        if (const Afire::ParticleEmitterComponent* pe = child->GetComponent<Afire::ParticleEmitterComponent>()) {
             if (pe->IsEmitterEnabled() && pe->GetEmissionRate() > 0.0F) {
                 trailActive = true;
             }
@@ -62,16 +62,16 @@ TEST(VfxCompositeTest, PlayOnceSpawnsTrailImmediately) {
 }
 
 TEST(VfxCompositeTest, SavesAndReloadsCompositeAsset) {
-    Spark::GameWorldAssetCache cache{};
-    Spark::VfxAsset asset = Spark::VfxEffectDefinition::Fireworks().ToAsset();
+    Afire::GameWorldAssetCache cache{};
+    Afire::VfxAsset asset = Afire::VfxEffectDefinition::Fireworks().ToAsset();
 
-    Spark::Utf8String diskPath(SPARK_BUILD_ASSETS_DIR);
-    diskPath.AppendUtf8("/vfx/test_composite.sparkvfx");
+    Afire::Utf8String diskPath(AFIRE_BUILD_ASSETS_DIR);
+    diskPath.AppendUtf8("/vfx/test_composite.afirevfx");
     RemoveIfExists(diskPath.CStr());
-    ASSERT_TRUE(Spark::VfxAssetLoader::TrySaveToFile(diskPath.CStr(), asset, SPARK_BUILD_ASSETS_DIR));
+    ASSERT_TRUE(Afire::VfxAssetLoader::TrySaveToFile(diskPath.CStr(), asset, AFIRE_BUILD_ASSETS_DIR));
 
-    const Spark::AssetLoadOutcome<Spark::VfxAsset> loaded =
-            Spark::VfxAssetLoader::TryLoadFromFile("vfx/test_composite", cache);
+    const Afire::AssetLoadOutcome<Afire::VfxAsset> loaded =
+            Afire::VfxAssetLoader::TryLoadFromFile("vfx/test_composite", cache);
     ASSERT_TRUE(loaded.ok);
     EXPECT_TRUE(loaded.value.IsComposite());
     EXPECT_EQ(loaded.value.definition.emitters.GetSize(), 3u);
@@ -79,30 +79,30 @@ TEST(VfxCompositeTest, SavesAndReloadsCompositeAsset) {
 }
 
 TEST(VfxCompositeTest, ConfettiBuiltinResolves) {
-    Spark::VfxAsset asset{};
-    Spark::GameWorld world{};
-    ASSERT_TRUE(Spark::VfxAsset::TryResolve("confetti", world, asset));
+    Afire::VfxAsset asset{};
+    Afire::GameWorld world{};
+    ASSERT_TRUE(Afire::VfxAsset::TryResolve("confetti", world, asset));
     EXPECT_TRUE(asset.IsComposite());
     EXPECT_GE(asset.definition.emitters.GetSize(), 1u);
 }
 
 TEST(VfxCompositeTest, MeteorStrikeBuiltinResolves) {
-    Spark::VfxAsset asset = Spark::VfxAsset::FromBuiltin("meteor_strike");
+    Afire::VfxAsset asset = Afire::VfxAsset::FromBuiltin("meteor_strike");
     EXPECT_TRUE(asset.IsComposite());
     EXPECT_EQ(asset.definition.emitters.GetSize(), 3u);
     EXPECT_FLOAT_EQ(asset.definition.emitters[1].startTimeSeconds, 0.36F);
 }
 
 TEST(VfxCompositeTest, MagicImpactBuiltinResolves) {
-    Spark::VfxAsset asset = Spark::VfxAsset::FromBuiltin("magic_impact");
+    Afire::VfxAsset asset = Afire::VfxAsset::FromBuiltin("magic_impact");
     EXPECT_TRUE(asset.IsComposite());
     EXPECT_EQ(asset.definition.emitters.GetSize(), 3u);
 }
 
 TEST(VfxCompositeTest, SmokeGrenadeLoadsFromDisk) {
-    Spark::GameWorldAssetCache cache{};
-    const Spark::AssetLoadOutcome<Spark::VfxAsset> outcome =
-            Spark::VfxAssetLoader::TryLoadFromFile("vfx/smoke_grenade", cache);
+    Afire::GameWorldAssetCache cache{};
+    const Afire::AssetLoadOutcome<Afire::VfxAsset> outcome =
+            Afire::VfxAssetLoader::TryLoadFromFile("vfx/smoke_grenade", cache);
     ASSERT_TRUE(outcome.ok);
     EXPECT_TRUE(outcome.value.IsComposite());
     EXPECT_EQ(outcome.value.definition.emitters.GetSize(), 2u);

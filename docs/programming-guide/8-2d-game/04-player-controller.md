@@ -72,7 +72,7 @@ player.AddCharacterController2D().SetMoveSpeed(11f).SetJumpSpeed(13.2f);
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 
 player = world.create_game_object("Player")
 player.get_or_add_transform().translation = Vector3(k_player_spawn_x, spawn_y, 0.04)
@@ -288,9 +288,9 @@ nav = player.get_or_add_default_component(ComponentKind.GridNavAgent2D)
 ### C++
 
 ```cpp
-#include "spark/ecs/components/animation/AnimationHitbox2DComponent.hpp"
-#include "spark/ecs/components/physics/2d/Hurtbox2DComponent.hpp"
-#include "spark/ecs/components/gameplay/HealthComponent.hpp"
+#include "afire/ecs/components/animation/AnimationHitbox2DComponent.hpp"
+#include "afire/ecs/components/physics/2d/Hurtbox2DComponent.hpp"
+#include "afire/ecs/components/gameplay/HealthComponent.hpp"
 
 player->AddComponent<AnimationHitbox2DComponent>()->SetAttackClipIndex(2);
 
@@ -313,7 +313,7 @@ enemy.AddHealth(3f);
 ### C++
 
 ```cpp
-#include "spark/ecs/components/gameplay/DamageZone2DComponent.hpp"
+#include "afire/ecs/components/gameplay/DamageZone2DComponent.hpp"
 
 lava->AddComponent<DamageZone2DComponent>()->SetDamagePerSecond(20.0F);
 ```

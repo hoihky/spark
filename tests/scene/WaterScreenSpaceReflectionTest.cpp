@@ -2,37 +2,37 @@
 
 #include <cstddef>
 
-#include "spark/ecs/components/water/WaterBodyComponent.hpp"
-#include "spark/engine/SceneRenderParams.hpp"
-#include "spark/render/scene/VulkanWaterPushConstants.hpp"
-#include "spark/render/scene/WaterPushConstantsBuilder.hpp"
-#include "spark/scene/water/WaterRenderingProfile.hpp"
-#include "spark/scene/water/WaterScreenSpaceReflectionSettings.hpp"
+#include "afire/ecs/components/water/WaterBodyComponent.hpp"
+#include "afire/engine/SceneRenderParams.hpp"
+#include "afire/render/scene/VulkanWaterPushConstants.hpp"
+#include "afire/render/scene/WaterPushConstantsBuilder.hpp"
+#include "afire/scene/water/WaterRenderingProfile.hpp"
+#include "afire/scene/water/WaterScreenSpaceReflectionSettings.hpp"
 
 namespace {
 
-Spark::ResolvedWaterScreenSpaceReflection ResolveDefault(const Spark::WaterScreenSpaceReflectionSettings& body) {
-    return Spark::ResolveWaterScreenSpaceReflection(body, Spark::WaterRenderingProfile::Default);
+Afire::ResolvedWaterScreenSpaceReflection ResolveDefault(const Afire::WaterScreenSpaceReflectionSettings& body) {
+    return Afire::ResolveWaterScreenSpaceReflection(body, Afire::WaterRenderingProfile::Default);
 }
 
 }  // namespace
 
 TEST(WaterScreenSpaceReflectionTest, DefaultSettingsAreEnabled) {
-    const Spark::WaterScreenSpaceReflectionSettings settings{};
+    const Afire::WaterScreenSpaceReflectionSettings settings{};
     EXPECT_TRUE(settings.IsEnabled());
-    EXPECT_EQ(settings.GetMaxSteps(), Spark::WaterScreenSpaceReflectionSettings::kDefaultMaxSteps);
-    EXPECT_FLOAT_EQ(settings.GetMaxRayDistance(), Spark::WaterScreenSpaceReflectionSettings::kDefaultMaxRayDistance);
+    EXPECT_EQ(settings.GetMaxSteps(), Afire::WaterScreenSpaceReflectionSettings::kDefaultMaxSteps);
+    EXPECT_FLOAT_EQ(settings.GetMaxRayDistance(), Afire::WaterScreenSpaceReflectionSettings::kDefaultMaxRayDistance);
 }
 
 TEST(WaterScreenSpaceReflectionTest, WaterBodyComponentExposesSsrSettings) {
-    Spark::WaterBodyComponent water{};
+    Afire::WaterBodyComponent water{};
     EXPECT_TRUE(water.GetSsrSettings().IsEnabled());
     water.SetSsrEnabled(false);
     EXPECT_FALSE(water.GetSsrSettings().IsEnabled());
 }
 
 TEST(WaterScreenSpaceReflectionTest, PushConstantsPackSsrFields) {
-    Spark::SceneWaterDraw draw{};
+    Afire::SceneWaterDraw draw{};
     draw.ssrSettings.SetEnabled(true);
     draw.ssrSettings.SetMaxSteps(16);
     draw.ssrSettings.SetMaxRayDistance(32.0F);
@@ -40,7 +40,7 @@ TEST(WaterScreenSpaceReflectionTest, PushConstantsPackSsrFields) {
     draw.ssrSettings.SetStrength(0.75F);
     draw.resolvedSsr = ResolveDefault(draw.ssrSettings);
 
-    const Spark::WaterPushConstants push = Spark::WaterPushConstantsBuilder(draw).Get();
+    const Afire::WaterPushConstants push = Afire::WaterPushConstantsBuilder(draw).Get();
     EXPECT_FLOAT_EQ(push.ssrEnabled, 1.0F);
     EXPECT_EQ(push.ssrMaxSteps, 16);
     EXPECT_FLOAT_EQ(push.ssrMaxRayDistance, 32.0F);
@@ -50,28 +50,28 @@ TEST(WaterScreenSpaceReflectionTest, PushConstantsPackSsrFields) {
 }
 
 TEST(WaterScreenSpaceReflectionTest, MinSpecProfileDisablesSsr) {
-    Spark::WaterScreenSpaceReflectionSettings body{};
+    Afire::WaterScreenSpaceReflectionSettings body{};
     body.SetEnabled(true);
-    const Spark::ResolvedWaterScreenSpaceReflection resolved =
-            Spark::ResolveWaterScreenSpaceReflection(body, Spark::WaterRenderingProfile::MinSpec);
+    const Afire::ResolvedWaterScreenSpaceReflection resolved =
+            Afire::ResolveWaterScreenSpaceReflection(body, Afire::WaterRenderingProfile::MinSpec);
     EXPECT_FALSE(resolved.enabled);
     EXPECT_EQ(resolved.maxSteps, 0);
 }
 
 TEST(WaterScreenSpaceReflectionTest, BalancedProfileHalfResAndCapsSteps) {
-    Spark::WaterScreenSpaceReflectionSettings body{};
+    Afire::WaterScreenSpaceReflectionSettings body{};
     body.SetMaxSteps(24);
-    const Spark::ResolvedWaterScreenSpaceReflection resolved =
-            Spark::ResolveWaterScreenSpaceReflection(body, Spark::WaterRenderingProfile::Balanced);
+    const Afire::ResolvedWaterScreenSpaceReflection resolved =
+            Afire::ResolveWaterScreenSpaceReflection(body, Afire::WaterRenderingProfile::Balanced);
     EXPECT_TRUE(resolved.enabled);
     EXPECT_TRUE(resolved.halfRes);
     EXPECT_EQ(resolved.maxSteps, 12);
 }
 
 TEST(WaterScreenSpaceReflectionTest, GpuLayoutOffsets) {
-    EXPECT_EQ(sizeof(Spark::WaterPushConstants), 316U);
-    EXPECT_EQ(offsetof(Spark::WaterPushConstants, ssrEnabled), 280U);
-    EXPECT_EQ(offsetof(Spark::WaterPushConstants, ssrMaxSteps), 296U);
-    EXPECT_EQ(offsetof(Spark::WaterPushConstants, ssrHorizonFadeEnd), 308U);
-    EXPECT_EQ(offsetof(Spark::WaterPushConstants, ssrHalfRes), 312U);
+    EXPECT_EQ(sizeof(Afire::WaterPushConstants), 316U);
+    EXPECT_EQ(offsetof(Afire::WaterPushConstants, ssrEnabled), 280U);
+    EXPECT_EQ(offsetof(Afire::WaterPushConstants, ssrMaxSteps), 296U);
+    EXPECT_EQ(offsetof(Afire::WaterPushConstants, ssrHorizonFadeEnd), 308U);
+    EXPECT_EQ(offsetof(Afire::WaterPushConstants, ssrHalfRes), 312U);
 }

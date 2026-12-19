@@ -1,10 +1,10 @@
 # ForgeLang
 
-Spark-owned procedural modeling language for **SparkForge**. AI agents and tools emit ForgeLang; the engine evaluates scripts deterministically and writes glTF 2.0 `.glb` files loadable via `WorldAssets::TryLoadGltf` / `TryLoadSkinnedGltf`.
+Afire-owned procedural modeling language for **AfireForge**. AI agents and tools emit ForgeLang; the engine evaluates scripts deterministically and writes glTF 2.0 `.glb` files loadable via `WorldAssets::TryLoadGltf` / `TryLoadSkinnedGltf`.
 
 **Implementation status:** **v1.1** shipped (Manifold CSG + `paint()`). Roadmap / Next backlog: [`FORGE_ROADMAP.md`](../FORGE_ROADMAP.md).
 
-Units: **meters**. Space: **Y-up, right-handed** (glTF / Spark).
+Units: **meters**. Space: **Y-up, right-handed** (glTF / Afire).
 
 ## Grammar (EBNF)
 
@@ -94,4 +94,4 @@ Diagnostics are `{ line, column, code, message }` so agents can repair scripts. 
 
 ## Security
 
-ForgeLang has **no filesystem write** verbs. `paint(path)` resolves only under `SPARK_ASSETS_DIR` / `SPARK_BUILD_ASSETS_DIR` (image extensions png/jpg/jpeg/tga; `..` rejected). The albedo is **embedded** in the exported `.glb` as `baseColorTexture`.
+ForgeLang has **no filesystem write** verbs. `paint(path)` resolves only under `AFIRE_ASSETS_DIR` / `AFIRE_BUILD_ASSETS_DIR` (image extensions png/jpg/jpeg/tga; `..` rejected). The albedo is **embedded** in the exported `.glb` as `baseColorTexture`.

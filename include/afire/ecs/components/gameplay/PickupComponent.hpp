@@ -1,0 +1,60 @@
+#pragma once
+
+#include "afire/core/Function.hpp"
+#include "afire/core/Utf8String.hpp"
+#include "afire/ecs/GameComponent.hpp"
+#include "afire/engine/FrameTiming.hpp"
+
+namespace Afire {
+
+class GameObject;
+class GameWorld;
+class IEngineContext;
+
+/**
+ * Collectible item. Auto-collects on <c>Physics2DTriggerEnter</c> when enabled, or via
+ * sibling <c>InteractableComponent::TryInteract</c>.
+ */
+class PickupComponent final : public GameComponent {
+public:
+    using CollectedCallback = Function<void(GameObject& collector, const char* itemId, int quantity)>;
+
+    static constexpr ComponentKind TypeKind = ComponentKind::Pickup;
+
+    [[nodiscard]] ComponentKind Kind() const noexcept override { return TypeKind; }
+
+    void OnSignal(GameObject& owner, SignalId id, const SignalPayload& payload) override;
+    void OnUpdate(const FrameTiming& timing, GameObject& owner, IEngineContext& context) override;
+
+    void SetItemId(const char* id) noexcept;
+    [[nodiscard]] const char* GetItemId() const noexcept { return itemId.CStr(); }
+
+    void SetQuantity(const int value) noexcept { quantity = (value > 0) ? value : 1; }
+    [[nodiscard]] int GetQuantity() const noexcept { return quantity; }
+
+    void SetAutoCollectOnTriggerEnter(const bool value) noexcept { autoCollectOnTriggerEnter = value; }
+    [[nodiscard]] bool GetAutoCollectOnTriggerEnter() const noexcept { return autoCollectOnTriggerEnter; }
+
+    void SetDestroyOwnerOnCollect(const bool value) noexcept { destroyOwnerOnCollect = value; }
+    [[nodiscard]] bool GetDestroyOwnerOnCollect() const noexcept { return destroyOwnerOnCollect; }
+
+    void SetOnCollected(CollectedCallback callback) { onCollected = MoveTemp(callback); }
+
+    [[nodiscard]] bool IsCollected() const noexcept { return collected; }
+
+    /** Pool / respawn: clears collected state without running callbacks. */
+    void ResetForRespawn() noexcept { collected = false; }
+
+    /** Attempts collection once; returns true on first successful collect. */
+    bool TryCollect(GameObject& collector) noexcept;
+
+private:
+    Utf8String itemId{"item"};
+    int quantity = 1;
+    bool autoCollectOnTriggerEnter = true;
+    bool destroyOwnerOnCollect = true;
+    bool collected = false;
+    CollectedCallback onCollected{};
+};
+
+}  // namespace Afire

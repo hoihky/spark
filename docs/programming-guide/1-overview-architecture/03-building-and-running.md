@@ -1,6 +1,6 @@
 # Building and Running
 
-Spark builds as a **CMake superproject**: the engine library (`SparkEngine`), optional tests, and **SparkDemo** launcher. C\# and Python hosts live in sibling repositories but consume the same installed headers and `SPARK_BUILD_ASSETS_DIR`.
+Afire builds as a **CMake superproject**: the engine library (`AfireEngine`), optional tests, and **AfireDemo** launcher. C\# and Python hosts live in sibling repositories but consume the same installed headers and `AFIRE_BUILD_ASSETS_DIR`.
 
 ## Requirements
 
@@ -13,15 +13,15 @@ Spark builds as a **CMake superproject**: the engine library (`SparkEngine`), op
 
 macOS: MoltenVK via the Vulkan SDK. Linux/Windows: install the LunarG SDK and ensure `glslc` is on `PATH`.
 
-## Concept: build the engine + SparkDemo
+## Concept: build the engine + AfireDemo
 
 ### Shell (all platforms)
 
 ```bash
-cd /path/to/spark
+cd /path/to/afire
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-./build/SparkDemo
+./build/AfireDemo
 ```
 
 Debug iteration:
@@ -29,73 +29,73 @@ Debug iteration:
 ```bash
 cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug
 cmake --build build-debug -j
-./build-debug/SparkDemo
+./build-debug/AfireDemo
 ```
 
 ### C++
 
-Your game target links `SparkEngine` (see below). No separate step beyond CMake.
+Your game target links `AfireEngine` (see below). No separate step beyond CMake.
 
 ### C\#
 
-From **spark-sharp** (engine path required):
+From **afire-sharp** (engine path required):
 
 ```bash
-cd ../spark-sharp
-cmake --preset debug -DSPARK_ENGINE_ROOT="$(cd ../spark && pwd)"
-cmake --build build --target SparkInterop SparkScriptHost SparkRunHelloCsGameDebug
+cd ../afire-sharp
+cmake --preset debug -DAFIRE_ENGINE_ROOT="$(cd ../afire && pwd)"
+cmake --build build --target AfireInterop AfireScriptHost AfireRunHelloCsGameDebug
 ```
 
-Details: [SPARK_SHARP.md](../../../SPARK_SHARP.md), spark-sharp `README.md`.
+Details: [AFIRE_SHARP.md](../../../AFIRE_SHARP.md), afire-sharp `README.md`.
 
 ### Python
 
-Build **spark** first, then **spark-python** against the same `SPARK_ENGINE_ROOT`. Run samples:
+Build **afire** first, then **afire-python** against the same `AFIRE_ENGINE_ROOT`. Run samples:
 
 ```bash
-cd ../spark-python
-# follow spark-python README for cmake preset + pip install -e .
-python -m spark samples.hello_game
+cd ../afire-python
+# follow afire-python README for cmake preset + pip install -e .
+python -m afire samples.hello_game
 ```
 
 ## CMake options (selected)
 
 | Option | Default | Effect |
 |--------|---------|--------|
-| `SPARK_BUILD_DEMO` | ON | Builds `SparkDemo` launcher |
-| `SPARK_ENABLE_IMGUI` | ON | Dear ImGui + Vulkan/GLFW backends |
-| `SPARK_BUILD_GAMEPLAY` | ON | `SparkGameplay` kit linked by demos |
-| `SPARK_BUILD_TESTS` | OFF | Unit tests (`ctest`) |
-| `SPARK_FETCHCONTENT_FAST_RECONFIGURE` | ON | Skip FetchContent network/update checks when deps are already populated (faster IDE reload) |
+| `AFIRE_BUILD_DEMO` | ON | Builds `AfireDemo` launcher |
+| `AFIRE_ENABLE_IMGUI` | ON | Dear ImGui + Vulkan/GLFW backends |
+| `AFIRE_BUILD_GAMEPLAY` | ON | `AfireGameplay` kit linked by demos |
+| `AFIRE_BUILD_TESTS` | OFF | Unit tests (`ctest`) |
+| `AFIRE_FETCHCONTENT_FAST_RECONFIGURE` | ON | Skip FetchContent network/update checks when deps are already populated (faster IDE reload) |
 
-With `SPARK_BUILD_TESTS=ON`, gtest registration uses **PRE_TEST** discovery so CMake configure does not run `SparkPhysicsTests` up front (configure stays near ~1s instead of ~60–90s). The first `ctest` or IDE test run discovers cases from the built binary.
+With `AFIRE_BUILD_TESTS=ON`, gtest registration uses **PRE_TEST** discovery so CMake configure does not run `AfirePhysicsTests` up front (configure stays near ~1s instead of ~60–90s). The first `ctest` or IDE test run discovers cases from the built binary.
 
 Disable ImGui for shipping builds without tools:
 
 ```bash
-cmake -S . -B build -DSPARK_ENABLE_IMGUI=OFF
+cmake -S . -B build -DAFIRE_ENABLE_IMGUI=OFF
 ```
 
 ## Generated config
 
-`build/include/spark/config.hpp` defines runtime paths:
+`build/include/afire/config.hpp` defines runtime paths:
 
-- `SPARK_BUILD_ASSETS_DIR` — content root at run time
-- `SPARK_UI_FONT_PATH` — bundled Roboto paths
-- `SPARK_ENABLE_IMGUI` — `0` or `1`
+- `AFIRE_BUILD_ASSETS_DIR` — content root at run time
+- `AFIRE_UI_FONT_PATH` — bundled Roboto paths
+- `AFIRE_ENABLE_IMGUI` — `0` or `1`
 
 ### C++
 
 ```cpp
-#include "spark/config.hpp"
-Utf8String path(SPARK_BUILD_ASSETS_DIR);
+#include "afire/config.hpp"
+Utf8String path(AFIRE_BUILD_ASSETS_DIR);
 path.AppendUtf8("/fonts/Roboto-Regular.ttf");
 ```
 
 ### C\#
 
 ```csharp
-// SparkScriptHost sets asset roots from native bootstrap; use relative keys under assets/.
+// AfireScriptHost sets asset roots from native bootstrap; use relative keys under assets/.
 world.Assets.RegisterTextureFromFile("ui/icon", "assets/sprites/icon.png");
 ```
 
@@ -110,19 +110,19 @@ world.load_texture("assets/sprites/player.png", key="game/player")
 
 ```cmake
 add_executable(MyGame src/main.cpp src/MyGame.cpp)
-target_link_libraries(MyGame PRIVATE SparkEngine)
+target_link_libraries(MyGame PRIVATE AfireEngine)
 target_compile_features(MyGame PRIVATE cxx_std_23)
 ```
 
-Mirror `src/spark/demo/Platformer2DDemo` for 2D or `CharacterCameraDemo` for 3D — both show correct physics order and render submit.
+Mirror `src/afire/demo/Platformer2DDemo` for 2D or `CharacterCameraDemo` for 3D — both show correct physics order and render submit.
 
 ### C++
 
 ```cpp
-#include "spark/engine/Engine.hpp"
+#include "afire/engine/Engine.hpp"
 
 int main() {
-    Spark::Engine engine(Spark::Engine::NewGame<MyGame>());
+    Afire::Engine engine(Afire::Engine::NewGame<MyGame>());
     engine.Run();
     return 0;
 }
@@ -130,12 +130,12 @@ int main() {
 
 ### C\#
 
-Managed entry is `SparkScriptHost` loading your `Game` subclass — see spark-sharp template project.
+Managed entry is `AfireScriptHost` loading your `Game` subclass — see afire-sharp template project.
 
 ### Python
 
 ```python
-from spark.host import run_game
+from afire.host import run_game
 from my_game import MyGame
 
 run_game(MyGame())
@@ -143,17 +143,17 @@ run_game(MyGame())
 
 ## Regenerate script bindings
 
-After adding or changing components in the engine, refresh the catalog in **spark-sharp**:
+After adding or changing components in the engine, refresh the catalog in **afire-sharp**:
 
 ```bash
-export SPARK_ENGINE_ROOT=/path/to/spark
-cd /path/to/spark-sharp
+export AFIRE_ENGINE_ROOT=/path/to/afire
+cd /path/to/afire-sharp
 ./tools/generate-csharp-bindings.sh
 ```
 
-Python interop is regenerated from the same catalog in **spark-python** (see its README).
+Python interop is regenerated from the same catalog in **afire-python** (see its README).
 
-## SparkDemo built-in scenes (selected)
+## AfireDemo built-in scenes (selected)
 
 | # | Scene | Highlights |
 |---|--------|------------|
@@ -164,9 +164,9 @@ Python interop is regenerated from the same catalog in **spark-python** (see its
 | 21 | glTF PBR | `DamagedHelmet.glb`, HDR IBL |
 | 29 | Physics 3D | CC, CCD, triggers, replay **P** |
 
-Full list: `DemoCatalog` in `include/spark/demo/DemoCatalog.hpp`.
+Full list: `DemoCatalog` in `include/afire/demo/DemoCatalog.hpp`.
 
-## Shell shortcuts (global in SparkDemo)
+## Shell shortcuts (global in AfireDemo)
 
 | Key | Action |
 |-----|--------|
@@ -182,9 +182,9 @@ Details: [Debugging and diagnostics](14-debugging-and-diagnostics.md).
 
 | Issue | Fix |
 |-------|-----|
-| Missing assets at runtime | Run from build dir or set cwd so `SPARK_BUILD_ASSETS_DIR` resolves |
+| Missing assets at runtime | Run from build dir or set cwd so `AFIRE_BUILD_ASSETS_DIR` resolves |
 | Vulkan instance fail | Install SDK; update GPU drivers |
-| C\# host can't find engine | Pass `-DSPARK_ENGINE_ROOT` at spark-sharp configure |
+| C\# host can't find engine | Pass `-DAFIRE_ENGINE_ROOT` at afire-sharp configure |
 | Script method missing | Regenerate bindings; confirm component in catalog |
 
 Next: [The Engine Loop](04-engine-loop.md).

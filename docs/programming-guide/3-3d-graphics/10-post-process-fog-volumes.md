@@ -1,6 +1,6 @@
 # Post-process, fog, and volumes
 
-Regional **fog** and **post-process** overrides blend into `SceneRenderParams` based on camera position. SparkDemo **#17 — Time of day** (`TimeOfDayDemo`) is the reference: animated sun, `FogVolumeComponent`, `PostProcessVolumeComponent`, CSM shadows, and fly camera.
+Regional **fog** and **post-process** overrides blend into `SceneRenderParams` based on camera position. AfireDemo **#17 — Time of day** (`TimeOfDayDemo`) is the reference: animated sun, `FogVolumeComponent`, `PostProcessVolumeComponent`, CSM shadows, and fly camera.
 
 Also used in **`WaterLakeDemo` (#23)** for exposure/SSAO toggles.
 
@@ -35,7 +35,7 @@ Volumes use **world-space** `TransformComponent` + `VolumeShape::Box` half-exten
 ### C++
 
 ```cpp
-#include "spark/ecs/components/world/TimeOfDayDriverComponent.hpp"
+#include "afire/ecs/components/world/TimeOfDayDriverComponent.hpp"
 
 GameObject* driverGo = world.CreateGameObject("TodDriver");
 TimeOfDayDriverComponent* timeDriver = driverGo->AddComponent<TimeOfDayDriverComponent>();
@@ -76,7 +76,7 @@ driver.get_or_add_default_component(ComponentKind.TimeOfDayDriver)
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/FogVolumeComponent.hpp"
+#include "afire/ecs/components/rendering/FogVolumeComponent.hpp"
 
 GameObject* fogGo = world.CreateGameObject("ValleyFog");
 fogGo->AddComponent<TransformComponent>()->SetTranslation({0.0F, 2.0F, 0.0F});
@@ -117,7 +117,7 @@ Overrides **SSAO**, **exposure**, and optional **ambient scale** when the camera
 ### C++
 
 ```cpp
-#include "spark/ecs/components/rendering/PostProcessVolumeComponent.hpp"
+#include "afire/ecs/components/rendering/PostProcessVolumeComponent.hpp"
 
 GameObject* postGo = world.CreateGameObject("CavePost");
 postGo->AddComponent<TransformComponent>()->SetTranslation({0.0F, 2.0F, 0.0F});

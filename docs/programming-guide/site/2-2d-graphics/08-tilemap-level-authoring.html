@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>08 tilemap level authoring · Spark Game Engine Programming Guide</title>
-  <meta name="description" content="Learn to build 2D and 3D games with the Spark Game Engine in C++23">
+  <title>08 tilemap level authoring · Afire Game Engine Programming Guide</title>
+  <meta name="description" content="Learn to build 2D and 3D games with the Afire Game Engine in C++23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/site.css">
   <link rel="stylesheet" href="../assets/vendor/atom-one-dark.min.css">
-  <style id="spark-inline-theme">
+  <style id="afire-inline-theme">
 :root {
   --bg: #f8fafc;
   --bg-elevated: #ffffff;
@@ -448,7 +448,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
   <div class="site">
     <header class="topbar">
       <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle navigation">☰</button>
-      <a href="../index.html" class="brand">Spark Game Engine Programming Guide</a>
+      <a href="../index.html" class="brand">Afire Game Engine Programming Guide</a>
       <div class="search-wrap">
         <input type="search" id="search" placeholder="Search docs…" autocomplete="off">
       </div>
@@ -527,7 +527,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/10-sparkdemo-catalog.html" class="nav-link">10 sparkdemo catalog</a>
+                            <a href="../1-overview-architecture/10-afiredemo-catalog.html" class="nav-link">10 afiredemo catalog</a>
                             
                         </li>
                         
@@ -563,7 +563,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            <a href="../1-overview-architecture/15-afireforge.html" class="nav-link">15 afireforge</a>
                             
                         </li>
                         
@@ -683,7 +683,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../3-3d-graphics/08-vfx-and-sparkvfx.html" class="nav-link">08 vfx and sparkvfx</a>
+                            <a href="../3-3d-graphics/08-vfx-and-afirevfx.html" class="nav-link">08 vfx and afirevfx</a>
                             
                         </li>
                         
@@ -1085,7 +1085,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
-                            <a href="../10-tools-and-workflows/03-spark-editor-direction.html" class="nav-link">03 spark editor direction</a>
+                            <a href="../10-tools-and-workflows/03-afire-editor-direction.html" class="nav-link">03 afire editor direction</a>
                             
                         </li>
                         
@@ -1099,9 +1099,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Tilemap level authoring</h1>
           </header>
           <div class="doc-body"><h1 id="tilemap-level-authoring">Tilemap level authoring</h1>
-<p>This chapter is an <strong>end-to-end recipe</strong> for turning tile data into a playable 2D level: import or paint tiles, bake walkability and collision, place spawns, register object handlers, and load through <code>.sparkscene</code> or runtime session.</p>
+<p>This chapter is an <strong>end-to-end recipe</strong> for turning tile data into a playable 2D level: import or paint tiles, bake walkability and collision, place spawns, register object handlers, and load through <code>.afirescene</code> or runtime session.</p>
 <p><strong>Prerequisites:</strong> <a href="03-tilemaps.html">Tilemaps</a> · <a href="../1-overview-architecture/11-scenes-and-saves.html">Scenes and saves</a> · <a href="../7-game-components-usage/03-tilemap.html">Part 7 — Tilemap</a>.</p>
-<p><strong>References:</strong> SparkDemo <strong>#19</strong> (<code>TilemapShowcase2DDemo</code>), <strong>#26 / F</strong> (<code>GameFlow2DProductPathDemo</code>).</p>
+<p><strong>References:</strong> AfireDemo <strong>#19</strong> (<code>TilemapShowcase2DDemo</code>), <strong>#26 / F</strong> (<code>GameFlow2DProductPathDemo</code>).</p>
 <h2 id="two-authoring-pipelines">Two authoring pipelines</h2>
 <table>
 <thead>
@@ -1113,7 +1113,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><strong>A — Tiled TMX + <code>.sparkscene</code></strong></td>
+<td><strong>A — Tiled TMX + <code>.afirescene</code></strong></td>
 <td>Designer-owned maps, versioned levels</td>
 <td><code>TilemapMapSourceComponent::ImportNow</code></td>
 </tr>
@@ -1194,7 +1194,7 @@ tileset.Definition(wallId).Flags = TileDefinitionFlags.BlocksPathfinding;
 <hr />
 <h2 id="step-2-import-tmx-pipeline-a">Step 2 — Import TMX (pipeline A)</h2>
 <h3 id="c_2">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapMapSourceComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapMapSourceComponent.hpp&quot;</span></span>
 
 GameObject* level = world.<span class="hljs-built_in">CreateGameObject</span>(<span class="hljs-string">&quot;Level&quot;</span>);
 <span class="hljs-keyword">auto</span>* source = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapMapSourceComponent&gt;();
@@ -1218,7 +1218,7 @@ source.ImportNow(level, world);
 <pre><code class="hljs language-python language-python" data-highlighted="yes">source = level.get_or_add_default_component(ComponentKind.TilemapMapSource)
 <span class="hljs-comment"># import_now when bound</span>
 </code></pre>
-<p><strong>Coordinates:</strong> TMX rows map to Spark <strong>bottom-left</strong> cell origin — see <a href="03-tilemaps.html#coordinate-system">Tilemaps — coordinate system</a>.</p>
+<p><strong>Coordinates:</strong> TMX rows map to Afire <strong>bottom-left</strong> cell origin — see <a href="03-tilemaps.html#coordinate-system">Tilemaps — coordinate system</a>.</p>
 <hr />
 <h2 id="step-3-layer-roles-visual-vs-gameplay">Step 3 — Layer roles (visual vs gameplay)</h2>
 <p>After import, verify each <code>TilemapLayer</code>:</p>
@@ -1244,7 +1244,7 @@ decor.ContributeGameplayGrid = <span class="hljs-literal">false</span>;
 <hr />
 <h2 id="step-4-gameplay-grid-pathfinding-spawn-validation">Step 4 — Gameplay grid (pathfinding + spawn validation)</h2>
 <h3 id="c_6">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/tilemap/TilemapGameplayGridComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/tilemap/TilemapGameplayGridComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* grid = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapGameplayGridComponent&gt;();
 grid-&gt;<span class="hljs-built_in">SetWalkRule</span>(TilemapGameplayWalkRule::DefinitionAndFlags);
@@ -1270,7 +1270,7 @@ grid.RebakeIfNeeded(level);
 <hr />
 <h2 id="step-5-tilemap-collision-physics">Step 5 — Tilemap collision (physics)</h2>
 <h3 id="c_8">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/ecs/components/physics/2d/TilemapCollider2DComponent.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/ecs/components/physics/2d/TilemapCollider2DComponent.hpp&quot;</span></span>
 
 <span class="hljs-keyword">auto</span>* collider = level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapCollider2DComponent&gt;();
 collider-&gt;<span class="hljs-built_in">Rebuild</span>(*level);
@@ -1290,7 +1290,7 @@ physics.<span class="hljs-built_in">Simulate2D</span>(world, timing);
 <h2 id="step-6-object-markers-and-spawn-registry">Step 6 — Object markers and spawn registry</h2>
 <p>Markers are <strong>not</strong> painted tiles — they live in <code>TilemapObjectLayerComponent</code>.</p>
 <h3 id="c_10">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/TilemapObjectSpawnRegistry.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/TilemapObjectSpawnRegistry.hpp&quot;</span></span>
 
 <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">RegisterLevelSpawns</span><span class="hljs-params">()</span> </span>{
     TilemapObjectSpawnRegistry::<span class="hljs-built_in">Default</span>().<span class="hljs-built_in">Register</span>(<span class="hljs-string">&quot;p0_gem&quot;</span>, &amp;SpawnGemHandler);
@@ -1308,28 +1308,28 @@ spawn-&gt;<span class="hljs-built_in">AddMarker</span>(li, m);
 
 level-&gt;<span class="hljs-built_in">AddComponent</span>&lt;TilemapObjectSpawnComponent&gt;()-&gt;<span class="hljs-built_in">RespawnAll</span>(*level, world);
 </code></pre>
-<p>Handlers receive marker data and create pooled entities (gems, enemies). P0 uses <code>GameObjectPool</code> + <code>prefabs/p0_gem.sparkscene</code>.</p>
+<p>Handlers receive marker data and create pooled entities (gems, enemies). P0 uses <code>GameObjectPool</code> + <code>prefabs/p0_gem.afirescene</code>.</p>
 <h3 id="c_11">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">TilemapObjectSpawnRegistry.Default.Register(<span class="hljs-string">&quot;p0_gem&quot;</span>, SpawnGemHandler);
 </code></pre>
 <h3 id="python_4">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-comment"># Registry handlers are C++ function pointers today — register from native module.</span>
 </code></pre>
-<p>If TMX has no object layer yet, <strong>seed markers in code</strong> (P0 bridge) until <code>.sparkmap</code> exports include objects.</p>
+<p>If TMX has no object layer yet, <strong>seed markers in code</strong> (P0 bridge) until <code>.afiremap</code> exports include objects.</p>
 <hr />
 <h2 id="step-7-player-spawn-and-scene-file">Step 7 — Player spawn and scene file</h2>
-<p>Author <code>levels/my_level.sparkscene</code> with:</p>
+<p>Author <code>levels/my_level.afirescene</code> with:</p>
 <ul>
 <li><strong>Level</strong> entity — components or <code>tilemap_map_source</code> pointing at TMX  </li>
 <li><strong>PlayerSpawn</strong> — <code>spawn_point</code> named <code>Player</code></li>
 </ul>
 <h3 id="c_12">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/editor/SceneLevelLoader.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/editor/SceneLevelLoader.hpp&quot;</span></span>
 
 <span class="hljs-function">SceneLoadSession <span class="hljs-title">session</span><span class="hljs-params">(sceneManager)</span></span>;
 SceneLevelLoadResult r = <span class="hljs-built_in">SceneLevelLoader</span>(session).<span class="hljs-built_in">Load</span>(
     world,
-    <span class="hljs-string">&quot;levels/my_level.sparkscene&quot;</span>,
+    <span class="hljs-string">&quot;levels/my_level.afirescene&quot;</span>,
     [](GameWorld&amp; w, SceneInstanceId) { <span class="hljs-keyword">return</span> w.<span class="hljs-built_in">FindGameObjectByName</span>(<span class="hljs-string">&quot;Level&quot;</span>); },
     <span class="hljs-string">&quot;PlayerSpawn&quot;</span>);
 
@@ -1346,8 +1346,8 @@ SceneLevelLoadResult r = <span class="hljs-built_in">SceneLevelLoader</span>(ses
 <h2 id="step-8-runtime-edit-session-pipeline-b">Step 8 — Runtime edit session (pipeline B)</h2>
 <p>For tools and procedural maps without TMX, mutate through <strong><code>TilemapEditSession</code></strong> (syncs to <code>TilemapComponent</code>, undo/redo).</p>
 <h3 id="c_14">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/TilemapEditSession.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/TilemapBrush.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/TilemapEditSession.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/TilemapBrush.hpp&quot;</span></span>
 
 TilemapEditSession session;
 TilemapEditSessionOptions opts{};
@@ -1381,15 +1381,15 @@ session.<span class="hljs-built_in">RebakeDerivedDataForLastEdit</span>(*level, 
 <h2 id="step-9-validate-and-export">Step 9 — Validate and export</h2>
 <p>Before checking in a level:</p>
 <h3 id="c_16">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/TilemapEditValidator.hpp&quot;</span></span>
-<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/tilemap/TilemapSparkMapExporter.hpp&quot;</span></span>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/TilemapEditValidator.hpp&quot;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;afire/scene/tilemap/TilemapAfireMapExporter.hpp&quot;</span></span>
 
 TilemapEditValidator validator{};
 <span class="hljs-type">const</span> <span class="hljs-keyword">auto</span> report = validator.<span class="hljs-built_in">ValidateOwner</span>(*level);
 <span class="hljs-comment">// fix orphan tile ids, layer size mismatches</span>
 
-TilemapSparkMapExporter exporter{};
-exporter.<span class="hljs-built_in">Save</span>(*level, <span class="hljs-string">&quot;levels/my_level.sparkmap&quot;</span>);
+TilemapAfireMapExporter exporter{};
+exporter.<span class="hljs-built_in">Save</span>(*level, <span class="hljs-string">&quot;levels/my_level.afiremap&quot;</span>);
 </code></pre>
 <p>Run validator after TMX import and after edit-session gestures when <code>validateAfterCommit</code> is enabled.</p>
 <hr />

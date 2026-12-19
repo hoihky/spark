@@ -35,7 +35,7 @@ camGo.AddScreenShake();
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 cam = world.create_game_object("MainCamera")
 cam.add_camera_2d(6.5)
 cam.get_or_add_default_component(ComponentKind.Camera2DRig)
@@ -196,7 +196,7 @@ Clamp the rig so the view never leaves the level:
 ### C++
 
 ```cpp
-#include "spark/ecs/components/camera/CameraBounds2DComponent.hpp"
+#include "afire/ecs/components/camera/CameraBounds2DComponent.hpp"
 
 auto* bounds = cameraGo->AddComponent<CameraBounds2DComponent>();
 bounds->SetWorldMin({minX, minY});
@@ -205,7 +205,7 @@ bounds->SetWorldMax({maxX, maxY});
 
 ## Floating damage numbers (world-space)
 
-Spark does **not** ship a `WorldSpaceUiCanvas`. Choose between **screen-projected text** (recommended for readable numbers) and **world sprites** (stylistic digit atlases).
+Afire does **not** ship a `WorldSpaceUiCanvas`. Choose between **screen-projected text** (recommended for readable numbers) and **world sprites** (stylistic digit atlases).
 
 | Path | When to use | Pipeline |
 |------|-------------|----------|
@@ -218,8 +218,8 @@ Spark does **not** ship a `WorldSpaceUiCanvas`. Choose between **screen-projecte
 Call **after** `FillLit` (which clears UI draw lists) and **before** present:
 
 ```cpp
-#include "spark/gameplay/FloatingCombatTextPresenter.hpp"
-#include "spark/gameplay/GameplayDamageEvent.hpp"
+#include "afire/gameplay/FloatingCombatTextPresenter.hpp"
+#include "afire/gameplay/GameplayDamageEvent.hpp"
 
 FloatingCombatTextPresenter floatingText{};
 
@@ -239,7 +239,7 @@ floatingText.AppendDraws(params, static_cast<float>(fbW), static_cast<float>(fbH
 Lower-level projection without the presenter:
 
 ```cpp
-#include "spark/scene/camera/WorldSpaceScreenProject.hpp"
+#include "afire/scene/camera/WorldSpaceScreenProject.hpp"
 
 float sx = 0.0F;
 float sy = 0.0F;
@@ -277,7 +277,7 @@ if (TryWorldToScreenPixels(params.viewProjection, hitWorld, fbW, fbH, sx, sy)) {
 | `FloatingCombatTextPresenter` | Ephemeral world-anchored combat numbers (screen-projected) |
 
 ```cpp
-#include "spark/ecs/components/ui/UiCanvasComponent.hpp"
+#include "afire/ecs/components/ui/UiCanvasComponent.hpp"
 
 menuRoot->AddComponent<UiCanvasComponent>();
 ```

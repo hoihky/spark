@@ -1,6 +1,6 @@
 # Perception, nav agents, and blackboard
 
-SparkDemo **#8 — 3D maze** (`Maze3DDemo`) and **#14 — 3D steering** (`SteeringShowcase3DDemo`) show how **sensing**, **path polylines**, and **`AiBlackboard`** slots compose into guard/chase behavior without a separate AI middleware.
+AfireDemo **#8 — 3D maze** (`Maze3DDemo`) and **#14 — 3D steering** (`SteeringShowcase3DDemo`) show how **sensing**, **path polylines**, and **`AiBlackboard`** slots compose into guard/chase behavior without a separate AI middleware.
 
 **Walkthrough:** [Maze AI](../9-3d-game/09-maze-ai-and-perception.md) · **Path primitives:** [Pathfinding](05-pathfinding.md) · **Part 7:** [AI components](../7-game-components-usage/10-ai-audio-world.md).
 
@@ -41,7 +41,7 @@ Call **`SimulateGameAi` after physics** so agents read settled transforms. Order
 ### C++
 
 ```cpp
-#include "spark/ecs/components/ai/PerceptionSensorComponent.hpp"
+#include "afire/ecs/components/ai/PerceptionSensorComponent.hpp"
 
 auto* guardPerception = guard->AddComponent<PerceptionSensorComponent>();
 guardPerception->SetSightRadius(9.5F);
@@ -91,8 +91,8 @@ Wire perception into FSM: copy detection into blackboard floats, then transition
 ### C++
 
 ```cpp
-#include "spark/ecs/components/ai/PatrolPathComponent.hpp"
-#include "spark/ecs/components/ai/NavMeshAgentComponent.hpp"
+#include "afire/ecs/components/ai/PatrolPathComponent.hpp"
+#include "afire/ecs/components/ai/NavMeshAgentComponent.hpp"
 
 GameObject* pathGo = world.CreateGameObject("PatrolPath");
 auto* patrol = pathGo->AddComponent<PatrolPathComponent>();
@@ -153,7 +153,7 @@ Steering demos use slots **0/1** for target XZ. Document slot usage per enemy pr
 ### C++
 
 ```cpp
-#include "spark/ai/AiBlackboardCharacter3DAnim.hpp"
+#include "afire/ai/AiBlackboardCharacter3DAnim.hpp"
 
 AiBlackboard& bb = agent->GetBlackboard();
 bb.SetInt(kAiBlackboardIntCharacter3DCombatCommand, attackCmd);
@@ -180,7 +180,7 @@ Open demo **#14** to tune **`SteeringComposer`** weights (seek, wander, separati
 ### C++
 
 ```cpp
-#include "spark/ai/steering/SteeringBehaviors3D.hpp"
+#include "afire/ai/steering/SteeringBehaviors3D.hpp"
 
 agent->SetSteeringPlane(AiSteeringPlane::XzWorld);
 agent->SetMaxSpeed(4.5F);

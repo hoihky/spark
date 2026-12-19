@@ -105,7 +105,7 @@ camGo.AddCameraFollow3D().SetShoulderOffset(new Vector3(0.4f, 1.6f, 0f));
 ### Python
 
 ```python
-from spark._generated.component_kind import ComponentKind
+from afire._generated.component_kind import ComponentKind
 cam.get_or_add_default_component(ComponentKind.SpringArm3D)
 ```
 

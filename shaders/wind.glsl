@@ -1,9 +1,9 @@
-#ifndef SPARK_WIND_GLSL
-#define SPARK_WIND_GLSL
+#ifndef AFIRE_WIND_GLSL
+#define AFIRE_WIND_GLSL
 
 #include "scene_ubo.glsl"
 
-vec3 sparkWindDirectionXZ() {
+vec3 afireWindDirectionXZ() {
     vec3 dir = vec3(ubo.windDirectionSpeed.x, 0.0, ubo.windDirectionSpeed.z);
     float len2 = dot(dir.xz, dir.xz);
     if (len2 < 1e-6) {
@@ -12,7 +12,7 @@ vec3 sparkWindDirectionXZ() {
     return dir * inversesqrt(len2);
 }
 
-float sparkWindStrength(float instancePhase) {
+float afireWindStrength(float instancePhase) {
     float speed = ubo.windDirectionSpeed.w;
     if (speed <= 0.0) {
         return 0.0;
@@ -25,17 +25,17 @@ float sparkWindStrength(float instancePhase) {
 }
 
 /** Bend grass in local space; base stays near y = 0. Displacement is capped for tall blades. */
-vec3 sparkWindBendLocalPosition(vec3 localPos, float bladeHeight, float bendScale, float instancePhase) {
+vec3 afireWindBendLocalPosition(vec3 localPos, float bladeHeight, float bendScale, float instancePhase) {
     float height01 = clamp(localPos.y / max(bladeHeight, 1e-4), 0.0, 1.0);
     if (height01 <= 0.0) {
         return localPos;
     }
-    float strength = sparkWindStrength(instancePhase);
+    float strength = afireWindStrength(instancePhase);
     if (strength <= 0.0) {
         return localPos;
     }
 
-    vec3 windDir = sparkWindDirectionXZ();
+    vec3 windDir = afireWindDirectionXZ();
     vec3 side = normalize(vec3(-windDir.z, 0.0, windDir.x));
 
     float phaseLag = height01 * 0.42;
