@@ -522,7 +522,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><code>scripting/samples/HelloCsGame/</code></td>
-<td>Sample game DLL wired to <code>SparkScriptHost</code></td>
+<td>Minimal sample DLL wired to <code>SparkScriptHost</code></td>
+</tr>
+<tr>
+<td><code>scripting/samples/PlatformerCsGame/</code></td>
+<td>Platformer-scope reference (physics → gameplay slice → interact → lit)</td>
 </tr>
 <tr>
 <td><code>native/</code></td>
@@ -581,6 +585,10 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><strong>HelloCsGame</strong></td>
 <td>Minimal sample (<code>HelloGame</code> + <code>GameEntry</code>) — compile-check and host smoke test</td>
+</tr>
+<tr>
+<td><strong>PlatformerCsGame</strong></td>
+<td>Platformer-scope C# reference — <code>RunGameplaySlice</code> / <code>Gameplay.InteractPress</code> / lit submit</td>
 </tr>
 </tbody>
 </table>
@@ -709,7 +717,7 @@ cmake --build ../spark-sharp/build --target SparkScriptHost
 <li><strong>Class library</strong> <code>net8.0</code>, project reference <strong><code>Spark.Scripting</code></strong> (pulls in <code>Spark.Bindings</code>).</li>
 <li>Subclass <strong><code>SparkGame</code></strong> or <strong><code>Game</code></strong> (same hooks as C++ <code>Spark::Game</code>). <code>SparkGame</code> adds <code>PlayBundledSound</code> / <code>PlayPresetSound</code>.</li>
 <li><strong>Factory-only components</strong> (terrain, directional light, sound cue, …): use <code>GameObject.AddTerrain()</code>, <code>AddDirectionalLight()</code>, <code>AddSoundCue()</code>, etc. in <strong><code>CppMirrors.g.cs</code></strong> — not <code>GetOrAdd*</code> (see registry <code>FACTORY_DENY</code>).</li>
-<li><strong>Audio:</strong> <code>soundCue.QueueBundledClip("path/under/assets")</code>; procedural SFX via <code>ProceduralSoundPreset</code> + <code>QueuePreset</code>.</li>
+<li><strong>Audio:</strong> BGM via <code>context.TrySetBackgroundMusic("assets/audio/….wav", volume, loop: true)</code> / <code>ClearBackgroundMusic</code> (no managed <code>SoundEngine</code>). One-shots: <code>soundCue.QueueBundledClip(...)</code> or <code>QueuePreset(ProceduralSoundPreset.…)</code>; call <code>world.ProcessSoundCues(context)</code> each frame. Template helpers: <code>DemoAudio</code> in spark-template <code>SparkDemoFoundation</code>.</li>
 <li><strong>Host entry</strong> in your game assembly:</li>
 </ol>
 <pre><code class="language-csharp">// GameEntry.cs
@@ -754,19 +762,23 @@ public static int Initialize(IntPtr hostApiPtr) =&gt; ScriptHostEntry.Initialize
 </tbody>
 </table>
 <p><strong>Coverage:</strong> <code>python3 tools/scan-cpp-component-api.py</code> in <strong>spark-sharp</strong> → <code>scripting/bindings/binding-coverage.json</code>.</p>
-<p><strong>Manual interop</strong> (not driven by the component catalog): creation helpers <code>spark_object_add_terrain</code>, <code>spark_object_add_directional_light</code>, <code>spark_object_add_sound_cue</code>, platformer texture registration, physics queries — in <strong>spark-sharp</strong> <code>native/include/spark/scripting/SparkInterop.h</code> and <code>SparkInterop*.cpp</code>.</p>
+<p><strong>Manual interop</strong> (not driven by the component catalog): creation helpers <code>spark_object_add_terrain</code>, <code>spark_object_add_directional_light</code>, <code>spark_object_add_sound_cue</code>, platformer texture registration, physics queries, <strong><code>spark_world_run_gameplay_slice</code> / <code>spark_world_gameplay_*</code> / <code>spark_world_process_grid_nav_2d</code></strong> — in <strong>spark-sharp</strong> <code>native/include/spark/scripting/SparkInterop.h</code> and <code>SparkInterop*.cpp</code>.</p>
 <h2 id="hellocsgame-sample">HelloCsGame (sample)</h2>
-<p>Minimal loop to validate bindings + host wiring (not a full Kenney platformer clone):</p>
+<p>Minimal loop to validate bindings + host wiring:</p>
 <ul>
 <li><code>OnAttach</code>: creates <code>CsPlayer</code>, transform, <code>SoundCue</code>, <code>GameState</code> → Playing.</li>
 <li><code>OnUpdate</code>: <strong>Space</strong> queues <code>ProceduralSoundPreset.Jump</code>.</li>
 </ul>
-<p>For the full 2D platformer reference, use C++ <strong><code>Platformer2DDemo</code></strong> and optional Kenney assets (<a href="readme.html"><code>assets/sprites/kenney_simplified-platformer-pack/README.md</code></a>).</p>
+<h2 id="platformercsgame-sample">PlatformerCsGame (sample)</h2>
+<p>Platformer-scope C# reference (≥ subset of C++ <strong><code>Platformer2DDemo</code></strong>): movement + grounding, gems, interact chest, canonical frame order. See spark-sharp <code>scripting/samples/PlatformerCsGame/README.md</code>.</p>
+<h2 id="full-c-demo-catalog-spark-template">Full C# demo catalog (spark-template)</h2>
+<p>Sibling <strong><a href="https://github.com/hoihky/spark-template">spark-template</a></strong> <code>C#/</code> ports most SparkDemo modes (platformer, arcade atlases, WaterBody, BGM, …) plus a full <strong><code>C#/arpg</code></strong> game template. Status: <code>C#/DEMO_CATALOG.md</code>. Run: <code>./C#/tools/run-cs-demo.sh &lt;Name&gt;</code> with <code>SPARK_ENGINE_ROOT</code> set.</p>
+<p><strong>Done bar / deferred:</strong> spark-sharp <code>docs/C_SHARP_API.md</code> (Forge/editor, async glTF callbacks, full 3D queries, save ABI out of scope for this milestone).</p>
 <h2 id="roadmap">Roadmap</h2>
 <ul>
 <li>Hot reload / in-editor <code>dotnet build</code> (GUI roadmap E5).</li>
 <li>Broader header-driven ClangSharp (beyond <code>SparkInterop.h</code>).</li>
-<li>Remaining <code>binding-coverage.json</code> gaps — add catalog entries + regen.</li>
+<li>Remaining <code>binding-coverage.json</code> gaps — add catalog entries + regen (watch false negatives; see <a href="bindings-coverage.html">BINDINGS_COVERAGE.md</a>).</li>
 </ul>
 <p>Legacy <strong>SparkNative</strong> P/Invoke stack is removed; <strong><code>SparkInterop</code> + generated <code>Spark.Bindings</code></strong> replace it.</p>
       </article>

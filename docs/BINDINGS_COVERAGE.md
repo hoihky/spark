@@ -26,7 +26,7 @@ python3 tools/scan-cpp-component-api.py
 
 Treat **`component-script-catalog.json` + generated `spark_*` symbols** as source of truth for script surface; use the scanner report only as a coarse header scan.
 
-After a full regen (Oct 2025 split work), expect **~1,000+** `spark_*` exports and **~115** `Components/FromInterop/*.g.cs` mirrors (plus handle-only types under `Components/Generated/`).
+After a full regen, expect **~1,000+** `spark_*` exports and **~120+** `Components/FromInterop/*.g.cs` mirrors (plus handle-only types under `Components/Generated/`). Keep `SparkInteropComponentKinds.h` aligned with C++ `ComponentKind` (**142** values incl. `Unknown`).
 
 ## What is exposed
 

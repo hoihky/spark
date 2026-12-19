@@ -17,7 +17,7 @@ Spark is a **C++23** codebase that provides:
 - Optional **Dear ImGui** tool UI (`spark/ui/imgui/`, `SPARK_ENABLE_IMGUI`, docking branch) alongside the retained stack.
 - **Asset loading** (meshes, glTF, textures, fonts, skinned characters) with caching on `WorldAssets` (`world.Assets()`) backed by `GameWorldAssetCache`.
 
-The default executable (`src/main.cpp`) constructs `Engine` with **`NewShellDemoGame()`** (`spark/demo/NewShellDemoGame.hpp`) — the interactive launcher plus **22** built-in modes (3D fly scenes, terrain sculpting, maze, 2D games, tilemap showcase, scene editor prototype, material showcase, glTF PBR sample, 3D model viewer, Dear ImGui docking demo, etc.). Launcher rows are defined in **`DemoCatalog`** (`include/spark/demo/DemoCatalog.hpp`); recommended demos are marked with `*` in the menu.
+The default executable (`src/main.cpp`) constructs `Engine` with **`NewShellDemoGame()`** (`spark/demo/NewShellDemoGame.hpp`) — the interactive launcher plus **33** built-in modes (32 shell demos + optional SparkEditor when `SPARK_HAS_EDITOR`). Catalog: **`DemoCatalog`** (`include/spark/demo/DemoCatalog.hpp`) and the programming guide [SparkDemo catalog](programming-guide/1-overview-architecture/10-sparkdemo-catalog.md). Recommended demos are marked with `*` in the menu.
 
 ---
 
@@ -356,7 +356,9 @@ Call **`SimulateGameAi(world, timing, context)`** from your game tick when you w
 
 ### 5.13 C# scripting
 
-**SparkInterop** and C# bindings live in the sibling **spark-sharp** repo (`SPARK_ENGINE_ROOT` → this tree). **ClangSharp** + mirror codegen produce **`Spark.Bindings`**; optional **CoreCLR** hosting loads managed games. See **`docs/SPARK_SHARP.md`**, **`docs/CSHARP_SCRIPTING.md`**, **`docs/COMPONENT_SCRIPT_CODEGEN.md`**. Core engine CMake has no interop targets; optional **`SparkGameplay`** covers combat/pickups/game-flow. Gameplay without scripting remains **C++** via `IGame` / `GameComponent`.
+**SparkInterop** and C# bindings live in the sibling **spark-sharp** repo (`SPARK_ENGINE_ROOT` → this tree). **ClangSharp** + mirror codegen produce **`Spark.Bindings`**; optional **CoreCLR** hosting (`SparkScriptHost`) loads managed game DLLs. Consumer demos and the Kenney ARPG live in sibling **spark-template** `C#/`. See **`docs/SPARK_SHARP.md`**, **`docs/CSHARP_SCRIPTING.md`**, **`docs/COMPONENT_SCRIPT_CODEGEN.md`**. Core engine CMake has no interop targets; optional **`SparkGameplay`** covers combat/pickups/game-flow. Gameplay without scripting remains **C++** via `IGame` / `GameComponent`.
+
+**Audio / attach order:** `Engine::Run` calls `SoundEngine::Startup()` **before** `IGame::OnAttach`, so `SetBackgroundMusic` / C# `TrySetBackgroundMusic` during attach succeed (BGM no-ops when the mixer is not running).
 
 ---
 
@@ -572,7 +574,7 @@ Representative **3D / rendering** components:
 | `SpringArm3DComponent` | 3D orbit arm behind pivot (priority 295). |
 | `CameraFollow3DComponent` | 3D smooth follow + look-at (priority 300). |
 
-The authoritative list of kinds is **`enum class ComponentKind`** in `spark/ecs/GameComponent.hpp` (**100** concrete types + `Unknown`).
+The authoritative list of kinds is **`enum class ComponentKind`** in `spark/ecs/GameComponent.hpp` (**~141** concrete types + `Unknown` = **142** enum values). Keep `SparkInteropComponentKinds.h` / `SparkComponentKind.g.cs` aligned when adding kinds.
 
 **Full usage reference:** [`docs/programming-guide/1-overview-architecture/07-game-component-reference.md`](programming-guide/1-overview-architecture/07-game-component-reference.md).
 

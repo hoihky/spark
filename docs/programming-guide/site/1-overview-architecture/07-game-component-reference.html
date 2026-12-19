@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1093,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>07 game component reference</h1>
           </header>
           <div class="doc-body"><h1 id="game-component-reference">Game Component Reference</h1>
-<p>Complete reference for all <strong>120</strong> built-in <code>GameComponent</code> types in Spark (<code>ComponentKind</code> in <code>GameComponent.hpp</code>, excluding <code>Unknown</code>) (<code>include/spark/ecs/components/</code>). Every component has exactly one <code>ComponentKind</code> value; lookup uses <code>GetComponent&lt;T&gt;()</code> which matches <code>T::TypeKind</code>.</p>
+<p>Complete reference for built-in <code>GameComponent</code> types in Spark (<code>ComponentKind</code> in <code>GameComponent.hpp</code> — <strong>142</strong> enum values including <code>Unknown</code>, <strong>~141</strong> concrete kinds). Every component has exactly one <code>ComponentKind</code> value; lookup uses <code>GetComponent&lt;T&gt;()</code> which matches <code>T::TypeKind</code>. Keep <code>SparkInteropComponentKinds.h</code> / <code>SparkComponentKind.g.cs</code> in sync when adding kinds.</p>
 <p><strong>Includes:</strong> <code>#include "spark/ecs/Ecs.hpp"</code> (umbrella) or the specific header under <code>spark/ecs/components/</code>.</p>
 <p><strong>Subsystem tick order (typical frame):</strong></p>
 <ol>
@@ -2372,7 +2378,8 @@ cue-&gt;<span class="hljs-built_in">Queue</span>(jumpClip, <span class="hljs-num
 <span class="hljs-type">const</span> Vector3 pos{wm.m[<span class="hljs-number">12</span>], wm.m[<span class="hljs-number">13</span>], wm.m[<span class="hljs-number">14</span>]};
 cue-&gt;<span class="hljs-built_in">QueueAtWorld</span>(landClip, <span class="hljs-number">0.7F</span>, pos, <span class="hljs-number">1.0F</span>, <span class="hljs-number">1.0F</span>, <span class="hljs-number">48.0F</span>);
 </code></pre>
-<p>Background music: <code>context.TryGetSoundEngine()-&gt;SetBackgroundMusic(bgm, 0.3F, true)</code>.</p>
+<p>Background music (C++): <code>context.TryGetSoundEngine()-&gt;SetBackgroundMusic(bgm, 0.3F, true)</code>.<br />
+Background music (C#): <code>context.TrySetBackgroundMusic("assets/audio/….wav", 0.3f, loop: true)</code> (no managed <code>SoundEngine</code> handle).</p>
 <h3 id="ambientzonecomponent"><code>AmbientZoneComponent</code></h3>
 <p><strong>Consumed by:</strong> <code>ProcessAmbientZones</code> — when the listener is inside, scales master one-shot volume (<code>volumeScale</code>). Higher <code>priority</code> wins.</p>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>* zone = cave-&gt;<span class="hljs-built_in">AddComponent</span>&lt;AmbientZoneComponent&gt;();

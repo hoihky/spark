@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1136,9 +1142,13 @@ physics.<span class="hljs-built_in">GetCharacterController3D</span>().<span clas
 <pre><code class="hljs language-python language-python" data-highlighted="yes">zone.get_or_add_default_component(ComponentKind.TriggerVolume3D)
 </code></pre>
 <h2 id="swept-ccd">Swept CCD</h2>
-<p>Fast bullets: configure <code>PhysicsWorld3DSettings::sweptStaticCcdBinaryIterations</code> and throw with velocity — showcase demo.</p>
+<p>Static + <strong>relative-motion dynamic–dynamic</strong> CCD (OPEN_WORLD E5). Fast bullets: raise <code>sweptStaticCcdBinaryIterations</code> / <code>sweptDynamicCcdBinaryIterations</code>, keep <code>Rigidbody3DComponent::continuousCollision</code> on, and optionally leave <code>ccdAgainstCharacterControllers</code> enabled so shots stop against movers.</p>
 <h3 id="c_6">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">physics.<span class="hljs-built_in">GetWorld3D</span>().<span class="hljs-built_in">GetSettings</span>().substeps = <span class="hljs-number">2</span>;
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-keyword">auto</span>&amp; settings = physics.<span class="hljs-built_in">GetWorld3D</span>().<span class="hljs-built_in">GetSettings</span>();
+settings.substeps = <span class="hljs-number">2</span>;
+settings.sweptDynamicCcdBinaryIterations = <span class="hljs-number">8</span>;
+settings.ccdAgainstCharacterControllers = <span class="hljs-literal">true</span>;
+ballRb-&gt;<span class="hljs-built_in">SetContinuousCollision</span>(<span class="hljs-literal">true</span>);
 </code></pre>
 <h3 id="c_7">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">_physics.GetWorld3D().GetSettings().Substeps = <span class="hljs-number">2</span>;

@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1163,7 +1169,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><code>world.Simulation()</code></td>
 <td><code>world.Simulation</code></td>
-<td><code>UpdateGameObjects</code>, VFX, audio, AI slice</td>
+<td>Components, VFX, audio, AI, <strong><code>RunGameplaySlice</code></strong>, <strong><code>ProcessGridNav2D</code></strong></td>
+</tr>
+<tr>
+<td><code>world.Gameplay()</code></td>
+<td><code>world.Gameplay</code></td>
+<td><strong><code>InteractPress</code></strong> / <code>AfterPhysics2D</code></td>
 </tr>
 <tr>
 <td><code>world.Rendering()</code></td>
@@ -1177,28 +1188,33 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<p><code>Spark.Scripting.SparkGame</code> exposes <code>protected WorldAssets Assets</code> (obsolete alias <code>AssetCache</code>). Prefer <strong><code>world.Assets.LoadGltf</code></strong>, <strong><code>world.Assets.Pump</code></strong>, <strong><code>world.Assets.RegisterTextureFromFile</code></strong> over deprecated <code>GameWorld.LoadGltf</code>.</p>
+<p>Canonical <strong>2D C# loop</strong> (mirrors <code>Platformer2DDemo</code>): <code>Physics.Simulate2D</code> → <code>Simulation.RunGameplaySlice</code> → game rules / <code>Gameplay.InteractPress</code> → shell <code>OnUpdate</code> → <code>Simulation.RunDefaultSlice</code> → lit/2D submit. Use <code>Simulation.ProcessGridNav2D(dt)</code> when you need nav without a full <code>RunAi</code> frame.</p>
+<p><code>Spark.Scripting.SparkGame</code> exposes <code>protected WorldAssets Assets</code> (obsolete alias <code>AssetCache</code>) and <code>protected WorldGameplay Gameplay</code>. Prefer <strong><code>world.Assets.LoadGltf</code></strong>, <strong><code>world.Assets.Pump</code></strong>, <strong><code>world.Assets.RegisterTextureFromFile</code></strong> over deprecated <code>GameWorld.LoadGltf</code>.</p>
 <h2 id="concept-c-game-entry">Concept: C# game entry</h2>
 <h3 id="c">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-comment">// Native bootstrap only — your game may be entirely managed:</span>
 <span class="hljs-comment">// SparkScriptHost loads assembly and calls managed Game::OnAttach.</span>
 </code></pre>
 <h3 id="c_1">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MyGame</span> : <span class="hljs-title">Game</span>
+<p>Games are <strong>class libraries</strong> loaded by native <strong>SparkScriptHost</strong> (CoreCLR). There is no <code>SparkScriptHost.Run&lt;T&gt;()</code> — register a factory and export <code>GameEntry.Initialize</code>:</p>
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">public</span> <span class="hljs-keyword">sealed</span> <span class="hljs-keyword">class</span> <span class="hljs-title">MyGame</span> : <span class="hljs-title">SparkGame</span>  <span class="hljs-comment">// or Game</span>
 {
     <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">override</span> <span class="hljs-keyword">void</span> <span class="hljs-title">OnAttach</span>(<span class="hljs-params">IEngineContext context</span>)</span>
     {
-        <span class="hljs-keyword">var</span> go = World.CreateGameObject(<span class="hljs-string">&quot;Player&quot;</span>);
+        <span class="hljs-keyword">var</span> go = World!.CreateGameObject(<span class="hljs-string">&quot;Player&quot;</span>);
         go.GetOrAddTransform();
         go.AddRigidbody2D(RigidbodyBodyType2D.Dynamic, <span class="hljs-number">1f</span>);
     }
 }
 
-<span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Program</span>
-{
-    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Main</span>()</span> =&gt; SparkScriptHost.Run&lt;MyGame&gt;();
-}
+<span class="hljs-comment">// GameEntry.cs</span>
+[<span class="hljs-meta">ModuleInitializer</span>]
+<span class="hljs-function"><span class="hljs-keyword">internal</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Register</span>()</span> =&gt; GameBootstrap.Factory = <span class="hljs-keyword">static</span> () =&gt; <span class="hljs-keyword">new</span> MyGame();
+
+[<span class="hljs-meta">UnmanagedCallersOnly</span>]
+<span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-built_in">int</span> <span class="hljs-title">Initialize</span>(<span class="hljs-params">IntPtr hostApiPtr</span>)</span> =&gt; ScriptHostEntry.InitializeCore(hostApiPtr);
 </code></pre>
+<p>Launch with <code>spark-sharp/tools/run-spark-script-host.sh</code> (cwd = <code>SPARK_ENGINE_ROOT</code>). Full demo catalog: sibling <strong>spark-template</strong> <code>C#/</code>. Details: <a href="../../../site/docs/csharp-scripting.html">CSHARP_SCRIPTING.md</a>.</p>
 <h3 id="python">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">from</span> spark <span class="hljs-keyword">import</span> Game
 
@@ -1263,11 +1279,16 @@ player.get_or_add_default_component(ComponentKind.CharacterController2D)
 <td><code>world.Assets.RegisterMesh</code> / <code>AddMesh</code> mirrors in <code>CppMirrors.g.cs</code></td>
 </tr>
 <tr>
-<td>Scene load / pool / some editor APIs</td>
-<td>Keep in C++ <code>Game</code> or add SparkInterop exports</td>
+<td>SparkForge / editor / ImGui / save ABI</td>
+<td>Deferred from C# Platformer milestone — see spark-sharp <code>C_SHARP_API.md</code></td>
+</tr>
+<tr>
+<td>Async glTF ready callbacks</td>
+<td><code>world.Assets.Pump</code> + <code>Is*Ready</code></td>
 </tr>
 </tbody>
 </table>
+<p><strong>Reference sample:</strong> spark-sharp <code>scripting/samples/PlatformerCsGame</code> (Platformer-scope loop on <code>SparkScriptHost</code>).</p>
 <h2 id="signals-vs-polling">Signals vs polling</h2>
 <p>Prefer <strong><code>PlayerInputComponent</code></strong> and semantic actions over raw GLFW in gameplay code — works the same in C++ <code>Simulate</code> and in C# <code>OnUpdate</code> when components are mirrored.</p>
 <h3 id="c_3">C++</h3>

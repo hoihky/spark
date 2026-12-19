@@ -1,6 +1,6 @@
 # 2D components handbook
 
-One **`###` section per `ComponentKind`** value in `include/spark/ecs/GameComponent.hpp` (**120** kinds, excluding `Unknown`). Order below matches the enum. Full field-level API: [Game component reference](../1-overview-architecture/07-game-component-reference.md).
+One **`###` section per `ComponentKind`** value in `include/spark/ecs/GameComponent.hpp` (**~141** kinds, excluding `Unknown`; **142** enum values incl. `Unknown`). Order below matches the enum. Full field-level API: [Game component reference](../1-overview-architecture/07-game-component-reference.md).
 
 **Include:** `#include "spark/ecs/Ecs.hpp"` or the header listed on each row.
 

@@ -145,7 +145,7 @@ Game libraries need **`GenerateRuntimeConfigurationFiles`** (see `HelloCsGame.cs
 1. **Class library** `net8.0`, project reference **`Spark.Scripting`** (pulls in `Spark.Bindings`).
 2. Subclass **`SparkGame`** or **`Game`** (same hooks as C++ `Spark::Game`). `SparkGame` adds `PlayBundledSound` / `PlayPresetSound`.
 3. **Factory-only components** (terrain, directional light, sound cue, …): use `GameObject.AddTerrain()`, `AddDirectionalLight()`, `AddSoundCue()`, etc. in **`CppMirrors.g.cs`** — not `GetOrAdd*` (see registry `FACTORY_DENY`).
-4. **Audio:** `soundCue.QueueBundledClip("path/under/assets")`; procedural SFX via `ProceduralSoundPreset` + `QueuePreset`.
+4. **Audio:** BGM via `context.TrySetBackgroundMusic("assets/audio/….wav", volume, loop: true)` / `ClearBackgroundMusic` (no managed `SoundEngine`). One-shots: `soundCue.QueueBundledClip(...)` or `QueuePreset(ProceduralSoundPreset.…)`; call `world.ProcessSoundCues(context)` each frame. Template helpers: `DemoAudio` in spark-template `SparkDemoFoundation`.
 5. **Host entry** in your game assembly:
 
 ```csharp
@@ -182,7 +182,11 @@ Minimal loop to validate bindings + host wiring:
 
 ## PlatformerCsGame (sample)
 
-Platformer-scope C# reference (≥ subset of C++ **`Platformer2DDemo`**): movement + grounding, gems, interact chest, canonical frame order. See spark-sharp `scripting/samples/PlatformerCsGame/README.md`. Full Kenney level / enemies / HUD remain on C++ **#6**.
+Platformer-scope C# reference (≥ subset of C++ **`Platformer2DDemo`**): movement + grounding, gems, interact chest, canonical frame order. See spark-sharp `scripting/samples/PlatformerCsGame/README.md`.
+
+## Full C# demo catalog (spark-template)
+
+Sibling **[spark-template](https://github.com/hoihky/spark-template)** `C#/` ports most SparkDemo modes (platformer, arcade atlases, WaterBody, BGM, …) plus a full **`C#/arpg`** game template. Status: `C#/DEMO_CATALOG.md`. Run: `./C#/tools/run-cs-demo.sh <Name>` with `SPARK_ENGINE_ROOT` set.
 
 **Done bar / deferred:** spark-sharp `docs/C_SHARP_API.md` (Forge/editor, async glTF callbacks, full 3D queries, save ABI out of scope for this milestone).
 

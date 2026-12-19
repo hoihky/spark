@@ -1,6 +1,6 @@
 # SparkDemo catalog and learning paths
 
-`./build/SparkDemo` (default `src/main.cpp` → `SparkShellDemo`) is an interactive launcher over **30+** built-in samples. Source of truth: `src/spark/demo/DemoCatalog.cpp`. Rows marked **\*** are recommended starting points.
+`./build/SparkDemo` (default `src/main.cpp` → `SparkShellDemo`) is an interactive launcher over **33** built-in samples. Source of truth: `src/spark/demo/DemoCatalog.cpp`. Rows marked **\*** are recommended starting points. C# ports of most modes: sibling **spark-template** `C#/DEMO_CATALOG.md`.
 
 ## Launcher controls
 

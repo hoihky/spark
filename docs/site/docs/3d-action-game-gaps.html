@@ -537,8 +537,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td><strong>Scene management</strong></td>
-<td>Core load/save works</td>
-<td>No prefabs, 3D spawn points, transitions, physics layers, or streaming</td>
+<td>Core load/save + multi-map FPS path</td>
+<td>Prefabs (<code>SceneManager::InstantiatePrefab</code>), portals/checkpoints/spawn markers exist; <strong>world streaming</strong> still open (<a href="open-world-action-roadmap.html">OPEN_WORLD</a>)</td>
 </tr>
 <tr>
 <td><strong>Gameplay conventions</strong></td>
@@ -895,13 +895,13 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td><strong>P0</strong></td>
-<td><strong>No prefabs</strong> (<code>InstantiatePrefab</code>)</td>
-<td>Enemies, doors, pickups cannot be reused as authored chunks</td>
+<td>~~<strong>No prefabs</strong>~~</td>
+<td><strong>Done</strong> — <code>SceneManager::InstantiatePrefab</code> / <code>PrefabInstantiator</code> (FPS enemy spawns)</td>
 </tr>
 <tr>
 <td><strong>P0</strong></td>
-<td><strong>No 3D spawn points / checkpoints</strong></td>
-<td>2D has tilemap markers; 3D has no <code>SpawnPoint3DComponent</code></td>
+<td>~~<strong>No 3D spawn / checkpoints / portals</strong>~~</td>
+<td><strong>Done</strong> — <code>SpawnPoint</code>, <code>CheckpointVolume3D</code>, <code>LevelPortalComponent</code>, FPS maps</td>
 </tr>
 <tr>
 <td><strong>P0</strong></td>
@@ -1193,9 +1193,9 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td>Fast projectile vs movers</td>
-<td>CCD vs statics</td>
+<td>Relative CCD vs RB + CC</td>
 <td>—</td>
-<td>Dynamic–dynamic gaps</td>
+<td>Done (E5)</td>
 <td>OPEN_WORLD E5</td>
 </tr>
 </tbody>

@@ -504,7 +504,45 @@ cd /path/to/spark-sharp
 python3 tools/scan-cpp-component-api.py
 # Report: scripting/bindings/binding-coverage.json
 </code></pre>
-<p>After a full regen (Oct 2025 split work), expect <strong>~1,000+</strong> <code>spark_*</code> exports and <strong>~115</strong> <code>Components/FromInterop/*.g.cs</code> mirrors (plus handle-only types under <code>Components/Generated/</code>).</p>
+<p><strong>Audit caveat:</strong> <code>kindsWithoutInteropPrefix</code> in that JSON is produced by <code>scan-cpp-component-api.py</code>, which guesses <code>spark_&lt;prefix&gt;_</code> from the component class name (<code>PascalCase</code> → <code>snake_case</code>). It does <strong>not</strong> read <code>component-script-catalog.json</code> prefixes. Expect <strong>false negatives</strong> when the catalog uses an abbreviated or alternate prefix, for example:</p>
+<table>
+<thead>
+<tr>
+<th><code>ComponentKind</code></th>
+<th>Scanner expects</th>
+<th>Catalog / interop prefix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AnimationEventReceiver</code></td>
+<td><code>animation_event_receiver</code></td>
+<td><code>anim_event_receiver</code> (+ manual mirror codegen)</td>
+</tr>
+<tr>
+<td><code>ParallaxLayer</code></td>
+<td><code>parallax_layer</code></td>
+<td><code>parallax</code></td>
+</tr>
+<tr>
+<td><code>Character3DAnimFsm</code></td>
+<td><code>character3_d_anim_fsm</code></td>
+<td><code>char_3d_fsm</code></td>
+</tr>
+<tr>
+<td><code>Character3DBody</code></td>
+<td><code>character3_d_body</code></td>
+<td><code>character_3d_body</code></td>
+</tr>
+<tr>
+<td><code>Rigidbody3D</code></td>
+<td><code>rigidbody3_d</code></td>
+<td><code>rigidbody_3d</code></td>
+</tr>
+</tbody>
+</table>
+<p>Treat <strong><code>component-script-catalog.json</code> + generated <code>spark_*</code> symbols</strong> as source of truth for script surface; use the scanner report only as a coarse header scan.</p>
+<p>After a full regen, expect <strong>~1,000+</strong> <code>spark_*</code> exports and <strong>~120+</strong> <code>Components/FromInterop/*.g.cs</code> mirrors (plus handle-only types under <code>Components/Generated/</code>). Keep <code>SparkInteropComponentKinds.h</code> aligned with C++ <code>ComponentKind</code> (<strong>142</strong> values incl. <code>Unknown</code>).</p>
 <h2 id="what-is-exposed">What is exposed</h2>
 <table>
 <thead>
@@ -541,8 +579,8 @@ python3 tools/scan-cpp-component-api.py
 <tbody>
 <tr>
 <td><code>Function&lt;&gt;</code> / <code>std::function</code> callbacks</td>
-<td><code>PhysicsContactListener3DComponent::SetContactHandler</code>, <code>GameplayInventoryCollectorComponent::SetOnItemReceived</code></td>
-<td>Use <strong><code>SignalId</code></strong> (<code>Physics3DContact</code>, <code>ItemCollected</code>) on managed <code>Game</code></td>
+<td><code>PhysicsContactListener3DComponent::SetContactHandler</code>, <code>GameplayInventoryCollectorComponent::SetOnItemReceived</code>, <code>PickupComponent::SetOnCollected</code></td>
+<td>Use <strong><code>SignalId</code></strong> (<code>Physics3DContact</code>, <code>ItemCollected</code>) or auto-collect pickups + trigger volumes</td>
 </tr>
 <tr>
 <td>Methods taking <code>GameObject&amp; owner</code></td>
@@ -564,9 +602,15 @@ python3 tools/scan-cpp-component-api.py
 <td><code>GetLocalTransform()</code></td>
 <td>Use existing <code>spark_transform_set_translation</code> / rotation / scale in <strong><code>SparkInterop.h</code></strong></td>
 </tr>
+<tr>
+<td>String getters (<code>const char*</code>)</td>
+<td><code>PickupComponent::GetItemId</code></td>
+<td>Setters bind; read via game state / signals if needed</td>
+</tr>
 </tbody>
 </table>
-<p>Non-component engine APIs (Vulkan, <code>IEngineContext</code>, editor, raw physics world) remain C++-only unless added manually to <strong><code>SparkInterop.h</code></strong>.</p>
+<p><strong>Manual world interop (non-catalog):</strong> <code>spark_world_run_gameplay_slice</code>, <code>spark_world_gameplay_interact_press</code>, <code>spark_world_process_grid_nav_2d</code> — C# <code>world.Gameplay</code> / <code>Simulation.RunGameplaySlice</code> / <code>ProcessGridNav2D</code>. Reference sample: <strong>spark-sharp</strong> <code>scripting/samples/PlatformerCsGame</code>.</p>
+<p>Non-component engine APIs (Vulkan, editor, SparkForge, raw physics world, save ABI) remain C++-only unless added manually to <strong><code>SparkInterop.h</code></strong>.</p>
 <p><strong>Scene submit / spatial (2026):</strong> C++ refactor (<code>LitSceneSubmitter</code>, <code>spark/scene/spatial</code>, <code>SceneDrawListSorter</code>) stays native-internal. Script surface: <code>LitSceneSubmitOptions</code>, <code>LitScene.Builder</code>, camera resolve, frustum flag — see <strong><a href="csharp-scene-submit-sync.html">CSHARP_SCENE_SUBMIT_SYNC.md</a></strong> and <strong><a href="scene-submit-and-spatial-refactor.html">SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md</a></strong>.</p>
 <h2 id="closing-a-gap">Closing a gap</h2>
 <ol>

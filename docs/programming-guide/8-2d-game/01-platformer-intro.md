@@ -80,7 +80,8 @@ int main() {
 ```csharp
 public static class Program
 {
-    public static void Main() => SparkScriptHost.Run<PlatformerGame>();
+    // Class library entry — see GameBootstrap.Factory + GameEntry.Initialize
+    // (SparkScriptHost loads the DLL; there is no SparkScriptHost.Run<T>().)
 }
 ```
 

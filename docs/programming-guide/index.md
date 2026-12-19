@@ -49,7 +49,7 @@ A comprehensive developer guide for building **2D and 3D games** with Spark — 
 | `include/spark/` | Public API |
 | `src/spark/demo/Platformer2DDemo.cpp` | 2D platformer reference (SparkDemo **#6**) |
 | `docs/programming-guide/7-game-components-usage/` | **Part 7** component usage chapters |
-| `docs/programming-guide/1-overview-architecture/07-game-component-reference.md` | Full **120** `GameComponent` API tables |
+| `docs/programming-guide/1-overview-architecture/07-game-component-reference.md` | Full `GameComponent` API tables (~141 kinds) |
 | `docs/programming-guide/8-2d-game/09-2d-gameplay-api-guide.md` | Tilemap + nav + minimap workflow |
 | `docs/programming-guide/8-2d-game/10-2d-components-handbook.md` | Per-kind handbook (2D angle) |
 | `docs/programming-guide/9-3d-game/10-3d-components-handbook.md` | 3D component stacks + checklists |

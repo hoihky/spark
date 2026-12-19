@@ -509,7 +509,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li>Optional <strong>Dear ImGui</strong> tool UI (<code>spark/ui/imgui/</code>, <code>SPARK_ENABLE_IMGUI</code>, docking branch) alongside the retained stack.</li>
 <li><strong>Asset loading</strong> (meshes, glTF, textures, fonts, skinned characters) with caching on <code>WorldAssets</code> (<code>world.Assets()</code>) backed by <code>GameWorldAssetCache</code>.</li>
 </ul>
-<p>The default executable (<code>src/main.cpp</code>) constructs <code>Engine</code> with <strong><code>NewShellDemoGame()</code></strong> (<code>spark/demo/NewShellDemoGame.hpp</code>) — the interactive launcher plus <strong>22</strong> built-in modes (3D fly scenes, terrain sculpting, maze, 2D games, tilemap showcase, scene editor prototype, material showcase, glTF PBR sample, 3D model viewer, Dear ImGui docking demo, etc.). Launcher rows are defined in <strong><code>DemoCatalog</code></strong> (<code>include/spark/demo/DemoCatalog.hpp</code>); recommended demos are marked with <code>*</code> in the menu.</p>
+<p>The default executable (<code>src/main.cpp</code>) constructs <code>Engine</code> with <strong><code>NewShellDemoGame()</code></strong> (<code>spark/demo/NewShellDemoGame.hpp</code>) — the interactive launcher plus <strong>33</strong> built-in modes (32 shell demos + optional SparkEditor when <code>SPARK_HAS_EDITOR</code>). Catalog: <strong><code>DemoCatalog</code></strong> (<code>include/spark/demo/DemoCatalog.hpp</code>) and the programming guide <a href="../../programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">SparkDemo catalog</a>. Recommended demos are marked with <code>*</code> in the menu.</p>
 <hr />
 <h2 id="2-repository-layout-mental-map">2. Repository Layout (Mental Map)</h2>
 <table>
@@ -1361,7 +1361,8 @@ world.Rendering().SubmitLit(context, viewProjection, cameraPositionWorld, opts);
 </table>
 <p>Call <strong><code>SimulateGameAi(world, timing, context)</code></strong> from your game tick when you want ECS-driven AI to run.</p>
 <h3 id="513-c-scripting">5.13 C# scripting</h3>
-<p><strong>SparkInterop</strong> and C# bindings live in the sibling <strong>spark-sharp</strong> repo (<code>SPARK_ENGINE_ROOT</code> → this tree). <strong>ClangSharp</strong> + mirror codegen produce <strong><code>Spark.Bindings</code></strong>; optional <strong>CoreCLR</strong> hosting loads managed games. See <strong><code>docs/SPARK_SHARP.md</code></strong>, <strong><code>docs/CSHARP_SCRIPTING.md</code></strong>, <strong><code>docs/COMPONENT_SCRIPT_CODEGEN.md</code></strong>. Core engine CMake has no interop targets; optional <strong><code>SparkGameplay</code></strong> covers combat/pickups/game-flow. Gameplay without scripting remains <strong>C++</strong> via <code>IGame</code> / <code>GameComponent</code>.</p>
+<p><strong>SparkInterop</strong> and C# bindings live in the sibling <strong>spark-sharp</strong> repo (<code>SPARK_ENGINE_ROOT</code> → this tree). <strong>ClangSharp</strong> + mirror codegen produce <strong><code>Spark.Bindings</code></strong>; optional <strong>CoreCLR</strong> hosting (<code>SparkScriptHost</code>) loads managed game DLLs. Consumer demos and the Kenney ARPG live in sibling <strong>spark-template</strong> <code>C#/</code>. See <strong><code>docs/SPARK_SHARP.md</code></strong>, <strong><code>docs/CSHARP_SCRIPTING.md</code></strong>, <strong><code>docs/COMPONENT_SCRIPT_CODEGEN.md</code></strong>. Core engine CMake has no interop targets; optional <strong><code>SparkGameplay</code></strong> covers combat/pickups/game-flow. Gameplay without scripting remains <strong>C++</strong> via <code>IGame</code> / <code>GameComponent</code>.</p>
+<p><strong>Audio / attach order:</strong> <code>Engine::Run</code> calls <code>SoundEngine::Startup()</code> <strong>before</strong> <code>IGame::OnAttach</code>, so <code>SetBackgroundMusic</code> / C# <code>TrySetBackgroundMusic</code> during attach succeed (BGM no-ops when the mixer is not running).</p>
 <hr />
 <h2 id="6-runtime-lifecycle-igame">6. Runtime Lifecycle (<code>IGame</code>)</h2>
 <p>Your game implements <code>spark/engine/IGame.hpp</code>:</p>
@@ -1801,7 +1802,7 @@ if (sceneManager_.IsSceneReady(levelId)) { /* play */ }
 </tr>
 </tbody>
 </table>
-<p>The authoritative list of kinds is <strong><code>enum class ComponentKind</code></strong> in <code>spark/ecs/GameComponent.hpp</code> (<strong>100</strong> concrete types + <code>Unknown</code>).</p>
+<p>The authoritative list of kinds is <strong><code>enum class ComponentKind</code></strong> in <code>spark/ecs/GameComponent.hpp</code> (<strong>~141</strong> concrete types + <code>Unknown</code> = <strong>142</strong> enum values). Keep <code>SparkInteropComponentKinds.h</code> / <code>SparkComponentKind.g.cs</code> aligned when adding kinds.</p>
 <p><strong>Full usage reference:</strong> <a href="../../programming-guide/site/1-overview-architecture/07-game-component-reference.html"><code>docs/programming-guide/1-overview-architecture/07-game-component-reference.md</code></a>.</p>
 <p>Include umbrella <strong><code>spark/ecs/Ecs.hpp</code></strong> in tooling if you want a single include for registration patterns (headers still remain modular).</p>
 <h3 id="81-component-storage-model-mental-diagram">8.1 Component storage model (mental diagram)</h3>

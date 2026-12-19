@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1105,8 +1111,24 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><code>GetId()</code></td>
-<td>Stable <code>uint64_t</code></td>
+<td><code>GetId()</code> / <code>GetEntityId()</code></td>
+<td>Stable monotonic <code>EntityId</code> (not reused after destroy)</td>
+</tr>
+<tr>
+<td><code>GetHandle()</code></td>
+<td>Weak <code>EntityHandle</code> (<code>id</code> + generation) — prefer over raw pointers across frames</td>
+</tr>
+<tr>
+<td><code>SetEnabled</code> / <code>IsEnabledInHierarchy</code></td>
+<td>Disable update + active iteration / submit for this subtree (<code>SetActive</code> is an alias)</td>
+</tr>
+<tr>
+<td><code>SetLayer</code> / <code>GetLayer</code></td>
+<td>Gameplay layer <code>0–31</code> for <code>LayerMask</code> queries</td>
+</tr>
+<tr>
+<td><code>MarkPersistent</code></td>
+<td>Clears scene instance id (survives level submit filters as manager/player)</td>
 </tr>
 <tr>
 <td><code>GetName()</code></td>
@@ -1138,6 +1160,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">EntityHandle handle = enemy-&gt;<span class="hljs-built_in">GetHandle</span>();
+<span class="hljs-comment">// later / next frame:</span>
+<span class="hljs-keyword">if</span> (GameObject* live = world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">TryResolve</span>(handle)) {
+    live-&gt;<span class="hljs-built_in">SetEnabled</span>(<span class="hljs-literal">false</span>);  <span class="hljs-comment">// skips OnUpdate and ForEachActive / lit submit</span>
+}
+</code></pre>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">typename</span> T, <span class="hljs-keyword">typename</span>... Args&gt;
 T* <span class="hljs-title">AddComponent</span><span class="hljs-params">(Args&amp;&amp;... args)</span></span>;
 </code></pre>
@@ -1146,7 +1174,7 @@ T* <span class="hljs-title">AddComponent</span><span class="hljs-params">(Args&a
 <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">void</span> <span class="hljs-title">OnSignal</span><span class="hljs-params">(GameObject&amp; owner, SignalId id, <span class="hljs-type">const</span> SignalPayload&amp; payload)</span></span>;
 <span class="hljs-function"><span class="hljs-keyword">virtual</span> <span class="hljs-type">int</span> <span class="hljs-title">UpdatePriority</span><span class="hljs-params">()</span> <span class="hljs-type">const</span> <span class="hljs-keyword">noexcept</span> </span>{ <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>; }
 </code></pre>
-<p>Each <code>GameObject</code> <strong>stable-sorts</strong> components by <code>UpdatePriority()</code> before <code>OnUpdate</code>.</p>
+<p>Each <code>GameObject</code> <strong>stable-sorts</strong> components by <code>UpdatePriority()</code> before <code>OnUpdate</code>. Disabled objects (<code>SetEnabled(false)</code>) skip the whole update.</p>
 <table>
 <thead>
 <tr>
@@ -1254,15 +1282,21 @@ child.GetOrAddTransform().SetTranslation(<span class="hljs-keyword">new</span> V
 root.get_or_add_transform().set_translation(Vector3(<span class="hljs-number">10</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>))
 child.get_or_add_transform().set_translation(Vector3(<span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">0</span>))
 </code></pre>
-<h2 id="concept-queries-and-tags">Concept: queries and tags</h2>
+<h2 id="concept-queries-tags-and-layers">Concept: queries, tags, and layers</h2>
 <h3 id="c_4">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">GameObject* player = world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">FindByTag</span>(<span class="hljs-string">&quot;player&quot;</span>);
+enemy-&gt;<span class="hljs-built_in">SetLayer</span>(<span class="hljs-number">2</span>);
+world.<span class="hljs-built_in">QueryObjects</span>().<span class="hljs-built_in">CollectWithLayer</span>(<span class="hljs-number">2</span>, enemies);
 
-world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">ForEachWithComponents</span>&lt;MeshComponent, MaterialComponent&gt;(
-    [](GameObject* go) { <span class="hljs-comment">/* lit mesh */</span> });
+world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">View</span>&lt;MeshComponent, MaterialComponent&gt;().<span class="hljs-built_in">Each</span>(
+    [](GameObject* go, MeshComponent&amp; mesh, MaterialComponent&amp; mat) { <span class="hljs-comment">/* lit mesh */</span> });
 
 GameObject* camGo = world.<span class="hljs-built_in">Entities</span>().<span class="hljs-built_in">FindFirstWithComponents</span>&lt;Camera2DComponent&gt;();
+scene.<span class="hljs-built_in">FindWithTag</span>(<span class="hljs-string">&quot;player&quot;</span>);
+scene.<span class="hljs-built_in">FindWithLayer</span>(<span class="hljs-number">2</span>);
 </code></pre>
+<p><strong>Multi-scene:</strong> <code>scenes.FindSceneByName("Hub")</code>, <code>SceneEntityRef::FromObject(*go)</code> for cross-scene weak refs, <code>go-&gt;MarkPersistent()</code> for manager/player objects.</p>
+<p><strong>Prefabs:</strong> pass <code>PrefabOverrideMap</code> via <code>PrefabInstantiateOptions::overrides</code> to set tag/layer/enable/pose by object name after load.</p>
 <h3 id="c_5">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">var</span> player = world.FindGameObjectWithTag(<span class="hljs-string">&quot;player&quot;</span>);
 world.ForEachWithComponents&lt;MeshComponent, MaterialComponent&gt;(go =&gt; { });

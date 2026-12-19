@@ -1,6 +1,6 @@
 # 3D components handbook
 
-One page **oriented at 3D action / FPS / open slices** — mirror of [2D components handbook](../8-2d-game/10-2d-components-handbook.md), which still lists **all 120** kinds in enum order.
+One page **oriented at 3D action / FPS / open slices** — mirror of [2D components handbook](../8-2d-game/10-2d-components-handbook.md), which still lists **all ~141** kinds in enum order.
 
 **Field API:** [Game component reference](../1-overview-architecture/07-game-component-reference.md) · **Attach recipes:** [Part 7](../7-game-components-usage/02-3d-rendering.md).
 

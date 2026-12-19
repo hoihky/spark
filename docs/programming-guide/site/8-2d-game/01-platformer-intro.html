@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1176,7 +1182,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <h3 id="c_2">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">class</span> <span class="hljs-title">Program</span>
 {
-    <span class="hljs-function"><span class="hljs-keyword">public</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">void</span> <span class="hljs-title">Main</span>()</span> =&gt; SparkScriptHost.Run&lt;PlatformerGame&gt;();
+    <span class="hljs-comment">// Class library entry — see GameBootstrap.Factory + GameEntry.Initialize</span>
+    <span class="hljs-comment">// (SparkScriptHost loads the DLL; there is no SparkScriptHost.Run&lt;T&gt;().)</span>
 }
 </code></pre>
 <p>Managed <code>PlatformerGame</code> mirrors <code>Load</code> / <code>Simulate</code> / <code>OnRender</code> from the native demo.</p>

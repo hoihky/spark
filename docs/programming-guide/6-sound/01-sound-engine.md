@@ -1,6 +1,6 @@
 # Sound Engine
 
-Audio is **software mixed** on the main thread: `Engine::Run` pumps `SoundEngine` after `OnUpdate`. Entity one-shots use `SoundCueComponent`; `ProcessSoundCues` runs in `Game::OnUpdate`.
+Audio is **software mixed** on the main thread: `Engine::Run` calls **`SoundEngine::Startup` before `OnAttach`**, then pumps `SoundEngine` after each `OnUpdate`. Entity one-shots use `SoundCueComponent`; `ProcessSoundCues` runs in `Game::OnUpdate` / `Simulation.ProcessSoundCues` (C#).
 
 **Components:** [Sound cue](../7-game-components-usage/10-ai-audio-world.md#soundcuecomponent).
 
@@ -10,7 +10,7 @@ Audio is **software mixed** on the main thread: `Engine::Run` pumps `SoundEngine
 flowchart LR
     Cue[SoundCueComponent::Queue] --> Process[ProcessSoundCues]
     Process --> Mixer[SoundMixer]
-    BGM[SetBackgroundMusic] --> Mixer
+    BGM[SetBackgroundMusic / TrySetBackgroundMusic] --> Mixer
     Engine[PumpFrame] --> Mixer
 ```
 
@@ -21,18 +21,30 @@ flowchart LR
 ```cpp
 void OnAttach(IEngineContext& context) override {
     if (SoundEngine* se = context.TryGetSoundEngine()) {
-        SharedPtr<SoundClip> bgm = TryLoadSoundClipFromBundledAsset("assets/audio/time_for_adventure.wav");
+        SharedPtr<SoundClip> bgm = TryLoadSoundClipFromBundledAsset("assets/audio/time_for_adventure.mp3");
         if (bgm) se->SetBackgroundMusic(bgm, 0.32F, true);
     }
 }
 ```
 
+Prefer checking `se->IsRunning()` when starting BGM from code that might run before engine audio startup (shell menu demos load after Startup; ScriptHost attach runs after Startup as of current `Engine::Run`).
+
 ### C\#
 
+There is no managed `SoundEngine` handle. Use context helpers (SparkInterop → `IEngineContext`):
+
 ```csharp
-if (context.TryGetSoundEngine() is { } se)
-    se.SetBackgroundMusic(bgmClip, 0.32f, loop: true);
+// Preferred for demos (spark-template SparkDemoFoundation.DemoAudio):
+DemoAudio.TryStartAdventureBgm(context);           // time_for_adventure.mp3 then .wav
+DemoAudio.TryStartBgm(context, "assets/audio/LivelyCity.wav", 0.30f);
+DemoAudio.StopBgm(context);
+
+// Or call the binding directly:
+context.TrySetBackgroundMusic("assets/audio/JDSherbert-LinkCable.wav", 0.30f, loop: true);
+context.ClearBackgroundMusic();
 ```
+
+Paths are resolved like C++ `TryLoadSoundClipFromBundledAsset` (`SPARK_ASSETS_DIR` / build assets / relative to `SPARK_ENGINE_ROOT` cwd).
 
 ### Python
 
@@ -59,8 +71,9 @@ Mount `AudioListenerComponent` on camera for 3D panning.
 ### C\#
 
 ```csharp
-player.AddSoundCue().Queue(jumpSfx, 0.9f);
-camera.AddAudioListener();
+player.AddSoundCue().QueueBundledClip("assets/audio/jump.wav", 0.9f);
+// or: cue.QueuePreset(ProceduralSoundPreset.Jump, 0.9f);
+world.ProcessSoundCues(context);   // each frame (DemoAudio.Pump)
 ```
 
 ### Python
@@ -72,10 +85,8 @@ camera.get_or_add_default_component(ComponentKind.AudioListener)
 
 ## Procedural fallback
 
-When WAV missing, `Platformer2DDemo` uses `SoundClip::CreateToneBlip` — [Sound Clips](02-clips.md).
+When WAV missing, `Platformer2DDemo` uses `SoundClip::CreateToneBlip` — [Sound Clips](02-clips.md). C# demos often use `ProceduralSoundPreset` + `QueuePreset` or bundled clips under `assets/audio/`.
 
 ## Ambient zones
 
 `AmbientZoneComponent` scales volume and low-pass when the listener is inside the box — [Ambient zones & music](05-ambient-zones-and-mix.md).
-
-Next: [Sound Clips](02-clips.md).

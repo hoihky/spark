@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1132,12 +1138,17 @@ world.register_checkerboard_texture(<span class="hljs-string">&quot;game/tiles&q
 </code></pre>
 <h2 id="concept-procedural-fallbacks-demos">Concept: procedural fallbacks (demos)</h2>
 <p>When files are missing, demos often call <code>Texture2D::CreateCheckerboard</code>, <code>Mesh::CreateUnitCube</code>, or <code>ProceduralSoundPresets</code> — keep shipping paths and keys aligned before stripping procedural code.</p>
-<h2 id="concept-mesh-registration">Concept: mesh registration</h2>
+<p>For <strong>AI/agent-authored</strong> meshes (ForgeLang → <code>.glb</code>), see <a href="15-sparkforge.html">SparkForge</a> and <a href="../../forge/forge-lang.html"><code>docs/forge/forge-lang.md</code></a>.</p>
+<h2 id="concept-mesh-registration-and-lifetime">Concept: mesh registration and lifetime</h2>
 <h3 id="c_2">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">SharedPtr&lt;Mesh&gt; cube = <span class="hljs-built_in">MakeShared</span>&lt;Mesh&gt;(Mesh::<span class="hljs-built_in">CreateUnitCube</span>());
 world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">RegisterMesh</span>(cube, <span class="hljs-string">&quot;fps/unit_cube&quot;</span>);
 
 go-&gt;<span class="hljs-built_in">AddComponent</span>&lt;MeshComponent&gt;(cube, SceneMeshSlot::Custom, albedoTint);
+
+<span class="hljs-comment">// Ref-counted cache pin (RAII). Dropping the handle releases one retain; may evict.</span>
+AssetHandle held = world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">AcquireMesh</span>(<span class="hljs-string">&quot;fps/unit_cube&quot;</span>);
+world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">ReleaseMesh</span>(<span class="hljs-string">&quot;fps/unit_cube&quot;</span>);  <span class="hljs-comment">// also available for explicit unpin</span>
 </code></pre>
 <h3 id="c_3">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">world.Assets.RegisterMesh(Mesh.CreateUnitCube(), <span class="hljs-string">&quot;fps/unit_cube&quot;</span>);
@@ -1146,9 +1157,15 @@ go.AddMesh(SceneMeshSlot.Custom, albedo, <span class="hljs-string">&quot;fps/uni
 <h3 id="python_1">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes">world.register_unit_cube_mesh(<span class="hljs-string">&quot;fps/unit_cube&quot;</span>)
 </code></pre>
-<h2 id="concept-gltf-async-load">Concept: glTF async load</h2>
+<h2 id="concept-gltf-async-load-priority-cancel">Concept: glTF async load (priority + cancel)</h2>
 <h3 id="c_4">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">RequestGltf</span>(<span class="hljs-string">&quot;assets/models/Fox.glb&quot;</span>);
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">AssetLoadRequest req{};
+req.path = <span class="hljs-string">&quot;assets/models/Fox.glb&quot;</span>;
+req.kind = AssetLoadJobKind::Gltf;
+req.priority = AssetLoadPriority::High;
+req.callback = AssetLoadCallback{OnFoxReady, userData};
+world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">RequestLoad</span>(req);
+<span class="hljs-comment">// world.Assets().CancelLoad(req.path, req.kind);  // if still Queued</span>
 
 <span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnUpdate</span><span class="hljs-params">(<span class="hljs-type">const</span> FrameTiming&amp; timing, IEngineContext&amp; ctx)</span> <span class="hljs-keyword">override</span> </span>{
     world.<span class="hljs-built_in">Assets</span>().<span class="hljs-built_in">Pump</span>();
@@ -1159,7 +1176,33 @@ go.AddMesh(SceneMeshSlot.Custom, albedo, <span class="hljs-string">&quot;fps/uni
     Game::<span class="hljs-built_in">OnUpdate</span>(timing, ctx);
 }
 </code></pre>
+<p><code>RequestGltf</code> / <code>OnGltfReady</code> remain as convenience wrappers around the same queue.</p>
 <p>Always <strong>pump</strong> on the main thread while loads are in flight (<code>ThreeDDemo</code>, <code>CharacterCameraDemo</code>, <strong>#21</strong>).</p>
+<h2 id="concept-region-streaming-open_world-a1-b3">Concept: region streaming (OPEN_WORLD A1 / B3)</h2>
+<p><code>IAssetStreamer</code> / <code>RegionAssetStreamer</code> load and unload <strong>asset manifests per world region</strong> on top of <code>AssetHandle</code> (no second cache).</p>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&quot;spark/scene/assets/streaming/RegionAssetStreamer.hpp&quot;</span></span>
+
+RegionAssetStreamer streamer{world};
+
+WorldRegionDescriptor hub{};
+hub.id = <span class="hljs-number">1</span>;
+hub.name = <span class="hljs-built_in">Utf8String</span>(<span class="hljs-string">&quot;hub&quot;</span>);
+hub.bounds = AxisAlignedBox::<span class="hljs-built_in">FromMinMax</span>({<span class="hljs-number">-64</span>, <span class="hljs-number">-8</span>, <span class="hljs-number">-64</span>}, {<span class="hljs-number">64</span>, <span class="hljs-number">32</span>, <span class="hljs-number">64</span>});
+RegionAssetEntry entry{};
+entry.path = <span class="hljs-built_in">Utf8String</span>(<span class="hljs-string">&quot;assets/models/HubProp.glb&quot;</span>);
+entry.kind = CachedAssetKind::Gltf;
+entry.priority = AssetLoadPriority::High;
+hub.assets.<span class="hljs-built_in">PushBack</span>(<span class="hljs-built_in">MoveTemp</span>(entry));
+
+streamer.<span class="hljs-built_in">RegisterRegion</span>(hub);
+streamer.<span class="hljs-built_in">LoadRegion</span>(<span class="hljs-number">1</span>);
+<span class="hljs-keyword">while</span> (!streamer.<span class="hljs-built_in">IsRegionReady</span>(<span class="hljs-number">1</span>) &amp;&amp; streamer.<span class="hljs-built_in">GetRegionState</span>(<span class="hljs-number">1</span>) != RegionStreamingState::Failed) {
+    streamer.<span class="hljs-built_in">Pump</span>();  <span class="hljs-comment">// also pumps WorldAssets</span>
+}
+<span class="hljs-comment">// ... gameplay ...</span>
+streamer.<span class="hljs-built_in">UnloadRegion</span>(<span class="hljs-number">1</span>);  <span class="hljs-comment">// CancelLoad for in-flight jobs + AssetHandle::Reset (CPU eviction when retain hits 0)</span>
+</code></pre>
+<p>Descriptors also support <code>dependsOn</code> (must be Ready first) and <code>preloadHints</code> (start loading neighbor regions). Bounds queries: <code>RegionContainsPoint</code> / <code>CollectRegionsContaining</code>.</p>
 <h3 id="c_5">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">const</span> <span class="hljs-built_in">string</span> foxPath = <span class="hljs-string">&quot;assets/models/Fox.glb&quot;</span>;
 World.Assets.Pump();

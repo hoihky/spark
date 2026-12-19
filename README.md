@@ -34,11 +34,11 @@ cmake --build cmake-build-debug -j
 
 | Target | Path (debug preset) | Purpose |
 |--------|---------------------|---------|
-| **SparkDemo** | `cmake-build-debug/SparkDemo` | Interactive launcher + **22** built-in modes |
+| **SparkDemo** | `cmake-build-debug/SparkDemo` | Interactive launcher + **33** built-in modes (`DemoCatalog.cpp`) |
 | **SparkEditor** | `cmake-build-debug/spark_editor/SparkEditor` | 3D editor shell (edit mode, dock UI) |
 | **SparkGameplay** | `cmake-build-debug/libSparkGameplay.a` | Optional combat / pickups / game-flow kit (`SPARK_BUILD_GAMEPLAY=ON`) |
 
-**C# scripting:** sibling repo [**spark-sharp**](docs/SPARK_SHARP.md) (`SparkInterop`, `Spark.Bindings`, `SparkScriptHost`).
+**C# scripting:** sibling repo [**spark-sharp**](docs/SPARK_SHARP.md) (`SparkInterop`, `Spark.Bindings`, `SparkScriptHost`). Managed demos / ARPG template: sibling [**spark-template**](https://github.com/hoihky/spark-template) `C#/`.
 
 **Editor-only slim build:** `cmake --preset editor-debug && cmake --build cmake-build-editor --target SparkEditor`
 
@@ -93,6 +93,7 @@ spark_editor/      SparkEditor executable
 | `ui/` | `VulkanScreenUiPass.hpp` |
 | `capture/` | `VulkanScreenshotCapture.hpp`, `VulkanVideoCapture.hpp` |
 | `lighting/` | `SceneLightingResolver.hpp`, `SceneLightingProfile.hpp` |
+| `foliage/` | Foliage / grass GPU paths |
 
 ## Mental model
 

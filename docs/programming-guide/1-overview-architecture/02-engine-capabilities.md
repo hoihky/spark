@@ -151,7 +151,7 @@ world.register_checkerboard_texture("debug/checker", c0, c1)
 | C\# | **spark-sharp** | `component-script-catalog.json` → generated `Spark.Bindings` |
 | Python | **spark-python** | Same catalog → interop + `spark` package |
 
-Roughly **120** built-in components are scriptable when listed in the catalog — see [Building and Running](03-building-and-running.md) and `docs/site/docs/component-script-codegen.html`.
+Roughly **141** built-in component kinds (`ComponentKind`, excluding `Unknown`) are candidates for scripting when listed in the catalog — see [Building and Running](03-building-and-running.md) and [COMPONENT_SCRIPT_CODEGEN.md](../../COMPONENT_SCRIPT_CODEGEN.md).
 
 ## Where capabilities are proven
 

@@ -738,23 +738,23 @@ C &lt;kind&gt; &lt;payload&gt;
 <tbody>
 <tr>
 <td><strong>Stable handles</strong></td>
-<td><code>EntityId</code> on <code>GameObject</code>, <code>TryGetGameObject</code> / <code>IsGameObjectAlive</code></td>
-<td>— Done: <code>EntityHandle</code> (<code>id</code> + generation), <code>GetHandle</code>, <code>TryResolve</code> / <code>IsAlive</code></td>
+<td>~~<code>EntityId</code> only~~ → <strong><code>EntityHandle</code></strong> (<code>id</code> + generation), <code>GetHandle</code>, <code>TryResolve</code> / <code>IsAlive</code> on <code>GameWorld</code> + <code>WorldEntities</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Multi-scene</strong></td>
-<td><code>SceneManager</code> additive load/unload on one <code>GameWorld</code></td>
-<td>— Done: <code>FindSceneByName</code>, scene roots/list, <code>SceneEntityRef</code>, <code>MarkPersistent</code></td>
+<td>~~Additive only~~ → <strong><code>FindSceneByName</code> / <code>CollectLoadedScenes</code> / <code>CollectSceneRoots</code></strong>, <code>SceneEntityRef</code> cross-scene weak refs, <code>GameObject::MarkPersistent</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Prefab API</strong></td>
-<td><code>PrefabInstantiator::Instantiate</code>, <code>SceneManager::InstantiatePrefab</code></td>
-<td>— Done: <code>PrefabOverrideMap</code> on instantiate options; glTF overrides via <code>gltf_scene</code> v2</td>
+<td>~~Pose-only options~~ → <strong><code>PrefabOverrideMap</code></strong> on <code>PrefabInstantiateOptions::overrides</code> (tag/layer/enable/pose by object name); glTF overrides via <code>gltf_scene</code> v2</td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Tags / layers</strong></td>
-<td>Name string on <code>GameObject</code></td>
-<td>— Done: <code>LayerMask</code> / <code>SetLayer</code>, <code>Scene::FindWithTag</code> / <code>FindWithLayer</code></td>
+<td>~~Tag string only~~ → <strong><code>LayerId</code> / <code>LayerMask</code></strong>, <code>GameObject::SetLayer</code>, query filter + <code>Scene::FindWithTag</code> / <code>FindWithLayer</code> / <code>CollectWithLayerMask</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Deferred destroy</strong></td>
@@ -763,13 +763,13 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Component queries</strong></td>
-<td>Per-object <code>GetComponent&lt;T&gt;</code></td>
-<td>— Done: <code>ForEachComponent</code> / <code>View&lt;Ts…&gt;().Each</code> archetype walks</td>
+<td>~~<code>GetComponent</code> only~~ → <strong><code>ForEachComponent</code> / <code>ForEachWithComponents</code></strong>, archetype <strong><code>Entities().View&lt;Ts...&gt;().Each(...)</code></strong></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Enable/disable</strong></td>
-<td>Per-component visibility flags vary</td>
-<td>— Done: <code>GameObject::SetEnabled</code> / <code>IsEnabledInHierarchy</code> (aliases <code>SetActive</code>); update + active submit skip</td>
+<td>~~Varying names~~ → <strong><code>GameObject::SetEnabled</code> / <code>IsEnabledInHierarchy</code></strong> (aliases <code>SetActive</code>); update + <code>ForEachActive</code> / lit submit skip disabled hierarchy</td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
@@ -785,8 +785,8 @@ C &lt;kind&gt; &lt;payload&gt;
 <tbody>
 <tr>
 <td><strong>Handler coverage</strong></td>
-<td>28+ / 51 kinds</td>
-<td>Handlers for remaining 2D physics, <code>UiCanvas</code>, <code>Tilemap</code>, <code>AiAgent</code>, audio, animation sockets, …</td>
+<td>~~28+ kinds~~ → <strong>~90 handlers</strong> incl. <code>NavMeshAgent</code>, <code>CharacterController2D</code>, <code>TriggerVolume2D</code>, game-flow input</td>
+<td>Remaining specialty kinds (foliage/water/audio cues, …)</td>
 </tr>
 <tr>
 <td><strong>Asset references</strong></td>
@@ -795,13 +795,13 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Partial apply</strong></td>
-<td><code>Apply</code> creates full document</td>
+<td>Fail-closed <code>Apply</code> + <code>outError</code></td>
 <td>Merge into existing world, diff/patch documents</td>
 </tr>
 <tr>
 <td><strong>Runtime registration</strong></td>
-<td><code>ComponentSnapshotRegistry::Default()</code> fixed set</td>
-<td>Public <code>RegisterHandler</code> for game-specific <code>GameComponent</code> subclasses</td>
+<td>~~fixed set only~~ → <strong><code>ComponentSnapshotRegistry::RegisterHandler&lt;T&gt;()</code></strong></td>
+<td>—</td>
 </tr>
 </tbody>
 </table>
@@ -820,13 +820,13 @@ C &lt;kind&gt; &lt;payload&gt;
 <tbody>
 <tr>
 <td><strong>Async load</strong></td>
-<td><code>GameWorldAssetLoader</code> + <code>SceneManager::Pump</code></td>
-<td>— Done: <code>RequestLoad</code>, priority, <code>CancelLoad</code> / <code>CancelAllQueued</code></td>
+<td>~~Pump only~~ → <strong><code>RequestLoad</code></strong>, callbacks, <strong><code>AssetLoadPriority</code></strong>, <strong><code>CancelLoad</code> / <code>CancelAllQueued</code></strong></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>No unload</strong></td>
-<td>Cache grows until world destroyed</td>
-<td>— Done: <code>AssetHandle</code>, <code>AcquireMesh</code> / <code>ReleaseMesh</code> (+ texture/material/glTF)</td>
+<td>~~cache forever~~ → <strong><code>AssetHandle</code></strong>, <code>AcquireMesh</code> / <code>ReleaseMesh</code> (+ texture/material/glTF), retain/evict</td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>glTF surface</strong></td>
@@ -840,8 +840,8 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Streaming hooks</strong></td>
-<td>None</td>
-<td><code>IAssetStreamer</code> interface for region-based load/unload</td>
+<td>~~None~~ → <strong><code>IAssetStreamer</code> / <code>RegionAssetStreamer</code></strong> (<code>LoadRegion</code> / <code>UnloadRegion</code> on <code>AssetHandle</code>)</td>
+<td>Scene-instance entity streaming + GPU-explicit eviction policy still open</td>
 </tr>
 </tbody>
 </table>
@@ -872,13 +872,13 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Physics overlap from Scene</strong></td>
-<td>Separate <code>PhysicsQueries2D</code></td>
-<td><code>Scene::OverlapSphere</code>, <code>Raycast</code> unified with 3D physics bodies</td>
+<td>~~separate only~~ → <strong><code>Scene::OverlapSphere</code></strong>, <strong><code>SceneQuery3D</code></strong> (mesh AABB + physics)</td>
+<td>2D scene-level overlap parity</td>
 </tr>
 <tr>
 <td><strong>Picking</strong></td>
-<td><code>Scene::RaycastPick</code> (rigid + skinned bind pose); <code>MeshRaycast</code> for low-level use</td>
-<td>Physics-body picks, deformed skinned mesh picks; <strong>unified</strong> scene raycast vs <code>PhysicsQueries3D</code> (see §2.5)</td>
+<td><code>Scene::RaycastPick</code>; <strong><code>Scene::Raycast</code></strong> / <code>SceneQuery3D</code> / <code>ScenePhysicsRaycast3D</code> unify mesh + physics</td>
+<td>Deformed skinned mesh picks</td>
 </tr>
 </tbody>
 </table>
@@ -904,28 +904,28 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>3D triggers</strong></td>
-<td><code>TriggerVolume3DComponent</code> + <code>SimulateTriggerVolumes3D</code> (enter/exit callbacks + signals)</td>
-<td>Layer masks, trigger stay events</td>
+<td>Enter / <strong>Stay</strong> / Exit callbacks + signals; physics category/mask bits; <strong><code>SetObjectLayerMask</code></strong></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Triggers</strong></td>
-<td>2D overlap signals; 3D enter/exit</td>
-<td><code>OnTriggerStay3D</code>, unified layer filtering</td>
+<td>2D + 3D enter/stay/exit; <strong><code>LayerMask</code></strong> object-layer filter on both</td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Fixed timestep</strong></td>
-<td><code>PhysicsWorld3DSettings::substeps</code> only</td>
-<td>— Done: <code>PhysicsWorld3D::Step(fixedDt)</code>, <code>StepAll3D</code>, <code>EnableFixedStep</code> (A4b)</td>
+<td>~~substeps only~~ → <strong><code>PhysicsWorld3D::Step(fixedDt)</code></strong>, <code>PhysicsSubsystem::Step3D</code> / <code>StepAll3D</code>, <code>EnableFixedStep</code> + accumulator <code>Simulate</code></td>
+<td>—</td>
 </tr>
 <tr>
 <td><strong>Determinism</strong></td>
-<td>Float integration</td>
-<td>— Done: stable EntityId ordering, <code>SimulationRng</code>, contract docs (A4 / A5)</td>
+<td>~~undocumented~~ → stable <code>EntityId</code> body/collider ordering (<code>stableSimulationOrdering</code>), <strong><code>SimulationRng</code></strong>, contract in <a href="../../programming-guide/site/5-physics/07-physics-3d-contract.html">physics-3d-contract</a> (A4 / A4b / A5)</td>
+<td>Bit-identical cross-platform floats still not claimed</td>
 </tr>
 <tr>
 <td><strong>Dynamic–dynamic CCD</strong></td>
-<td>Swept CCD vs static colliders</td>
-<td>Fast small dynamic vs moving dynamic (tunneling at high relative speed)</td>
+<td>~~statics only~~ → relative-motion swept CCD vs other rigidbodies + optional character controllers (<code>Rigidbody3DComponent::continuousCollision</code>, <code>sweptDynamicCcdBinaryIterations</code>, <code>ccdAgainstCharacterControllers</code>)</td>
+<td>Mesh/convex CCD; speculative contacts</td>
 </tr>
 <tr>
 <td><strong>Contact callbacks</strong></td>
@@ -944,8 +944,13 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Unified queries</strong></td>
-<td><code>PhysicsQueries2D</code> / <code>PhysicsQueries3D</code> separate from <code>Scene</code></td>
-<td><code>Scene::Raycast</code> / overlap that hits registered physics bodies consistently</td>
+<td>~~separate only~~ → <strong><code>Scene::Raycast</code> / <code>OverlapSphere</code></strong> + <code>SceneQuery3D</code></td>
+<td>Keep <code>PhysicsQueries*</code> for low-level filters</td>
+</tr>
+<tr>
+<td><strong>Procedural / AI modeling</strong></td>
+<td>~~none~~ → <strong>SparkForge v1.1</strong> (<code>ForgeLang</code>, Manifold <code>carve</code>/<code>keep</code>, <code>paint()</code> + embedded albedo, <code>GltfBinaryWriter</code>, <code>ForgeModelingSubsystem</code>, Passthrough <code>IForgePromptProvider</code>; demo #33)</td>
+<td>HTTPS cloud prompt transport; editor Forge panel; clip library; multi-material glTF export; local LLM provider — see <a href="FORGE_ROADMAP.md"><code>FORGE_ROADMAP.md</code></a></td>
 </tr>
 </tbody>
 </table>
@@ -1044,8 +1049,8 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>Deterministic AI tick</strong></td>
-<td>Frame <code>deltaTime</code></td>
-<td>Fixed-step AI aligned with physics (see OPEN_WORLD A4, K7)</td>
+<td>~~frame dt only~~ → <strong><code>AiSubsystem::Step</code> / <code>EnableFixedStep</code></strong> (K7)</td>
+<td>Bit-identical cross-platform still not claimed</td>
 </tr>
 <tr>
 <td><strong>Dynamic steering obstacles</strong></td>
@@ -1489,8 +1494,8 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>4</strong></td>
-<td>— Done: <code>AssetHandle</code> + async <code>RequestLoad</code> (priority/cancel)</td>
-<td>Large levels without hitches</td>
+<td>~~<code>AssetHandle</code> + async <code>RequestLoad*</code>~~ → <strong>Done</strong>; ~~<code>IAssetStreamer</code> / region lifecycle~~ → <strong>Done</strong> (<code>RegionAssetStreamer</code>)</td>
+<td>Staged collision-first load (B4), region overlay state (B5)</td>
 </tr>
 <tr>
 <td><strong>5</strong></td>
@@ -1509,8 +1514,8 @@ C &lt;kind&gt; &lt;payload&gt;
 </tr>
 <tr>
 <td><strong>8</strong></td>
-<td>Fixed timestep + determinism hooks</td>
-<td>Replay, QA repro, future netcode (OPEN_WORLD A4)</td>
+<td>~~Fixed timestep + determinism hooks~~ → <strong>Done</strong> (<code>Step</code>, stable order, <code>SimulationRng</code>)</td>
+<td>~~Replay input ring (A4c)~~ → <strong><code>InputReplayRingBuffer</code> / <code>SimulationInputDomain</code></strong></td>
 </tr>
 <tr>
 <td><strong>9</strong></td>

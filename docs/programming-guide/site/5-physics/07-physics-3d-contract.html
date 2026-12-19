@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1093,7 +1099,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>Physics 3D contract</h1>
           </header>
           <div class="doc-body"><h1 id="physics-3d-contract">Physics 3D Contract</h1>
-<p>This chapter summarizes <strong>what Spark 3D physics guarantees</strong> for gameplay programmers — aligned with <code>PhysicsShowcase3DDemo</code> and <code>PhysicsSubsystem</code> sources.</p>
+<p>This chapter summarizes <strong>what Spark 3D physics guarantees</strong> for gameplay programmers — aligned with <code>PhysicsShowcase3DDemo</code> and <code>PhysicsSubsystem</code> sources. Covers OPEN_WORLD <strong>A4 / A4b</strong> (fixed step + determinism hooks).</p>
 <h2 id="simulation-entry-points">Simulation entry points</h2>
 <table>
 <thead>
@@ -1104,17 +1110,74 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </thead>
 <tbody>
 <tr>
-<td><code>Simulate3D</code></td>
-<td>Rigidbodies, joints, some triggers</td>
+<td><code>Simulate3D(timing)</code></td>
+<td>Rigidbodies (accumulator may emit 0..N fixed steps from render <code>deltaTime</code>)</td>
 </tr>
 <tr>
-<td><code>SimulateAll3D</code></td>
+<td><code>SimulateAll3D(timing)</code></td>
 <td>Above + character controllers + trigger volume sync + query cell sync</td>
+</tr>
+<tr>
+<td><code>Step3D(fixedDt)</code> / <code>PhysicsWorld3D::Step(fixedDt)</code></td>
+<td><strong>Exactly one</strong> rigidbody step with the given dt — no frame accumulator</td>
+</tr>
+<tr>
+<td><code>StepAll3D(fixedDt)</code></td>
+<td>One fixed tick: rigidbodies → characters → triggers</td>
 </tr>
 </tbody>
 </table>
 <h3 id="c">C++</h3>
-<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">physics.<span class="hljs-built_in">SimulateAll3D</span>(world, timing);
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-comment">// Variable or accumulator-driven (set fixedSimulationTimestep / EnableFixedStep):</span>
+physics.<span class="hljs-built_in">SimulateAll3D</span>(world, timing);
+
+<span class="hljs-comment">// Game-owned fixed clock (decoupled from render deltaTime):</span>
+<span class="hljs-keyword">constexpr</span> <span class="hljs-type">float</span> kFixedDt = <span class="hljs-number">1.0F</span> / <span class="hljs-number">60.0F</span>;
+world.<span class="hljs-built_in">Physics</span>(physics).<span class="hljs-built_in">StepAll3D</span>(kFixedDt);
+</code></pre>
+<h2 id="fixed-step-vs-variable-delta-a4b">Fixed step vs variable delta (A4b)</h2>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>How to enable</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Variable</strong> (default)</td>
+<td><code>fixedSimulationTimestep == 0</code> / <code>DisableFixedStep()</code></td>
+<td><code>Simulate</code> runs one step = frame <code>deltaTime</code></td>
+</tr>
+<tr>
+<td><strong>Fixed via Simulate</strong></td>
+<td><code>EnableFixedStep(1/60)</code> or set <code>fixedSimulationTimestep</code></td>
+<td>Accumulator on <code>PhysicsFixedStepClock</code>; each step uses fixed dt</td>
+</tr>
+<tr>
+<td><strong>Fixed via Step</strong></td>
+<td>Call <code>Step</code> / <code>StepAll3D</code> yourself</td>
+<td>Full control; render interpolation is the game’s job</td>
+</tr>
+</tbody>
+</table>
+<p><code>Step</code> does <strong>not</strong> advance the <code>Simulate</code> accumulator. Prefer one ownership model per game (either accumulator <code>Simulate</code> <strong>or</strong> explicit <code>Step</code> ticks).</p>
+<h2 id="determinism-hooks-a4">Determinism hooks (A4)</h2>
+<p>Spark documents a <strong>repro-oriented</strong> contract — not bit-identical cross-platform float determinism:</p>
+<ol>
+<li><strong>Fixed dt</strong> — same <code>fixedDt</code> every tick (above).</li>
+<li><strong>Stable ordering</strong> — with <code>PhysicsWorld3DSettings::stableSimulationOrdering</code> (default <strong>true</strong>), dynamic bodies and baked colliders are sorted by ascending <code>EntityId</code> before integrate / contact solve.</li>
+<li><strong>Seedable RNG</strong> — <code>world.GetSimulationRng()</code> / <code>world.Simulation().Rng()</code> (<code>SimulationRng</code>). Seed once per session; <code>Fork(streamId)</code> for independent encounter streams.</li>
+<li><strong>Replay buffer</strong> — optional <code>PhysicsSimulationDomain3D</code> recording (existing) for scrubbing rigidbody state.</li>
+</ol>
+<p><strong>Not guaranteed:</strong> identical floats across CPU architectures, compiler flags, or after non-deterministic content load order that assigns different <code>EntityId</code>s. For QA, freeze content spawn order and seed the RNG.</p>
+<h3 id="recommended-frame-sketch">Recommended frame sketch</h3>
+<pre><code class="hljs language-cpp language-cpp" data-highlighted="yes">physics.<span class="hljs-built_in">GetWorld3D</span>().<span class="hljs-built_in">EnableFixedStep</span>(<span class="hljs-number">1.0F</span> / <span class="hljs-number">60.0F</span>);
+world.<span class="hljs-built_in">GetSimulationRng</span>().<span class="hljs-built_in">Seed</span>(sessionSeed);
+
+<span class="hljs-comment">// OnUpdate:</span>
+world.<span class="hljs-built_in">Physics</span>(physics).<span class="hljs-built_in">SimulateAll3D</span>(timing);  <span class="hljs-comment">// or StepAll3D in a while(accumulator) loop</span>
 </code></pre>
 <h3 id="c_1">C#</h3>
 <pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">_physics.SimulateAll3D(World, timing);
@@ -1161,8 +1224,34 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <li>Motor resolves against static + dynamic colliders baked that frame.</li>
 <li>Not a full rigidbody — use <code>Rigidbody3D</code> for throwing props.</li>
 </ul>
-<h2 id="ccd-fast-movers">CCD / fast movers</h2>
-<p>Increase <code>sweptStaticCcdBinaryIterations</code> and cap velocity or use substep count &gt; 1 for thrown balls — showcase <strong>carry/throw</strong> scene.</p>
+<h2 id="ccd-fast-movers-open_world-e5">CCD / fast movers (OPEN_WORLD E5)</h2>
+<table>
+<thead>
+<tr>
+<th>Setting / flag</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sweptStaticCcdBinaryIterations</code></td>
+<td>Binary search vs baked statics (0 = off)</td>
+</tr>
+<tr>
+<td><code>sweptDynamicCcdBinaryIterations</code></td>
+<td>Relative-motion search vs other dynamics (0 = off)</td>
+</tr>
+<tr>
+<td><code>ccdAgainstCharacterControllers</code></td>
+<td>Include <code>CharacterController3D</code> as kinematic CCD obstacles</td>
+</tr>
+<tr>
+<td><code>Rigidbody3DComponent::continuousCollision</code></td>
+<td>Per-body opt-out (default <strong>true</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Each substep freezes planned translations, then clamps movers against that catalog so closing partners are not treated as stationary. Raise static/dynamic iterations and/or <code>substeps</code> for thin thrown props — showcase <strong>carry/throw</strong> scene.</p>
 <h2 id="layering-filtering">Layering / filtering</h2>
 <p>Use gameplay tags + ignore lists in query filters where exposed in query API; default queries hit all registered colliders unless demo adds filters.</p>
 <p>Further depth: <a href="08-collision-layers-and-filters.html">Collision layers</a> · <a href="09-triggers-contacts-and-showcase.html">Triggers &amp; showcase</a> (Part 5 closing chapter).</p></div>

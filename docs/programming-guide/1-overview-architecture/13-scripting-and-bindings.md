@@ -56,22 +56,28 @@ Canonical **2D C# loop** (mirrors `Platformer2DDemo`): `Physics.Simulate2D` → 
 
 ### C\#
 
+Games are **class libraries** loaded by native **SparkScriptHost** (CoreCLR). There is no `SparkScriptHost.Run<T>()` — register a factory and export `GameEntry.Initialize`:
+
 ```csharp
-public sealed class MyGame : Game
+public sealed class MyGame : SparkGame  // or Game
 {
     public override void OnAttach(IEngineContext context)
     {
-        var go = World.CreateGameObject("Player");
+        var go = World!.CreateGameObject("Player");
         go.GetOrAddTransform();
         go.AddRigidbody2D(RigidbodyBodyType2D.Dynamic, 1f);
     }
 }
 
-public static class Program
-{
-    public static void Main() => SparkScriptHost.Run<MyGame>();
-}
+// GameEntry.cs
+[ModuleInitializer]
+internal static void Register() => GameBootstrap.Factory = static () => new MyGame();
+
+[UnmanagedCallersOnly]
+public static int Initialize(IntPtr hostApiPtr) => ScriptHostEntry.InitializeCore(hostApiPtr);
 ```
+
+Launch with `spark-sharp/tools/run-spark-script-host.sh` (cwd = `SPARK_ENGINE_ROOT`). Full demo catalog: sibling **spark-template** `C#/`. Details: [CSHARP_SCRIPTING.md](../../CSHARP_SCRIPTING.md).
 
 ### Python
 

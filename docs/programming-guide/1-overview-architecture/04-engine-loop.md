@@ -1,6 +1,16 @@
 # The Engine Loop
 
-The loop in `Spark::Engine::Run()` (`spark/engine/Engine.cpp`) is fixed: **poll input → simulate → audio pump → render → present**. Games plug in through `IGame`; they must not call Vulkan directly.
+The loop in `Spark::Engine::Run()` (`src/Engine.cpp`) is fixed: **poll input → simulate → audio pump → render → present**. Games plug in through `IGame`; they must not call Vulkan directly.
+
+## Startup order
+
+Before the first frame:
+
+1. **`SoundEngine::Startup()`** — audio must be running so `SetBackgroundMusic` / C# `TrySetBackgroundMusic` during attach succeed (`SoundEngine` no-ops BGM when not running; pending clips are applied after `Startup` if set earlier).
+2. **`IGame::OnAttach`** — demos and ScriptHost games load scenes and start BGM here.
+3. Frame loop (below).
+
+Shell demos that `Load()` after the menu already see a running engine; **SparkScriptHost** games attach once at startup, so Startup-before-OnAttach is required for their BGM.
 
 ## Class design: `Engine`
 
@@ -8,7 +18,7 @@ The loop in `Spark::Engine::Run()` (`spark/engine/Engine.cpp`) is fixed: **poll 
 |----------------|--------|
 | Owns `IGame` | Destroyed on shutdown |
 | Owns `VulkanRenderer` | Implements `IFramePresenter` |
-| Owns `SoundEngine` | Pumped each frame |
+| Owns `SoundEngine` | Started before `OnAttach`; pumped each frame |
 | Drives loop | Poll → Update → Audio → Render → Present |
 
 ```cpp
@@ -132,7 +142,7 @@ SoundEngine* TryGetSoundEngine() noexcept;
 Scene* TryGetScene() noexcept;
 ```
 
-Script hosts expose a subset through `EngineContext` (Python) or `IEngineContext` (C\#).
+Script hosts expose a subset through `EngineContext` (Python) or `IEngineContext` (C\#). C# does **not** mirror `TryGetSoundEngine` as a managed object — use `IEngineContext.TrySetBackgroundMusic` / `ClearBackgroundMusic` for BGM (see [Sound engine](../6-sound/01-sound-engine.md)).
 
 ## Concept: handle quit + debug keys
 

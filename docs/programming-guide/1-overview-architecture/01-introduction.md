@@ -10,7 +10,7 @@ Games can ship as **native C++** (`Game` subclasses), **C#** via spark-sharp int
 |-------|------------|------------|
 | Window / input | GLFW | `Window`, `IInput` |
 | Rendering | Vulkan (internal) | `SceneRenderParams`, `IFramePresenter` |
-| Simulation | ECS (**120+** built-in components) | `GameWorld`, `GameObject`, `GameComponent` |
+| Simulation | ECS (**~141** built-in component kinds) | `GameWorld`, `GameObject`, `GameComponent` |
 | Physics | Custom solvers | `PhysicsSubsystem`, `PhysicsWorld2D`, `PhysicsWorld3D` |
 | AI | FSM, GOAP, steering | `SimulateGameAi`, `AiAgentComponent` |
 | Audio | Software mixer | `SoundEngine`, `SoundCueComponent` |
@@ -98,7 +98,7 @@ Component methods map 1:1 from the catalog; if a Python name differs slightly, r
 
 ## Default Demo Binary
 
-`src/main.cpp` constructs `Engine` with `NewShellDemoGame()` — an interactive launcher with **21+** built-in modes (3D fly scenes, maze, 2D games, material showcase, glTF PBR, tilemap showcase, ImGui docking demo, and more).
+`src/main.cpp` constructs `Engine` with `NewShellDemoGame()` — an interactive launcher with **33** built-in modes (3D fly scenes, maze, 2D arcade/platformer, materials, glTF PBR, water, foliage, ImGui docking, optional SparkEditor, and more). Full list: [SparkDemo catalog](10-sparkdemo-catalog.md).
 
 ## Where to go next
 

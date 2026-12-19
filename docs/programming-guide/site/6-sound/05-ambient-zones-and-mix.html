@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1137,7 +1143,8 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </code></pre>
 <p><code>Platformer2DDemo</code> and P0 path use the same pattern with procedural fallback BGM when assets are absent.</p>
 <h3 id="c_1">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">se.SetBackgroundMusic(bgm, <span class="hljs-number">0.32f</span>, loop: <span class="hljs-literal">true</span>);
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">context.TrySetBackgroundMusic(<span class="hljs-string">&quot;assets/audio/time_for_adventure.mp3&quot;</span>, <span class="hljs-number">0.32f</span>, loop: <span class="hljs-literal">true</span>);
+<span class="hljs-comment">// or: DemoAudio.TryStartAdventureBgm(context);</span>
 </code></pre>
 <h3 id="python">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes">se.set_background_music(<span class="hljs-string">&quot;assets/audio/time_for_adventure.wav&quot;</span>, <span class="hljs-number">0.32</span>, loop=<span class="hljs-literal">True</span>)
@@ -1188,7 +1195,8 @@ zone-&gt;<span class="hljs-built_in">SetPriority</span>(<span class="hljs-number
 }
 </code></pre>
 <h3 id="c_5">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnCombatStart</span>()</span> =&gt; _sound.SetBackgroundMusic(_combatBgm, <span class="hljs-number">0.45f</span>, loop: <span class="hljs-literal">true</span>);
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-keyword">void</span> <span class="hljs-title">OnCombatStart</span>(<span class="hljs-params">IEngineContext context</span>)</span> =&gt;
+    context.TrySetBackgroundMusic(<span class="hljs-string">&quot;assets/audio/combat_loop.wav&quot;</span>, <span class="hljs-number">0.45f</span>, loop: <span class="hljs-literal">true</span>);
 </code></pre>
 <h3 id="python_2">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">def</span> <span class="hljs-title function_">on_victory</span>(<span class="hljs-params">self, context</span>):

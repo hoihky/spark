@@ -555,7 +555,7 @@ cmake --build cmake-build-debug -j
 <tr>
 <td><strong>SparkDemo</strong></td>
 <td><code>cmake-build-debug/SparkDemo</code></td>
-<td>Interactive launcher + <strong>22</strong> built-in modes</td>
+<td>Interactive launcher + <strong>33</strong> built-in modes (<code>DemoCatalog.cpp</code>)</td>
 </tr>
 <tr>
 <td><strong>SparkEditor</strong></td>
@@ -569,7 +569,7 @@ cmake --build cmake-build-debug -j
 </tr>
 </tbody>
 </table>
-<p><strong>C# scripting:</strong> sibling repo <a href="spark-sharp.html"><strong>spark-sharp</strong></a> (<code>SparkInterop</code>, <code>Spark.Bindings</code>, <code>SparkScriptHost</code>).</p>
+<p><strong>C# scripting:</strong> sibling repo <a href="spark-sharp.html"><strong>spark-sharp</strong></a> (<code>SparkInterop</code>, <code>Spark.Bindings</code>, <code>SparkScriptHost</code>). Managed demos / ARPG template: sibling <a href="https://github.com/hoihky/spark-template"><strong>spark-template</strong></a> <code>C#/</code>.</p>
 <p><strong>Editor-only slim build:</strong> <code>cmake --preset editor-debug &amp;&amp; cmake --build cmake-build-editor --target SparkEditor</code></p>
 <p>See <a href="clion.html"><code>docs/CLION.md</code></a> and <a href="readme.html"><code>.run/README.md</code></a> for CLion presets and run configurations.</p>
 <h2 id="documentation">Documentation</h2>
@@ -702,6 +702,10 @@ spark_editor/      SparkEditor executable
 <tr>
 <td><code>lighting/</code></td>
 <td><code>SceneLightingResolver.hpp</code>, <code>SceneLightingProfile.hpp</code></td>
+</tr>
+<tr>
+<td><code>foliage/</code></td>
+<td>Foliage / grass GPU paths</td>
 </tr>
 </tbody>
 </table>

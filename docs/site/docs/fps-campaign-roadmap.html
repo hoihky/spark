@@ -648,7 +648,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 </tbody>
 </table>
-<h2 id="p3-polish-open">P3 — polish (open)</h2>
+<h2 id="p3-polish">P3 — polish</h2>
 <table>
 <thead>
 <tr>
@@ -660,13 +660,43 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tbody>
 <tr>
 <td>Objective markers on help HUD</td>
-<td>Open</td>
-<td><code>ObjectiveMarkerComponent</code> authored in maps</td>
+<td>Done</td>
+<td>Active <code>ObjectiveMarkerComponent</code> lines in help detail</td>
 </tr>
 <tr>
-<td>Door → portal gameplay callback</td>
-<td>Open</td>
-<td><code>InteractableComponent::SetOnInteract</code> not wired for bunker door</td>
+<td>Complete <code>reach_bunker</code> on bunker transition</td>
+<td>Done</td>
+<td>Persisted in session; reapplied on map reload</td>
+</tr>
+<tr>
+<td>Interact prompt UX</td>
+<td>Done</td>
+<td><code>[E] &lt;prompt&gt;</code> prepended to control hints when in range</td>
+</tr>
+<tr>
+<td>Door → portal via interact</td>
+<td>Done</td>
+<td><code>LevelPortalComponent::requireInteract</code> + <code>world.Gameplay().InteractPress</code> (E)</td>
+</tr>
+<tr>
+<td>Walk-in portals</td>
+<td>Done</td>
+<td>Auto transition when <code>requireInteract</code> is false</td>
+</tr>
+<tr>
+<td>Snapshot / scene load tests</td>
+<td>Done</td>
+<td><code>FpsCampaignSceneComponentsTest</code>, <code>FpsGameplaySnapshotRoundTripTest</code></td>
+</tr>
+<tr>
+<td>CI gameplay filter</td>
+<td>Done</td>
+<td><code>.github/workflows/gameplay-tests.yml</code> (<code>Fps*</code> / portal / snapshot)</td>
+</tr>
+<tr>
+<td>Editor FPS inspector</td>
+<td>Done</td>
+<td>Level portal + hitscan weapon widgets</td>
 </tr>
 <tr>
 <td>C# / Python bindings for new kinds</td>

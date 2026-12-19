@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1187,7 +1193,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 <tr>
 <td><code>level_portal</code></td>
 <td><code>LevelPortalComponent</code></td>
-<td>Target scene path, spawn name, fade seconds, flags</td>
+<td><code>"path" "spawn" radius enabled [requireInteract]</code> — interact-only doors set last field to <code>1</code></td>
 </tr>
 <tr>
 <td><code>level_presentation</code></td>
@@ -1275,7 +1281,8 @@ weapon-&gt;<span class="hljs-built_in">TickReloadInput</span>(input, deltaSecond
 </code></pre>
 <p><code>TryFire</code> uses <code>ScenePhysicsRaycast3D</code> + <code>Combat3DTarget::ApplyDamage</code>. Set <code>BindScene</code> / <code>BindQueries</code> on the weapon when not driven by <code>FpsCampaignSession</code>.</p>
 <h3 id="press-e-on-a-door">Press <strong>E</strong> on a door</h3>
-<p>Pair <strong><code>Usable3DComponent</code></strong> with <strong><code>InteractableComponent</code></strong>. Each frame, <code>Usable3DComponent</code> refreshes visitors from <strong><code>TriggerVolume3DComponent::GetOverlappingIds()</code></strong> (so overlap works even if enter signals were missed at load), then polls the use key. Hook gameplay with <code>InteractableComponent::SetOnInteract</code>.</p>
+<p>Preferred API: <strong><code>world.Gameplay().InteractPress(*player)</code></strong> (FPS session does this on <strong>E</strong>). Pair <strong><code>InteractableComponent</code></strong> + optional <strong><code>Usable3DComponent</code></strong> (overlap tracking for prompts) + <strong><code>TriggerVolume3DComponent</code></strong>.</p>
+<p>For doors that must not walk-through auto-load, set <strong><code>LevelPortalComponent::SetRequireInteract(true)</code></strong>. After map finalize, session binds <code>SetOnInteract</code> → <code>LevelTransitionDirector::Request</code>.</p>
 <p><code>InteractableComponent::IsInstigatorInRange</code> uses a sibling <strong><code>TriggerVolume3DComponent</code></strong> when present, else 3D radius from the owner transform.</p>
 <h3 id="one-shot-pickups">One-shot pickups</h3>
 <p><code>AmmoGrant3DComponent</code> and <code>WeaponPickup3DComponent</code> default to <strong>grant once / pickup once</strong>. Set <code>SetGrantOnce(false)</code> or <code>SetPickupOnce(false)</code> for repeatable crates. Scene lines omitting the fifth field keep the default <strong>once</strong>.</p>
@@ -1293,12 +1300,8 @@ weapon-&gt;<span class="hljs-built_in">TickReloadInput</span>(input, deltaSecond
 </thead>
 <tbody>
 <tr>
-<td><code>ObjectiveMarkerComponent</code> → help HUD</td>
-<td>Data in maps; not fully surfaced in UI</td>
-</tr>
-<tr>
-<td>Bunker door <code>SetOnInteract</code></td>
-<td>E fires interact path; gameplay must open portal</td>
+<td>C# / Python bindings for FPS kinds</td>
+<td>C++ + <code>.sparkscene</code> is the reference path</td>
 </tr>
 <tr>
 <td>Repeatable ammo without <code>grantOnce=false</code></td>
@@ -1306,6 +1309,7 @@ weapon-&gt;<span class="hljs-built_in">TickReloadInput</span>(input, deltaSecond
 </tr>
 </tbody>
 </table>
+<p>Entering the bunker (door <strong>E</strong> or walk-in portal) completes objective id <code>reach_bunker</code>. Nearby interactables surface as <code>[E] &lt;prompt&gt;</code> on the help control line.</p>
 <h2 id="related-chapters">Related chapters</h2>
 <ul>
 <li><a href="04-shooting.html">04 — Shooting</a> (tutorial hitscan vs ECS weapon)</li>

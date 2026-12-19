@@ -77,7 +77,8 @@ context.TryGetSoundEngine()->ClearBackgroundMusic();
 ### C\#
 
 ```csharp
-context.TryGetSoundEngine()?.ClearBackgroundMusic();
+context.ClearBackgroundMusic();
+// or DemoAudio.StopBgm(context);
 ```
 
 ### Python

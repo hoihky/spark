@@ -2,7 +2,7 @@
 
 This chapter is a **practical catalog** of Spark APIs for 2D games: loading maps, collision, object spawns, camera, grid navigation, NPC behavior, pickups, minimap, and presentation FX. It aligns with `GameFlow2DProductPathDemo` (shell **F**) and `TilemapShowcase2DDemo` (**#19**).
 
-For a **component-by-component** index (all **120** `ComponentKind` values, 2D vs 3D), use [10 — Components handbook](10-2d-components-handbook.md) alongside the [full reference](../1-overview-architecture/07-game-component-reference.md). Cross-cutting teams, damage, interaction, and inventory conventions: [Gameplay kit](../1-overview-architecture/09-gameplay-kit.md).
+For a **component-by-component** index (all **~141** `ComponentKind` values excl. `Unknown`, 2D vs 3D), use [10 — Components handbook](10-2d-components-handbook.md) alongside the [full reference](../1-overview-architecture/07-game-component-reference.md). Cross-cutting teams, damage, interaction, and inventory conventions: [Gameplay kit](../1-overview-architecture/09-gameplay-kit.md).
 
 **C++ / C\# / Python:** Examples below are C++-first (matching demo sources). For attach helpers in managed and Python hosts, prefer [Part 7](../7-game-components-usage/03-tilemap.md) — field names match `component-script-catalog.json`.
 

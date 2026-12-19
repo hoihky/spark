@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1093,28 +1099,37 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>01 sound engine</h1>
           </header>
           <div class="doc-body"><h1 id="sound-engine">Sound Engine</h1>
-<p>Audio is <strong>software mixed</strong> on the main thread: <code>Engine::Run</code> pumps <code>SoundEngine</code> after <code>OnUpdate</code>. Entity one-shots use <code>SoundCueComponent</code>; <code>ProcessSoundCues</code> runs in <code>Game::OnUpdate</code>.</p>
+<p>Audio is <strong>software mixed</strong> on the main thread: <code>Engine::Run</code> calls <strong><code>SoundEngine::Startup</code> before <code>OnAttach</code></strong>, then pumps <code>SoundEngine</code> after each <code>OnUpdate</code>. Entity one-shots use <code>SoundCueComponent</code>; <code>ProcessSoundCues</code> runs in <code>Game::OnUpdate</code> / <code>Simulation.ProcessSoundCues</code> (C#).</p>
 <p><strong>Components:</strong> <a href="../7-game-components-usage/10-ai-audio-world.html#soundcuecomponent">Sound cue</a>.</p>
 <h2 id="architecture">Architecture</h2>
 <pre class="mermaid">flowchart LR
     Cue[SoundCueComponent::Queue] --&gt; Process[ProcessSoundCues]
     Process --&gt; Mixer[SoundMixer]
-    BGM[SetBackgroundMusic] --&gt; Mixer
+    BGM[SetBackgroundMusic / TrySetBackgroundMusic] --&gt; Mixer
     Engine[PumpFrame] --&gt; Mixer
 </pre>
 <h2 id="concept-background-music">Concept: background music</h2>
 <h3 id="c">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnAttach</span><span class="hljs-params">(IEngineContext&amp; context)</span> <span class="hljs-keyword">override</span> </span>{
     <span class="hljs-keyword">if</span> (SoundEngine* se = context.<span class="hljs-built_in">TryGetSoundEngine</span>()) {
-        SharedPtr&lt;SoundClip&gt; bgm = <span class="hljs-built_in">TryLoadSoundClipFromBundledAsset</span>(<span class="hljs-string">&quot;assets/audio/time_for_adventure.wav&quot;</span>);
+        SharedPtr&lt;SoundClip&gt; bgm = <span class="hljs-built_in">TryLoadSoundClipFromBundledAsset</span>(<span class="hljs-string">&quot;assets/audio/time_for_adventure.mp3&quot;</span>);
         <span class="hljs-keyword">if</span> (bgm) se-&gt;<span class="hljs-built_in">SetBackgroundMusic</span>(bgm, <span class="hljs-number">0.32F</span>, <span class="hljs-literal">true</span>);
     }
 }
 </code></pre>
+<p>Prefer checking <code>se-&gt;IsRunning()</code> when starting BGM from code that might run before engine audio startup (shell menu demos load after Startup; ScriptHost attach runs after Startup as of current <code>Engine::Run</code>).</p>
 <h3 id="c_1">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-keyword">if</span> (context.TryGetSoundEngine() <span class="hljs-keyword">is</span> { } se)
-    se.SetBackgroundMusic(bgmClip, <span class="hljs-number">0.32f</span>, loop: <span class="hljs-literal">true</span>);
+<p>There is no managed <code>SoundEngine</code> handle. Use context helpers (SparkInterop → <code>IEngineContext</code>):</p>
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes"><span class="hljs-comment">// Preferred for demos (spark-template SparkDemoFoundation.DemoAudio):</span>
+DemoAudio.TryStartAdventureBgm(context);           <span class="hljs-comment">// time_for_adventure.mp3 then .wav</span>
+DemoAudio.TryStartBgm(context, <span class="hljs-string">&quot;assets/audio/LivelyCity.wav&quot;</span>, <span class="hljs-number">0.30f</span>);
+DemoAudio.StopBgm(context);
+
+<span class="hljs-comment">// Or call the binding directly:</span>
+context.TrySetBackgroundMusic(<span class="hljs-string">&quot;assets/audio/JDSherbert-LinkCable.wav&quot;</span>, <span class="hljs-number">0.30f</span>, loop: <span class="hljs-literal">true</span>);
+context.ClearBackgroundMusic();
 </code></pre>
+<p>Paths are resolved like C++ <code>TryLoadSoundClipFromBundledAsset</code> (<code>SPARK_ASSETS_DIR</code> / build assets / relative to <code>SPARK_ENGINE_ROOT</code> cwd).</p>
 <h3 id="python">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes"><span class="hljs-keyword">def</span> <span class="hljs-title function_">on_attach</span>(<span class="hljs-params">self, context</span>):
     se = context.try_get_sound_engine()
@@ -1130,18 +1145,18 @@ player-&gt;<span class="hljs-built_in">AddComponent</span>&lt;SoundCueComponent&
 </code></pre>
 <p>Mount <code>AudioListenerComponent</code> on camera for 3D panning.</p>
 <h3 id="c_3">C#</h3>
-<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">player.AddSoundCue().Queue(jumpSfx, <span class="hljs-number">0.9f</span>);
-camera.AddAudioListener();
+<pre><code class="hljs language-csharp language-csharp" data-highlighted="yes">player.AddSoundCue().QueueBundledClip(<span class="hljs-string">&quot;assets/audio/jump.wav&quot;</span>, <span class="hljs-number">0.9f</span>);
+<span class="hljs-comment">// or: cue.QueuePreset(ProceduralSoundPreset.Jump, 0.9f);</span>
+world.ProcessSoundCues(context);   <span class="hljs-comment">// each frame (DemoAudio.Pump)</span>
 </code></pre>
 <h3 id="python_1">Python</h3>
 <pre><code class="hljs language-python language-python" data-highlighted="yes">player.get_or_add_default_component(ComponentKind.SoundCue)
 camera.get_or_add_default_component(ComponentKind.AudioListener)
 </code></pre>
 <h2 id="procedural-fallback">Procedural fallback</h2>
-<p>When WAV missing, <code>Platformer2DDemo</code> uses <code>SoundClip::CreateToneBlip</code> — <a href="02-clips.html">Sound Clips</a>.</p>
+<p>When WAV missing, <code>Platformer2DDemo</code> uses <code>SoundClip::CreateToneBlip</code> — <a href="02-clips.html">Sound Clips</a>. C# demos often use <code>ProceduralSoundPreset</code> + <code>QueuePreset</code> or bundled clips under <code>assets/audio/</code>.</p>
 <h2 id="ambient-zones">Ambient zones</h2>
-<p><code>AmbientZoneComponent</code> scales volume and low-pass when the listener is inside the box — <a href="05-ambient-zones-and-mix.html">Ambient zones &amp; music</a>.</p>
-<p>Next: <a href="02-clips.html">Sound Clips</a>.</p></div>
+<p><code>AmbientZoneComponent</code> scales volume and low-pass when the listener is inside the box — <a href="05-ambient-zones-and-mix.html">Ambient zones &amp; music</a>.</p></div>
           <footer class="doc-footer">
             <p>Generated by <strong>MDWeb</strong></p>
           </footer>

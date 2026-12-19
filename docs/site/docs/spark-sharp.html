@@ -509,7 +509,8 @@ cmake --build build --target SparkInterop SparkScriptHost SparkRunHelloCsGameDeb
 <pre><code class="language-bash">export SPARK_ENGINE_ROOT=/path/to/spark
 ./tools/generate-csharp-bindings.sh
 </code></pre>
-<p>See <strong>spark-sharp/README.md</strong> and the former <strong><code>docs/CSHARP_SCRIPTING.md</code></strong> (content migrating to spark-sharp).</p>
+<p>Architecture notes remain in this repo: <a href="csharp-scripting.html"><strong>CSHARP_SCRIPTING.md</strong></a>. Day-to-day build/debug: <strong>spark-sharp/README.md</strong>.</p>
+<p><strong>Consumer demos / ARPG:</strong> sibling <a href="https://github.com/hoihky/spark-template"><strong>spark-template</strong></a> <code>C#/</code> (class libs → SparkScriptHost). Catalog: <code>C#/DEMO_CATALOG.md</code>.</p>
 <p><strong>Lit render API:</strong> <a href="lit-render-api.html">LIT_RENDER_API.md</a> — use <code>world.Rendering().SubmitLit*</code> (C#: <code>world.Rendering.SubmitLit*</code>). <strong>Scene submit parity:</strong> <a href="csharp-scene-submit-sync.html">CSHARP_SCENE_SUBMIT_SYNC.md</a>. <strong>Factoring:</strong> <a href="scene-submit-and-spatial-refactor.html">SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md</a>.</p>
       </article>
     </main>

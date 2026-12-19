@@ -1,6 +1,6 @@
 # Game Component Reference
 
-Complete reference for all **120** built-in `GameComponent` types in Spark (`ComponentKind` in `GameComponent.hpp`, excluding `Unknown`) (`include/spark/ecs/components/`). Every component has exactly one `ComponentKind` value; lookup uses `GetComponent<T>()` which matches `T::TypeKind`.
+Complete reference for built-in `GameComponent` types in Spark (`ComponentKind` in `GameComponent.hpp` — **142** enum values including `Unknown`, **~141** concrete kinds). Every component has exactly one `ComponentKind` value; lookup uses `GetComponent<T>()` which matches `T::TypeKind`. Keep `SparkInteropComponentKinds.h` / `SparkComponentKind.g.cs` in sync when adding kinds.
 
 **Includes:** `#include "spark/ecs/Ecs.hpp"` (umbrella) or the specific header under `spark/ecs/components/`.
 
@@ -1347,7 +1347,8 @@ const Vector3 pos{wm.m[12], wm.m[13], wm.m[14]};
 cue->QueueAtWorld(landClip, 0.7F, pos, 1.0F, 1.0F, 48.0F);
 ```
 
-Background music: `context.TryGetSoundEngine()->SetBackgroundMusic(bgm, 0.3F, true)`.
+Background music (C++): `context.TryGetSoundEngine()->SetBackgroundMusic(bgm, 0.3F, true)`.  
+Background music (C#): `context.TrySetBackgroundMusic("assets/audio/….wav", 0.3f, loop: true)` (no managed `SoundEngine` handle).
 
 ### `AmbientZoneComponent`
 

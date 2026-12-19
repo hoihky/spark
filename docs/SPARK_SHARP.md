@@ -25,6 +25,8 @@ export SPARK_ENGINE_ROOT=/path/to/spark
 ./tools/generate-csharp-bindings.sh
 ```
 
-See **spark-sharp/README.md** and the former **`docs/CSHARP_SCRIPTING.md`** (content migrating to spark-sharp).
+Architecture notes remain in this repo: [**CSHARP_SCRIPTING.md**](CSHARP_SCRIPTING.md). Day-to-day build/debug: **spark-sharp/README.md**.
+
+**Consumer demos / ARPG:** sibling [**spark-template**](https://github.com/hoihky/spark-template) `C#/` (class libs → SparkScriptHost). Catalog: `C#/DEMO_CATALOG.md`.
 
 **Lit render API:** [LIT_RENDER_API.md](LIT_RENDER_API.md) — use `world.Rendering().SubmitLit*` (C#: `world.Rendering.SubmitLit*`). **Scene submit parity:** [CSHARP_SCENE_SUBMIT_SYNC.md](CSHARP_SCENE_SUBMIT_SYNC.md). **Factoring:** [SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md](SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md).

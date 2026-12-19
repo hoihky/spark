@@ -41,7 +41,8 @@ void OnDetach(IEngineContext& context) override {
 ### C\#
 
 ```csharp
-se.SetBackgroundMusic(bgm, 0.32f, loop: true);
+context.TrySetBackgroundMusic("assets/audio/time_for_adventure.mp3", 0.32f, loop: true);
+// or: DemoAudio.TryStartAdventureBgm(context);
 ```
 
 ### Python
@@ -116,7 +117,8 @@ void EnterCombat(SoundEngine& se) {
 ### C\#
 
 ```csharp
-void OnCombatStart() => _sound.SetBackgroundMusic(_combatBgm, 0.45f, loop: true);
+void OnCombatStart(IEngineContext context) =>
+    context.TrySetBackgroundMusic("assets/audio/combat_loop.wav", 0.45f, loop: true);
 ```
 
 ### Python

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spark Game Engine — C++23, Vulkan, optional C#</title>
-  <meta name="description" content="Spark is a C++23 desktop game engine with Vulkan forward PBR, 120+ ECS components, custom 2D/3D physics, AI, and audio. SparkDemo ships 30+ built-in modes; the ten-part programming guide covers 2D/3D games, tools, and optional C# scripting.">
+  <meta name="description" content="Spark is a C++23 desktop game engine with Vulkan forward PBR, 140+ ECS components, custom 2D/3D physics, AI, and audio. SparkDemo ships 33 built-in modes; the ten-part programming guide covers 2D/3D games, tools, and optional C# scripting.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -509,11 +509,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
               Spark is a desktop game engine built on <strong>C++23</strong> and <strong>Vulkan</strong>, with an
               explicit frame contract: simulation and rules in <code>OnUpdate</code>, an immutable
               <code>SceneRenderParams</code> snapshot for rendering. Gameplay is expressed through
-              <strong>120+</strong> <code>GameComponent</code> types on lightweight <code>GameObject</code> entities—not
+              <strong>140+</strong> <code>GameComponent</code> types on lightweight <code>GameObject</code> entities—not
               renderer inheritance. You get 2D sprites and tilemaps, forward PBR and skinned glTF, terrain, water,
               foliage, custom 2D/3D physics, grid and patrol AI, spatial audio, retained UI, and optional
               <strong>Dear ImGui</strong> for tools.
-              <strong>SparkDemo</strong> is a launcher over 30+ samples, each tied to chapters in the
+              <strong>SparkDemo</strong> is a launcher over 33 samples, each tied to chapters in the
               <a href="programming-guide/site/index.html">ten-part programming guide</a> (start from the
               <a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">demo catalog</a>).
               Optional <strong>C#</strong> gameplay uses generated bindings and a CoreCLR host (<code>spark-sharp</code>).
@@ -534,7 +534,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             Spark is an open, education-oriented engine intended to demonstrate modern C++ game architecture:
             clear frame contracts, dependency inversion instead of tight coupling to Vulkan, and behavior expressed
             through components rather than deep inheritance. The reference application <code>SparkDemo</code> provides
-            an interactive launcher with <strong>30+ built-in modes</strong>—from 3D PBR, character camera, and physics
+            an interactive launcher with <strong>33 built-in modes</strong>—from 3D PBR, character camera, and physics
             showcases to 2D platformers, tilemap authoring, scene editor prototypes, glTF viewing, water/foliage slices,
             and single-file arcade games (Tetris, Match-3, Space Invaders). Each major subsystem has a demo and a guide
             chapter. Entries marked <code>*</code> in the menu are recommended starting points.
@@ -669,7 +669,7 @@ flowchart LR
             <code>GameWorld::UpdateGameObjects</code> ticks every attached <code>GameComponent</code> in priority order
             (billboards, animation drivers, animators, camera rigs, then default gameplay). Components communicate
             on the same entity via <code>EmitSignal</code> / <code>OnSignal</code>. The engine ships
-            <strong>120 built-in component types</strong> — see the
+            <strong>~141 built-in component kinds</strong> — see the
             <a href="programming-guide/site/1-overview-architecture/07-game-component-reference.html">component reference</a>.
           </p>
 
@@ -775,7 +775,7 @@ flowchart LR
               <tr>
                 <td><strong>1</strong></td>
                 <td><code>1-overview-architecture/</code></td>
-                <td>ECS, 120-type reference, catalog, scenes/saves, assets, scripting, debugging, arcade demos, roadmap hub.</td>
+                <td>ECS, component reference (~141 kinds), catalog, scenes/saves, assets, scripting, debugging, arcade demos, roadmap hub.</td>
               </tr>
               <tr>
                 <td><strong>2</strong></td>
@@ -977,7 +977,7 @@ cmake --build cmake-build-debug -j
               <tr><th>Target</th><th>Purpose</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>SparkDemo</code></td><td>Interactive launcher + 30+ built-in demo modes (<kbd>TAB</kbd>, catalog in Part 1)</td></tr>
+              <tr><td><code>SparkDemo</code></td><td>Interactive launcher + 33 built-in demo modes (<kbd>TAB</kbd>, catalog in Part 1)</td></tr>
               <tr><td><code>SparkEditor</code></td><td>3D editor shell with dock UI (<code>editor-debug</code> preset)</td></tr>
               <tr><td><code>SparkGameplay</code></td><td>Optional gameplay kit (<code>SPARK_BUILD_GAMEPLAY=ON</code> in <code>debug</code> preset)</td></tr>
             </tbody>

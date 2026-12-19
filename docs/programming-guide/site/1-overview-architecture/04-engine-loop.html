@@ -563,6 +563,12 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
                         
                         <li class="nav-item depth-1">
                           
+                            <a href="../1-overview-architecture/15-sparkforge.html" class="nav-link">15 sparkforge</a>
+                            
+                        </li>
+                        
+                        <li class="nav-item depth-1">
+                          
                             <a href="../1-overview-architecture/16-glossary-and-roadmap-hub.html" class="nav-link">16 glossary and roadmap hub</a>
                             
                         </li>
@@ -1093,7 +1099,15 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
             <h1>04 engine loop</h1>
           </header>
           <div class="doc-body"><h1 id="the-engine-loop">The Engine Loop</h1>
-<p>The loop in <code>Spark::Engine::Run()</code> (<code>spark/engine/Engine.cpp</code>) is fixed: <strong>poll input → simulate → audio pump → render → present</strong>. Games plug in through <code>IGame</code>; they must not call Vulkan directly.</p>
+<p>The loop in <code>Spark::Engine::Run()</code> (<code>src/Engine.cpp</code>) is fixed: <strong>poll input → simulate → audio pump → render → present</strong>. Games plug in through <code>IGame</code>; they must not call Vulkan directly.</p>
+<h2 id="startup-order">Startup order</h2>
+<p>Before the first frame:</p>
+<ol>
+<li><strong><code>SoundEngine::Startup()</code></strong> — audio must be running so <code>SetBackgroundMusic</code> / C# <code>TrySetBackgroundMusic</code> during attach succeed (<code>SoundEngine</code> no-ops BGM when not running; pending clips are applied after <code>Startup</code> if set earlier).</li>
+<li><strong><code>IGame::OnAttach</code></strong> — demos and ScriptHost games load scenes and start BGM here.</li>
+<li>Frame loop (below).</li>
+</ol>
+<p>Shell demos that <code>Load()</code> after the menu already see a running engine; <strong>SparkScriptHost</strong> games attach once at startup, so Startup-before-OnAttach is required for their BGM.</p>
 <h2 id="class-design-engine">Class design: <code>Engine</code></h2>
 <table>
 <thead>
@@ -1113,7 +1127,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 </tr>
 <tr>
 <td>Owns <code>SoundEngine</code></td>
-<td>Pumped each frame</td>
+<td>Started before <code>OnAttach</code>; pumped each frame</td>
 </tr>
 <tr>
 <td>Drives loop</td>
@@ -1187,6 +1201,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
 
     <span class="hljs-comment">// 3) Physics (after controllers wrote intent, if you simulate after components).</span>
     <span class="hljs-built_in">GetWorld</span>().<span class="hljs-built_in">Physics</span>(physics).<span class="hljs-built_in">Simulate2D</span>(timing);  <span class="hljs-comment">// or Simulate3D / SimulateAll3D</span>
+    <span class="hljs-comment">// Fixed-step 3D alternative (OPEN_WORLD A4b): GetWorld().Physics(physics).StepAll3D(1.0F / 60.0F);</span>
 
     <span class="hljs-comment">// 4) Post-physics gameplay (2D pickups / interactables when SPARK_HAS_GAMEPLAY).</span>
     <span class="hljs-built_in">GetWorld</span>().<span class="hljs-built_in">Simulation</span>().<span class="hljs-built_in">RunGameplaySlice</span>();
@@ -1245,7 +1260,7 @@ OnRender       — world.Rendering().SubmitLit* / FillLit + SetSceneRenderParams
 <span class="hljs-function">SoundEngine* <span class="hljs-title">TryGetSoundEngine</span><span class="hljs-params">()</span> <span class="hljs-keyword">noexcept</span></span>;
 <span class="hljs-function">Scene* <span class="hljs-title">TryGetScene</span><span class="hljs-params">()</span> <span class="hljs-keyword">noexcept</span></span>;
 </code></pre>
-<p>Script hosts expose a subset through <code>EngineContext</code> (Python) or <code>IEngineContext</code> (C#).</p>
+<p>Script hosts expose a subset through <code>EngineContext</code> (Python) or <code>IEngineContext</code> (C#). C# does <strong>not</strong> mirror <code>TryGetSoundEngine</code> as a managed object — use <code>IEngineContext.TrySetBackgroundMusic</code> / <code>ClearBackgroundMusic</code> for BGM (see <a href="../6-sound/01-sound-engine.html">Sound engine</a>).</p>
 <h2 id="concept-handle-quit-debug-keys">Concept: handle quit + debug keys</h2>
 <h3 id="c">C++</h3>
 <pre><code class="hljs language-cpp language-cpp" data-highlighted="yes"><span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">OnUpdate</span><span class="hljs-params">(<span class="hljs-type">const</span> FrameTiming&amp; timing, IEngineContext&amp; context)</span> <span class="hljs-keyword">override</span> </span>{
