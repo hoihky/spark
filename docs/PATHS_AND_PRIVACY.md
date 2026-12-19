@@ -24,7 +24,7 @@ Interop and factoring notes use the same placeholder paths as build scripts: [SC
 - **Shell** uses `$(dirname "$0")` and **`AFIRE_ENGINE_ROOT`** / **`AFIRE_SHARP_ROOT`** for sibling checkouts.
 - **Docs** use placeholders like `/path/to/afire`, not real home directories. Regenerate HTML with `python3 docs/site/build-docs.py` and `python3 docs/programming-guide/rebuild-site.py` — do not hand-edit paths inside `docs/site/` or `docs/programming-guide/site/`.
 - **`check-paths-privacy.sh`** scans tracked sources (not generated `docs/site/` or `docs/programming-guide/site/` trees) for `/Users/`, `/home/…/`, and naive secret patterns.
-- **C# interop** lives in **[afire-sharp](../docs/AFIRE_SHARP.md)**; see also [afire-sharp `docs/PATHS_AND_PRIVACY.md`](https://github.com/hoihky/afire-sharp/blob/main/docs/PATHS_AND_PRIVACY.md) when working in that repo.
+- **C# interop** lives in **[afire-sharp](../docs/AFIRE_SHARP.md)**; see also [afire-sharp `docs/PATHS_AND_PRIVACY.md`](https://github.com/hoihky/AfireGame-sharp/blob/main/docs/PATHS_AND_PRIVACY.md) when working in that repo.
 
 ## Before pushing
 

@@ -488,7 +488,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="../../programming-guide/site/index.html">Programming guide</a>
-        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/AfireGame" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -496,7 +496,7 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
       <article class="doc-body">
         <h1 id="afiresharp-c-bindings">AfireSharp (C# bindings)</h1>
 <p>C# scripting, <strong>AfireInterop</strong>, and generated <strong>Afire.Bindings</strong> live in a separate repository:</p>
-<p><strong><a href="https://github.com/hoihky/afire-sharp">afire-sharp</a></strong> — sibling repository next to this engine tree (convention: <code>../afire-sharp</code>). Intro: <a href="https://github.com/hoihky/afire-sharp/blob/main/docs/index.html">afire-sharp <code>docs/index.html</code></a>.</p>
+<p><strong><a href="https://github.com/hoihky/AfireGame-sharp">afire-sharp</a></strong> — sibling repository next to this engine tree (convention: <code>../afire-sharp</code>). Intro: <a href="https://github.com/hoihky/AfireGame-sharp/blob/main/docs/index.html">afire-sharp <code>docs/index.html</code></a>.</p>
 <p>Scriptable component APIs are listed in <strong>afire-sharp</strong> <code>scripting/bindings/component-script-catalog.json</code> (not in engine headers).</p>
 <h2 id="build-interop">Build interop</h2>
 <pre><code class="language-bash">cd ../afire-sharp
@@ -510,7 +510,7 @@ cmake --build build --target AfireInterop AfireScriptHost AfireRunHelloCsGameDeb
 ./tools/generate-csharp-bindings.sh
 </code></pre>
 <p>Architecture notes remain in this repo: <a href="csharp-scripting.html"><strong>CSHARP_SCRIPTING.md</strong></a>. Day-to-day build/debug: <strong>afire-sharp/README.md</strong>.</p>
-<p><strong>Consumer demos / ARPG:</strong> sibling <a href="https://github.com/hoihky/afire-template"><strong>afire-template</strong></a> <code>C#/</code> (class libs → AfireScriptHost). Catalog: <code>C#/DEMO_CATALOG.md</code>.</p>
+<p><strong>Consumer demos / ARPG:</strong> sibling <a href="https://github.com/hoihky/AfireGame-template"><strong>afire-template</strong></a> <code>C#/</code> (class libs → AfireScriptHost). Catalog: <code>C#/DEMO_CATALOG.md</code>.</p>
 <p><strong>Lit render API:</strong> <a href="lit-render-api.html">LIT_RENDER_API.md</a> — use <code>world.Rendering().SubmitLit*</code> (C#: <code>world.Rendering.SubmitLit*</code>). <strong>Scene submit parity:</strong> <a href="csharp-scene-submit-sync.html">CSHARP_SCENE_SUBMIT_SYNC.md</a>. <strong>Factoring:</strong> <a href="scene-submit-and-spatial-refactor.html">SCENE_SUBMIT_AND_SPATIAL_REFACTOR.md</a>.</p>
       </article>
     </main>
@@ -518,7 +518,7 @@ cmake --build build --target AfireInterop AfireScriptHost AfireRunHelloCsGameDeb
     <footer class="site-footer doc-page-footer">
       <p>
         <a href="../../index.html">← Back to Afire home</a>
-        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
+        · <a href="https://github.com/hoihky/AfireGame" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

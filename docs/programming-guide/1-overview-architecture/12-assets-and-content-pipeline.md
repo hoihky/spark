@@ -134,7 +134,7 @@ while (!World.Assets.IsGltfReady(foxPath))
 var fox = World.Assets.LoadSkinnedGltf(foxPath);
 ```
 
-> C# does not mirror `RequestGltf` yet — kick loads with `Assets.LoadGltf` / `LoadSkinnedGltf`, then **`Assets.Pump`** until `IsGltfReady` (see [afire-sharp `C_SHARP_API.md`](https://github.com/hoihky/afire-sharp/blob/main/docs/C_SHARP_API.md)).
+> C# does not mirror `RequestGltf` yet — kick loads with `Assets.LoadGltf` / `LoadSkinnedGltf`, then **`Assets.Pump`** until `IsGltfReady` (see [afire-sharp `C_SHARP_API.md`](https://github.com/hoihky/AfireGame-sharp/blob/main/docs/C_SHARP_API.md)).
 
 ### Python
 

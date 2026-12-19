@@ -40,7 +40,7 @@ cmake --build cmake-build-debug -j
 | **AfireEditor** | `cmake-build-debug/afire_editor/AfireEditor` | 3D editor shell (edit mode, dock UI) |
 | **AfireGameplay** | `cmake-build-debug/libAfireGameplay.a` | Optional combat / pickups / game-flow kit (`AFIRE_BUILD_GAMEPLAY=ON`) |
 
-**C# scripting:** sibling repo [**afire-sharp**](docs/AFIRE_SHARP.md) (`AfireInterop`, `Afire.Bindings`, `AfireScriptHost`). Managed demos / ARPG template: sibling [**afire-template**](https://github.com/hoihky/afire-template) `C#/`.
+**C# scripting:** sibling repo [**afire-sharp**](docs/AFIRE_SHARP.md) (`AfireInterop`, `Afire.Bindings`, `AfireScriptHost`). Managed demos / ARPG template: sibling [**afire-template**](https://github.com/hoihky/AfireGame-template) `C#/`.
 
 **Editor-only slim build:** `cmake --preset editor-debug && cmake --build cmake-build-editor --target AfireEditor`
 

@@ -186,7 +186,7 @@ Platformer-scope C# reference (≥ subset of C++ **`Platformer2DDemo`**): moveme
 
 ## Full C# demo catalog (afire-template)
 
-Sibling **[afire-template](https://github.com/hoihky/afire-template)** `C#/` ports most AfireDemo modes (platformer, arcade atlases, WaterBody, BGM, …) plus a full **`C#/arpg`** game template. Status: `C#/DEMO_CATALOG.md`. Run: `./C#/tools/run-cs-demo.sh <Name>` with `AFIRE_ENGINE_ROOT` set.
+Sibling **[afire-template](https://github.com/hoihky/AfireGame-template)** `C#/` ports most AfireDemo modes (platformer, arcade atlases, WaterBody, BGM, …) plus a full **`C#/arpg`** game template. Status: `C#/DEMO_CATALOG.md`. Run: `./C#/tools/run-cs-demo.sh <Name>` with `AFIRE_ENGINE_ROOT` set.
 
 **Done bar / deferred:** afire-sharp `docs/C_SHARP_API.md` (Forge/editor, async glTF callbacks, full 3D queries, save ABI out of scope for this milestone).
 

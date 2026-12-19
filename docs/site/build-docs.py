@@ -112,7 +112,7 @@ TEMPLATE = """<!DOCTYPE html>
       <nav class="topbar-nav" aria-label="Primary">
         <a href="../../index.html#documentation">Documentation</a>
         <a href="{programming_guide}">Programming guide</a>
-        <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hoihky/AfireGame" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
 
@@ -125,7 +125,7 @@ TEMPLATE = """<!DOCTYPE html>
     <footer class="site-footer doc-page-footer">
       <p>
         <a href="../../index.html">← Back to Afire home</a>
-        · <a href="https://github.com/hoihky/afire" target="_blank" rel="noopener">GitHub</a>
+        · <a href="https://github.com/hoihky/AfireGame" target="_blank" rel="noopener">GitHub</a>
       </p>
     </footer>
   </div>

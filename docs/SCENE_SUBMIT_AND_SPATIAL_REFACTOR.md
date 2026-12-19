@@ -44,6 +44,6 @@ Script surface and regen notes: **[CSHARP_SCENE_SUBMIT_SYNC.md](CSHARP_SCENE_SUB
 | [API_POLISH.md](API_POLISH.md) | Facades + lit render naming |
 | [BINDINGS_COVERAGE.md](BINDINGS_COVERAGE.md) | What is / is not mirrored to C# |
 | [SCENE_AND_RENDERING_GAPS.md](SCENE_AND_RENDERING_GAPS.md) | Submit bridge table |
-| afire-sharp [C_SHARP_API.md](https://github.com/hoihky/afire-sharp/blob/main/docs/C_SHARP_API.md) | Lit submit examples |
+| afire-sharp [C_SHARP_API.md](https://github.com/hoihky/AfireGame-sharp/blob/main/docs/C_SHARP_API.md) | Lit submit examples |
 
 *Last updated: 2026-11 — spatial extraction + submit pipeline factoring.*
