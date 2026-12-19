@@ -23,17 +23,44 @@ public:
 }  // namespace
 
 void SoundEngine::SetBackgroundMusic(const SharedPtr<SoundClip>& clip, const float volume, const bool loop) noexcept {
+    // Allow queueing before Startup() — Engine used to attach games before audio was running,
+    // and ScriptHost demos start BGM in OnAttach. Mixer Configure() clears active music, so
+    // pending is applied after Configure in Startup().
+    pendingMusicClip = clip;
+    pendingMusicVolume = volume;
+    pendingMusicLoop = loop;
+    hasPendingMusic = static_cast<bool>(clip);
     if (!running) {
+        return;
+    }
+    if (!hasPendingMusic) {
+        mixer.ClearBackgroundMusic();
         return;
     }
     mixer.SetBackgroundMusic(clip, volume, loop);
 }
 
 void SoundEngine::ClearBackgroundMusic() noexcept {
+    hasPendingMusic = false;
+    pendingMusicClip.Reset();
+    pendingMusicVolume = 0.32F;
+    pendingMusicLoop = true;
     if (!running) {
         return;
     }
     mixer.ClearBackgroundMusic();
+}
+
+void SoundEngine::ApplyPendingBackgroundMusic() noexcept {
+    if (!hasPendingMusic) {
+        return;
+    }
+    if (!pendingMusicClip) {
+        hasPendingMusic = false;
+        mixer.ClearBackgroundMusic();
+        return;
+    }
+    mixer.SetBackgroundMusic(pendingMusicClip, pendingMusicVolume, pendingMusicLoop);
 }
 
 bool SoundEngine::Startup() {
@@ -55,6 +82,7 @@ bool SoundEngine::Startup() {
     scratch.Clear();
     scratch.Reserve(8192);
     running = true;
+    ApplyPendingBackgroundMusic();
     return true;
 }
 

@@ -35,10 +35,16 @@ public:
     [[nodiscard]] bool IsRunning() const noexcept { return running; }
 
 private:
+    void ApplyPendingBackgroundMusic() noexcept;
+
     SoundMixer mixer{};
     UniquePtr<ISoundOutput> output{};
     Array<float> scratch{};
     VideoRecorder* videoRecorder = nullptr;
+    SharedPtr<SoundClip> pendingMusicClip{};
+    float pendingMusicVolume = 0.32F;
+    bool pendingMusicLoop = true;
+    bool hasPendingMusic = false;
     bool running = false;
     static constexpr std::uint32_t kSampleRate = 48000;
     static constexpr std::uint32_t kChannels = 2;

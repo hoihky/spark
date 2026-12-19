@@ -126,8 +126,11 @@ struct Engine::Impl {
         if (Scene* ownedScene = game->TryGetOwnedScene()) {
             engineContext->SetSceneBinding(ownedScene);
         }
-        game->OnAttach(*engineContext);
+        // Audio must be running before OnAttach: demos (and C# ScriptHost games) call
+        // SetBackgroundMusic during attach, and SoundEngine silently no-ops when !IsRunning().
+        // Shell demos that Load() later already see a running engine; ScriptHost games attach once.
         (void)audio.Startup();
+        game->OnAttach(*engineContext);
 
         using Clock = std::chrono::steady_clock;
         auto previous = Clock::now();
