@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spark 游戏引擎 — C++23、Vulkan、可选 C#</title>
+  <meta name="description" content="Spark 是一款基于 C++23 与 Vulkan 的桌面游戏引擎：前向 PBR、140+ ECS 组件、自定义 2D/3D 物理、AI 与音频。SparkDemo 内置 33 种演示模式；十部分编程指南涵盖 2D/3D 游戏、工具与可选 C# 脚本。">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-Hans" href="index.zh-Hans.html">
+  <link rel="alternate" hreflang="zh-Hant" href="index.zh-Hant.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site/css/site.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });</script>
+  <style id="spark-inline-theme">
+:root {
+  --bg: #f8fafc;
+  --bg-elevated: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #6366f1;
+  --accent-soft: #eef2ff;
+  --accent-hover: #4f46e5;
+  --code-bg: #1e293b;
+  --code-text: #e2e8f0;
+  --topbar-height: 56px;
+  --toc-width: 220px;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 16px rgba(15, 23, 42, 0.04);
+  --font-sans: "Noto Sans SC", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+.site { min-height: 100vh; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: var(--topbar-height);
+  padding: 0 1.25rem;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand:hover { color: var(--accent); text-decoration: none; }
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-left: auto;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.topbar-nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.topbar-nav a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.lang-switch {
+  display: flex; align-items: center; gap: 0.25rem;
+  margin-left: 0.5rem; padding-left: 0.85rem;
+  border-left: 1px solid var(--border);
+  font-size: 0.8rem; font-weight: 600;
+}
+.lang-switch a {
+  color: var(--text-muted); text-decoration: none;
+  padding: 0.2rem 0.45rem; border-radius: 6px;
+}
+.lang-switch a:hover { color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.lang-switch a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+
+.portfolio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--toc-width);
+  gap: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem;
+}
+
+.portfolio-main { min-width: 0; }
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.hero-logo {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.hero-text h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.hero-tagline {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.92rem;
+}
+
+.hero-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+}
+
+.section-title {
+  margin: 2.5rem 0 1rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  scroll-margin-top: calc(var(--topbar-height) + 1rem);
+}
+
+.section-lead {
+  margin: 0 0 1.25rem;
+  color: var(--text-muted);
+}
+
+.subsection-title {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  scroll-margin-top: calc(var(--topbar-height) + 1rem);
+}
+
+.doc-body p,
+.doc-body ul,
+.doc-body ol {
+  margin: 1rem 0;
+}
+
+.doc-body h3 {
+  font-size: 1.05rem;
+  margin-top: 1.5rem;
+}
+
+.doc-body blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--text-muted);
+}
+
+.doc-body code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: #f1f5f9;
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+  color: #be185d;
+}
+
+.doc-body pre {
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  box-shadow: var(--shadow);
+}
+
+.doc-body pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.doc-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.doc-body th,
+.doc-body td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+.doc-body th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+.doc-body tr:nth-child(even) td { background: #fafbfc; }
+
+.doc-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.doc-page-footer {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+}
+
+.doc-body h1 {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.doc-body h2 {
+  margin: 2.25rem 0 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.35rem;
+  font-weight: 700;
+  scroll-margin-top: calc(var(--topbar-height) + 1rem);
+}
+
+.doc-body h3 {
+  font-size: 1.1rem;
+  margin-top: 1.75rem;
+}
+
+.doc-body h4 {
+  font-size: 1rem;
+  margin-top: 1.25rem;
+}
+
+.doc-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+.doc-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.pillar-grid,
+.feature-grid,
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.pillar-card,
+.feature-card,
+.career-card {
+  padding: 1.15rem 1.25rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.pillar-card h3,
+.feature-card h3,
+.career-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.pillar-card p,
+.feature-card p,
+.career-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-list li {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.showcase-item {
+  margin: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.showcase-item:hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.12);
+}
+
+.showcase-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.showcase-item figcaption {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.mermaid-wrap {
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  background: #1e293b;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.mermaid-wrap .mermaid {
+  display: flex;
+  justify-content: center;
+}
+
+.demo-list {
+  columns: 2;
+  column-gap: 2rem;
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.demo-list li {
+  margin-bottom: 0.35rem;
+  break-inside: avoid;
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--topbar-height) + 1.5rem);
+  align-self: start;
+  max-height: calc(100vh - var(--topbar-height) - 3rem);
+  overflow-y: auto;
+  padding-left: 0.5rem;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc li { margin: 0.35rem 0; }
+
+.toc a {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  display: block;
+  line-height: 1.4;
+}
+
+.toc a:hover { color: var(--accent); }
+
+.toc-h3 { padding-left: 0.75rem; }
+
+.site-footer {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1100px) {
+  .portfolio-layout { grid-template-columns: 1fr; }
+  .toc { display: none; }
+}
+
+@media (max-width: 600px) {
+  .hero { flex-direction: column; align-items: center; text-align: center; }
+  .hero-links { justify-content: center; }
+  .portfolio-layout { padding: 1.5rem 1rem 3rem; }
+  .hero-text h1 { font-size: 1.75rem; }
+  .topbar-nav { display: none; }
+  .lang-switch { margin-left: auto; border-left: none; padding-left: 0; }
+  .demo-list { columns: 1; }
+}
+
+pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5px}.hljs{color:#abb2bf;background:#282c34}.hljs-comment,.hljs-quote{color:#5c6370;font-style:italic}.hljs-doctag,.hljs-formula,.hljs-keyword{color:#c678dd}.hljs-deletion,.hljs-name,.hljs-section,.hljs-selector-tag,.hljs-subst{color:#e06c75}.hljs-literal{color:#56b6c2}.hljs-addition,.hljs-attribute,.hljs-meta .hljs-string,.hljs-regexp,.hljs-string{color:#98c379}.hljs-attr,.hljs-number,.hljs-selector-attr,.hljs-selector-class,.hljs-selector-pseudo,.hljs-template-variable,.hljs-type,.hljs-variable{color:#d19a66}.hljs-bullet,.hljs-link,.hljs-meta,.hljs-selector-id,.hljs-symbol,.hljs-title{color:#61aeee}.hljs-built_in,.hljs-class .hljs-title,.hljs-title.class_{color:#e6c07b}.hljs-emphasis{font-style:italic}.hljs-strong{font-weight:700}.hljs-link{text-decoration:underline}
+</style>
+</head>
+<body>
+  <div class="site">
+    <header class="topbar">
+      <a href="index.zh-Hans.html" class="brand">Spark 游戏引擎</a>
+      <nav class="topbar-nav" aria-label="主导航">
+        <a href="#overview">概览</a>
+        <a href="#architecture">架构</a>
+        <a href="#features">特性</a>
+        <a href="#programming-guide">指南</a>
+        <a href="#showcase">展示</a>
+        <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="lang-switch" aria-label="语言">
+          <a href="index.html" hreflang="en" lang="en">EN</a>
+          <a href="index.zh-Hans.html" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简</a>
+          <a href="index.zh-Hant.html" hreflang="zh-Hant" lang="zh-Hant">繁</a>
+        </div>
+    </header>
+
+    <main class="portfolio-layout">
+      <div class="portfolio-main doc-body">
+        <section class="hero" id="top">
+          <img
+            class="hero-logo"
+            src="media/spark-engine-logo.jpg"
+            alt="Spark 游戏引擎标志"
+            width="120"
+            height="120"
+          >
+          <div class="hero-text">
+            <h1>Spark 游戏引擎</h1>
+            <p class="hero-tagline">
+              Spark 是一款基于 <strong>C++23</strong> 与 <strong>Vulkan</strong> 的桌面游戏引擎，采用显式帧契约：在
+              <code>OnUpdate</code> 中执行模拟与规则，以不可变的 <code>SceneRenderParams</code> 快照驱动渲染。玩法通过
+              <strong>140+</strong> 种 <code>GameComponent</code> 附着在轻量 <code>GameObject</code> 实体上表达——而非渲染器继承。引擎提供
+              2D 精灵与瓦片地图、前向 PBR 与蒙皮 glTF、地形、水面、植被、自定义 2D/3D 物理、网格与巡逻 AI、空间音频、保留式
+              UI，以及可选的 <strong>Dear ImGui</strong> 工具层。
+              <strong>SparkDemo</strong> 是覆盖 33 个示例的启动器，各示例与
+              <a href="programming-guide/site/index.html">十部分编程指南</a> 章节对应（可从
+              <a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">演示目录</a> 入手）。
+              可选 <strong>C#</strong> 玩法通过生成式绑定与 CoreCLR 宿主（<code>spark-sharp</code>）运行。
+            </p>
+            <div class="hero-links">
+              <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+              <a href="#quick-start">快速上手</a>
+              <a href="programming-guide/site/index.html">编程指南</a>
+              <a href="site/docs/csharp-scripting.html">C# 脚本</a>
+              <a href="site/docs/architecture-and-developer-guide.html">架构文档</a>
+            </div>
+          </div>
+        </section>
+
+        <section id="overview">
+          <h2 class="section-title">概览</h2>
+          <p>
+            Spark 是面向教学的开源引擎，旨在展示现代 C++ 游戏架构：清晰的帧契约、依赖倒置而非与 Vulkan 紧耦合，以及通过组件而非深层继承表达行为。参考应用
+            <code>SparkDemo</code> 提供带 <strong>33 种内置模式</strong> 的交互启动器——从 3D PBR、角色相机与物理展示，到 2D 平台、瓦片地图编辑、场景编辑器原型、glTF
+            查看、水面/植被切片，以及单文件街机游戏（俄罗斯方块、三消、小蜜蜂）。每个主要子系统都有对应演示与指南章节。菜单中标有 <code>*</code> 的条目为推荐入门项。
+          </p>
+
+          <div class="pillar-grid">
+            <article class="pillar-card">
+              <h3>显式帧契约</h3>
+              <p>模拟在 <code>OnUpdate</code> 中运行；渲染以不可变 <code>SceneRenderParams</code> 快照在 <code>OnRender</code> 中提交 GPU。</p>
+            </article>
+            <article class="pillar-card">
+              <h3>依赖倒置</h3>
+              <p>游戏依赖 <code>IGame</code> 与 <code>IEngineContext</code>，而非 <code>VulkanRenderer</code> 内部实现。</p>
+            </article>
+            <article class="pillar-card">
+              <h3>组合式玩法</h3>
+              <p>行为位于附着于轻量 <code>GameObject</code> 实体的 <code>GameComponent</code> 类型中。</p>
+            </article>
+            <article class="pillar-card">
+              <h3>演示即文档</h3>
+              <p>每个主要子系统在 <code>src/spark/demo/</code> 下有可运行演示，并在编程指南中有对应章节。</p>
+            </article>
+          </div>
+
+          <ul class="skill-list" aria-label="技术栈">
+            <li>C++23</li>
+            <li>Vulkan</li>
+            <li>GLFW</li>
+            <li>ECS</li>
+            <li>PBR &amp; Toon</li>
+            <li>2D Tilemaps</li>
+            <li>Skinned glTF</li>
+            <li>GOAP &amp; FSM AI</li>
+            <li>Dear ImGui</li>
+            <li>CMake</li>
+            <li>.NET 8 / C#</li>
+          </ul>
+        </section>
+
+        <section id="architecture">
+          <h2 class="section-title">引擎架构</h2>
+          <p class="section-lead">
+            Spark 通过小接口与逐帧数据交接分离应用逻辑、模拟与渲染。本节概括
+            <a href="site/docs/architecture-and-developer-guide.html">架构与开发者指南</a>。
+          </p>
+
+          <h3 class="subsection-title">高层流程</h3>
+          <div class="mermaid-wrap">
+            <pre class="mermaid">
+flowchart TB
+    subgraph app [Application]
+        IGame[IGame implementation]
+    end
+    subgraph engine [Engine]
+        Loop[Main loop: poll, tick, render, present]
+        Ctx[IEngineContext]
+    end
+    subgraph world [Simulation]
+        GW[GameWorld]
+        GO[GameObjects + Components]
+    end
+    subgraph draw [Frame output]
+        SRP[SceneRenderParams]
+        VK[VulkanRenderer]
+    end
+    IGame --> Loop
+    Loop --> Ctx
+    IGame --> GW
+    GW --> GO
+    IGame --> SRP
+    Ctx --> VK
+    SRP --> VK
+            </pre>
+          </div>
+
+          <h3 class="subsection-title">帧序</h3>
+          <p>每一帧，引擎轮询输入、驱动游戏 tick、推送音频、记录 GPU 工作并呈现交换链：</p>
+          <div class="mermaid-wrap">
+            <pre class="mermaid">
+sequenceDiagram
+    participant E as Engine
+    participant G as IGame
+    participant S as SoundEngine
+    participant V as VulkanRenderer
+    E->>E: PollEvents + BeginInputFrame
+    E->>G: OnUpdate(timing, context)
+    E->>S: PumpFrame(delta)
+    E->>G: OnRender(frame, context)
+    E->>V: PresentFrame
+            </pre>
+          </div>
+
+          <h3 class="subsection-title">核心类型</h3>
+          <table>
+            <thead>
+              <tr><th>类型</th><th>职责</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Engine</code></td><td>拥有窗口、<code>VulkanRenderer</code>、输入与音效；驱动主循环。</td></tr>
+              <tr><td><code>IGame</code></td><td>应用契约：<code>OnAttach</code>、<code>OnUpdate</code>、<code>OnRender</code>、<code>OnDetach</code>。</td></tr>
+              <tr><td><code>Game</code></td><td>可选基类，拥有 <code>Scene</code> 并转发组件更新。</td></tr>
+              <tr><td><code>GameWorld</code></td><td>实体存储、层级、资源缓存、异步加载泵。</td></tr>
+              <tr><td><code>Scene</code></td><td>查询门面：可绘制体、光源、精灵、瓦片地图、UI 画布——不拥有实体。</td></tr>
+              <tr><td><code>SceneRenderParams</code></td><td>不可变 GPU 快照：绘制项、光源、精灵、屏幕 UI、纹理。</td></tr>
+              <tr><td><code>IEngineContext</code></td><td>稳定玩法 API：输入、帧缓冲尺寸、场景参数、可选 ImGui 层。</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="subsection-title">渲染数据路径</h3>
+          <div class="mermaid-wrap">
+            <pre class="mermaid">
+flowchart LR
+    ECS[GameWorld ECS] --> Fill[FillStandardLitSceneFromWorld]
+    Fill --> SRP[SceneRenderParams]
+    GUI[PaintUiCanvases] --> SRP
+    SRP --> VK[VulkanRenderer]
+    IMGUI[Dear ImGui overlay] --> VK
+    VK --> Present[Swapchain Present]
+            </pre>
+          </div>
+          <p>
+            典型 3D 场景中，<code>SubmitStandardLitSceneFromWorld</code> 遍历 ECS、注册纹理、填充绘制项（含蒙皮网格与天空）、排序透明绘制，并提交精灵与瓦片地图。需要自定义相机或 Gizmo 的演示可手动构建
+            <code>SceneRenderParams</code>——参见 <code>ThreeDDemo</code> 与 <code>SceneEditor3DDemo</code>。
+          </p>
+
+          <h3 class="subsection-title">ECS 模型</h3>
+          <p>
+            <code>GameObject</code> 为具名实体，带父子层级与一组组件。
+            <code>GameWorld::UpdateGameObjects</code> 按优先级 tick 每个附着的 <code>GameComponent</code>（公告板、动画驱动、Animator、相机 Rig，再默认玩法）。同实体组件通过
+            <code>EmitSignal</code> / <code>OnSignal</code> 通信。引擎内置
+            <strong>约 141 种组件</strong>——见
+            <a href="programming-guide/site/1-overview-architecture/07-game-component-reference.html">组件参考</a>。
+          </p>
+
+          <h3 class="subsection-title">仓库布局</h3>
+          <table>
+            <thead>
+              <tr><th>路径</th><th>内容</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>include/spark/</code></td><td>公开 API——引擎、ECS、场景、渲染、物理、UI、演示。</td></tr>
+              <tr><td><code>src/spark/</code></td><td>与公开头文件对应的实现。</td></tr>
+              <tr><td><code>src/Engine.cpp</code></td><td>主引擎循环（不在 <code>spark/engine/</code> 下）。</td></tr>
+              <tr><td><code>shaders/</code></td><td>GLSL 源码，经 CMake <code>SparkShaders</code> 目标编译为 SPIR-V。</td></tr>
+              <tr><td><code>assets/</code></td><td>演示与样例的运行时字体、模型、纹理。</td></tr>
+              <tr><td><code>docs/</code></td><td>架构指南、编程指南、路线图、光照说明。</td></tr>
+              <tr><td><code>spark_editor/</code></td><td><code>SparkEditor</code>——可停靠 3D 编辑器外壳。</td></tr>
+              <tr><td><code>samples/</code></td><td>将 Spark 作为库链接的独立游戏模板。</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="features">
+          <h2 class="section-title">特性一览</h2>
+          <p class="section-lead">摘自架构指南与编程指南能力章节的子系统概览。</p>
+
+          <h3 class="subsection-title">3D 渲染</h3>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>前向 PBR</h3>
+              <p>GGX 高光、金属度-粗糙度工作流、法线与 ORM 贴图、自发光 HDR 辉光。</p>
+            </article>
+            <article class="feature-card">
+              <h3>卡通 / 赛璐珞着色</h3>
+              <p>通过 <code>SceneShadingModel::ToonCel</code> 实现阶梯漫反射与轮廓光。</p>
+            </article>
+            <article class="feature-card">
+              <h3>光照与阴影</h3>
+              <p>定向 CSM、聚类点光与聚光（可选局部阴影）、SSAO、HDR 色调映射。</p>
+            </article>
+            <article class="feature-card">
+              <h3>角色</h3>
+              <p>蒙皮 glTF 网格、骨骼动画、挂点、3D 角色 FSM  locomotion。</p>
+            </article>
+            <article class="feature-card">
+              <h3>世界构建</h3>
+              <p>高度场地形、HDR 等距柱状天空盒/穹顶/平面、粒子、贴花、雾体积。</p>
+            </article>
+            <article class="feature-card">
+              <h3>glTF 管线</h3>
+              <p>工作线程异步加载刚性/蒙皮 glTF；材质通过 <code>MultiMaterialComponent</code> 绑定。</p>
+            </article>
+          </div>
+
+          <h3 class="subsection-title">2D 渲染</h3>
+          <div class="feature-grid">
+            <article class="feature-card">
+              <h3>精灵</h3>
+              <p>带色调的纹理四边形、排序模式、可选 2D 光照模式、翻页动画。</p>
+            </article>
+            <article class="feature-card">
+              <h3>瓦片地图</h3>
+              <p>多层网格、图块集、自动瓦片、动画瓦片、TMX 导入、玩法可行走网格。</p>
+            </article>
+            <article class="feature-card">
+              <h3>2D 相机</h3>
+              <p>正交 <code>Camera2DComponent</code>，带 Rig 辅助与 Y 排序遮挡。</p>
+            </article>
+          </div>
+
+          <h3 class="subsection-title">模拟与工具</h3>
+          <table>
+            <thead>
+              <tr><th>子系统</th><th>要点</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>2D 物理</strong></td><td>网格粗筛、动态/静态碰撞体、射线、重叠查询、触发事件。</td></tr>
+              <tr><td><strong>3D 物理</strong></td><td>层/掩码、触发器（进入/停留/离开）、角色控制器、查询、搬运交接展示。</td></tr>
+              <tr><td><strong>AI</strong></td><td>FSM、GOAP、转向、网格寻路、巡逻路径、感知传感器、<code>SimulateGameAi</code>。</td></tr>
+              <tr><td><strong>音频</strong></td><td>混音器、空间单次播放、<code>AudioListener</code>、环境区、BGM、程序化回退。</td></tr>
+              <tr><td><strong>UI（保留式）</strong></td><td><code>UiCanvasComponent</code> 树、主题控件、输入路由、屏幕绘制到参数。</td></tr>
+              <tr><td><strong>Dear ImGui</strong></td><td>可选停靠工具；<code>UiToolkitSettings</code> 切换原生与 ImGui 后端。</td></tr>
+              <tr><td><strong>场景创作</strong></td><td><code>.sparkscene</code> v4、对象池、场景编辑器演示（#10）、Spark 编辑器原型（#24）——<a href="programming-guide/site/10-tools-and-workflows/00-tools-and-workflows-map.html">第 10 部分</a>。</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="programming-guide">
+          <h2 class="section-title">编程指南</h2>
+          <p class="section-lead">
+            <a href="programming-guide/site/index.html">Spark 编程指南</a> 是一套
+            <strong>十部分</strong>课程（约 90 章），用于以 C++ 构建 2D/3D 游戏，在存在绑定时附 C# 与 Python 示例。含
+            <strong>SparkDemo 目录</strong>、场景/资源管线、深度专题（瓦片关卡、环境栈、感知、物理层、空间音频）、街机小游戏、调试清单、2D/3D
+            组件手册与引擎内工具工作流。静态 HTML：
+            <a href="programming-guide/site/index.html">docs/programming-guide/site/</a>。
+          </p>
+
+          <table>
+            <thead>
+              <tr><th>部分</th><th>文件夹</th><th>主题</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1</strong></td>
+                <td><code>1-overview-architecture/</code></td>
+                <td>ECS、组件参考（约 141 种）、目录、场景/存档、资源、脚本、调试、街机演示、路线图枢纽。</td>
+              </tr>
+              <tr>
+                <td><strong>2</strong></td>
+                <td><code>2-2d-graphics/</code></td>
+                <td>精灵、Camera2D、瓦片地图、渲染层、关卡创作、2D 管线。</td>
+              </tr>
+              <tr>
+                <td><strong>3</strong></td>
+                <td><code>3-3d-graphics/</code></td>
+                <td>PBR、光照/阴影、蒙皮、地形、VFX、环境栈、雾/后处理体积。</td>
+              </tr>
+              <tr>
+                <td><strong>4</strong></td>
+                <td><code>4-ai/</code></td>
+                <td>FSM、GOAP、寻路、转向、感知与导航代理。</td>
+              </tr>
+              <tr>
+                <td><strong>5</strong></td>
+                <td><code>5-physics/</code></td>
+                <td>求解器、碰撞体、查询、碰撞层、触发器与接触。</td>
+              </tr>
+              <tr>
+                <td><strong>6</strong></td>
+                <td><code>6-sound/</code></td>
+                <td>片段、提示、空间音频、环境区、音乐铺底。</td>
+              </tr>
+              <tr>
+                <td><strong>7</strong></td>
+                <td><code>7-game-components-usage/</code></td>
+                <td>分组附着配方——各家族 C++、C#、Python。</td>
+              </tr>
+              <tr>
+                <td><strong>8</strong></td>
+                <td><code>8-2d-game/</code></td>
+                <td>平台、瓦片地图产品路径、玩法 API、2D 组件手册。</td>
+              </tr>
+              <tr>
+                <td><strong>9</strong></td>
+                <td><code>9-3d-game/</code></td>
+                <td>FPS、角色相机、物理展示、迷宫 AI、3D 组件手册。</td>
+              </tr>
+              <tr>
+                <td><strong>10</strong></td>
+                <td><code>10-tools-and-workflows/</code></td>
+                <td>3D 场景编辑器、Dear ImGui 展示、Spark 编辑器方向。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="subsection-title">最小引导</h3>
+          <pre><code>#include "spark/engine/Engine.hpp"
+#include "spark/engine/Game.hpp"
+
+class HelloSpark final : public Spark::Game {
+public:
+    void OnAttach(Spark::IEngineContext&amp; ctx) override {
+        auto* go = GetWorld().CreateGameObject();
+        go-&gt;GetName() = Spark::Utf8String("Root");
+        go-&gt;AddComponent&lt;Spark::TransformComponent&gt;();
+    }
+};
+
+int main() {
+    Spark::Engine engine(Spark::Engine::NewGame&lt;HelloSpark&gt;());
+    engine.Run();
+    return 0;
+}</code></pre>
+
+          <h3 class="subsection-title">标准光照场景提交</h3>
+          <pre><code>Spark::SubmitStandardLitSceneFromWorldWithCamera(
+    world, context,
+    lightDirection, lightColor, lightIntensity,
+    ambientColor,
+    /* enableParticles */ true,
+    sceneTimeSeconds);</code></pre>
+          <p>
+            自定义相机或编辑器 Gizmo 时，手动填充 <code>SceneRenderParams</code>，并在绘制 UI 画布后调用
+            <code>context.SetSceneRenderParams(params)</code>。
+          </p>
+        </section>
+
+        <section id="showcase">
+          <h2 class="section-title">SparkDemo 展示</h2>
+          <p class="section-lead">
+            来自 <strong>SparkDemo</strong> 的引擎内截图——交互启动器与内置演示模式。
+            游戏中按 <kbd>F12</kbd> 截图、<kbd>F9</kbd> 录制视频。
+            按 <kbd>TAB</kbd> 返回启动器。按 <kbd>H</kbd> 查看演示帮助、<kbd>F3</kbd> 显示 FPS 叠加层（默认隐藏）。
+          </p>
+
+          <div class="showcase-grid">
+            <figure class="showcase-item">
+              <img src="media/showcase-01.png" alt="Spark 演示截图 1" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-02.png" alt="Spark 演示截图 2" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-03.png" alt="Spark 演示截图 3" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-04.png" alt="Spark 演示截图 4" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-05.png" alt="Spark 演示截图 5" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-06.png" alt="Spark 演示截图 6" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-07.png" alt="Spark 演示截图 7" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-08.png" alt="Spark 演示截图 8" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-09.png" alt="Spark 演示截图 9" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-10.png" alt="Spark 演示截图 10" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-11.png" alt="Spark 演示截图 11" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-12.png" alt="Spark 演示截图 12" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-13.png" alt="Spark 演示截图 13" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-14.png" alt="Spark 演示截图 14" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-15.png" alt="Spark 演示截图 15" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-16.png" alt="Spark 演示截图 16" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-17.png" alt="Spark 演示截图 17" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-18.png" alt="Spark 演示截图 18" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-19.png" alt="Spark 演示截图 19" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-20.png" alt="Spark 演示截图 20" loading="lazy">
+            </figure>
+             <figure class="showcase-item">
+              <img src="media/showcase-21.png" alt="Spark 演示截图 21" loading="lazy">
+            </figure>
+            <figure class="showcase-item">
+              <img src="media/showcase-22.png" alt="Spark 演示截图 22" loading="lazy">
+            </figure>
+          </div>
+
+          <h3 class="subsection-title">内置演示模式</h3>
+          <ul class="demo-list">
+            <li>基础 3D 场景——飞行相机、glTF 模型、贴花</li>
+            <li>天空——盒体、穹顶、平面与 HDR 等距柱状贴图</li>
+            <li>粒子</li>
+            <li>地形高度场（程序化蓝天清色）</li>
+            <li>角色（第一/第三人称）</li>
+            <li>2D 平台</li>
+            <li>2D 迷宫（粗筛展示）</li>
+            <li>带 NavMesh 守卫的 3D 迷宫</li>
+            <li>3D 物理抛球</li>
+            <li>3D 场景编辑器原型</li>
+            <li>俄罗斯方块、三消、小蜜蜂</li>
+            <li>3D 转向展示</li>
+            <li>卡通 / 赛璐珞着色</li>
+            <li>材质球</li>
+            <li>一日时段</li>
+            <li>农场 RPG 渲染层</li>
+            <li>瓦片图层、动画与寻路</li>
+            <li>Dear ImGui 停靠工具演示</li>
+            <li>glTF 样例——DamagedHelmet PBR + 工作室 HDR 天空穹顶</li>
+            <li>3D 模型查看器——轮换捆绑 Khronos glTF 样例（热键 V）</li>
+            <li>湖泊水面、植被风场草甸、草地地形</li>
+            <li>VFX 展示（3D 与 2D）、3D 物理展示（热键 P）</li>
+            <li>2D P0 产品路径（热键 F）、Spark 编辑器原型（热键 E）</li>
+          </ul>
+          <p class="section-lead" style="margin-top: 1rem;">
+            含热键的完整列表：<a href="programming-guide/site/1-overview-architecture/10-sparkdemo-catalog.html">SparkDemo 目录</a>（第 1 部分）。
+          </p>
+        </section>
+
+        <section id="quick-start">
+          <h2 class="section-title">快速上手</h2>
+          <p><strong>环境要求：</strong>CMake ≥ 3.28、C++23、<a href="https://vulkan.lunarg.com/">Vulkan SDK</a>（<code>glslangValidator</code> 须在 <code>PATH</code> 中），首次配置需联网。C# 宿主与绑定需 <a href="https://dotnet.microsoft.com/download">.NET 8 SDK</a>。</p>
+          <pre><code>cmake --preset debug
+cmake --build cmake-build-debug -j
+./cmake-build-debug/SparkDemo</code></pre>
+
+          <table>
+            <thead>
+              <tr><th>目标</th><th>用途</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>SparkDemo</code></td><td>交互启动器 + 33 种内置演示（<kbd>TAB</kbd>，目录见第 1 部分）</td></tr>
+              <tr><td><code>SparkEditor</code></td><td>带停靠 UI 的 3D 编辑器外壳（<code>editor-debug</code> 预设）</td></tr>
+              <tr><td><code>SparkGameplay</code></td><td>可选玩法套件（<code>debug</code> 预设中 <code>SPARK_BUILD_GAMEPLAY=ON</code>）</td></tr>
+            </tbody>
+          </table>
+
+          <p>
+            <strong>C# / interop</strong> lives in the sibling <a href="site/docs/spark-sharp.html">spark-sharp</a> repo
+            (<code>SparkInterop</code>, <code>Spark.Bindings</code>, <code>SparkScriptHost</code>, HelloCsGame).
+            See <a href="site/docs/spark-sharp.html">SPARK_SHARP</a> and <a href="site/docs/csharp-scripting.html">C# 脚本</a>.
+          </p>
+        </section>
+
+        <section id="documentation">
+          <h2 class="section-title">延伸阅读</h2>
+          <table>
+            <thead>
+              <tr><th>文档</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="programming-guide/site/index.html">编程指南</a></td>
+                <td>十部分课程：2D/3D 游戏、手册、工具、演示、路线图枢纽</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/architecture-and-developer-guide.html">架构与开发者指南</a></td>
+                <td>引擎循环、ECS、渲染数据路径、特性一览</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/spark-sharp.html">spark-sharp（C# 仓库）</a></td>
+                <td>同级仓库：构建互操作、绑定再生、HelloCsGame、CLion 运行配置</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/csharp-scripting.html">C# 脚本</a></td>
+                <td>互操作架构、<code>SparkScriptHost</code>、调试托管游戏</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/component-script-codegen.html">组件脚本绑定</a></td>
+                <td><code>component-script-catalog.json</code>、校验/绑定生成、<code>FromInterop</code> 镜像、<code>binding-coverage.json</code>、注册表代码生成</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/bindings-coverage.html">C# 绑定覆盖</a></td>
+                <td>当前镜像范围；有意保留的纯 C++ 模式；通过目录弥合缺口</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/clion.html">CLion</a></td>
+                <td>CMake 预设、SparkEditor 与 SparkScriptHost 运行配置</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/lighting-and-shadows.html">光照与阴影</a></td>
+                <td>CSM、局部光源、SSAO、HDR 色调映射</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/materials-and-lighting.html">材质与光照</a></td>
+                <td>PBR 通道、IBL、纹理数组上限</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/spark-editor-plan.html">Spark 编辑器计划</a></td>
+                <td>编辑器里程碑与资源工作流</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/gui-editor-roadmap.html">GUI 与编辑器路线图</a></td>
+                <td>UI 工具包与创作 UI 任务</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/animation-3d-roadmap.html">3D 动画路线图</a></td>
+                <td>骨骼动画里程碑</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/water-roadmap.html">水面路线图</a></td>
+                <td>水面、波浪、浮力、水下渲染</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/foliage-roadmap.html">植被路线图</a></td>
+                <td>草、树、风响应植被、实例化、LOD</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/gltf-display-roadmap.html">glTF 显示路线图</a></td>
+                <td>glTF 兼容阶段与测试矩阵</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/scene-and-rendering-gaps.html">场景与渲染缺口</a></td>
+                <td>场景与 3D 渲染的公开 C++ API 缺口</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/3d-action-game-gaps.html">3D 动作游戏缺口</a></td>
+                <td>战斗、动画与材质待办</td>
+              </tr>
+              <tr>
+                <td><a href="site/docs/fps-campaign-roadmap.html">FPS 战役路线图</a></td>
+                <td>多地图 FPS 演示（#32 / U）、关卡组件——<a href="programming-guide/site/9-3d-game/11-fps-campaign-components.html">指南第 11 章</a></td>
+              </tr>
+              <tr>
+                <td><a href="programming-guide/site/1-overview-architecture/09-gameplay-kit.html">玩法套件（指南）</a></td>
+                <td>队伍、伤害、交互、背包钩子（<code>GameplayKit.hpp</code>）</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </section>
+
+        <footer class="site-footer">
+          <p>
+            <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub 上的 Spark</a>
+            · <a href="https://github.com/hoihky/spark-studio" target="_blank" rel="noopener">Spark Studio</a>
+            · <a href="https://hoihky.github.io/" target="_blank" rel="noopener">Hoi Kwan Yeung</a>
+          </p>
+        </footer>
+      </div>
+
+      <aside class="toc" aria-label="本页导航">
+        <p class="toc-title">本页导航</p>
+        <ul>
+          <li><a href="#overview">概览</a></li>
+          <li><a href="#architecture">架构</a></li>
+          <li class="toc-h3"><a href="#architecture">帧流程</a></li>
+          <li class="toc-h3"><a href="#architecture">ECS 模型</a></li>
+          <li><a href="#features">特性</a></li>
+          <li class="toc-h3"><a href="#features">3D 渲染</a></li>
+          <li class="toc-h3"><a href="#features">2D 渲染</a></li>
+          <li><a href="#programming-guide">编程指南</a></li>
+          <li><a href="#showcase">展示</a></li>
+          <li><a href="#quick-start">快速上手</a></li>
+          <li><a href="#documentation">延伸阅读</a></li>
+          <li class="toc-h3"><a href="site/docs/csharp-scripting.html">C# 脚本</a></li>
+          <li class="toc-h3"><a href="site/docs/component-script-codegen.html">组件代码生成</a></li>
+          <li class="toc-h3"><a href="site/docs/bindings-coverage.html">绑定覆盖</a></li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>

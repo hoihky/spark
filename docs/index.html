@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spark Game Engine — C++23, Vulkan, optional C#</title>
   <meta name="description" content="Spark is a C++23 desktop game engine with Vulkan forward PBR, 140+ ECS components, custom 2D/3D physics, AI, and audio. SparkDemo ships 33 built-in modes; the ten-part programming guide covers 2D/3D games, tools, and optional C# scripting.">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-Hans" href="index.zh-Hans.html">
+  <link rel="alternate" hreflang="zh-Hant" href="index.zh-Hant.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -92,6 +95,19 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   color: var(--accent);
   text-decoration: none;
 }
+
+.lang-switch {
+  display: flex; align-items: center; gap: 0.25rem;
+  margin-left: 0.5rem; padding-left: 0.85rem;
+  border-left: 1px solid var(--border);
+  font-size: 0.8rem; font-weight: 600;
+}
+.lang-switch a {
+  color: var(--text-muted); text-decoration: none;
+  padding: 0.2rem 0.45rem; border-radius: 6px;
+}
+.lang-switch a:hover { color: var(--accent); background: var(--accent-soft); text-decoration: none; }
+.lang-switch a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
 
 .portfolio-layout {
   display: grid;
@@ -473,6 +489,7 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
   .portfolio-layout { padding: 1.5rem 1rem 3rem; }
   .hero-text h1 { font-size: 1.75rem; }
   .topbar-nav { display: none; }
+  .lang-switch { margin-left: auto; border-left: none; padding-left: 0; }
   .demo-list { columns: 1; }
 }
 
@@ -491,6 +508,11 @@ pre code.hljs{display:block;overflow-x:auto;padding:1em}code.hljs{padding:3px 5p
         <a href="#showcase">Showcase</a>
         <a href="https://github.com/hoihky/spark" target="_blank" rel="noopener">GitHub</a>
       </nav>
+      <div class="lang-switch" aria-label="Language">
+          <a href="index.html" hreflang="en" lang="en" aria-current="page">EN</a>
+          <a href="index.zh-Hans.html" hreflang="zh-Hans" lang="zh-Hans">简</a>
+          <a href="index.zh-Hant.html" hreflang="zh-Hant" lang="zh-Hant">繁</a>
+        </div>
     </header>
 
     <main class="portfolio-layout">
